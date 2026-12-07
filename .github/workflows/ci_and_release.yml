@@ -46,7 +46,21 @@ jobs:
               }
           }
 
-          allprojects {
+          gradle.settingsEvaluated { settings ->
+              def drm = settings.dependencyResolutionManagement
+              def isPreferProject = drm.repositoriesMode.get() == org.gradle.api.initialization.resolve.RepositoriesMode.PREFER_PROJECT
+              settings.gradle.ext.allowProjectRepos = isPreferProject
+              if (!isPreferProject) {
+                  def mirror = drm.repositories.maven {
+                      name = "GoogleMavenCentralMirror"
+                      url = googleMirrorUrl
+                  }
+                  drm.repositories.remove(mirror)
+                  drm.repositories.addFirst(mirror)
+              }
+          }
+
+          allprojects { project ->
               buildscript {
                   repositories {
                       maven {
@@ -55,10 +69,12 @@ jobs:
                       }
                   }
               }
-              repositories {
-                  maven {
-                      name = "GoogleMavenCentralMirror"
-                      url = googleMirrorUrl
+              if (project.gradle.ext.has("allowProjectRepos") && project.gradle.ext.allowProjectRepos) {
+                  repositories {
+                      maven {
+                          name = "GoogleMavenCentralMirror"
+                          url = googleMirrorUrl
+                      }
                   }
               }
           }
