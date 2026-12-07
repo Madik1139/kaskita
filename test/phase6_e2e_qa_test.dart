@@ -150,6 +150,9 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 500)),
         );
         await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
         await tester.pump(const Duration(milliseconds: 200));
 
         // Verifikasi Beranda (Light Mode awal) & NavigationBar 4 Tab tampil tanpa exception

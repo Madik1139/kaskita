@@ -4,8 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
@@ -48,13 +50,14 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
       return;
     }
     setState(() => _isSharing = true);
+    ui.Image? image;
     try {
       final RenderRepaintBoundary? boundary = _receiptBoundaryKey.currentContext
           ?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null) {
         return;
       }
-      final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+      image = await boundary.toImage(pixelRatio: 3.0);
       final ByteData? byteData =
           await image.toByteData(format: ui.ImageByteFormat.png);
       if (byteData == null) {
@@ -65,7 +68,8 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
       final String safeName = widget.detail.contact.name
           .replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_')
           .toLowerCase();
-      final File file = File('${tempDir.path}/struk_kaskita_$safeName.png');
+      final File file =
+          File(p.join(tempDir.path, 'struk_kaskita_$safeName.png'));
       await file.writeAsBytes(pngBytes, flush: true);
 
       await SharePlus.instance.share(
@@ -75,7 +79,14 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
               'Ringkasan Buku Hutang KasKita - ${widget.detail.contact.name} (${CurrencyFormatter.format(widget.detail.contact.netBalance.abs())})',
         ),
       );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppException.resolveError(error, context.l10n))),
+        );
+      }
     } finally {
+      image?.dispose();
       if (mounted) {
         setState(() => _isSharing = false);
       }

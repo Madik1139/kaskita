@@ -117,8 +117,8 @@ class FinancialIndicatorsModel extends Equatable {
   final int activeReceivables;
   final int activePayables;
 
-  /// D_aman = S_dompet - H_aktif
-  int get safeToSpend => displayedWalletBalance - activePayables;
+  /// D_aman = S_dompet (total seluruh dompet) - H_aktif
+  int get safeToSpend => totalWalletBalance - activePayables;
 
   /// W_bersih = S_dompet (total seluruh dompet) + P_aktif - H_aktif
   int get netWorth => totalWalletBalance + activeReceivables - activePayables;

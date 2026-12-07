@@ -22,22 +22,26 @@ class WalletRepository {
 
   Future<FinancialIndicatorsModel> calculateIndicators({
     int? selectedWalletId,
+    List<WalletModel>? preloadedWallets,
   }) async {
     final Database db = await _dbHelper.database;
-    final List<WalletModel> wallets = await getActiveWallets();
-    final List<Map<String, Object?>> debtRows = await db.query(
-      'debts',
-      where: "status != 'PAID'",
-    );
+    final List<WalletModel> wallets =
+        preloadedWallets ?? await getActiveWallets();
+    final List<Map<String, Object?>> debtRows = await db.rawQuery('''
+      SELECT debt_type, COALESCE(SUM(remaining_amount), 0) AS total_rem
+      FROM debts
+      WHERE status != 'PAID'
+      GROUP BY debt_type
+    ''');
 
     int activeReceivables = 0;
     int activePayables = 0;
     for (final Map<String, Object?> row in debtRows) {
-      final int rem = (row['remaining_amount'] as int?) ?? 0;
+      final int rem = (row['total_rem'] as int?) ?? 0;
       if (row['debt_type'] == 'RECEIVABLE') {
-        activeReceivables += rem;
-      } else {
-        activePayables += rem;
+        activeReceivables = rem;
+      } else if (row['debt_type'] == 'PAYABLE') {
+        activePayables = rem;
       }
     }
 
@@ -98,6 +102,12 @@ class WalletRepository {
     });
   }
 
+  static const Set<String> _validWalletTypes = <String>{
+    'CASH',
+    'BANK',
+    'EWALLET',
+  };
+
   Future<WalletModel> createWallet({
     required String name,
     required String type,
@@ -106,6 +116,12 @@ class WalletRepository {
     final String trimmed = name.trim();
     if (trimmed.isEmpty) {
       throw const AppException(AppErrorCode.walletNameRequired);
+    }
+    if (!_validWalletTypes.contains(type)) {
+      throw const AppException(AppErrorCode.walletRequired);
+    }
+    if (initialBalance < 0) {
+      throw const AppException(AppErrorCode.amountMustBePositive);
     }
     final Database db = await _dbHelper.database;
     final List<Map<String, Object?>> existing = await db.query(
@@ -144,6 +160,12 @@ class WalletRepository {
     if (trimmed.isEmpty) {
       throw const AppException(AppErrorCode.walletNameRequired);
     }
+    if (!_validWalletTypes.contains(type)) {
+      throw const AppException(AppErrorCode.walletRequired);
+    }
+    if (currentBalance < 0) {
+      throw const AppException(AppErrorCode.amountMustBePositive);
+    }
     final Database db = await _dbHelper.database;
     final List<Map<String, Object?>> duplicate = await db.query(
       'wallets',
@@ -167,17 +189,32 @@ class WalletRepository {
   }
 
   Future<void> archiveWallet(int id) async {
-    final List<WalletModel> active = await getActiveWallets();
-    if (active.length <= 1) {
-      throw const AppException(AppErrorCode.cannotArchiveLastWallet);
-    }
     final Database db = await _dbHelper.database;
-    await db.update(
-      'wallets',
-      <String, Object?>{'is_archived': 1},
-      where: 'id = ?',
-      whereArgs: <Object>[id],
-    );
+    await db.transaction((Transaction txn) async {
+      final List<Map<String, Object?>> active = await txn.query(
+        'wallets',
+        where: 'is_archived = 0',
+      );
+      if (active.length <= 1) {
+        throw const AppException(AppErrorCode.cannotArchiveLastWallet);
+      }
+      final Map<String, Object?>? target = active
+          .where((Map<String, Object?> w) => w['id'] == id)
+          .firstOrNull;
+      if (target == null) {
+        throw const AppException(AppErrorCode.walletRequired);
+      }
+      final int balance = (target['current_balance'] as int?) ?? 0;
+      if (balance != 0) {
+        throw const AppException(AppErrorCode.cannotArchiveNonZeroWallet);
+      }
+      await txn.update(
+        'wallets',
+        <String, Object?>{'is_archived': 1},
+        where: 'id = ?',
+        whereArgs: <Object>[id],
+      );
+    });
   }
 
   /// Eksekusi Atomik Transfer Antar Dompet (`trx_type = 'TRANSFER'`).

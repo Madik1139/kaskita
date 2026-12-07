@@ -28,6 +28,7 @@ class TransactionContextSelectors extends StatelessWidget {
     required this.contactNameController,
     required this.dueDate,
     required this.onPickDueDate,
+    this.fallbackWalletName,
     super.key,
   });
 
@@ -45,6 +46,7 @@ class TransactionContextSelectors extends StatelessWidget {
   final TextEditingController contactNameController;
   final DateTime? dueDate;
   final VoidCallback onPickDueDate;
+  final String? fallbackWalletName;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +64,9 @@ class TransactionContextSelectors extends StatelessWidget {
 
     final String walletDisplay = activeWallet != null
         ? LocalizationHelper.localizeWalletName(activeWallet.name, l10n)
-        : l10n.selectWalletLabel;
+        : (fallbackWalletName != null && fallbackWalletName!.isNotEmpty
+            ? '${LocalizationHelper.localizeWalletName(fallbackWalletName!, l10n)} ${l10n.archivedWalletSuffix}'
+            : l10n.selectWalletLabel);
     final IconData walletIcon = switch (activeWallet?.type) {
       'BANK' => LucideIcons.landmark,
       'EWALLET' => LucideIcons.smartphone,
@@ -120,6 +124,8 @@ class TransactionContextSelectors extends StatelessWidget {
                     onSelectContact(val ? c.id : null);
                     if (val) {
                       contactNameController.text = c.name;
+                    } else {
+                      contactNameController.clear();
                     }
                   },
                 );
@@ -132,7 +138,14 @@ class TransactionContextSelectors extends StatelessWidget {
               Expanded(
                 child: TextField(
                   controller: contactNameController,
-                  onChanged: (_) => onSelectContact(null),
+                  onChanged: (String text) {
+                    final String trimmed = text.trim().toLowerCase();
+                    final ContactOptionModel? matched = contacts
+                        .where((ContactOptionModel c) =>
+                            c.name.trim().toLowerCase() == trimmed)
+                        .firstOrNull;
+                    onSelectContact(matched?.id);
+                  },
                   decoration: InputDecoration(
                     hintText: l10n.contactNameHint,
                     isDense: true,

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/utils/date_formatter.dart';
+import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
 import '../../../../core/widgets/tactile_card.dart';
@@ -229,7 +231,7 @@ class ContactDirectoryRow extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     '${l10n.openDebtsCountLabel(contact.openDebtsCount)}'
-                    '${contact.earliestDueDate != null ? " • ${l10n.dueDateLabel}: ${contact.earliestDueDate}" : ""}',
+                    '${contact.earliestDueDate != null ? " • ${l10n.dueDateLabel}: ${_formatIso(contact.earliestDueDate!, context.currentLanguageCode)}" : ""}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -293,6 +295,13 @@ class ContactDirectoryRow extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _formatIso(String raw, String langCode) {
+    final DateTime? parsed = DateTime.tryParse(raw);
+    return parsed != null
+        ? DateFormatter.mediumDate(parsed, localeCode: langCode)
+        : raw;
   }
 }
 

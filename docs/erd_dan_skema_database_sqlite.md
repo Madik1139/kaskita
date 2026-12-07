@@ -237,8 +237,8 @@ CREATE TABLE transactions (
         'PAYABLE_SETTLE',
         'TRANSFER'
     )),
-    total_wallet_amount INTEGER NOT NULL DEFAULT 0,
-    pure_consumption_amount INTEGER NOT NULL DEFAULT 0,
+    total_wallet_amount INTEGER NOT NULL DEFAULT 0 CHECK (total_wallet_amount >= 0),
+    pure_consumption_amount INTEGER NOT NULL DEFAULT 0 CHECK (pure_consumption_amount >= 0),
     note TEXT,
     trx_date TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
@@ -254,7 +254,7 @@ CREATE TABLE debts (
     source_transaction_id INTEGER,
     debt_type TEXT NOT NULL CHECK (debt_type IN ('RECEIVABLE', 'PAYABLE')),
     principal_amount INTEGER NOT NULL CHECK (principal_amount > 0),
-    remaining_amount INTEGER NOT NULL CHECK (remaining_amount >= 0),
+    remaining_amount INTEGER NOT NULL CHECK (remaining_amount >= 0 AND remaining_amount <= principal_amount),
     status TEXT NOT NULL DEFAULT 'UNPAID' CHECK (status IN ('UNPAID', 'PARTIAL', 'PAID')),
     due_date TEXT,
     note TEXT,
@@ -289,10 +289,14 @@ INSERT INTO app_settings (setting_key, setting_value) VALUES
     ('app_lock_enabled', '0'),
     ('app_lock_pin', '');
 
--- Indexes untuk menjaga performa query lokal di bawah 100ms
+-- Indexes untuk menjaga performa query lokal di bawah 100ms (v2)
 CREATE INDEX idx_transactions_date ON transactions(trx_date DESC);
 CREATE INDEX idx_transactions_type ON transactions(trx_type);
 CREATE INDEX idx_transactions_wallet ON transactions(wallet_id, target_wallet_id);
+CREATE INDEX IF NOT EXISTS idx_transactions_target_wallet ON transactions(target_wallet_id);
 CREATE INDEX idx_debts_contact_status ON debts(contact_id, status);
+CREATE INDEX IF NOT EXISTS idx_debts_source_trx ON debts(source_transaction_id);
 CREATE INDEX idx_debts_due_date ON debts(due_date) WHERE status != 'PAID';
+CREATE INDEX IF NOT EXISTS idx_debt_payments_debt ON debt_payments(debt_id);
+CREATE INDEX IF NOT EXISTS idx_debt_payments_trx ON debt_payments(payment_transaction_id);
 ```

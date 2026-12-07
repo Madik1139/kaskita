@@ -28,6 +28,8 @@ class CategoryRepository {
     return rows.map(CategoryModel.fromMap).toList();
   }
 
+  static const Set<String> _validCategoryTypes = <String>{'INCOME', 'EXPENSE'};
+
   Future<CategoryModel> createCustomCategory({
     required String name,
     required String type,
@@ -38,7 +40,20 @@ class CategoryRepository {
     if (trimmed.isEmpty) {
       throw const AppException(AppErrorCode.categoryNameRequired);
     }
+    if (!_validCategoryTypes.contains(type)) {
+      throw const AppException(AppErrorCode.categoryRequired);
+    }
     final Database db = await _dbHelper.database;
+    final List<Map<String, Object?>> duplicate = await db.query(
+      'categories',
+      columns: <String>['id'],
+      where: 'LOWER(name) = LOWER(?) AND type = ?',
+      whereArgs: <Object>[trimmed, type],
+      limit: 1,
+    );
+    if (duplicate.isNotEmpty) {
+      throw const AppException(AppErrorCode.duplicateCategoryName);
+    }
     final int id = await db.insert('categories', <String, Object?>{
       'name': trimmed,
       'type': type,

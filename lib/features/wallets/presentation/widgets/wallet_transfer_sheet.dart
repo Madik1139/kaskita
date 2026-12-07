@@ -5,11 +5,13 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/providers/ledger_overview_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/custom_numpad.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../transactions/providers/transaction_provider.dart';
 import '../../models/wallet_model.dart';
 import '../../providers/wallet_provider.dart';
 import 'wallet_form_sheet.dart';
@@ -50,6 +52,7 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
   final TextEditingController _noteController = TextEditingController();
   late int? _sourceWalletId;
   late int? _targetWalletId;
+  DateTime _transferDate = DateTime.now();
   int _amount = 0;
   bool _isSubmitting = false;
 
@@ -83,6 +86,18 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
     });
   }
 
+  Future<void> _pickTransferDate() async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _transferDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2035),
+    );
+    if (picked != null && mounted) {
+      setState(() => _transferDate = picked);
+    }
+  }
+
   Future<void> _submitTransfer() async {
     if (_isSubmitting) {
       return;
@@ -100,9 +115,10 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
             sourceWalletId: _sourceWalletId!,
             targetWalletId: _targetWalletId!,
             amount: _amount,
-            date: DateTime.now(),
+            date: _transferDate,
             note: _noteController.text,
           );
+      await ref.read(transactionsProvider.notifier).refresh();
       await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
       if (mounted) {
         Navigator.of(context).pop();
@@ -208,14 +224,32 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
               ],
             ),
             const SizedBox(height: 10),
-            TextField(
-              controller: _noteController,
-              textInputAction: TextInputAction.done,
-              decoration: InputDecoration(
-                hintText: l10n.transferNoteHint,
-                isDense: true,
-                border: const OutlineInputBorder(),
-              ),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    controller: _noteController,
+                    textInputAction: TextInputAction.done,
+                    decoration: InputDecoration(
+                      hintText: l10n.transferNoteHint,
+                      isDense: true,
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ActionChip(
+                  avatar: const Icon(LucideIcons.calendar, size: 14),
+                  label: Text(
+                    DateFormatter.mediumDate(
+                      _transferDate,
+                      localeCode: context.currentLanguageCode,
+                    ),
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: _pickTransferDate,
+                ),
+              ],
             ),
             const SizedBox(height: 10),
             TactileCard(
@@ -274,6 +308,7 @@ class _WalletDropdownField extends StatelessWidget {
             : (wallets.isNotEmpty ? wallets.first.id : null);
 
     return DropdownButtonFormField<int>(
+      key: ValueKey<String>('$label-$effectiveValue'),
       initialValue: effectiveValue,
       isExpanded: true,
       decoration: InputDecoration(

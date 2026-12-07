@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -127,9 +127,10 @@ class MonthlyComparisonChartCard extends StatelessWidget {
                           return const SizedBox.shrink();
                         }
                         final MonthlyComparisonPoint pt = points[idx];
-                        final DateTime dt = DateTime(pt.year, pt.month, 1);
-                        final String mLabel =
-                            DateFormat('MMM', langCode).format(dt);
+                        final String mLabel = DateFormatter.shortMonthByIndex(
+                          pt.month,
+                          localeCode: langCode,
+                        );
                         return Padding(
                           padding: const EdgeInsets.only(top: 6),
                           child: Text(

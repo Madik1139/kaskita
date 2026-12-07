@@ -31,12 +31,16 @@ class OtaUpdateService {
       request.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
       request.headers.set(HttpHeaders.userAgentHeader, 'KasKita-App');
 
-      final HttpClientResponse response = await request.close();
+      final HttpClientResponse response =
+          await request.close().timeout(const Duration(seconds: 15));
       if (response.statusCode != HttpStatus.ok) {
         throw const AppException(AppErrorCode.otaCheckFailed);
       }
 
-      final String rawBody = await response.transform(utf8.decoder).join();
+      final String rawBody = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(const Duration(seconds: 15));
       final Map<String, dynamic> data =
           jsonDecode(rawBody) as Map<String, dynamic>;
 
@@ -79,8 +83,24 @@ class OtaUpdateService {
     }
   }
 
+  /// Memvalidasi bahwa URL rilis menggunakan HTTPS dan domain resmi GitHub.
+  static bool isTrustedReleaseUrl(String url) {
+    final Uri? uri = Uri.tryParse(url.trim());
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      return false;
+    }
+    final String host = uri.host.toLowerCase();
+    return host == 'github.com' ||
+        host == 'objects.githubusercontent.com' ||
+        host == 'release-assets.githubusercontent.com' ||
+        host.endsWith('.github.com');
+  }
+
   Future<void> openReleaseUrl(String url) async {
-    final Uri uri = Uri.parse(url);
+    if (!isTrustedReleaseUrl(url)) {
+      throw const AppException(AppErrorCode.otaCheckFailed);
+    }
+    final Uri uri = Uri.parse(url.trim());
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 }

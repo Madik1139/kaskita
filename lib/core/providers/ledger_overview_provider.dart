@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/debts/providers/debt_provider.dart';
+import '../../features/transactions/providers/transaction_provider.dart';
 import '../../features/wallets/providers/category_provider.dart';
 import '../../features/wallets/providers/wallet_provider.dart';
 import '../data/ledger_overview_repository.dart';
@@ -42,6 +44,8 @@ class LedgerOverviewNotifier extends AsyncNotifier<LedgerOverviewState> {
       await repo.seedDemoData();
       ref.invalidate(walletsProvider);
       ref.invalidate(categoriesProvider);
+      ref.invalidate(transactionsProvider);
+      ref.invalidate(debtsDirectoryProvider);
       return repo.fetchOverview(
         selectedWalletId: ref.read(selectedWalletIdProvider),
       );
@@ -57,6 +61,8 @@ class LedgerOverviewNotifier extends AsyncNotifier<LedgerOverviewState> {
       ref.read(selectedWalletIdProvider.notifier).state = null;
       ref.invalidate(walletsProvider);
       ref.invalidate(categoriesProvider);
+      ref.invalidate(transactionsProvider);
+      ref.invalidate(debtsDirectoryProvider);
       return repo.fetchOverview();
     });
   }

@@ -28,10 +28,27 @@ class DailyTransactionGroupCard extends ConsumerWidget {
     WidgetRef ref,
     TransactionItemModel item,
   ) async {
+    final AppLocalizations l10n = context.l10n;
+    if (item.isPaymentTransaction) {
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext ctx) => AlertDialog(
+          title: Text(l10n.settlementTrxInfoTitle),
+          content: Text(l10n.settlementTrxInfoBody),
+          actions: <Widget>[
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(l10n.close),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
     if (item.trxType == 'TRANSFER' ||
         item.trxType == 'RECEIVABLE_SETTLE' ||
         item.trxType == 'PAYABLE_SETTLE') {
-      final AppLocalizations l10n = context.l10n;
       final bool? shouldDelete = await showDialog<bool>(
         context: context,
         builder: (BuildContext ctx) => AlertDialog(
@@ -273,7 +290,7 @@ class _TransactionItemRow extends StatelessWidget {
                   ? item.pureConsumptionAmount
                   : isExpense
                       ? -item.pureConsumptionAmount
-                      : item.totalWalletAmount,
+                      : item.displayMutationAmount,
               showPlusSign: isIncome,
               semanticType: isIncome
                   ? CurrencySemanticType.positive

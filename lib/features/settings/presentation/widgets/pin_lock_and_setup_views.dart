@@ -128,7 +128,7 @@ class _PinLockOverlayState extends ConsumerState<PinLockOverlay> {
   }
 }
 
-/// Bottom Sheet Pengaturan / Pengubahan PIN 6 Digit.
+/// Bottom Sheet Pengaturan / Pengubahan PIN 6 Digit (2 Langkah: Buat + Konfirmasi).
 class PinSetupSheet extends ConsumerStatefulWidget {
   const PinSetupSheet({super.key});
 
@@ -147,14 +147,34 @@ class PinSetupSheet extends ConsumerStatefulWidget {
 
 class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
   String _pin = '';
+  String? _firstPin;
+  String? _errorText;
 
   Future<void> _onDigitTap(String digit) async {
     if (_pin.length >= 6) {
       return;
     }
-    setState(() => _pin += digit);
+    setState(() {
+      _pin += digit;
+      _errorText = null;
+    });
     if (_pin.length == 6) {
       final AppLocalizations l10n = context.l10n;
+      if (_firstPin == null) {
+        setState(() {
+          _firstPin = _pin;
+          _pin = '';
+        });
+        return;
+      }
+      if (_pin != _firstPin) {
+        setState(() {
+          _firstPin = null;
+          _pin = '';
+          _errorText = l10n.pinMismatchError;
+        });
+        return;
+      }
       try {
         await ref.read(settingsProvider.notifier).enablePinLock(_pin);
         if (mounted) {
@@ -165,10 +185,11 @@ class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
         }
       } catch (error) {
         if (mounted) {
-          setState(() => _pin = '');
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(AppException.resolveError(error, l10n))),
-          );
+          setState(() {
+            _firstPin = null;
+            _pin = '';
+            _errorText = AppException.resolveError(error, l10n);
+          });
         }
       }
     }
@@ -178,12 +199,16 @@ class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
     if (_pin.isEmpty) {
       return;
     }
-    setState(() => _pin = _pin.substring(0, _pin.length - 1));
+    setState(() {
+      _pin = _pin.substring(0, _pin.length - 1);
+      _errorText = null;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
+    final bool isConfirmStep = _firstPin != null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
       child: Column(
@@ -203,12 +228,136 @@ class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
             ],
           ),
           Text(
-            l10n.enterPinSubtitle,
+            isConfirmStep ? l10n.confirmPinSubtitle : l10n.enterPinSubtitle,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 18),
           PinDigitDots(length: _pin.length),
-          const SizedBox(height: 20),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 20,
+            child: _errorText != null
+                ? Text(
+                    _errorText!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.negative(context),
+                    ),
+                  )
+                : null,
+          ),
+          const SizedBox(height: 12),
+          TactilePinKeypad(
+            onDigitTap: _onDigitTap,
+            onBackspaceTap: _onBackspace,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bottom Sheet Verifikasi PIN Saat Ini sebelum menonaktifkan atau mengubah PIN.
+class PinVerifySheet extends ConsumerStatefulWidget {
+  const PinVerifySheet({super.key});
+
+  static Future<bool?> show(BuildContext context) {
+    return showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => const PinVerifySheet(),
+    );
+  }
+
+  @override
+  ConsumerState<PinVerifySheet> createState() => _PinVerifySheetState();
+}
+
+class _PinVerifySheetState extends ConsumerState<PinVerifySheet> {
+  String _pin = '';
+  String? _errorText;
+
+  Future<void> _onDigitTap(String digit) async {
+    if (_pin.length >= 6) {
+      return;
+    }
+    setState(() {
+      _pin += digit;
+      _errorText = null;
+    });
+    if (_pin.length == 6) {
+      final AppLocalizations l10n = context.l10n;
+      try {
+        final bool ok =
+            await ref.read(settingsProvider.notifier).verifyCurrentPin(_pin);
+        if (ok && mounted) {
+          Navigator.of(context).pop(true);
+        }
+      } catch (error) {
+        if (mounted) {
+          setState(() {
+            _pin = '';
+            _errorText = AppException.resolveError(error, l10n);
+          });
+        }
+      }
+    }
+  }
+
+  void _onBackspace() {
+    if (_pin.isEmpty) {
+      return;
+    }
+    setState(() {
+      _pin = _pin.substring(0, _pin.length - 1);
+      _errorText = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text(
+                l10n.verifyCurrentPinTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              IconButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                icon: const Icon(LucideIcons.x, size: 18),
+              ),
+            ],
+          ),
+          Text(
+            l10n.verifyCurrentPinSubtitle,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 18),
+          PinDigitDots(length: _pin.length),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 20,
+            child: _errorText != null
+                ? Text(
+                    _errorText!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.negative(context),
+                    ),
+                  )
+                : null,
+          ),
+          const SizedBox(height: 12),
           TactilePinKeypad(
             onDigitTap: _onDigitTap,
             onBackspaceTap: _onBackspace,

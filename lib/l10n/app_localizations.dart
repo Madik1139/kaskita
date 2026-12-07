@@ -1674,6 +1674,144 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kontak berhasil dihapus.'**
   String get contactDeletedMsg;
+
+  /// No description provided for @currentBalanceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo Saat Ini'**
+  String get currentBalanceLabel;
+
+  /// No description provided for @archivedWalletSuffix.
+  ///
+  /// In id, this message translates to:
+  /// **'(Diarsipkan)'**
+  String get archivedWalletSuffix;
+
+  /// No description provided for @nextStepBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut'**
+  String get nextStepBtn;
+
+  /// No description provided for @doneStepBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get doneStepBtn;
+
+  /// No description provided for @settlementTrxInfoTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan Pelunasan Buku Hutang'**
+  String get settlementTrxInfoTitle;
+
+  /// No description provided for @settlementTrxInfoBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi ini terhubung dengan pelunasan di Buku Hutang. Untuk membatalkannya, buka tab Buku Hutang -> Detail Kontak -> Riwayat Pembayaran.'**
+  String get settlementTrxInfoBody;
+
+  /// No description provided for @settlementNoteHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan pelunasan (opsional)'**
+  String get settlementNoteHint;
+
+  /// No description provided for @paymentDateLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal Bayar'**
+  String get paymentDateLabel;
+
+  /// No description provided for @transferDateLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal Transfer'**
+  String get transferDateLabel;
+
+  /// No description provided for @reportPeriodDaily.
+  ///
+  /// In id, this message translates to:
+  /// **'Harian'**
+  String get reportPeriodDaily;
+
+  /// No description provided for @reportPeriodWeekly.
+  ///
+  /// In id, this message translates to:
+  /// **'Mingguan'**
+  String get reportPeriodWeekly;
+
+  /// No description provided for @reportPeriodMonthly.
+  ///
+  /// In id, this message translates to:
+  /// **'Bulanan'**
+  String get reportPeriodMonthly;
+
+  /// No description provided for @reportPeriodYearly.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahunan'**
+  String get reportPeriodYearly;
+
+  /// No description provided for @incomeCategoryBreakdownTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemasukan per Kategori'**
+  String get incomeCategoryBreakdownTitle;
+
+  /// No description provided for @expenseCategoryBreakdownTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengeluaran per Kategori'**
+  String get expenseCategoryBreakdownTitle;
+
+  /// No description provided for @errContactHasLinkedDebts.
+  ///
+  /// In id, this message translates to:
+  /// **'Kontak ini masih memiliki catatan hutang/piutang terkait. Hapus transaksi terkait terlebih dahulu sebelum menghapus kontak.'**
+  String get errContactHasLinkedDebts;
+
+  /// No description provided for @errCannotArchiveNonZeroWallet.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo dompet masih belum Rp 0. Transfer atau kosongkan saldonya terlebih dahulu sebelum mengarsipkan.'**
+  String get errCannotArchiveNonZeroWallet;
+
+  /// No description provided for @errDuplicateCategoryName.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama kategori sudah digunakan.'**
+  String get errDuplicateCategoryName;
+
+  /// No description provided for @errPinLockedTooManyAttempts.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlalu banyak percobaan PIN salah. Silakan tunggu beberapa saat sebelum mencoba lagi.'**
+  String get errPinLockedTooManyAttempts;
+
+  /// No description provided for @confirmPinSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan ulang 6 digit PIN Anda untuk konfirmasi.'**
+  String get confirmPinSubtitle;
+
+  /// No description provided for @pinMismatchError.
+  ///
+  /// In id, this message translates to:
+  /// **'PIN konfirmasi tidak cocok. Silakan ulangi dari awal.'**
+  String get pinMismatchError;
+
+  /// No description provided for @verifyCurrentPinTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi PIN Saat Ini'**
+  String get verifyCurrentPinTitle;
+
+  /// No description provided for @verifyCurrentPinSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukkan PIN 6 digit saat ini untuk melanjutkan.'**
+  String get verifyCurrentPinSubtitle;
 }
 
 class _AppLocalizationsDelegate

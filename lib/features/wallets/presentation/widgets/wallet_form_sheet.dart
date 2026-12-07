@@ -9,6 +9,7 @@ import '../../../../core/widgets/custom_numpad.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../transactions/providers/transaction_provider.dart';
 import '../../models/wallet_model.dart';
 import '../../providers/wallet_provider.dart';
 
@@ -90,6 +91,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
               currentBalance: _balance,
             );
       }
+      await ref.read(transactionsProvider.notifier).refresh();
       await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
       if (mounted) {
         Navigator.of(context).pop();
@@ -119,6 +121,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
     final AppLocalizations l10n = context.l10n;
     try {
       await ref.read(walletsProvider.notifier).archiveWallet(editing.id);
+      await ref.read(transactionsProvider.notifier).refresh();
       await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
       if (mounted) {
         Navigator.of(context).pop();
@@ -256,7 +259,9 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
                   Text(
-                    l10n.initialBalanceLabel,
+                    isEditing
+                        ? l10n.currentBalanceLabel
+                        : l10n.initialBalanceLabel,
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                   const SizedBox(height: 4),

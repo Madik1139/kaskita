@@ -7,6 +7,7 @@ import '../../features/reports/presentation/reports_tab_view.dart';
 import '../../features/reports/providers/report_provider.dart';
 import '../../features/settings/presentation/settings_tab_view.dart';
 import '../../features/settings/providers/settings_provider.dart';
+import '../../features/transactions/models/transaction_model.dart';
 import '../../features/transactions/presentation/widgets/calendar_ledger_view.dart';
 import '../../features/transactions/presentation/widgets/daily_transaction_group_card.dart';
 import '../../features/transactions/presentation/widgets/monthly_ledger_view.dart';
@@ -23,7 +24,6 @@ import '../providers/ledger_overview_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/localization_helper.dart';
 import '../widgets/empty_state_view.dart';
-import '../widgets/status_badge.dart';
 import 'widgets/unified_ledger_summary_card.dart';
 
 /// Kerangka Navigasi 4 Tab & Beranda KasKita:
@@ -81,28 +81,16 @@ class _FoundationWorkspaceScreenState
         title: Row(
           children: <Widget>[
             ClipRRect(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(8),
               child: Image.asset(
                 'assets/icons/app_icon_1024.png',
-                width: 28,
-                height: 28,
+                width: 32,
+                height: 32,
                 fit: BoxFit.cover,
               ),
             ),
             const SizedBox(width: 10),
             Text(l10n.appTitle),
-            const SizedBox(width: 8),
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: StatusBadge(
-                  label: l10n.phaseBadge,
-                  variant: BadgeVariant.positive,
-                  compact: true,
-                ),
-              ),
-            ),
           ],
         ),
       ),
@@ -187,40 +175,90 @@ class _FoundationWorkspaceScreenState
       data: (LedgerOverviewState overview) {
         final TransactionsPeriodState? periodState =
             transactionsAsync.valueOrNull;
+        final bool isMonthlyTab = activeSubTab == LedgerViewSubTab.monthly;
+        final int headerIncome = isMonthlyTab
+            ? (periodState?.yearlySummaries.fold<int>(
+                  0,
+                  (int sum, MonthlySummaryModel m) => sum + m.totalIncome,
+                ) ??
+                0)
+            : (periodState?.monthTotalIncome ?? 0);
+        final int headerPureExpense = isMonthlyTab
+            ? (periodState?.yearlySummaries.fold<int>(
+                  0,
+                  (int sum, MonthlySummaryModel m) => sum + m.totalPureExpense,
+                ) ??
+                0)
+            : (periodState?.monthTotalPureExpense ?? 0);
 
         return RefreshIndicator(
           onRefresh: _refreshAllProviders,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-            children: <Widget>[
-              UnifiedLedgerSummaryCard(overview: overview),
-              const SizedBox(height: 12),
-              PeriodSummaryHeader(
-                totalIncome: periodState?.monthTotalIncome ?? 0,
-                totalPureExpense: periodState?.monthTotalPureExpense ?? 0,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: <Widget>[
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      UnifiedLedgerSummaryCard(overview: overview),
+                      const SizedBox(height: 12),
+                      PeriodSummaryHeader(
+                        totalIncome: headerIncome,
+                        totalPureExpense: headerPureExpense,
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 12),
               if (periodState == null)
-                const Center(child: CircularProgressIndicator())
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: CircularProgressIndicator()),
+                )
               else if (activeSubTab == LedgerViewSubTab.calendar)
-                CalendarLedgerView(periodState: periodState)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                  sliver: SliverToBoxAdapter(
+                    child: CalendarLedgerView(periodState: periodState),
+                  ),
+                )
               else if (activeSubTab == LedgerViewSubTab.monthly)
-                MonthlyLedgerView(summaries: periodState.yearlySummaries)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                  sliver: SliverToBoxAdapter(
+                    child: MonthlyLedgerView(
+                      summaries: periodState.yearlySummaries,
+                    ),
+                  ),
+                )
               else if (periodState.dailyGroups.isEmpty)
-                EmptyStateView(
-                  icon: LucideIcons.receiptText,
-                  title: l10n.noTransactionsInPeriodTitle,
-                  subtitle: l10n.noTransactionsInPeriodSubtitle,
-                  actionLabel: l10n.recordTransactionBtn,
-                  onActionTap: () => TransactionFormSheet.show(context),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                  sliver: SliverToBoxAdapter(
+                    child: EmptyStateView(
+                      icon: LucideIcons.receiptText,
+                      title: l10n.noTransactionsInPeriodTitle,
+                      subtitle: l10n.noTransactionsInPeriodSubtitle,
+                      actionLabel: l10n.recordTransactionBtn,
+                      onActionTap: () => TransactionFormSheet.show(context),
+                    ),
+                  ),
                 )
               else
-                for (int i = 0;
-                    i < periodState.dailyGroups.length;
-                    i++) ...<Widget>[
-                  if (i > 0) const SizedBox(height: 10),
-                  DailyTransactionGroupCard(group: periodState.dailyGroups[i]),
-                ],
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                  sliver: SliverList.builder(
+                    itemCount: periodState.dailyGroups.length,
+                    itemBuilder: (BuildContext context, int i) => Padding(
+                      padding: EdgeInsets.only(top: i > 0 ? 10 : 0),
+                      child: DailyTransactionGroupCard(
+                        group: periodState.dailyGroups[i],
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         );

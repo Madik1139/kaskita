@@ -33,8 +33,9 @@ class TransactionRollbackHelper {
 
   static Future<void> rollbackAndDeleteInTxn(
     Transaction txn,
-    int transactionId,
-  ) async {
+    int transactionId, {
+    bool allowTemporaryNegative = false,
+  }) async {
     final List<Map<String, Object?>> trxRows = await txn.query(
       'transactions',
       where: 'id = ?',
@@ -92,12 +93,22 @@ class TransactionRollbackHelper {
 
     if (walletId != null && amount > 0) {
       final int currentBal = await getWalletBalance(txn, walletId);
-      if (trxType == 'EXPENSE' || trxType == 'RECEIVABLE_OUT') {
+      if (trxType == 'EXPENSE' ||
+          trxType == 'RECEIVABLE_OUT' ||
+          trxType == 'PAYABLE_SETTLE') {
         await updateWalletBalance(txn, walletId, currentBal + amount);
-      } else if (trxType == 'INCOME' || trxType == 'DEBT_IN') {
+      } else if (trxType == 'INCOME' ||
+          trxType == 'DEBT_IN' ||
+          trxType == 'RECEIVABLE_SETTLE') {
+        if (!allowTemporaryNegative && currentBal < amount) {
+          throw const AppException(AppErrorCode.insufficientWalletBalance);
+        }
         await updateWalletBalance(txn, walletId, currentBal - amount);
       } else if (trxType == 'TRANSFER' && targetWalletId != null) {
         final int targetBal = await getWalletBalance(txn, targetWalletId);
+        if (!allowTemporaryNegative && targetBal < amount) {
+          throw const AppException(AppErrorCode.insufficientWalletBalance);
+        }
         await updateWalletBalance(txn, walletId, currentBal + amount);
         await updateWalletBalance(txn, targetWalletId, targetBal - amount);
       }
@@ -119,11 +130,15 @@ class TransactionRollbackHelper {
     }
   }
 
-  static Future<int> getWalletBalance(Transaction txn, int walletId) async {
+  static Future<int> getWalletBalance(
+    Transaction txn,
+    int walletId, {
+    bool requireActive = false,
+  }) async {
     final List<Map<String, Object?>> rows = await txn.query(
       'wallets',
       columns: <String>['current_balance'],
-      where: 'id = ?',
+      where: requireActive ? 'id = ? AND is_archived = 0' : 'id = ?',
       whereArgs: <Object>[walletId],
       limit: 1,
     );
@@ -188,20 +203,52 @@ class TransactionRollbackHelper {
       whereArgs: <Object>[contactId],
     );
 
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
     int receivable = 0;
     int payable = 0;
+    int maxOverdueDays = 0;
     for (final Map<String, Object?> row in openDebts) {
       final int rem = (row['remaining_amount'] as int?) ?? 0;
       if (row['debt_type'] == 'RECEIVABLE') {
         receivable += rem;
+        final String? dueStr = row['due_date'] as String?;
+        if (dueStr != null && dueStr.isNotEmpty) {
+          final DateTime? due = DateTime.tryParse(dueStr);
+          if (due != null) {
+            final int diff =
+                today.difference(DateTime(due.year, due.month, due.day)).inDays;
+            if (diff > maxOverdueDays) {
+              maxOverdueDays = diff;
+            }
+          }
+        }
       } else {
         payable += rem;
       }
     }
 
+    final List<Map<String, Object?>> contactRows = await txn.query(
+      'contacts',
+      columns: <String>['late_count'],
+      where: 'id = ?',
+      whereArgs: <Object>[contactId],
+      limit: 1,
+    );
+    final int lateCount = contactRows.isNotEmpty
+        ? ((contactRows.first['late_count'] as int?) ?? 0)
+        : 0;
+    final String trustBadge = (maxOverdueDays > 7 || lateCount > 2)
+        ? 'WARNING'
+        : (maxOverdueDays >= 1 ? 'LATE' : 'GOOD');
+
     await txn.update(
       'contacts',
-      <String, Object?>{'net_balance': receivable - payable},
+      <String, Object?>{
+        'net_balance': receivable - payable,
+        'trust_badge': trustBadge,
+        'updated_at': now.toIso8601String(),
+      },
       where: 'id = ?',
       whereArgs: <Object>[contactId],
     );
@@ -252,7 +299,11 @@ class TransactionRollbackHelper {
     String? newContactName,
     DateTime? dueDate,
   }) async {
-    final int currentWalletBalance = await getWalletBalance(txn, walletId);
+    final int currentWalletBalance = await getWalletBalance(
+      txn,
+      walletId,
+      requireActive: true,
+    );
     final bool isOutflow =
         trxType == 'EXPENSE' || trxType == 'RECEIVABLE_OUT';
     if (isOutflow && currentWalletBalance < totalWalletAmount) {

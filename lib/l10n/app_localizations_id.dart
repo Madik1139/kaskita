@@ -886,4 +886,80 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get contactDeletedMsg => 'Kontak berhasil dihapus.';
+
+  @override
+  String get currentBalanceLabel => 'Saldo Saat Ini';
+
+  @override
+  String get archivedWalletSuffix => '(Diarsipkan)';
+
+  @override
+  String get nextStepBtn => 'Lanjut';
+
+  @override
+  String get doneStepBtn => 'Selesai';
+
+  @override
+  String get settlementTrxInfoTitle => 'Catatan Pelunasan Buku Hutang';
+
+  @override
+  String get settlementTrxInfoBody =>
+      'Transaksi ini terhubung dengan pelunasan di Buku Hutang. Untuk membatalkannya, buka tab Buku Hutang -> Detail Kontak -> Riwayat Pembayaran.';
+
+  @override
+  String get settlementNoteHint => 'Catatan pelunasan (opsional)';
+
+  @override
+  String get paymentDateLabel => 'Tanggal Bayar';
+
+  @override
+  String get transferDateLabel => 'Tanggal Transfer';
+
+  @override
+  String get reportPeriodDaily => 'Harian';
+
+  @override
+  String get reportPeriodWeekly => 'Mingguan';
+
+  @override
+  String get reportPeriodMonthly => 'Bulanan';
+
+  @override
+  String get reportPeriodYearly => 'Tahunan';
+
+  @override
+  String get incomeCategoryBreakdownTitle => 'Pemasukan per Kategori';
+
+  @override
+  String get expenseCategoryBreakdownTitle => 'Pengeluaran per Kategori';
+
+  @override
+  String get errContactHasLinkedDebts =>
+      'Kontak ini masih memiliki catatan hutang/piutang terkait. Hapus transaksi terkait terlebih dahulu sebelum menghapus kontak.';
+
+  @override
+  String get errCannotArchiveNonZeroWallet =>
+      'Saldo dompet masih belum Rp 0. Transfer atau kosongkan saldonya terlebih dahulu sebelum mengarsipkan.';
+
+  @override
+  String get errDuplicateCategoryName => 'Nama kategori sudah digunakan.';
+
+  @override
+  String get errPinLockedTooManyAttempts =>
+      'Terlalu banyak percobaan PIN salah. Silakan tunggu beberapa saat sebelum mencoba lagi.';
+
+  @override
+  String get confirmPinSubtitle =>
+      'Masukkan ulang 6 digit PIN Anda untuk konfirmasi.';
+
+  @override
+  String get pinMismatchError =>
+      'PIN konfirmasi tidak cocok. Silakan ulangi dari awal.';
+
+  @override
+  String get verifyCurrentPinTitle => 'Verifikasi PIN Saat Ini';
+
+  @override
+  String get verifyCurrentPinSubtitle =>
+      'Masukkan PIN 6 digit saat ini untuk melanjutkan.';
 }

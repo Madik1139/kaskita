@@ -177,11 +177,23 @@ class DebtRepository {
     return detail.contact;
   }
 
-  /// Menghapus kontak beserta catatan tagihan terkait (CASCADE di `debts`/`debt_payments`),
-  /// sementara transaksi dompet di Beranda tetap aman tanpa mengubah saldo kas.
+  /// Menghapus kontak jika tidak memiliki catatan hutang/piutang terkait.
+  /// Ditolak jika masih ada baris di `debts` agar saldo Net Worth dan lock
+  /// transaksi di Beranda tetap terjaga.
   Future<void> deleteContact(int contactId) async {
     final Database db = await _dbHelper.database;
     await db.transaction((Transaction txn) async {
+      final List<Map<String, Object?>> linkedDebts = await txn.query(
+        'debts',
+        columns: <String>['id'],
+        where: 'contact_id = ?',
+        whereArgs: <Object>[contactId],
+        limit: 1,
+      );
+      if (linkedDebts.isNotEmpty) {
+        throw const AppException(AppErrorCode.contactHasLinkedDebts);
+      }
+
       final int deletedRows = await txn.delete(
         'contacts',
         where: 'id = ?',
@@ -219,10 +231,10 @@ class DebtRepository {
       final List<Map<String, Object?>> targetDebts = await txn.query(
         'debts',
         where: specificDebtId != null
-            ? "id = ? AND contact_id = ? AND status != 'PAID'"
+            ? "id = ? AND contact_id = ? AND debt_type = ? AND status != 'PAID'"
             : "contact_id = ? AND debt_type = ? AND status != 'PAID'",
         whereArgs: specificDebtId != null
-            ? <Object>[specificDebtId, contactId]
+            ? <Object>[specificDebtId, contactId, debtType]
             : <Object>[contactId, debtType],
         orderBy: 'created_at ASC, id ASC',
       );
@@ -244,58 +256,18 @@ class DebtRepository {
                   ? 'Terima Cicilan / Pelunasan'
                   : 'Bayar Cicilan Hutang'));
 
-      int? paymentTrxId;
-      if (settlementMethod == 'CASH' && walletId != null) {
-        final List<Map<String, Object?>> wRows = await txn.query(
-          'wallets',
-          where: 'id = ?',
-          whereArgs: <Object>[walletId],
-          limit: 1,
-        );
-        if (wRows.isEmpty) {
-          throw const AppException(AppErrorCode.walletRequired);
-        }
-        final int currentBalance =
-            (wRows.first['current_balance'] as int?) ?? 0;
-        if (debtType == 'PAYABLE' && currentBalance < amount) {
-          throw const AppException(AppErrorCode.insufficientWalletBalance);
-        }
-
-        final int nextBalance = debtType == 'RECEIVABLE'
-            ? currentBalance + amount
-            : currentBalance - amount;
-        await txn.update(
-          'wallets',
-          <String, Object?>{'current_balance': nextBalance},
-          where: 'id = ?',
-          whereArgs: <Object>[walletId],
-        );
-
-        paymentTrxId = await txn.insert('transactions', <String, Object?>{
-          'wallet_id': walletId,
-          'target_wallet_id': null,
-          'category_id': null,
-          'trx_type': debtType == 'RECEIVABLE'
-              ? 'RECEIVABLE_SETTLE'
-              : 'PAYABLE_SETTLE',
-          'total_wallet_amount': amount,
-          'pure_consumption_amount': 0,
-          'note': cleanNote,
-          'trx_date': isoDate,
-        });
-      } else if (settlementMethod == 'ITEM_TREAT' &&
-          recordTreatAsPersonalExpense) {
-        paymentTrxId = await txn.insert('transactions', <String, Object?>{
-          'wallet_id': null,
-          'target_wallet_id': null,
-          'category_id': treatExpenseCategoryId ?? 1,
-          'trx_type': 'EXPENSE',
-          'total_wallet_amount': 0,
-          'pure_consumption_amount': amount,
-          'note': cleanNote,
-          'trx_date': isoDate,
-        });
-      }
+      final int? paymentTrxId =
+          await DebtSettlementHelper.insertSettlementTransactionInTxn(
+        txn: txn,
+        debtType: debtType,
+        amount: amount,
+        settlementMethod: settlementMethod,
+        isoDate: isoDate,
+        cleanNote: cleanNote,
+        walletId: walletId,
+        recordTreatAsPersonalExpense: recordTreatAsPersonalExpense,
+        treatExpenseCategoryId: treatExpenseCategoryId,
+      );
 
       int remainingToAllocate = amount;
       int newLateIncidents = 0;
@@ -330,6 +302,7 @@ class DebtRepository {
 
         final String? dueStr = debtRow['due_date'] as String?;
         if (debtType == 'RECEIVABLE' &&
+            nextStatus == 'PAID' &&
             dueStr != null &&
             dueStr.isNotEmpty &&
             isoDate.compareTo(dueStr) > 0) {

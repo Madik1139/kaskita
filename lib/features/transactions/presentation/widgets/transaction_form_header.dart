@@ -7,6 +7,60 @@ import '../../../../core/widgets/tabular_currency_text.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
 
+class TransactionFormAppBar extends StatelessWidget
+    implements PreferredSizeWidget {
+  const TransactionFormAppBar({
+    required this.isEditing,
+    required this.isSubmitting,
+    required this.readyToSave,
+    required this.onSaveOrNext,
+    this.onDelete,
+    super.key,
+  });
+
+  final bool isEditing;
+  final bool isSubmitting;
+  final bool readyToSave;
+  final VoidCallback onSaveOrNext;
+  final VoidCallback? onDelete;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    return AppBar(
+      title: Text(
+        isEditing ? l10n.editTransactionTitle : l10n.recordTransactionBtn,
+      ),
+      actions: <Widget>[
+        if (isEditing && onDelete != null)
+          IconButton(
+            tooltip: l10n.delete,
+            onPressed: isSubmitting ? null : onDelete,
+            icon: Icon(
+              LucideIcons.trash2,
+              size: 19,
+              color: AppColors.negative(context),
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(right: 10),
+          child: TextButton.icon(
+            onPressed: isSubmitting ? null : onSaveOrNext,
+            icon: const Icon(LucideIcons.check, size: 17),
+            label: Text(
+              readyToSave ? l10n.save : l10n.nextStepBtn,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Bagian atas form Transaksi:
 /// - Pemilih Mode Transaksi (tanpa geser horizontal)
 /// - Field Tanggal terpisah (dengan tombol cepat Hari Ini / Kemarin & kalender)

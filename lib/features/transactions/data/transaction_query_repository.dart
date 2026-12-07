@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import '../../../core/database/database_helper.dart';
+import '../../../core/utils/date_formatter.dart';
 import '../models/transaction_model.dart';
 
 /// Repository khusus query & pengelompokan transaksi periode Harian, Kalender,
@@ -30,7 +31,17 @@ class TransactionQueryRepository {
       d.principal_amount AS debt_principal,
       d.remaining_amount AS debt_remaining,
       d.due_date AS due_date,
-      (SELECT COUNT(*) FROM debt_payments dp WHERE dp.debt_id = d.id) AS installment_count
+      (SELECT COUNT(*) FROM debt_payments dp WHERE dp.debt_id = d.id) AS installment_count,
+      (SELECT COUNT(*) FROM debt_payments dp2 WHERE dp2.payment_transaction_id = t.id) AS payment_count,
+      COALESCE((SELECT SUM(dp4.amount_paid) FROM debt_payments dp4 WHERE dp4.payment_transaction_id = t.id), 0) AS payment_amount_total,
+      (
+        SELECT ct2.name
+        FROM debt_payments dp3
+        INNER JOIN debts d3 ON dp3.debt_id = d3.id
+        INNER JOIN contacts ct2 ON d3.contact_id = ct2.id
+        WHERE dp3.payment_transaction_id = t.id
+        LIMIT 1
+      ) AS payment_contact_name
     FROM transactions t
     LEFT JOIN wallets w ON t.wallet_id = w.id
     LEFT JOIN wallets tw ON t.target_wallet_id = tw.id
@@ -45,15 +56,15 @@ class TransactionQueryRepository {
     int? selectedWalletId,
   }) async {
     final Database db = await _dbHelper.database;
-    final String monthPrefix =
-        '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}';
+    final String startIso = DateFormatter.toIsoDate(DateTime(year, month, 1));
+    final String endIso = DateFormatter.toIsoDate(DateTime(year, month + 1, 0));
 
     final String walletClause = selectedWalletId != null
         ? 'AND (t.wallet_id = ? OR t.target_wallet_id = ?)'
         : '';
     final List<Object> args = <Object>[
-      '$monthPrefix-01',
-      '$monthPrefix-31',
+      startIso,
+      endIso,
       if (selectedWalletId != null) ...<Object>[
         selectedWalletId,
         selectedWalletId,
@@ -129,51 +140,43 @@ class TransactionQueryRepository {
 
     final List<Map<String, Object?>> rows = await db.rawQuery(
       '''
-      SELECT trx_type, pure_consumption_amount, trx_date
+      SELECT
+        CAST(substr(t.trx_date, 6, 2) AS INTEGER) AS month_num,
+        ((CAST(substr(t.trx_date, 9, 2) AS INTEGER) - 1) / 7) + 1 AS week_num,
+        t.trx_type,
+        COALESCE(SUM(t.pure_consumption_amount), 0) AS total_pure
       FROM transactions t
-      WHERE t.trx_date >= ? AND t.trx_date <= ? $walletClause
-      ORDER BY t.trx_date ASC
+      WHERE t.trx_date >= ? AND t.trx_date <= ?
+        AND t.trx_type IN ('INCOME', 'EXPENSE')
+        $walletClause
+      GROUP BY month_num, week_num, t.trx_type
       ''',
       args,
     );
 
+    final Map<int, Map<int, List<int>>> monthWeekMap =
+        <int, Map<int, List<int>>>{};
+    for (final Map<String, Object?> r in rows) {
+      final int m = (r['month_num'] as int?) ?? 0;
+      final int w = ((r['week_num'] as int?) ?? 1).clamp(1, 5);
+      final String trxType = (r['trx_type'] as String?) ?? '';
+      final int total = (r['total_pure'] as int?) ?? 0;
+      if (m < 1 || m > 12) continue;
+      final Map<int, List<int>> weeks =
+          monthWeekMap.putIfAbsent(m, () => <int, List<int>>{});
+      final List<int> pair = weeks.putIfAbsent(w, () => <int>[0, 0]);
+      if (trxType == 'INCOME') {
+        pair[0] += total;
+      } else if (trxType == 'EXPENSE') {
+        pair[1] += total;
+      }
+    }
+
     final List<MonthlySummaryModel> summaries = <MonthlySummaryModel>[];
     for (int month = 12; month >= 1; month--) {
-      final String mPrefix =
-          '$yearPrefix-${month.toString().padLeft(2, '0')}';
-      final List<Map<String, Object?>> monthRows = rows
-          .where(
-            (Map<String, Object?> r) =>
-                ((r['trx_date'] as String?) ?? '').startsWith(mPrefix),
-          )
-          .toList();
-
+      final Map<int, List<int>>? weekTotals = monthWeekMap[month];
       int mIncome = 0;
       int mExpense = 0;
-      final Map<int, List<int>> weekTotals = <int, List<int>>{
-        1: <int>[0, 0],
-        2: <int>[0, 0],
-        3: <int>[0, 0],
-        4: <int>[0, 0],
-        5: <int>[0, 0],
-      };
-
-      for (final Map<String, Object?> r in monthRows) {
-        final String trxType = (r['trx_type'] as String?) ?? '';
-        final int pureAmt = (r['pure_consumption_amount'] as int?) ?? 0;
-        final String dateStr = (r['trx_date'] as String?) ?? '';
-        final int day = int.tryParse(dateStr.split('-').last) ?? 1;
-        final int weekNum = ((day - 1) ~/ 7) + 1;
-
-        if (trxType == 'INCOME') {
-          mIncome += pureAmt;
-          weekTotals[weekNum]![0] += pureAmt;
-        } else if (trxType == 'EXPENSE') {
-          mExpense += pureAmt;
-          weekTotals[weekNum]![1] += pureAmt;
-        }
-      }
-
       final int lastDayOfMonth = DateTime(year, month + 1, 0).day;
       final List<WeeklyBreakdownModel> weeks = <WeeklyBreakdownModel>[];
       for (int w = 1; w <= 5; w++) {
@@ -183,8 +186,10 @@ class TransactionQueryRepository {
         }
         final int endDay =
             (w * 7) > lastDayOfMonth ? lastDayOfMonth : (w * 7);
-        final int wInc = weekTotals[w]![0];
-        final int wExp = weekTotals[w]![1];
+        final int wInc = weekTotals?[w]?[0] ?? 0;
+        final int wExp = weekTotals?[w]?[1] ?? 0;
+        mIncome += wInc;
+        mExpense += wExp;
         if (wInc > 0 || wExp > 0) {
           weeks.add(
             WeeklyBreakdownModel(

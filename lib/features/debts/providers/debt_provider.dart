@@ -1,7 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_helper.dart';
+import '../../../core/providers/app_preferences_provider.dart';
 import '../../../core/providers/ledger_overview_provider.dart';
+import '../../settings/providers/settings_provider.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../../wallets/data/wallet_repository.dart';
 import '../../wallets/providers/wallet_provider.dart';
@@ -97,21 +99,13 @@ class DebtsDirectoryNotifier extends AsyncNotifier<DebtsDirectoryState> {
     final DebtRepository repo = ref.read(debtRepositoryProvider);
     final List<ContactSummaryModel> contacts = await repo.getContactsSummary();
     final int cap = await repo.getLendingCapLimit();
-    final WalletsState? wState = ref.read(walletsProvider).valueOrNull;
-
-    int totalRec = wState?.indicators.activeReceivables ?? 0;
-    int totalPay = wState?.indicators.activePayables ?? 0;
-    if (wState == null) {
-      final WalletRepository walletRepo = ref.read(walletRepositoryProvider);
-      final ind = await walletRepo.calculateIndicators();
-      totalRec = ind.activeReceivables;
-      totalPay = ind.activePayables;
-    }
+    final WalletRepository walletRepo = ref.read(walletRepositoryProvider);
+    final ind = await walletRepo.calculateIndicators();
 
     return DebtsDirectoryState(
       contacts: contacts,
-      totalReceivables: totalRec,
-      totalPayables: totalPay,
+      totalReceivables: ind.activeReceivables,
+      totalPayables: ind.activePayables,
       lendingCapLimit: cap,
     );
   }
@@ -125,6 +119,11 @@ class DebtsDirectoryNotifier extends AsyncNotifier<DebtsDirectoryState> {
     await ref.read(transactionsProvider.notifier).refresh();
     await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
     await refresh();
+    try {
+      await ref.read(notificationReminderServiceProvider).syncIfEnabled(
+            languageCode: ref.read(appLocaleProvider).languageCode,
+          );
+    } catch (_) {}
   }
 
   Future<void> createContact({

@@ -883,4 +883,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactDeletedMsg => 'Contact deleted successfully.';
+
+  @override
+  String get currentBalanceLabel => 'Current Balance';
+
+  @override
+  String get archivedWalletSuffix => '(Archived)';
+
+  @override
+  String get nextStepBtn => 'Next';
+
+  @override
+  String get doneStepBtn => 'Done';
+
+  @override
+  String get settlementTrxInfoTitle => 'Debt Book Settlement Record';
+
+  @override
+  String get settlementTrxInfoBody =>
+      'This transaction is linked to a Debt Book settlement. To cancel it, open Debt Book -> Contact Detail -> Payment History.';
+
+  @override
+  String get settlementNoteHint => 'Settlement note (optional)';
+
+  @override
+  String get paymentDateLabel => 'Payment Date';
+
+  @override
+  String get transferDateLabel => 'Transfer Date';
+
+  @override
+  String get reportPeriodDaily => 'Daily';
+
+  @override
+  String get reportPeriodWeekly => 'Weekly';
+
+  @override
+  String get reportPeriodMonthly => 'Monthly';
+
+  @override
+  String get reportPeriodYearly => 'Yearly';
+
+  @override
+  String get incomeCategoryBreakdownTitle => 'Income by Category';
+
+  @override
+  String get expenseCategoryBreakdownTitle => 'Expense by Category';
+
+  @override
+  String get errContactHasLinkedDebts =>
+      'This contact still has linked debt/receivable records. Remove the related transactions first before deleting this contact.';
+
+  @override
+  String get errCannotArchiveNonZeroWallet =>
+      'Wallet balance is not Rp 0. Transfer or clear the remaining balance before archiving.';
+
+  @override
+  String get errDuplicateCategoryName => 'Category name already exists.';
+
+  @override
+  String get errPinLockedTooManyAttempts =>
+      'Too many incorrect PIN attempts. Please wait a moment before trying again.';
+
+  @override
+  String get confirmPinSubtitle => 'Re-enter your 6-digit PIN to confirm.';
+
+  @override
+  String get pinMismatchError =>
+      'Confirmation PIN does not match. Please start over.';
+
+  @override
+  String get verifyCurrentPinTitle => 'Verify Current PIN';
+
+  @override
+  String get verifyCurrentPinSubtitle =>
+      'Enter your current 6-digit PIN to continue.';
 }

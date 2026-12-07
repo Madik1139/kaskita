@@ -47,11 +47,7 @@ class ReportsTabView extends ConsumerWidget {
               children: <Widget>[
                 MonthlyComparisonChartCard(points: report.sixMonthTrend),
                 const SizedBox(height: 12),
-                CategoryBreakdownCard(
-                  activePeriod: report.activePeriod,
-                  items: report.categoryBreakdown,
-                  totalPureExpense: report.totalPureExpenseInMonth,
-                ),
+                CategoryBreakdownCard(report: report),
               ],
             ),
           ),

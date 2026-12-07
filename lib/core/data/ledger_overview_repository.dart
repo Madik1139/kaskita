@@ -16,35 +16,23 @@ class LedgerOverviewRepository {
 
       final List<Map<String, Object?>> wallets = await db.query(
         'wallets',
+        columns: <String>['id', 'current_balance'],
         where: 'is_archived = 0',
       );
-      final List<Map<String, Object?>> categories =
-          await db.query('categories');
-      final List<Map<String, Object?>> contacts = await db.query('contacts');
-      final List<Map<String, Object?>> debts = await db.query(
-        'debts',
-        where: "status != 'PAID'",
-      );
-
-      final String whereClause = selectedWalletId != null
-          ? 'WHERE t.wallet_id = ? OR t.target_wallet_id = ?'
-          : '';
-      final List<Object> whereArgs = selectedWalletId != null
-          ? <Object>[selectedWalletId, selectedWalletId]
-          : <Object>[];
-
-      final List<Map<String, Object?>> trxs = await db.rawQuery('''
-        SELECT t.*,
-               w.name AS wallet_name,
-               tw.name AS target_wallet_name,
-               c.name AS category_name
-        FROM transactions t
-        LEFT JOIN wallets w ON t.wallet_id = w.id
-        LEFT JOIN wallets tw ON t.target_wallet_id = tw.id
-        LEFT JOIN categories c ON t.category_id = c.id
-        $whereClause
-        ORDER BY t.trx_date DESC, t.id DESC
-      ''', whereArgs);
+      final int categoryCount = Sqflite.firstIntValue(
+            await db.rawQuery('SELECT COUNT(*) FROM categories'),
+          ) ??
+          0;
+      final int contactCount = Sqflite.firstIntValue(
+            await db.rawQuery('SELECT COUNT(*) FROM contacts'),
+          ) ??
+          0;
+      final List<Map<String, Object?>> debtAgg = await db.rawQuery('''
+        SELECT debt_type, COALESCE(SUM(remaining_amount), 0) AS total_rem
+        FROM debts
+        WHERE status != 'PAID'
+        GROUP BY debt_type
+      ''');
 
       int totalAllWallets = 0;
       int displayedWallet = 0;
@@ -60,23 +48,23 @@ class LedgerOverviewRepository {
 
       int activeReceivables = 0;
       int activePayables = 0;
-      for (final Map<String, Object?> d in debts) {
-        final int rem = (d['remaining_amount'] as int?) ?? 0;
+      for (final Map<String, Object?> d in debtAgg) {
+        final int rem = (d['total_rem'] as int?) ?? 0;
         if (d['debt_type'] == 'RECEIVABLE') {
-          activeReceivables += rem;
-        } else {
-          activePayables += rem;
+          activeReceivables = rem;
+        } else if (d['debt_type'] == 'PAYABLE') {
+          activePayables = rem;
         }
       }
 
       return LedgerOverviewState(
         walletBalance: activeBalance,
-        safeToSpend: activeBalance - activePayables,
+        safeToSpend: totalAllWallets - activePayables,
         netWorth: totalAllWallets + activeReceivables - activePayables,
         walletCount: wallets.length,
-        categoryCount: categories.length,
-        contactCount: contacts.length,
-        recentTransactions: trxs.map(LedgerPreviewItem.fromMap).toList(),
+        categoryCount: categoryCount,
+        contactCount: contactCount,
+        recentTransactions: const <LedgerPreviewItem>[],
       );
     } catch (e) {
       throw AppException(

@@ -438,5 +438,28 @@
       }
     }
   },
-  "contactDeletedMsg": "Kontak berhasil dihapus."
+  "contactDeletedMsg": "Kontak berhasil dihapus.",
+  "currentBalanceLabel": "Saldo Saat Ini",
+  "archivedWalletSuffix": "(Diarsipkan)",
+  "nextStepBtn": "Lanjut",
+  "doneStepBtn": "Selesai",
+  "settlementTrxInfoTitle": "Catatan Pelunasan Buku Hutang",
+  "settlementTrxInfoBody": "Transaksi ini terhubung dengan pelunasan di Buku Hutang. Untuk membatalkannya, buka tab Buku Hutang -> Detail Kontak -> Riwayat Pembayaran.",
+  "settlementNoteHint": "Catatan pelunasan (opsional)",
+  "paymentDateLabel": "Tanggal Bayar",
+  "transferDateLabel": "Tanggal Transfer",
+  "reportPeriodDaily": "Harian",
+  "reportPeriodWeekly": "Mingguan",
+  "reportPeriodMonthly": "Bulanan",
+  "reportPeriodYearly": "Tahunan",
+  "incomeCategoryBreakdownTitle": "Pemasukan per Kategori",
+  "expenseCategoryBreakdownTitle": "Pengeluaran per Kategori",
+  "errContactHasLinkedDebts": "Kontak ini masih memiliki catatan hutang/piutang terkait. Hapus transaksi terkait terlebih dahulu sebelum menghapus kontak.",
+  "errCannotArchiveNonZeroWallet": "Saldo dompet masih belum Rp 0. Transfer atau kosongkan saldonya terlebih dahulu sebelum mengarsipkan.",
+  "errDuplicateCategoryName": "Nama kategori sudah digunakan.",
+  "errPinLockedTooManyAttempts": "Terlalu banyak percobaan PIN salah. Silakan tunggu beberapa saat sebelum mencoba lagi.",
+  "confirmPinSubtitle": "Masukkan ulang 6 digit PIN Anda untuk konfirmasi.",
+  "pinMismatchError": "PIN konfirmasi tidak cocok. Silakan ulangi dari awal.",
+  "verifyCurrentPinTitle": "Verifikasi PIN Saat Ini",
+  "verifyCurrentPinSubtitle": "Masukkan PIN 6 digit saat ini untuk melanjutkan."
 }

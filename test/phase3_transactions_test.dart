@@ -199,5 +199,45 @@ void main() {
         expect(afterDelete.activeReceivables, 0);
       },
     );
+
+    test(
+      '5. Rollback hapus INCOME/TRANSFER ditolak jika membuat saldo dompet minus',
+      () async {
+        // Saldo awal 500rb + Income 200rb = 700rb
+        final int incomeId = await trxRepo.recordTransaction(
+          trxType: 'INCOME',
+          walletId: 1,
+          categoryId: 7,
+          totalWalletAmount: 200000,
+          trxDate: DateTime(2026, 11, 10),
+          note: 'Bonus',
+        );
+        // Belanja 600rb -> sisa saldo 100rb
+        await trxRepo.recordTransaction(
+          trxType: 'EXPENSE',
+          walletId: 1,
+          categoryId: 1,
+          totalWalletAmount: 600000,
+          trxDate: DateTime(2026, 11, 11),
+          note: 'Belanja Bulanan',
+        );
+
+        // Hapus Income 200rb akan membuat saldo -100rb -> wajib ditolak
+        await expectLater(
+          trxRepo.deleteTransaction(incomeId),
+          throwsA(
+            isA<AppException>().having(
+              (AppException e) => e.code,
+              'code',
+              AppErrorCode.insufficientWalletBalance,
+            ),
+          ),
+        );
+
+        final FinancialIndicatorsModel ind =
+            await walletRepo.calculateIndicators();
+        expect(ind.totalWalletBalance, 100000);
+      },
+    );
   });
 }

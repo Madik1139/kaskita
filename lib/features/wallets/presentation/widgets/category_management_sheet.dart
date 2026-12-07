@@ -8,6 +8,7 @@ import '../../../../core/utils/category_icon_mapper.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../transactions/providers/transaction_provider.dart';
 import '../../models/category_model.dart';
 import '../../providers/category_provider.dart';
 
@@ -60,8 +61,34 @@ class _CategoryManagementSheetState
     }
   }
 
-  Future<void> _deleteCategory(int id) async {
-    await ref.read(categoriesProvider.notifier).deleteCustomCategory(id);
+  Future<void> _deleteCategory(CategoryModel cat) async {
+    final AppLocalizations l10n = context.l10n;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: Text('${l10n.delete} "${cat.name}"?'),
+        content: Text(l10n.deleteTransactionConfirmSubtitle),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.negative(ctx),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    await ref.read(categoriesProvider.notifier).deleteCustomCategory(cat.id);
+    await ref.read(transactionsProvider.notifier).refresh();
     await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
   }
 
@@ -190,7 +217,7 @@ class _CategoryManagementSheetState
                               ? null
                               : IconButton(
                                   tooltip: l10n.delete,
-                                  onPressed: () => _deleteCategory(cat.id),
+                                  onPressed: () => _deleteCategory(cat),
                                   icon: Icon(
                                     LucideIcons.trash2,
                                     size: 16,

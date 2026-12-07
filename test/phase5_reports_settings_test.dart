@@ -254,5 +254,66 @@ void main() {
         );
       },
     );
+
+    test(
+      '5. Statistik kategori mendukung Pengeluaran & Pemasukan pada rentang Harian, Mingguan, Bulanan, dan Tahunan',
+      () async {
+        await trxRepo.recordTransaction(
+          trxType: 'INCOME',
+          walletId: 1,
+          categoryId: 7, // Gaji / Upah
+          totalWalletAmount: 1000000,
+          trxDate: DateTime(2026, 11, 2),
+          note: 'Gaji Nov',
+        );
+        await trxRepo.recordTransaction(
+          trxType: 'INCOME',
+          walletId: 1,
+          categoryId: 9, // Bonus / Pemberian
+          totalWalletAmount: 500000,
+          trxDate: DateTime(2026, 10, 15),
+          note: 'Bonus Okt',
+        );
+        await trxRepo.recordTransaction(
+          trxType: 'EXPENSE',
+          walletId: 1,
+          categoryId: 1, // Makan & Minum
+          totalWalletAmount: 50000,
+          trxDate: DateTime(2026, 11, 2),
+          note: 'Makan Siang',
+        );
+
+        // Harian (2 Nov 2026) - Pemasukan
+        final List<CategoryBreakdownItem> dailyInc =
+            await reportRepo.getCategoryBreakdownByRange(
+          startDate: DateTime(2026, 11, 2),
+          endDate: DateTime(2026, 11, 2),
+          trxType: 'INCOME',
+        );
+        expect(dailyInc.length, 1);
+        expect(dailyInc.first.totalAmount, 1000000);
+
+        // Tahunan (2026) - Pemasukan mencakup Okt + Nov = 1.500.000
+        final List<CategoryBreakdownItem> yearlyInc =
+            await reportRepo.getCategoryBreakdownByRange(
+          startDate: DateTime(2026, 1, 1),
+          endDate: DateTime(2026, 12, 31),
+          trxType: 'INCOME',
+        );
+        expect(yearlyInc.length, 2);
+        expect(yearlyInc.first.totalAmount, 1000000);
+        expect(yearlyInc.last.totalAmount, 500000);
+
+        // Harian (2 Nov 2026) - Pengeluaran
+        final List<CategoryBreakdownItem> dailyExp =
+            await reportRepo.getCategoryBreakdownByRange(
+          startDate: DateTime(2026, 11, 2),
+          endDate: DateTime(2026, 11, 2),
+          trxType: 'EXPENSE',
+        );
+        expect(dailyExp.length, 1);
+        expect(dailyExp.first.totalAmount, 50000);
+      },
+    );
   });
 }

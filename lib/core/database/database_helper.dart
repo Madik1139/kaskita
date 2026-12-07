@@ -104,8 +104,8 @@ class DatabaseHelper {
             'PAYABLE_SETTLE',
             'TRANSFER'
           )),
-          total_wallet_amount INTEGER NOT NULL DEFAULT 0,
-          pure_consumption_amount INTEGER NOT NULL DEFAULT 0,
+          total_wallet_amount INTEGER NOT NULL DEFAULT 0 CHECK (total_wallet_amount >= 0),
+          pure_consumption_amount INTEGER NOT NULL DEFAULT 0 CHECK (pure_consumption_amount >= 0),
           note TEXT,
           trx_date TEXT NOT NULL,
           created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
@@ -123,7 +123,7 @@ class DatabaseHelper {
           source_transaction_id INTEGER,
           debt_type TEXT NOT NULL CHECK (debt_type IN ('RECEIVABLE', 'PAYABLE')),
           principal_amount INTEGER NOT NULL CHECK (principal_amount > 0),
-          remaining_amount INTEGER NOT NULL CHECK (remaining_amount >= 0),
+          remaining_amount INTEGER NOT NULL CHECK (remaining_amount >= 0 AND remaining_amount <= principal_amount),
           status TEXT NOT NULL DEFAULT 'UNPAID' CHECK (status IN ('UNPAID', 'PARTIAL', 'PAID')),
           due_date TEXT,
           note TEXT,
@@ -172,10 +172,23 @@ class DatabaseHelper {
       await txn.execute(
         "CREATE INDEX idx_debts_due_date ON debts(due_date) WHERE status != 'PAID';",
       );
+      await _createV2Indexes(txn);
 
       // Seeding Default Wallet, Default Categories, & Default Settings
       await _seedInitialDefaults(txn);
     });
+  }
+
+  static Future<void> _createV2Indexes(DatabaseExecutor txn) async {
+    const List<String> statements = <String>[
+      'CREATE INDEX IF NOT EXISTS idx_transactions_target_wallet ON transactions(target_wallet_id);',
+      'CREATE INDEX IF NOT EXISTS idx_debts_source_trx ON debts(source_transaction_id);',
+      'CREATE INDEX IF NOT EXISTS idx_debt_payments_debt ON debt_payments(debt_id);',
+      'CREATE INDEX IF NOT EXISTS idx_debt_payments_trx ON debt_payments(payment_transaction_id);',
+    ];
+    for (final String sql in statements) {
+      await txn.execute(sql);
+    }
   }
 
   static Future<void> _seedInitialDefaults(DatabaseExecutor txn) async {
@@ -220,7 +233,7 @@ class DatabaseHelper {
     int newVersion,
   ) async {
     if (oldVersion < 2) {
-      // Disiapkan untuk migrasi versi mendatang tanpa kehilangan data pengguna
+      await db.transaction(_createV2Indexes);
     }
   }
 
@@ -261,12 +274,12 @@ class DatabaseHelper {
         (Map<String, Object?> c) => c['name'] == 'Gaji / Upah',
       )['id'] as int?) ?? 7;
 
-      // Update Dompet Tunai & tambah BCA + GoPay
+      // Update Dompet Tunai & tambah BCA + GoPay (sinkron dengan transaksi demo)
       await txn.update(
         'wallets',
         <String, Object?>{
           'initial_balance': 1000000,
-          'current_balance': 855000,
+          'current_balance': 940000,
         },
         where: 'id = ?',
         whereArgs: <Object>[cashId],
@@ -275,7 +288,7 @@ class DatabaseHelper {
         'name': 'BCA',
         'type': 'BANK',
         'initial_balance': 3000000,
-        'current_balance': 2900000,
+        'current_balance': 3400000,
         'is_archived': 0,
       });
       final int gopayId = await txn.insert('wallets', <String, Object?>{

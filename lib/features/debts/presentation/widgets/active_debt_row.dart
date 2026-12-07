@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/utils/date_formatter.dart';
+import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -56,12 +58,27 @@ class ActiveDebtRow extends StatelessWidget {
                   ),
                   if (item.dueDate != null && item.dueDate!.isNotEmpty)
                     Text(
-                      '${l10n.dueDateLabel}: ${item.dueDate}',
+                      '${l10n.dueDateLabel}: ${_formatIso(item.dueDate!, context.currentLanguageCode)}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: AppColors.warning(context),
                             fontWeight: FontWeight.w600,
                           ),
                     ),
+                  if (item.status == 'PARTIAL' &&
+                      item.principalAmount > 0) ...<Widget>[
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: LinearProgressIndicator(
+                        value: ((item.principalAmount - item.remainingAmount) /
+                                item.principalAmount)
+                            .clamp(0.0, 1.0),
+                        minHeight: 5,
+                        backgroundColor: AppColors.surfaceSecondary(context),
+                        color: AppColors.accent(context),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -78,6 +95,13 @@ class ActiveDebtRow extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _formatIso(String raw, String langCode) {
+    final DateTime? parsed = DateTime.tryParse(raw);
+    return parsed != null
+        ? DateFormatter.mediumDate(parsed, localeCode: langCode)
+        : raw;
   }
 }
 

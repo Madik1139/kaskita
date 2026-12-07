@@ -12,8 +12,10 @@ enum AppErrorCode {
   walletNameRequired,
   duplicateWalletName,
   cannotArchiveLastWallet,
+  cannotArchiveNonZeroWallet,
   categoryRequired,
   categoryNameRequired,
+  duplicateCategoryName,
   contactRequired,
   transferSameWallet,
   insufficientWalletBalance,
@@ -21,8 +23,10 @@ enum AppErrorCode {
   transactionLockedHasInstallments,
   overpaymentExceedsRemaining,
   duplicateContactName,
+  contactHasLinkedDebts,
   lendingCapExceededWarning,
   pinInvalid,
+  pinLockedTooManyAttempts,
   backupRestoreFailed,
   otaCheckFailed,
 }
@@ -57,10 +61,14 @@ class AppException implements Exception {
         return l10n.errDuplicateWalletName;
       case AppErrorCode.cannotArchiveLastWallet:
         return l10n.errCannotArchiveLastWallet;
+      case AppErrorCode.cannotArchiveNonZeroWallet:
+        return l10n.errCannotArchiveNonZeroWallet;
       case AppErrorCode.categoryRequired:
         return l10n.errCategoryRequired;
       case AppErrorCode.categoryNameRequired:
         return l10n.errCategoryNameRequired;
+      case AppErrorCode.duplicateCategoryName:
+        return l10n.errDuplicateCategoryName;
       case AppErrorCode.contactRequired:
         return l10n.errContactRequired;
       case AppErrorCode.transferSameWallet:
@@ -75,10 +83,14 @@ class AppException implements Exception {
         return l10n.errOverpaymentExceedsRemaining;
       case AppErrorCode.duplicateContactName:
         return l10n.errDuplicateContactName;
+      case AppErrorCode.contactHasLinkedDebts:
+        return l10n.errContactHasLinkedDebts;
       case AppErrorCode.lendingCapExceededWarning:
         return l10n.errLendingCapExceededWarning(param ?? 'Rp 0');
       case AppErrorCode.pinInvalid:
         return l10n.errPinInvalid;
+      case AppErrorCode.pinLockedTooManyAttempts:
+        return l10n.errPinLockedTooManyAttempts;
       case AppErrorCode.backupRestoreFailed:
         return l10n.errBackupRestoreFailed;
       case AppErrorCode.otaCheckFailed:

@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import '../../../core/database/database_helper.dart';
+import '../../../core/utils/date_formatter.dart';
 import '../models/report_models.dart';
 
 /// Repository SQLite untuk analitik Grafik Bulanan & Rincian Pengeluaran per Kategori.
@@ -84,14 +85,27 @@ class ReportRepository {
     return points;
   }
 
-  /// Mengambil rincian persentase & nominal pengeluaran konsumsi murni per kategori.
+  /// Mengambil rincian persentase & nominal pengeluaran konsumsi murni per kategori (bulanan).
   Future<List<CategoryBreakdownItem>> getCategoryBreakdown({
     required int year,
     required int month,
+  }) =>
+      getCategoryBreakdownByRange(
+        startDate: DateTime(year, month, 1),
+        endDate: DateTime(year, month + 1, 0),
+        trxType: 'EXPENSE',
+      );
+
+  /// Mengambil rincian persentase & nominal pengeluaran (`EXPENSE`) atau pemasukan (`INCOME`)
+  /// per kategori pada rentang tanggal bebas (Harian / Mingguan / Bulanan / Tahunan).
+  Future<List<CategoryBreakdownItem>> getCategoryBreakdownByRange({
+    required DateTime startDate,
+    required DateTime endDate,
+    required String trxType,
   }) async {
     final Database db = await _dbHelper.database;
-    final String prefix =
-        '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}';
+    final String startIso = DateFormatter.toIsoDate(startDate);
+    final String endIso = DateFormatter.toIsoDate(endDate);
 
     final List<Map<String, Object?>> rows = await db.rawQuery(
       '''
@@ -102,13 +116,16 @@ class ReportRepository {
         SUM(t.pure_consumption_amount) AS total_amount
       FROM transactions t
       LEFT JOIN categories c ON t.category_id = c.id
-      WHERE t.trx_type = 'EXPENSE'
+      WHERE t.trx_type = ?
         AND t.pure_consumption_amount > 0
         AND t.trx_date >= ? AND t.trx_date <= ?
-      GROUP BY c.id, category_name, icon_name, color_hex
+      GROUP BY
+        COALESCE(c.name, 'Lainnya'),
+        COALESCE(c.icon_name, 'more_horizontal'),
+        COALESCE(c.color_hex, '#686B73')
       ORDER BY total_amount DESC
       ''',
-      <Object>['$prefix-01', '$prefix-31'],
+      <Object>[trxType, startIso, endIso],
     );
 
     int grandTotal = 0;

@@ -18,12 +18,14 @@ class NotificationReminderService {
 
   static const String _channelId = 'kaskita_due_reminders';
   static const String _channelName = 'Pengingat Jatuh Tempo Hutang';
+  static const String _keyDueReminderEnabled = 'due_reminders_enabled';
 
   Future<void> initialize() async {
     if (_initialized) {
       return;
     }
     tz_data.initializeTimeZones();
+    _configureLocalTimezone();
     try {
       if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
         const AndroidInitializationSettings androidSettings =
@@ -40,11 +42,69 @@ class NotificationReminderService {
             iOS: darwinSettings,
           ),
         );
+        final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
+            _plugin.resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin>();
+        await androidPlugin?.requestNotificationsPermission();
       }
       _initialized = true;
     } catch (_) {
       // Aman di lingkungan unit test atau desktop tanpa channel notifikasi native
     }
+  }
+
+  /// Mengatur `tz.local` berdasarkan offset waktu perangkat agar penjadwalan
+  /// lokal tidak jatuh ke default UTC.
+  void _configureLocalTimezone() {
+    final Duration offset = DateTime.now().timeZoneOffset;
+    if (offset.inHours == 7 && offset.inMinutes % 60 == 0) {
+      tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
+      return;
+    }
+    if (offset.inHours == 8 && offset.inMinutes % 60 == 0) {
+      tz.setLocalLocation(tz.getLocation('Asia/Makassar'));
+      return;
+    }
+    if (offset.inHours == 9 && offset.inMinutes % 60 == 0) {
+      tz.setLocalLocation(tz.getLocation('Asia/Jayapura'));
+      return;
+    }
+    for (final tz.Location loc in tz.timeZoneDatabase.locations.values) {
+      if (loc.currentTimeZone.offset == offset) {
+        tz.setLocalLocation(loc);
+        return;
+      }
+    }
+    tz.setLocalLocation(tz.UTC);
+  }
+
+  /// Membatalkan seluruh pengingat lokal yang telah dijadwalkan.
+  Future<void> cancelAllReminders() async {
+    await initialize();
+    try {
+      if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+        await _plugin.cancelAll();
+      }
+    } catch (_) {}
+  }
+
+  /// Menyinkronkan pengingat jatuh tempo hanya jika fitur pengingat aktif.
+  Future<int> syncIfEnabled({required String languageCode}) async {
+    final Database db = await _dbHelper.database;
+    final List<Map<String, Object?>> rows = await db.query(
+      'app_settings',
+      columns: <String>['setting_value'],
+      where: 'setting_key = ?',
+      whereArgs: <Object>[_keyDueReminderEnabled],
+      limit: 1,
+    );
+    final bool enabled =
+        rows.isEmpty || (rows.first['setting_value'] as String?) != '0';
+    if (!enabled) {
+      await cancelAllReminders();
+      return 0;
+    }
+    return syncDueDateReminders(languageCode: languageCode);
   }
 
   /// Menjadwalkan pengingat H-1 dan Hari-H (pukul 09:00) untuk seluruh tagihan

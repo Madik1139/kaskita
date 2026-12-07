@@ -27,13 +27,36 @@ class BackupRestoreService {
     'app_settings',
   ];
 
-  /// Membangun string JSON terstruktur berisi seluruh data 7 tabel SQLite + versi skema.
+  static const Set<String> _excludedSecuritySettingKeys = <String>{
+    'fallback_app_pin',
+    AppConstants.keyAppLockEnabled,
+    'app_lock_pin',
+    'pin_failed_attempts',
+    'pin_lockout_until',
+  };
+
+  /// Membangun string JSON terstruktur berisi seluruh data 7 tabel SQLite + versi skema
+  /// secara atomik di dalam satu transaksi baca (mengecualikan kunci keamanan lokal).
   Future<String> buildJsonBackupString() async {
     final Database db = await _dbHelper.database;
-    final Map<String, Object?> tablesData = <String, Object?>{};
-    for (final String table in _orderedTables) {
-      tablesData[table] = await db.query(table);
-    }
+    final Map<String, Object?> tablesData =
+        await db.transaction<Map<String, Object?>>((Transaction txn) async {
+      final Map<String, Object?> data = <String, Object?>{};
+      for (final String table in _orderedTables) {
+        if (table == 'app_settings') {
+          final List<Map<String, Object?>> rows = await txn.query(table);
+          data[table] = rows
+              .where(
+                (Map<String, Object?> r) => !_excludedSecuritySettingKeys
+                    .contains(r['setting_key'] as String?),
+              )
+              .toList();
+        } else {
+          data[table] = await txn.query(table);
+        }
+      }
+      return data;
+    });
 
     final Map<String, Object?> payload = <String, Object?>{
       'app': AppConstants.appName,
@@ -88,16 +111,22 @@ class BackupRestoreService {
         await txn.execute('DELETE FROM sqlite_sequence;');
 
         // Masukkan kembali data sesuai urutan relasi induk -> anak
+        // Gunakan ConflictAlgorithm.abort agar duplikasi ID terdeteksi & di-rollback.
         for (final String table in _orderedTables) {
           final List<dynamic> rows = rawTables[table] as List<dynamic>;
           for (final dynamic item in rows) {
             if (item is Map<String, dynamic>) {
+              if (table == 'app_settings' &&
+                  _excludedSecuritySettingKeys
+                      .contains(item['setting_key'] as String?)) {
+                continue;
+              }
               await txn.insert(
                 table,
                 item.map<String, Object?>(
                   (String k, dynamic v) => MapEntry<String, Object?>(k, v),
                 ),
-                conflictAlgorithm: ConflictAlgorithm.replace,
+                conflictAlgorithm: ConflictAlgorithm.abort,
               );
             }
           }
@@ -146,17 +175,26 @@ class BackupRestoreService {
           r['id'],
           r['trx_date'],
           r['trx_type'],
-          r['wallet_name'],
-          r['target_wallet_name'],
-          r['category_name'],
+          _sanitizeCsvCell(r['wallet_name']),
+          _sanitizeCsvCell(r['target_wallet_name']),
+          _sanitizeCsvCell(r['category_name']),
           r['total_wallet_amount'],
           r['pure_consumption_amount'],
-          r['note'],
+          _sanitizeCsvCell(r['note']),
         ];
       }),
     ];
 
     return csv.encode(csvRows);
+  }
+
+  /// Mencegah CSV Formula Injection saat file dibuka di Excel / Google Sheets.
+  static String _sanitizeCsvCell(Object? value) {
+    final String text = (value ?? '').toString();
+    if (text.isNotEmpty && RegExp(r'^[=+\-@\t\r]').hasMatch(text)) {
+      return "'$text";
+    }
+    return text;
   }
 
   Future<void> exportAndShareJsonBackup() async {
@@ -176,6 +214,9 @@ class BackupRestoreService {
 
   Future<void> exportAndShareDbBackup() async {
     final Database db = await _dbHelper.database;
+    // Flush penuh seluruh WAL frame ke file .db utama sebelum disalin
+    await db.rawQuery('PRAGMA wal_checkpoint(TRUNCATE);');
+
     final Directory tempDir = await getTemporaryDirectory();
     final String dateTag = DateFormatter.toIsoDate(DateTime.now());
     final File sourceDb = File(db.path);
@@ -234,36 +275,85 @@ class BackupRestoreService {
     }
 
     if (filePath.toLowerCase().endsWith('.db')) {
-      await _restoreFromDbFile(file);
+      await restoreFromDbFile(file);
       return true;
     }
 
     throw const AppException(AppErrorCode.backupRestoreFailed);
   }
 
-  Future<void> _restoreFromDbFile(File sourceFile) async {
+  /// Memulihkan database SQLite dari file `.db` secara aman:
+  /// validasi integritas + versi skema + 7 tabel, hapus sidecar WAL/SHM, & rollback `.bak`.
+  Future<void> restoreFromDbFile(File sourceFile) async {
+    if (!await sourceFile.exists()) {
+      throw const AppException(AppErrorCode.backupRestoreFailed);
+    }
     final Database currentDb = await _dbHelper.database;
     final String targetPath = currentDb.path;
-    // Validasi bahwa file adalah SQLite valid dan memiliki tabel inti KasKita
+
     final Database testOpen = await databaseFactory.openDatabase(
       sourceFile.path,
       options: OpenDatabaseOptions(readOnly: true),
     );
     try {
+      final List<Map<String, Object?>> check =
+          await testOpen.rawQuery('PRAGMA integrity_check;');
+      final String integrity = check.isNotEmpty
+          ? ((check.first.values.first as String?)?.toLowerCase() ?? '')
+          : '';
+      if (integrity != 'ok') {
+        throw const AppException(AppErrorCode.backupRestoreFailed);
+      }
+
+      final List<Map<String, Object?>> verRows =
+          await testOpen.rawQuery('PRAGMA user_version;');
+      final int sourceVersion =
+          verRows.isNotEmpty ? ((verRows.first.values.first as int?) ?? 0) : 0;
+      if (sourceVersion < 1 || sourceVersion > AppConstants.dbVersion) {
+        throw const AppException(AppErrorCode.backupRestoreFailed);
+      }
+
       final List<Map<String, Object?>> tables = await testOpen.rawQuery(
         "SELECT name FROM sqlite_master WHERE type='table'",
       );
       final Set<String> names = tables
           .map((Map<String, Object?> r) => (r['name'] as String?) ?? '')
           .toSet();
-      if (!names.contains('wallets') || !names.contains('transactions')) {
+      if (!_orderedTables.every(names.contains)) {
         throw const AppException(AppErrorCode.backupRestoreFailed);
       }
+    } catch (e) {
+      if (e is AppException) {
+        rethrow;
+      }
+      throw const AppException(AppErrorCode.backupRestoreFailed);
     } finally {
       await testOpen.close();
     }
 
+    final File targetFile = File(targetPath);
+    final File backupOld = File('$targetPath.bak');
     await currentDb.close();
-    await sourceFile.copy(targetPath);
+    try {
+      if (await targetFile.exists()) {
+        await targetFile.copy(backupOld.path);
+      }
+      for (final String suffix in <String>['-wal', '-shm', '-journal']) {
+        final File sidecar = File('$targetPath$suffix');
+        if (await sidecar.exists()) {
+          await sidecar.delete();
+        }
+      }
+      await sourceFile.copy(targetPath);
+      if (await backupOld.exists()) {
+        await backupOld.delete();
+      }
+    } catch (_) {
+      if (await backupOld.exists()) {
+        await backupOld.copy(targetPath);
+        await backupOld.delete();
+      }
+      throw const AppException(AppErrorCode.backupRestoreFailed);
+    }
   }
 }

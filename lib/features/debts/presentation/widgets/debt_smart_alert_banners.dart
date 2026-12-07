@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -20,6 +21,8 @@ class DebtSmartAlertBanners extends ConsumerStatefulWidget {
     required this.friendShareAmount,
     required this.selectedContact,
     required this.onApplyAutoNetting,
+    this.isEditing = false,
+    this.existingReceivableAmount = 0,
     super.key,
   });
 
@@ -29,6 +32,8 @@ class DebtSmartAlertBanners extends ConsumerStatefulWidget {
   final int friendShareAmount;
   final ContactOptionModel? selectedContact;
   final void Function({required bool nonCashOnly}) onApplyAutoNetting;
+  final bool isEditing;
+  final int existingReceivableAmount;
 
   @override
   ConsumerState<DebtSmartAlertBanners> createState() =>
@@ -50,14 +55,17 @@ class _DebtSmartAlertBannersState extends ConsumerState<DebtSmartAlertBanners> {
             ? widget.friendShareAmount
             : 0);
 
+    final int baseReceivables = dirState == null
+        ? 0
+        : math.max(0, dirState.totalReceivables - widget.existingReceivableAmount);
     final bool showLendingCapWarning = dirState != null &&
         addedReceivable > 0 &&
         dirState.lendingCapLimit > 0 &&
-        (dirState.totalReceivables + addedReceivable) >
-            dirState.lendingCapLimit;
+        (baseReceivables + addedReceivable) > dirState.lendingCapLimit;
 
     final ContactOptionModel? contact = widget.selectedContact;
-    final bool hasOppositeBalance = contact != null &&
+    final bool hasOppositeBalance = !widget.isEditing &&
+        contact != null &&
         ((widget.trxType == 'DEBT_IN' && contact.netBalance > 0) ||
             (widget.trxType == 'RECEIVABLE_OUT' && contact.netBalance < 0));
 

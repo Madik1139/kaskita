@@ -91,6 +91,13 @@ class TransactionRepository {
     });
   }
 
+  static const Set<String> _editableTrxTypes = <String>{
+    'EXPENSE',
+    'INCOME',
+    'RECEIVABLE_OUT',
+    'DEBT_IN',
+  };
+
   /// Memperbarui transaksi (Edit) dengan melakukan rollback transaksi lama
   /// lalu menyimpan nilai baru secara atomik.
   Future<void> updateTransaction({
@@ -123,17 +130,35 @@ class TransactionRepository {
       }
       final String trxType =
           (existingRows.first['trx_type'] as String?) ?? 'EXPENSE';
+      if (!_editableTrxTypes.contains(trxType)) {
+        throw const AppException(AppErrorCode.transactionLockedHasInstallments);
+      }
+      if ((trxType == 'EXPENSE' || trxType == 'INCOME') && categoryId == null) {
+        throw const AppException(AppErrorCode.categoryRequired);
+      }
+      final bool effectiveSplit = trxType == 'EXPENSE' && isSplitTalangan;
+      final bool requiresContact = effectiveSplit ||
+          trxType == 'RECEIVABLE_OUT' ||
+          trxType == 'DEBT_IN';
+      if (requiresContact &&
+          contactId == null &&
+          (newContactName == null || newContactName.trim().isEmpty)) {
+        throw const AppException(AppErrorCode.contactRequired);
+      }
+
+      final int? oldWalletId = existingRows.first['wallet_id'] as int?;
 
       await TransactionRollbackHelper.rollbackAndDeleteInTxn(
         txn,
         transactionId,
+        allowTemporaryNegative: true,
       );
 
       final int pureConsumption =
           TransactionRollbackHelper.computePureConsumption(
         trxType: trxType,
         totalWalletAmount: totalWalletAmount,
-        isSplitTalangan: isSplitTalangan,
+        isSplitTalangan: effectiveSplit,
         friendShareAmount: friendShareAmount,
       );
 
@@ -147,12 +172,26 @@ class TransactionRepository {
         trxDate: trxDate,
         categoryId: categoryId,
         note: note,
-        isSplitTalangan: isSplitTalangan,
+        isSplitTalangan: effectiveSplit,
         friendShareAmount: friendShareAmount,
         contactId: contactId,
         newContactName: newContactName,
         dueDate: dueDate,
       );
+
+      // Pastikan saldo akhir bersih pada dompet lama & baru tidak pernah negatif
+      if (oldWalletId != null && oldWalletId != walletId) {
+        final int finalOldBal =
+            await TransactionRollbackHelper.getWalletBalance(txn, oldWalletId);
+        if (finalOldBal < 0) {
+          throw const AppException(AppErrorCode.insufficientWalletBalance);
+        }
+      }
+      final int finalNewBal =
+          await TransactionRollbackHelper.getWalletBalance(txn, walletId);
+      if (finalNewBal < 0) {
+        throw const AppException(AppErrorCode.insufficientWalletBalance);
+      }
     });
   }
 

@@ -23,12 +23,17 @@ class TransactionItemModel extends Equatable {
     this.linkedDebtRemaining = 0,
     this.dueDate,
     this.hasInstallments = false,
+    this.isPaymentTransaction = false,
+    this.paymentAmountTotal = 0,
   });
 
   factory TransactionItemModel.fromJoinedMap(Map<String, Object?> map) {
     final int installmentCount = (map['installment_count'] as int?) ?? 0;
+    final int paymentCount = (map['payment_count'] as int?) ?? 0;
     final int principal = (map['debt_principal'] as int?) ?? 0;
     final int remaining = (map['debt_remaining'] as int?) ?? 0;
+    final String? resolvedContactName = (map['contact_name'] as String?) ??
+        (map['payment_contact_name'] as String?);
     return TransactionItemModel(
       id: (map['id'] as int?) ?? 0,
       walletId: map['wallet_id'] as int?,
@@ -44,12 +49,16 @@ class TransactionItemModel extends Equatable {
       note: (map['note'] as String?) ?? '',
       trxDate: (map['trx_date'] as String?) ?? '',
       contactId: map['contact_id'] as int?,
-      contactName: map['contact_name'] as String?,
+      contactName: resolvedContactName,
       linkedDebtId: map['debt_id'] as int?,
       linkedDebtPrincipal: principal,
       linkedDebtRemaining: remaining,
       dueDate: map['due_date'] as String?,
-      hasInstallments: installmentCount > 0 || (principal > 0 && remaining < principal),
+      hasInstallments: installmentCount > 0 ||
+          paymentCount > 0 ||
+          (principal > 0 && remaining < principal),
+      isPaymentTransaction: paymentCount > 0,
+      paymentAmountTotal: (map['payment_amount_total'] as int?) ?? 0,
     );
   }
 
@@ -73,6 +82,20 @@ class TransactionItemModel extends Equatable {
   final int linkedDebtRemaining;
   final String? dueDate;
   final bool hasInstallments;
+  final bool isPaymentTransaction;
+  final int paymentAmountTotal;
+
+  /// Nominal mutasi untuk ditampilkan di Beranda (mendukung pelunasan non-tunai
+  /// di mana `totalWalletAmount == 0` namun nilai cicilan tercatat di `debt_payments`).
+  int get displayMutationAmount {
+    if (totalWalletAmount > 0) {
+      return totalWalletAmount;
+    }
+    if (paymentAmountTotal > 0) {
+      return paymentAmountTotal;
+    }
+    return linkedDebtPrincipal;
+  }
 
   /// Apakah transaksi berupa pengeluaran sekaligus menalangi teman (Split Expense).
   bool get isSplitTalangan =>
@@ -102,6 +125,8 @@ class TransactionItemModel extends Equatable {
         linkedDebtRemaining,
         dueDate,
         hasInstallments,
+        isPaymentTransaction,
+        paymentAmountTotal,
       ];
 }
 

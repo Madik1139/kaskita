@@ -32,9 +32,10 @@ final Provider<NotificationReminderService> notificationReminderServiceProvider 
 final Provider<OtaUpdateService> otaUpdateServiceProvider =
     Provider<OtaUpdateService>((Ref ref) => const OtaUpdateService());
 
-/// Menandakan apakah aplikasi sedang dalam kondisi terkunci (menunggu verifikasi PIN/Biometrik).
+/// Menandakan apakah sesi aplikasi saat ini terkunci (default `true` agar
+/// cold-start tidak pernah membocorkan layar utama sebelum verifikasi PIN).
 final StateProvider<bool> isAppLockedProvider =
-    StateProvider<bool>((Ref ref) => false);
+    StateProvider<bool>((Ref ref) => true);
 
 final AsyncNotifierProvider<SettingsNotifier, AppSecurityConfigModel>
     settingsProvider =
@@ -50,23 +51,23 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
   @override
   Future<AppSecurityConfigModel> build() async {
     final AppSecurityService security = ref.read(appSecurityServiceProvider);
+    final ({
+      ThemeMode themeMode,
+      Locale locale,
+      AppSecurityConfigModel security,
+    }) startup = await security.loadStartupSettings();
+
     if (!_syncedInitialPreferences) {
       _syncedInitialPreferences = true;
-      final ThemeMode savedTheme = await security.loadSavedThemeMode();
-      final Locale savedLocale = await security.loadSavedLocale();
       if (!_userOverrodeTheme) {
-        ref.read(themeModeProvider.notifier).state = savedTheme;
+        ref.read(themeModeProvider.notifier).state = startup.themeMode;
       }
       if (!_userOverrodeLocale) {
-        ref.read(appLocaleProvider.notifier).state = savedLocale;
+        ref.read(appLocaleProvider.notifier).state = startup.locale;
       }
     }
 
-    final AppSecurityConfigModel config = await security.getSecurityConfig();
-    if (config.appLockEnabled) {
-      ref.read(isAppLockedProvider.notifier).state = true;
-    }
-    return config;
+    return startup.security;
   }
 
   Future<void> refresh() async {
@@ -91,8 +92,12 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
 
   Future<void> enablePinLock(String pin) async {
     await ref.read(appSecurityServiceProvider).saveAppPin(pin);
+    ref.read(isAppLockedProvider.notifier).state = false;
     await refresh();
   }
+
+  Future<bool> verifyCurrentPin(String pin) =>
+      ref.read(appSecurityServiceProvider).verifyPin(pin);
 
   Future<void> disablePinLock() async {
     await ref.read(appSecurityServiceProvider).disableAppLock();
@@ -122,6 +127,7 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
     await ref.read(appSecurityServiceProvider).setDueRemindersEnabled(enabled);
     await refresh();
     if (!enabled) {
+      await ref.read(notificationReminderServiceProvider).cancelAllReminders();
       return 0;
     }
     return ref
@@ -141,6 +147,9 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
       await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
       ref.invalidate(reportsProvider);
       await refresh();
+      await ref.read(notificationReminderServiceProvider).syncIfEnabled(
+            languageCode: ref.read(appLocaleProvider).languageCode,
+          );
     }
     return restored;
   }
@@ -151,6 +160,7 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
     final ThemeMode currentTheme = ref.read(themeModeProvider);
     final Locale currentLocale = ref.read(appLocaleProvider);
     await ref.read(ledgerOverviewProvider.notifier).resetAllData();
+    await ref.read(appSecurityServiceProvider).clearStoredPin();
     await ref.read(appSecurityServiceProvider).saveThemeMode(currentTheme);
     await ref.read(appSecurityServiceProvider).saveLocale(currentLocale);
     ref.read(isAppLockedProvider.notifier).state = false;

@@ -371,13 +371,15 @@ void main() {
     );
 
     test(
-      '6. Edit & Hapus Kontak: Update Nama/Catatan (cek duplikat) & Hapus Kontak beserta tagihan aktif tanpa mengubah saldo dompet',
+      '6. Edit & Hapus Kontak: Update Nama/Catatan (cek duplikat), blokir hapus jika punya tagihan, & hapus sukses jika bersih',
       () async {
         final ContactSummaryModel andi = await debtRepo.createContact(
           name: 'Andi',
           phoneNote: '081111',
         );
-        await debtRepo.createContact(name: 'Sinta');
+        final ContactSummaryModel sinta = await debtRepo.createContact(
+          name: 'Sinta',
+        );
 
         // Edit valid
         final ContactSummaryModel updatedAndi = await debtRepo.updateContact(
@@ -414,27 +416,111 @@ void main() {
           425000,
         );
 
-        // Hapus kontak Andi Wijaya meski masih ada piutang aktif
-        await debtRepo.deleteContact(andi.id);
+        // Hapus kontak Andi Wijaya yang masih punya piutang wajib ditolak (CRITICAL-02)
+        await expectLater(
+          () => debtRepo.deleteContact(andi.id),
+          throwsA(
+            isA<AppException>().having(
+              (AppException e) => e.code,
+              'code',
+              AppErrorCode.contactHasLinkedDebts,
+            ),
+          ),
+        );
+
+        // Hapus kontak Sinta yang tidak punya tagihan harus berhasil
+        await debtRepo.deleteContact(sinta.id);
 
         final List<ContactSummaryModel> remaining =
             await debtRepo.getContactsSummary();
-        expect(remaining.any((ContactSummaryModel c) => c.id == andi.id), isFalse);
+        expect(remaining.any((ContactSummaryModel c) => c.id == andi.id), isTrue);
         expect(
-          (await db.query('debts', where: 'contact_id = ?', whereArgs: <Object>[andi.id])).isEmpty,
-          isTrue,
+          remaining.any((ContactSummaryModel c) => c.id == sinta.id),
+          isFalse,
         );
-
-        // Saldo dompet & transaksi kas di Beranda tetap terjaga
         expect(
           (await walletRepo.calculateIndicators()).totalWalletBalance,
           425000,
         );
+      },
+    );
+
+    test(
+      '7. Pelunasan Non-Tunai (ITEM_TREAT OFF & Auto-Netting Non-Tunai) tampil di Daily & batal FIFO ITEM_TREAT mengurangi pure_consumption_amount',
+      () async {
+        final ContactSummaryModel riko = await debtRepo.createContact(
+          name: 'Riko Test',
+        );
+
+        // 2 Piutang ke Riko (30rb + 20rb = 50rb)
+        await trxRepo.recordTransaction(
+          trxType: 'RECEIVABLE_OUT',
+          walletId: 1,
+          totalWalletAmount: 30000,
+          trxDate: DateTime(2026, 11, 1),
+          note: 'Pinjam 1',
+          contactId: riko.id,
+        );
+        await trxRepo.recordTransaction(
+          trxType: 'RECEIVABLE_OUT',
+          walletId: 1,
+          totalWalletAmount: 20000,
+          trxDate: DateTime(2026, 11, 2),
+          note: 'Pinjam 2',
+          contactId: riko.id,
+        );
+
+        // Pelunasan 1: ITEM_TREAT toggle OFF sebesar 10rb -> tetap tercatat di Daily (Non-Tunai)
+        await debtRepo.settleDebts(
+          contactId: riko.id,
+          debtType: 'RECEIVABLE',
+          amount: 10000,
+          settlementMethod: 'ITEM_TREAT',
+          paymentDate: DateTime(2026, 11, 3),
+          recordTreatAsPersonalExpense: false,
+          note: 'Dibayar Kopi',
+        );
+
         final TransactionQueryRepository queryRepo =
             TransactionQueryRepository(DatabaseHelper.instance);
-        final List<TransactionItemModel> monthTrxs =
+        final List<TransactionItemModel> afterOff =
             await queryRepo.getTransactionsByMonth(year: 2026, month: 11);
-        expect(monthTrxs.length, 1);
+        final TransactionItemModel nonCashSettle = afterOff.firstWhere(
+          (TransactionItemModel t) => t.note == 'Dibayar Kopi',
+        );
+        expect(nonCashSettle.walletId, isNull);
+        expect(nonCashSettle.trxType, 'RECEIVABLE_SETTLE');
+        expect(nonCashSettle.totalWalletAmount, 0);
+        expect(nonCashSettle.displayMutationAmount, 10000);
+        expect(nonCashSettle.isPaymentTransaction, isTrue);
+        expect(nonCashSettle.contactName, 'Riko Test');
+
+        // Pelunasan 2: ITEM_TREAT toggle ON sebesar 40rb (FIFO: 20rb Tagihan 1 + 20rb Tagihan 2)
+        await debtRepo.settleDebts(
+          contactId: riko.id,
+          debtType: 'RECEIVABLE',
+          amount: 40000,
+          settlementMethod: 'ITEM_TREAT',
+          paymentDate: DateTime(2026, 11, 4),
+          recordTreatAsPersonalExpense: true,
+          treatExpenseCategoryId: 1,
+          note: 'Traktir Makan Malam',
+        );
+
+        final ContactDetailStateModel detail =
+            await debtRepo.getContactDetail(riko.id);
+        final DebtPaymentModel oneOfFifo = detail.paymentHistory.firstWhere(
+          (DebtPaymentModel p) => p.note == 'Traktir Makan Malam',
+        );
+        // Batalkan 1 dari 2 alokasi FIFO (20rb) -> pure_consumption_amount harus turun dari 40rb jadi 20rb
+        await debtRepo.cancelDebtPayment(oneOfFifo.id);
+
+        final List<TransactionItemModel> afterCancel =
+            await queryRepo.getTransactionsByMonth(year: 2026, month: 11);
+        final TransactionItemModel treatTrx = afterCancel.firstWhere(
+          (TransactionItemModel t) => t.note == 'Traktir Makan Malam',
+        );
+        expect(treatTrx.pureConsumptionAmount, 20000);
       },
     );
   });

@@ -1,7 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_helper.dart';
+import '../../../core/providers/app_preferences_provider.dart';
 import '../../../core/providers/ledger_overview_provider.dart';
+import '../../debts/providers/debt_provider.dart';
+import '../../settings/providers/settings_provider.dart';
 import '../../wallets/providers/wallet_provider.dart';
 import '../data/transaction_query_repository.dart';
 import '../data/transaction_repository.dart';
@@ -148,7 +151,13 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
   Future<void> _syncAllLedgers() async {
     await refresh();
     await ref.read(walletsProvider.notifier).refresh();
+    await ref.read(debtsDirectoryProvider.notifier).refresh();
     await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
+    try {
+      await ref.read(notificationReminderServiceProvider).syncIfEnabled(
+            languageCode: ref.read(appLocaleProvider).languageCode,
+          );
+    } catch (_) {}
   }
 
   Future<void> recordTransaction({

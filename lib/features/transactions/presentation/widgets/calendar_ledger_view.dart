@@ -145,6 +145,8 @@ class CalendarLedgerView extends ConsumerWidget {
     final Color accent = AppColors.accent(context);
     final int inc = group?.totalIncome ?? 0;
     final int exp = group?.totalPureExpense ?? 0;
+    final bool hasMutationOnly =
+        inc == 0 && exp == 0 && (group?.items.isNotEmpty ?? false);
 
     return Container(
       margin: const EdgeInsets.all(2),
@@ -202,6 +204,16 @@ class CalendarLedgerView extends ConsumerWidget {
                 fontFeatures: const <FontFeature>[
                   FontFeature.tabularFigures(),
                 ],
+              ),
+            ),
+          if (hasMutationOnly)
+            Container(
+              margin: const EdgeInsets.only(top: 3),
+              width: 5,
+              height: 5,
+              decoration: BoxDecoration(
+                color: AppColors.mutation(context),
+                shape: BoxShape.circle,
               ),
             ),
         ],

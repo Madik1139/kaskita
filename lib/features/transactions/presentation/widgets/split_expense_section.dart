@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
 import '../../../../core/widgets/tactile_card.dart';
@@ -22,6 +23,8 @@ class SplitExpenseSection extends StatelessWidget {
     required this.selectedContactId,
     required this.onSelectContactId,
     required this.contactNameController,
+    this.dueDate,
+    this.onPickDueDate,
     super.key,
   });
 
@@ -36,6 +39,8 @@ class SplitExpenseSection extends StatelessWidget {
   final int? selectedContactId;
   final ValueChanged<int?> onSelectContactId;
   final TextEditingController contactNameController;
+  final DateTime? dueDate;
+  final VoidCallback? onPickDueDate;
 
   @override
   Widget build(BuildContext context) {
@@ -115,6 +120,7 @@ class SplitExpenseSection extends StatelessWidget {
                         contactNameController.text = c.name;
                       } else {
                         onSelectContactId(null);
+                        contactNameController.clear();
                       }
                     },
                   );
@@ -122,15 +128,44 @@ class SplitExpenseSection extends StatelessWidget {
               ),
               const SizedBox(height: 8),
             ],
-            TextField(
-              controller: contactNameController,
-              onChanged: (_) => onSelectContactId(null),
-              decoration: InputDecoration(
-                hintText: l10n.contactNameHint,
-                isDense: true,
-                prefixIcon: const Icon(LucideIcons.userPlus, size: 16),
-                border: const OutlineInputBorder(),
-              ),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    controller: contactNameController,
+                    onChanged: (String text) {
+                      final String trimmed = text.trim().toLowerCase();
+                      final ContactOptionModel? matched = contacts
+                          .where((ContactOptionModel c) =>
+                              c.name.trim().toLowerCase() == trimmed)
+                          .firstOrNull;
+                      onSelectContactId(matched?.id);
+                    },
+                    decoration: InputDecoration(
+                      hintText: l10n.contactNameHint,
+                      isDense: true,
+                      prefixIcon: const Icon(LucideIcons.userPlus, size: 16),
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                if (onPickDueDate != null) ...<Widget>[
+                  const SizedBox(width: 8),
+                  ActionChip(
+                    avatar: const Icon(LucideIcons.calendarClock, size: 14),
+                    label: Text(
+                      dueDate != null
+                          ? DateFormatter.mediumDate(
+                              dueDate!,
+                              localeCode: context.currentLanguageCode,
+                            )
+                          : l10n.dueDateLabel,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onPickDueDate,
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: 8),
             Row(

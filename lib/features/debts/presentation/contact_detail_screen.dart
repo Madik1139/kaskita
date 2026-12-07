@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/localization_helper.dart';
 import '../../../core/widgets/empty_state_view.dart';
 import '../../../core/widgets/status_badge.dart';
@@ -296,7 +297,7 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           subtitle: Text(
-                            '${detail.paymentHistory[i].paymentDate} • ${detail.paymentHistory[i].settlementMethod}',
+                            '${_formatIso(detail.paymentHistory[i].paymentDate, context.currentLanguageCode)} • ${_localizeMethod(detail.paymentHistory[i].settlementMethod, l10n)}',
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -331,5 +332,25 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
         },
       ),
     );
+  }
+
+  String _formatIso(String raw, String langCode) {
+    final DateTime? parsed = DateTime.tryParse(raw);
+    return parsed != null
+        ? DateFormatter.mediumDate(parsed, localeCode: langCode)
+        : raw;
+  }
+
+  String _localizeMethod(String method, AppLocalizations l10n) {
+    switch (method) {
+      case 'CASH':
+        return l10n.settlementMethodCash;
+      case 'ITEM_TREAT':
+        return l10n.settlementMethodItemTreat;
+      case 'AUTO_NETTING':
+        return 'Auto-Netting';
+      default:
+        return method;
+    }
   }
 }

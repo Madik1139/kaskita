@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/custom_numpad.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
@@ -15,6 +16,7 @@ import '../../../wallets/providers/category_provider.dart';
 import '../../../wallets/providers/wallet_provider.dart';
 import '../../models/debt_models.dart';
 import '../../providers/debt_provider.dart';
+import 'debt_settlement_options.dart';
 
 /// Modal Bottom Sheet untuk Pelunasan / Cicilan (Otomatis FIFO, Pilih Tagihan Spesifik,
 /// Tunai Dompet, maupun Lunas via Barang/Traktiran).
@@ -59,8 +61,9 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
   String _settlementMethod = 'CASH'; // 'CASH' | 'ITEM_TREAT'
   int? _specificDebtId;
   int? _walletId;
-  bool _recordTreatAsExpense = true;
+  late bool _recordTreatAsExpense;
   int? _treatCategoryId;
+  DateTime _paymentDate = DateTime.now();
   late int _amount;
   bool _isSubmitting = false;
 
@@ -81,6 +84,7 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
       _specificDebtId = null;
       _amount = _maxRemainingForCurrentScope();
     }
+    _recordTreatAsExpense = _debtType == 'RECEIVABLE';
   }
 
   @override
@@ -108,6 +112,18 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
     return sum;
   }
 
+  Future<void> _pickPaymentDate() async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _paymentDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2035),
+    );
+    if (picked != null && mounted) {
+      setState(() => _paymentDate = picked);
+    }
+  }
+
   Future<void> _submitSettlement(
     List<WalletModel> wallets,
     List<CategoryModel> expenseCategories,
@@ -128,7 +144,7 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
             debtType: _debtType,
             amount: _amount,
             settlementMethod: _settlementMethod,
-            paymentDate: DateTime.now(),
+            paymentDate: _paymentDate,
             walletId: _settlementMethod == 'CASH' ? effectiveWalletId : null,
             specificDebtId: _specificDebtId,
             recordTreatAsPersonalExpense:
@@ -172,6 +188,9 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
         (expenseCategories.isNotEmpty ? expenseCategories.first.id : 1);
     final int maxRemaining = _maxRemainingForCurrentScope();
     final List<DebtItemModel> matchingDebts = _debtsOfActiveType;
+    final bool hasBothDebtTypes = widget.initialSpecificDebt == null &&
+        widget.activeDebts.any((DebtItemModel d) => d.debtType == 'RECEIVABLE') &&
+        widget.activeDebts.any((DebtItemModel d) => d.debtType == 'PAYABLE');
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -203,6 +222,40 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
               ],
             ),
             const SizedBox(height: 6),
+            if (hasBothDebtTypes) ...<Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: ChoiceChip(
+                      label: Text(l10n.modeReceivable),
+                      selected: _debtType == 'RECEIVABLE',
+                      visualDensity: VisualDensity.compact,
+                      onSelected: (_) => setState(() {
+                        _debtType = 'RECEIVABLE';
+                        _specificDebtId = null;
+                        _recordTreatAsExpense = true;
+                        _amount = _maxRemainingForCurrentScope();
+                      }),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ChoiceChip(
+                      label: Text(l10n.modePayable),
+                      selected: _debtType == 'PAYABLE',
+                      visualDensity: VisualDensity.compact,
+                      onSelected: (_) => setState(() {
+                        _debtType = 'PAYABLE';
+                        _specificDebtId = null;
+                        _recordTreatAsExpense = false;
+                        _amount = _maxRemainingForCurrentScope();
+                      }),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+            ],
             // Pilihan Metode: Tunai vs Barang/Traktiran
             Row(
               children: <Widget>[
@@ -265,88 +318,47 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            if (_settlementMethod == 'CASH')
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: wallets.map((WalletModel w) {
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: ChoiceChip(
-                        label: Text(
-                          LocalizationHelper.localizeWalletName(w.name, l10n),
-                        ),
-                        selected: w.id == effectiveWalletId,
-                        visualDensity: VisualDensity.compact,
-                        onSelected: (_) => setState(() => _walletId = w.id),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              )
-            else
-              TactileCard(
-                backgroundColor: AppColors.surfaceSecondary(context),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                l10n.recordTreatAsExpenseToggle,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              Text(
-                                l10n.recordTreatAsExpenseSubtitle,
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Switch(
-                          value: _recordTreatAsExpense,
-                          onChanged: (bool val) =>
-                              setState(() => _recordTreatAsExpense = val),
-                        ),
-                      ],
+            DebtSettlementMethodOptions(
+              settlementMethod: _settlementMethod,
+              wallets: wallets,
+              effectiveWalletId: effectiveWalletId,
+              onSelectWallet: (int id) => setState(() => _walletId = id),
+              recordTreatAsExpense: _recordTreatAsExpense,
+              onToggleTreatAsExpense: (bool val) =>
+                  setState(() => _recordTreatAsExpense = val),
+              expenseCategories: expenseCategories,
+              effectiveCategoryId: effectiveCatId,
+              onSelectTreatCategory: (int id) =>
+                  setState(() => _treatCategoryId = id),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    controller: _noteController,
+                    textInputAction: TextInputAction.done,
+                    decoration: InputDecoration(
+                      hintText: l10n.settlementNoteHint,
+                      isDense: true,
+                      border: const OutlineInputBorder(),
                     ),
-                    if (_recordTreatAsExpense) ...<Widget>[
-                      const SizedBox(height: 4),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: expenseCategories.map((CategoryModel cat) {
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: ChoiceChip(
-                                label: Text(
-                                  LocalizationHelper.localizeCategoryName(
-                                    cat.name,
-                                    l10n,
-                                  ),
-                                ),
-                                selected: cat.id == effectiveCatId,
-                                visualDensity: VisualDensity.compact,
-                                onSelected: (_) =>
-                                    setState(() => _treatCategoryId = cat.id),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
+                const SizedBox(width: 8),
+                ActionChip(
+                  avatar: const Icon(LucideIcons.calendar, size: 14),
+                  label: Text(
+                    DateFormatter.mediumDate(
+                      _paymentDate,
+                      localeCode: context.currentLanguageCode,
+                    ),
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: _pickPaymentDate,
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
             TactileCard(
               backgroundColor: AppColors.surfaceSecondary(context),

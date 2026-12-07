@@ -196,15 +196,14 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                     onChanged: (bool val) async {
                       if (val) {
                         await PinSetupSheet.show(context);
-                      } else {
-                        await ref
-                            .read(settingsProvider.notifier)
-                            .disablePinLock();
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(l10n.pinDisabledMsg)),
-                          );
-                        }
+                        return;
+                      }
+                      if (await PinVerifySheet.show(context) != true || !context.mounted) return;
+                      await ref.read(settingsProvider.notifier).disablePinLock();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(l10n.pinDisabledMsg)),
+                        );
                       }
                     },
                   ),
@@ -215,7 +214,11 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                       leading: const Icon(LucideIcons.keyRound, size: 18),
                       title: Text(l10n.changePinAction),
                       trailing: const Icon(LucideIcons.chevronRight, size: 16),
-                      onTap: () => PinSetupSheet.show(context),
+                      onTap: () async {
+                        if (await PinVerifySheet.show(context) == true && context.mounted) {
+                          await PinSetupSheet.show(context);
+                        }
+                      },
                     ),
                   ],
                   const Divider(),

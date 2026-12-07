@@ -59,6 +59,7 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
     final List<WalletModel> wallets = await repo.getActiveWallets();
     final FinancialIndicatorsModel indicators = await repo.calculateIndicators(
       selectedWalletId: selectedWalletId,
+      preloadedWallets: wallets,
     );
     final bool onboardingDone = await repo.isOnboardingPromptShown();
     return WalletsState(

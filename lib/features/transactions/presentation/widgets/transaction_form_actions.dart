@@ -22,6 +22,15 @@ class TransactionFormActions {
       ref.read(selectedWalletIdProvider) ??
       (wallets.isNotEmpty ? wallets.first.id : null);
 
+  static int existingReceivableAmount(TransactionItemModel? item) {
+    if (item == null) return 0;
+    if (item.trxType == 'RECEIVABLE_OUT') return item.totalWalletAmount;
+    if (item.isSplitTalangan) {
+      return item.totalWalletAmount - item.pureConsumptionAmount;
+    }
+    return 0;
+  }
+
   static Future<bool> submitTransaction({
     required BuildContext context,
     required WidgetRef ref,
@@ -95,7 +104,6 @@ class TransactionFormActions {
                 dueDate: dueDate,
               );
         }
-        await ref.read(debtsDirectoryProvider.notifier).refresh();
       },
     );
   }
@@ -114,7 +122,6 @@ class TransactionFormActions {
           await ref
               .read(transactionsProvider.notifier)
               .deleteTransaction(transactionId);
-          await ref.read(debtsDirectoryProvider.notifier).refresh();
         },
       );
 

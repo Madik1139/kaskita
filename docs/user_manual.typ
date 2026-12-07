@@ -13,7 +13,7 @@
   paper: "a4",
   margin: (x: 2.0cm, y: 2.2cm),
   header: align(right)[
-    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.1.0)]
+    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.1.1)]
   ],
   footer: context [
     #line(length: 100%, stroke: 0.5pt + rgb("#E4E2DD"))
@@ -95,7 +95,7 @@
     fill: rgb("#0F5247"),
     inset: (x: 14pt, y: 6pt),
     radius: 4pt,
-    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.1.0]
+    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.1.1]
   )
   #v(0.4cm)
   #text(size: 26pt, weight: "bold", fill: rgb("#141518"))[KasKita]
@@ -465,7 +465,7 @@ Pada *Tab 2 (Buku Hutang)*, setiap teman hanya memiliki **satu angka Saldo Bersi
 3. *Lunas via Barang / Traktiran (Settle with Item):*
    - Di menu *Bayar / Cicil*, pilih tab *Traktiran / Barang*. Piutang teman otomatis berkurang tanpa mengubah saldo uang tunai di dompet Anda, dan dapat langsung dicatat sebagai konsumsi makan/belanja Anda.
 4. *Mengubah & Menghapus Kontak:*
-   - Ketuk menu *`⋮`* pada baris kontak (atau ikon Edit/Hapus di halaman *Detail Kontak*) untuk mengubah nama, nomor WhatsApp, dan *Batas Aman Piutang*, atau menghapus kontak beserta catatan hutangnya tanpa menghapus riwayat mutasi dompet di Beranda.
+   - Ketuk menu *`⋮`* pada baris kontak (atau ikon Edit/Hapus di halaman *Detail Kontak*) untuk mengubah nama, nomor WhatsApp, dan *Batas Aman Piutang*, atau menghapus kontak yang sudah tidak memiliki catatan hutang/piutang terkait. Pada tagihan yang dicicil sebagian, aplikasi juga menampilkan *bilah progres pelunasan*.
 
 // ============================================================================
 // BAB 4: TAB LAPORAN & TAB PENGATURAN (PREFERENSI, KELOLA DATA, BACKUP, OTA)
@@ -480,8 +480,8 @@ Aplikasi KasKita memiliki **4 Tab Navigasi Utama**: *Beranda*, *Buku Hutang*, *L
 
 == Tab 4 (Pengaturan)
 1. *Preferensi Aplikasi (Bahasa & Tema):* Pilih bahasa antarmuka (*Bahasa Indonesia* / *English*) serta mode tampilan (*Ikuti Sistem*, *Terang*, atau *Gelap*).
-2. *Manajemen Dompet, Kategori, & Reset Data:* Buka *Kelola Dompet* atau *Kelola Kategori* untuk menambah, mengedit, maupun menghapus akun dompet dan kategori kustom. Tersedia pula menu *Reset Data (Rp 0)* dengan konfirmasi aman jika ingin memulai pembukuan baru dari awal.
-3. *Kunci Aplikasi (PIN 6 Digit & Biometrik) + Pengingat Jatuh Tempo:* Lindungi privasi catatan kas Anda dengan PIN 6 digit (tersimpan aman di Secure Storage) serta sidik jari/wajah, dan aktifkan pengingat otomatis *H-1* & *Hari-H pukul 09:00* untuk hutang/piutang bertenggat waktu.
+2. *Manajemen Dompet, Kategori, & Reset Data:* Buka *Kelola Dompet* atau *Kelola Kategori* untuk menambah, mengedit, maupun mengarsipkan dompet (pastikan saldo dompet Rp 0 sebelum diarsipkan) serta mengelola kategori kustom dengan konfirmasi aman. Tersedia pula menu *Reset Data (Rp 0)* dengan konfirmasi aman jika ingin memulai pembukuan baru dari awal.
+3. *Kunci Aplikasi (PIN 6 Digit & Biometrik) + Pengingat Jatuh Tempo:* Lindungi privasi catatan kas Anda dengan PIN 6 digit (pengaturan 2 langkah dengan konfirmasi, verifikasi PIN saat ini untuk mengubah/mematikan kunci, serta penguncian otomatis saat aplikasi ditinggalkan) dan sidik jari/wajah. Pengingat otomatis *H-1* & *Hari-H pukul 09:00* akan tersinkronisasi secara otomatis setiap kali tagihan dicatat atau dilunasi.
 4. *Backup & Restore Lokal (`.json` / `.db`) & Ekspor `.csv`:* Cadangkan seluruh database ke penyimpanan perangkat, ekspor laporan transaksi `.csv` untuk Excel/Google Sheets, atau pulihkan data kapan saja tanpa kehilangan riwayat.
 5. *Cek Pembaruan Otomatis (OTA via GitHub Releases):* Ketuk menu *Cek Pembaruan Aplikasi* untuk memeriksa rilis terbaru KasKita dan mengunduhnya secara langsung tanpa menghapus data keuangan Anda.
 
@@ -494,7 +494,7 @@ Aplikasi KasKita memiliki **4 Tab Navigasi Utama**: *Beranda*, *Buku Hutang*, *L
   inset: 10pt,
   [
     #block(fill: rgb("#141518"), width: 100%, inset: 5pt, radius: 3pt)[
-      #text(fill: white, weight: "bold", size: 8pt)[Preview Tab 3 (Laporan) & Tab 4 (Pengaturan) • v1.1.0]
+      #text(fill: white, weight: "bold", size: 8pt)[Preview Tab 3 (Laporan) & Tab 4 (Pengaturan) • v1.1.1]
     ]
     #v(6pt)
     #grid(

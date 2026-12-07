@@ -53,18 +53,38 @@ class CategoryBreakdownItem extends Equatable {
       ];
 }
 
+enum ReportPeriodGranularity {
+  daily,
+  weekly,
+  monthly,
+  yearly,
+}
+
+enum ReportCategoryType {
+  expense,
+  income,
+}
+
 class ReportSummaryState extends Equatable {
   const ReportSummaryState({
     required this.activePeriod,
     required this.sixMonthTrend,
     required this.categoryBreakdown,
     required this.totalPureExpenseInMonth,
+    required this.categoryRangeStart,
+    required this.categoryRangeEnd,
+    required this.categoryGranularity,
+    required this.categoryType,
   });
 
   final DateTime activePeriod;
   final List<MonthlyComparisonPoint> sixMonthTrend;
   final List<CategoryBreakdownItem> categoryBreakdown;
   final int totalPureExpenseInMonth;
+  final DateTime categoryRangeStart;
+  final DateTime categoryRangeEnd;
+  final ReportPeriodGranularity categoryGranularity;
+  final ReportCategoryType categoryType;
 
   @override
   List<Object?> get props => <Object?>[
@@ -72,6 +92,10 @@ class ReportSummaryState extends Equatable {
         sixMonthTrend,
         categoryBreakdown,
         totalPureExpenseInMonth,
+        categoryRangeStart,
+        categoryRangeEnd,
+        categoryGranularity,
+        categoryType,
       ];
 }
 
