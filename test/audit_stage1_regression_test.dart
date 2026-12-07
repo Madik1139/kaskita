@@ -263,27 +263,18 @@ void main() {
           1300000,
         );
 
-        // Kurangi gaji jadi 3jt -> saldo akhir -500rb < 0 -> WAJIB DITOLAK & saldo tetap 1,3jt
-        await expectLater(
-          () => trxRepo.updateTransaction(
-            transactionId: salaryId,
-            walletId: 1,
-            categoryId: 7,
-            totalWalletAmount: 3000000,
-            trxDate: DateTime(2026, 12, 1),
-            note: 'Gaji Kurang',
-          ),
-          throwsA(
-            isA<AppException>().having(
-              (AppException e) => e.code,
-              'code',
-              AppErrorCode.insufficientWalletBalance,
-            ),
-          ),
+        // Kurangi gaji jadi 3jt -> saldo akhir -500rb -> diperbolehkan (overdraft)
+        await trxRepo.updateTransaction(
+          transactionId: salaryId,
+          walletId: 1,
+          categoryId: 7,
+          totalWalletAmount: 3000000,
+          trxDate: DateTime(2026, 12, 1),
+          note: 'Gaji Kurang',
         );
         expect(
           (await walletRepo.calculateIndicators()).totalWalletBalance,
-          1300000,
+          -500000,
         );
       },
     );

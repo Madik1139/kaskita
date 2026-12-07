@@ -461,5 +461,33 @@
   "confirmPinSubtitle": "Masukkan ulang 6 digit PIN Anda untuk konfirmasi.",
   "pinMismatchError": "PIN konfirmasi tidak cocok. Silakan ulangi dari awal.",
   "verifyCurrentPinTitle": "Verifikasi PIN Saat Ini",
-  "verifyCurrentPinSubtitle": "Masukkan PIN 6 digit saat ini untuk melanjutkan."
+  "verifyCurrentPinSubtitle": "Masukkan PIN 6 digit saat ini untuk melanjutkan.",
+  "overdraftConfirmTitle": "Saldo Dompet Akan Minus",
+  "overdraftConfirmSubtitle": "Aksi ini akan membuat saldo dompet menjadi minus. Apakah Anda yakin ingin tetap melanjutkan?",
+  "overdraftCurrentBalanceLabel": "Saldo saat ini",
+  "overdraftProjectedBalanceLabel": "Perkiraan saldo akhir",
+  "overdraftConfirmSaveBtn": "Tetap Simpan",
+  "overdraftConfirmContinueBtn": "Tetap Lanjutkan",
+  "noteSuggestionsTitle": "Rekomendasi Catatan",
+  "clearNoteTooltip": "Hapus catatan",
+  "calculatorTooltip": "Kalkulator",
+  "numpadModeLabel": "Numpad",
+  "calculatorApplyBtn": "Pakai",
+  "calculatorClearTooltip": "Bersihkan",
+  "calculatorErrDivideByZero": "Tidak bisa dibagi 0",
+  "calculatorErrNegative": "Hasil tidak boleh minus",
+  "calculatorErrExceedsMax": "Melebihi batas nominal",
+  "hideBalanceCardTooltip": "Sembunyikan kartu saldo",
+  "showBalanceCardTooltip": "Tampilkan kartu saldo",
+  "previousPeriodTooltip": "Periode sebelumnya",
+  "nextPeriodTooltip": "Periode berikutnya",
+  "jumpToCurrentPeriodTooltip": "Kembali ke bulan ini",
+  "contactListHeader": "Daftar Kontak ({count})",
+  "@contactListHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

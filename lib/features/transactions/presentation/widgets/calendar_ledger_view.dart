@@ -20,9 +20,13 @@ class CalendarLedgerView extends ConsumerWidget {
   const CalendarLedgerView({
     required this.periodState,
     super.key,
+    this.embedded = false,
+    this.enableInternalSwipe = true,
   });
 
   final TransactionsPeriodState periodState;
+  final bool embedded;
+  final bool enableInternalSwipe;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,86 +46,98 @@ class CalendarLedgerView extends ConsumerWidget {
     final DailyTransactionGroupModel? selectedGroup =
         periodState.groupForDate(focusedDay);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        TactileCard(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-          child: TableCalendar<TransactionItemModel>(
-            firstDay: DateTime(2020, 1, 1),
-            lastDay: DateTime(2035, 12, 31),
-            focusedDay: focusedDay,
-            headerVisible: false,
-            startingDayOfWeek: StartingDayOfWeek.monday,
-            availableGestures: AvailableGestures.horizontalSwipe,
-            rowHeight: 56,
-            selectedDayPredicate: (DateTime day) => isSameDay(day, focusedDay),
-            onDaySelected: (DateTime selected, DateTime focused) {
-              ref.read(selectedCalendarDayProvider.notifier).state = selected;
-            },
-            onPageChanged: (DateTime focused) {
-              ref.read(selectedPeriodProvider.notifier).state =
-                  DateTime(focused.year, focused.month, 1);
-              ref.read(selectedCalendarDayProvider.notifier).state = focused;
-            },
-            calendarBuilders: CalendarBuilders<TransactionItemModel>(
-              defaultBuilder: (
-                BuildContext context,
-                DateTime day,
-                DateTime focusedDay,
-              ) =>
-                  _buildDayCell(
-                context,
-                day: day,
-                group: periodState.groupForDate(day),
-                isSelected: false,
-                isToday: false,
-              ),
-              todayBuilder: (
-                BuildContext context,
-                DateTime day,
-                DateTime focusedDay,
-              ) =>
-                  _buildDayCell(
-                context,
-                day: day,
-                group: periodState.groupForDate(day),
-                isSelected: false,
-                isToday: true,
-              ),
-              selectedBuilder: (
-                BuildContext context,
-                DateTime day,
-                DateTime focusedDay,
-              ) =>
-                  _buildDayCell(
-                context,
-                day: day,
-                group: periodState.groupForDate(day),
-                isSelected: true,
-                isToday: isSameDay(day, DateTime.now()),
-              ),
-              outsideBuilder: (
-                BuildContext context,
-                DateTime day,
-                DateTime focusedDay,
-              ) =>
-                  Center(
-                child: Text(
-                  '${day.day}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color:
-                        AppColors.textSecondary(context).withValues(alpha: 0.4),
-                  ),
-                ),
-              ),
+    final Widget calendarWidget = TableCalendar<TransactionItemModel>(
+      firstDay: DateTime(2020, 1, 1),
+      lastDay: DateTime(2035, 12, 31),
+      focusedDay: focusedDay,
+      headerVisible: false,
+      startingDayOfWeek: StartingDayOfWeek.monday,
+      availableGestures: enableInternalSwipe
+          ? AvailableGestures.horizontalSwipe
+          : AvailableGestures.none,
+      rowHeight: 56,
+      selectedDayPredicate: (DateTime day) => isSameDay(day, focusedDay),
+      onDaySelected: (DateTime selected, DateTime focused) {
+        ref.read(selectedCalendarDayProvider.notifier).state = selected;
+      },
+      onPageChanged: (DateTime focused) {
+        ref.read(selectedPeriodProvider.notifier).state =
+            DateTime(focused.year, focused.month, 1);
+        ref.read(selectedCalendarDayProvider.notifier).state = focused;
+      },
+      calendarBuilders: CalendarBuilders<TransactionItemModel>(
+        defaultBuilder: (
+          BuildContext context,
+          DateTime day,
+          DateTime focusedDay,
+        ) =>
+            _buildDayCell(
+          context,
+          day: day,
+          group: periodState.groupForDate(day),
+          isSelected: false,
+          isToday: false,
+        ),
+        todayBuilder: (
+          BuildContext context,
+          DateTime day,
+          DateTime focusedDay,
+        ) =>
+            _buildDayCell(
+          context,
+          day: day,
+          group: periodState.groupForDate(day),
+          isSelected: false,
+          isToday: true,
+        ),
+        selectedBuilder: (
+          BuildContext context,
+          DateTime day,
+          DateTime focusedDay,
+        ) =>
+            _buildDayCell(
+          context,
+          day: day,
+          group: periodState.groupForDate(day),
+          isSelected: true,
+          isToday: isSameDay(day, DateTime.now()),
+        ),
+        outsideBuilder: (
+          BuildContext context,
+          DateTime day,
+          DateTime focusedDay,
+        ) =>
+            Center(
+          child: Text(
+            '${day.day}',
+            style: TextStyle(
+              fontSize: 11,
+              color: AppColors.textSecondary(context).withValues(alpha: 0.4),
             ),
           ),
         ),
-        const SizedBox(height: 12),
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (embedded)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            child: calendarWidget,
+          )
+        else
+          TactileCard(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            child: calendarWidget,
+          ),
+        if (embedded) const Divider() else const SizedBox(height: 12),
         if (selectedGroup != null)
-          DailyTransactionGroupCard(group: selectedGroup)
+          DailyTransactionGroupCard(
+            group: selectedGroup,
+            embedded: embedded,
+          )
         else
           EmptyStateView(
             icon: LucideIcons.calendarSearch,
@@ -129,6 +145,7 @@ class CalendarLedgerView extends ConsumerWidget {
               DateFormatter.mediumDate(focusedDay, localeCode: langCode),
             ),
             subtitle: l10n.noTransactionsInPeriodSubtitle,
+            framed: !embedded,
           ),
         if (lastDay.day > 0) const SizedBox.shrink(),
       ],
@@ -149,15 +166,18 @@ class CalendarLedgerView extends ConsumerWidget {
         inc == 0 && exp == 0 && (group?.items.isNotEmpty ?? false);
 
     return Container(
-      margin: const EdgeInsets.all(2),
-      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+      width: double.infinity,
+      height: double.infinity,
+      alignment: Alignment.center,
+      margin: const EdgeInsets.symmetric(horizontal: 2.5, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
       decoration: BoxDecoration(
         color: isSelected
             ? accent.withValues(alpha: 0.14)
             : isToday
                 ? AppColors.surfaceSecondary(context)
                 : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: isSelected
               ? accent
@@ -167,15 +187,19 @@ class CalendarLedgerView extends ConsumerWidget {
         ),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Text(
             '${day.day}',
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 12,
               fontWeight:
                   (isSelected || isToday) ? FontWeight.w700 : FontWeight.w600,
               color: isSelected ? accent : AppColors.textPrimary(context),
+              fontFeatures: const <FontFeature>[
+                FontFeature.tabularFigures(),
+              ],
             ),
           ),
           if (inc > 0)
@@ -185,6 +209,7 @@ class CalendarLedgerView extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 8.5,
+                height: 1.15,
                 fontWeight: FontWeight.w700,
                 color: AppColors.positive(context),
                 fontFeatures: const <FontFeature>[
@@ -199,6 +224,7 @@ class CalendarLedgerView extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 8.5,
+                height: 1.15,
                 fontWeight: FontWeight.w700,
                 color: AppColors.negative(context),
                 fontFeatures: const <FontFeature>[

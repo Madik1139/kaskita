@@ -12,6 +12,7 @@ import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/transaction_provider.dart';
+import 'transaction_form_actions.dart';
 import 'transaction_form_sheet.dart';
 
 /// Kartu Pengelompokan Harian (Daily Grouped Ledger) bergaya Money Manager.
@@ -19,9 +20,11 @@ class DailyTransactionGroupCard extends ConsumerWidget {
   const DailyTransactionGroupCard({
     required this.group,
     super.key,
+    this.embedded = false,
   });
 
   final DailyTransactionGroupModel group;
+  final bool embedded;
 
   Future<void> _handleRowTap(
     BuildContext context,
@@ -67,6 +70,16 @@ class DailyTransactionGroupCard extends ConsumerWidget {
         ),
       );
       if (shouldDelete == true && context.mounted) {
+        final bool overdraftConfirmed =
+            await TransactionFormActions.confirmDeleteOverdraftIfNeeded(
+          context: context,
+          ref: ref,
+          l10n: l10n,
+          item: item,
+        );
+        if (!overdraftConfirmed || !context.mounted) {
+          return;
+        }
         try {
           await ref
               .read(transactionsProvider.notifier)
@@ -94,11 +107,13 @@ class DailyTransactionGroupCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final String langCode = context.currentLanguageCode;
 
-    return TactileCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: <Widget>[
-          Padding(
+    final Widget content = Column(
+      children: <Widget>[
+        ColoredBox(
+          color: embedded
+              ? AppColors.surfaceSecondary(context)
+              : Colors.transparent,
+          child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -155,16 +170,25 @@ class DailyTransactionGroupCard extends ConsumerWidget {
               ],
             ),
           ),
-          const Divider(),
-          for (int i = 0; i < group.items.length; i++) ...<Widget>[
-            if (i > 0) const Divider(),
-            _TransactionItemRow(
-              item: group.items[i],
-              onTap: () => _handleRowTap(context, ref, group.items[i]),
-            ),
-          ],
+        ),
+        const Divider(),
+        for (int i = 0; i < group.items.length; i++) ...<Widget>[
+          if (i > 0) const Divider(),
+          _TransactionItemRow(
+            item: group.items[i],
+            onTap: () => _handleRowTap(context, ref, group.items[i]),
+          ),
         ],
-      ),
+      ],
+    );
+
+    if (embedded) {
+      return content;
+    }
+
+    return TactileCard(
+      padding: EdgeInsets.zero,
+      child: content,
     );
   }
 }

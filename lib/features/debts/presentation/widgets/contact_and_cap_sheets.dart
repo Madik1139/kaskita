@@ -20,11 +20,11 @@ class ContactFormSheet extends ConsumerStatefulWidget {
 
   final ContactSummaryModel? editingContact;
 
-  static Future<void> show(
+  static Future<ContactSummaryModel?> show(
     BuildContext context, {
     ContactSummaryModel? editingContact,
   }) {
-    return showModalBottomSheet<void>(
+    return showModalBottomSheet<ContactSummaryModel>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -67,11 +67,13 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
     final ContactSummaryModel? editing = widget.editingContact;
     setState(() => _isSaving = true);
     try {
+      ContactSummaryModel? createdContact;
       if (editing == null) {
-        await ref.read(debtsDirectoryProvider.notifier).createContact(
-              name: _nameController.text,
-              phoneNote: _phoneNoteController.text,
-            );
+        createdContact =
+            await ref.read(debtsDirectoryProvider.notifier).createContact(
+                  name: _nameController.text,
+                  phoneNote: _phoneNoteController.text,
+                );
       } else {
         await ref.read(debtsDirectoryProvider.notifier).updateContact(
               id: editing.id,
@@ -80,7 +82,7 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
             );
       }
       if (mounted) {
-        Navigator.of(context).pop();
+        Navigator.of(context).pop(createdContact);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -121,9 +123,13 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                isEditing ? l10n.editContactTitle : l10n.addContactTitle,
-                style: Theme.of(context).textTheme.titleMedium,
+              Expanded(
+                child: Text(
+                  isEditing ? l10n.editContactTitle : l10n.addContactTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
               IconButton(
                 onPressed: () => Navigator.of(context).pop(),

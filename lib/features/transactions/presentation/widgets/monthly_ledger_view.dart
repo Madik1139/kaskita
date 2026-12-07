@@ -16,9 +16,11 @@ class MonthlyLedgerView extends ConsumerStatefulWidget {
   const MonthlyLedgerView({
     required this.summaries,
     super.key,
+    this.embedded = false,
   });
 
   final List<MonthlySummaryModel> summaries;
+  final bool embedded;
 
   @override
   ConsumerState<MonthlyLedgerView> createState() => _MonthlyLedgerViewState();
@@ -32,34 +34,40 @@ class _MonthlyLedgerViewState extends ConsumerState<MonthlyLedgerView> {
     final AppLocalizations l10n = context.l10n;
     final String langCode = context.currentLanguageCode;
 
+    final Widget content = Column(
+      children: <Widget>[
+        for (int i = 0; i < widget.summaries.length; i++) ...<Widget>[
+          if (i > 0) const Divider(),
+          _MonthRowItem(
+            summary: widget.summaries[i],
+            langCode: langCode,
+            l10n: l10n,
+            expanded: _expandedMonth == widget.summaries[i].month,
+            onToggleExpand: () {
+              final int m = widget.summaries[i].month;
+              setState(() {
+                _expandedMonth = _expandedMonth == m ? null : m;
+              });
+            },
+            onOpenMonthDaily: () {
+              final MonthlySummaryModel s = widget.summaries[i];
+              ref.read(selectedPeriodProvider.notifier).state =
+                  DateTime(s.year, s.month, 1);
+              ref.read(selectedLedgerSubTabProvider.notifier).state =
+                  LedgerViewSubTab.daily;
+            },
+          ),
+        ],
+      ],
+    );
+
+    if (widget.embedded) {
+      return content;
+    }
+
     return TactileCard(
       padding: EdgeInsets.zero,
-      child: Column(
-        children: <Widget>[
-          for (int i = 0; i < widget.summaries.length; i++) ...<Widget>[
-            if (i > 0) const Divider(),
-            _MonthRowItem(
-              summary: widget.summaries[i],
-              langCode: langCode,
-              l10n: l10n,
-              expanded: _expandedMonth == widget.summaries[i].month,
-              onToggleExpand: () {
-                final int m = widget.summaries[i].month;
-                setState(() {
-                  _expandedMonth = _expandedMonth == m ? null : m;
-                });
-              },
-              onOpenMonthDaily: () {
-                final MonthlySummaryModel s = widget.summaries[i];
-                ref.read(selectedPeriodProvider.notifier).state =
-                    DateTime(s.year, s.month, 1);
-                ref.read(selectedLedgerSubTabProvider.notifier).state =
-                    LedgerViewSubTab.daily;
-              },
-            ),
-          ],
-        ],
-      ),
+      child: content,
     );
   }
 }

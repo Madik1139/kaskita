@@ -1812,6 +1812,132 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Masukkan PIN 6 digit saat ini untuk melanjutkan.'**
   String get verifyCurrentPinSubtitle;
+
+  /// No description provided for @overdraftConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo Dompet Akan Minus'**
+  String get overdraftConfirmTitle;
+
+  /// No description provided for @overdraftConfirmSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Aksi ini akan membuat saldo dompet menjadi minus. Apakah Anda yakin ingin tetap melanjutkan?'**
+  String get overdraftConfirmSubtitle;
+
+  /// No description provided for @overdraftCurrentBalanceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo saat ini'**
+  String get overdraftCurrentBalanceLabel;
+
+  /// No description provided for @overdraftProjectedBalanceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Perkiraan saldo akhir'**
+  String get overdraftProjectedBalanceLabel;
+
+  /// No description provided for @overdraftConfirmSaveBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Tetap Simpan'**
+  String get overdraftConfirmSaveBtn;
+
+  /// No description provided for @overdraftConfirmContinueBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Tetap Lanjutkan'**
+  String get overdraftConfirmContinueBtn;
+
+  /// No description provided for @noteSuggestionsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Rekomendasi Catatan'**
+  String get noteSuggestionsTitle;
+
+  /// No description provided for @clearNoteTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus catatan'**
+  String get clearNoteTooltip;
+
+  /// No description provided for @calculatorTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Kalkulator'**
+  String get calculatorTooltip;
+
+  /// No description provided for @numpadModeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Numpad'**
+  String get numpadModeLabel;
+
+  /// No description provided for @calculatorApplyBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Pakai'**
+  String get calculatorApplyBtn;
+
+  /// No description provided for @calculatorClearTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Bersihkan'**
+  String get calculatorClearTooltip;
+
+  /// No description provided for @calculatorErrDivideByZero.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak bisa dibagi 0'**
+  String get calculatorErrDivideByZero;
+
+  /// No description provided for @calculatorErrNegative.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil tidak boleh minus'**
+  String get calculatorErrNegative;
+
+  /// No description provided for @calculatorErrExceedsMax.
+  ///
+  /// In id, this message translates to:
+  /// **'Melebihi batas nominal'**
+  String get calculatorErrExceedsMax;
+
+  /// No description provided for @hideBalanceCardTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan kartu saldo'**
+  String get hideBalanceCardTooltip;
+
+  /// No description provided for @showBalanceCardTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan kartu saldo'**
+  String get showBalanceCardTooltip;
+
+  /// No description provided for @previousPeriodTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Periode sebelumnya'**
+  String get previousPeriodTooltip;
+
+  /// No description provided for @nextPeriodTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Periode berikutnya'**
+  String get nextPeriodTooltip;
+
+  /// No description provided for @jumpToCurrentPeriodTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali ke bulan ini'**
+  String get jumpToCurrentPeriodTooltip;
+
+  /// No description provided for @contactListHeader.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar Kontak ({count})'**
+  String contactListHeader(int count);
 }
 
 class _AppLocalizationsDelegate

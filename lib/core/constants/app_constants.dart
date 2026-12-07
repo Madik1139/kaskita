@@ -20,6 +20,7 @@ class AppConstants {
   static const String keyThemeMode = 'theme_mode';
   static const String keyAppLocale = 'app_locale';
   static const String keyAppLockEnabled = 'app_lock_enabled';
+  static const String keyHomeBalanceCardVisible = 'home_balance_card_visible';
   static const String secureKeyAppPin = 'kaskita_secure_app_pin';
 
   // Default Lending Cap (Rp 1.000.000)

@@ -11,6 +11,7 @@ class EmptyStateView extends StatelessWidget {
     super.key,
     this.actionLabel,
     this.onActionTap,
+    this.framed = true,
   });
 
   final IconData icon;
@@ -18,14 +19,13 @@ class EmptyStateView extends StatelessWidget {
   final String subtitle;
   final String? actionLabel;
   final VoidCallback? onActionTap;
+  final bool framed;
 
   @override
   Widget build(BuildContext context) {
-    return TactileCard(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
+    final Widget content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
           Container(
             width: 48,
             height: 48,
@@ -72,7 +72,18 @@ class EmptyStateView extends StatelessWidget {
             ),
           ],
         ],
-      ),
+      );
+
+    if (!framed) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+        child: content,
+      );
+    }
+
+    return TactileCard(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+      child: content,
     );
   }
 }

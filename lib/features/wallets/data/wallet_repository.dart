@@ -255,10 +255,6 @@ class WalletRepository {
       final WalletModel source = WalletModel.fromMap(sourceRows.first);
       final WalletModel target = WalletModel.fromMap(targetRows.first);
 
-      if (source.currentBalance < amount) {
-        throw const AppException(AppErrorCode.insufficientWalletBalance);
-      }
-
       final String cleanNote = (note == null || note.trim().isEmpty)
           ? '${source.name} -> ${target.name}'
           : note.trim();

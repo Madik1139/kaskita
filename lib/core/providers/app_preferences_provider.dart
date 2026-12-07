@@ -9,3 +9,7 @@ final StateProvider<ThemeMode> themeModeProvider =
 final StateProvider<Locale> appLocaleProvider =
     StateProvider<Locale>((Ref ref) => const Locale('id'));
 
+/// Provider global untuk visibilitas Kartu Saldo Dompet di Beranda (default tampil).
+final StateProvider<bool> homeBalanceCardVisibleProvider =
+    StateProvider<bool>((Ref ref) => true);
+

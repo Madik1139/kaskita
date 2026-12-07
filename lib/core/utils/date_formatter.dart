@@ -121,6 +121,14 @@ class DateFormatter {
     return '${months[date.month - 1]} ${date.year}';
   }
 
+  /// Mengembalikan format ringkas `Nov 2026` / `Des 2026` / `Dec 2026`
+  /// untuk Header AppBar agar tetap lega di layar sempit.
+  static String shortMonthYear(DateTime date, {String localeCode = 'id'}) {
+    final List<String> months =
+        _isEn(localeCode) ? _shortMonthsEn : _shortMonthsId;
+    return '${months[date.month - 1]} ${date.year}';
+  }
+
   /// Mengembalikan nama bulan singkat (`Jan`..`Des` / `Dec`) dari indeks 1..12.
   static String shortMonthByIndex(int month, {String localeCode = 'id'}) {
     final List<String> months =

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/errors/app_exception.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/localization_helper.dart';
 import '../../../core/widgets/empty_state_view.dart';
 import '../../../core/widgets/tactile_card.dart';
@@ -51,51 +52,78 @@ class DebtDirectoryTabView extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
             children: <Widget>[
               DebtOverviewHeaderCard(state: state, l10n: l10n),
-              const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: <Widget>[
-                    _buildFilterChip(
-                      context,
-                      ref,
-                      label: l10n.filterAllContacts,
-                      filter: ContactFilterType.all,
-                      active: activeFilter,
+              const SizedBox(height: 14),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      l10n.contactListHeader(filtered.length),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                     ),
-                    const SizedBox(width: 6),
-                    _buildFilterChip(
-                      context,
-                      ref,
-                      label: l10n.filterTheyOweMe,
-                      filter: ContactFilterType.theyOweMe,
-                      active: activeFilter,
-                    ),
-                    const SizedBox(width: 6),
-                    _buildFilterChip(
-                      context,
-                      ref,
-                      label: l10n.filterIOweThem,
-                      filter: ContactFilterType.iOweThem,
-                      active: activeFilter,
-                    ),
-                    const SizedBox(width: 6),
-                    _buildFilterChip(
-                      context,
-                      ref,
-                      label: l10n.filterOverdue,
-                      filter: ContactFilterType.overdue,
-                      active: activeFilter,
-                    ),
-                    const SizedBox(width: 8),
-                    ActionChip(
-                      avatar: const Icon(LucideIcons.userPlus, size: 14),
-                      label: Text(l10n.addContactBtn),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => ContactFormSheet.show(context),
+                    icon: const Icon(LucideIcons.userPlus, size: 15),
+                    label: Text(l10n.addContactBtn),
+                    style: OutlinedButton.styleFrom(
                       visualDensity: VisualDensity.compact,
-                      onPressed: () => ContactFormSheet.show(context),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      side: BorderSide(color: AppColors.accent(context)),
+                      foregroundColor: AppColors.accent(context),
+                      textStyle: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: <Widget>[
+                  _buildFilterChip(
+                    context,
+                    ref,
+                    label: l10n.filterAllContacts,
+                    filter: ContactFilterType.all,
+                    active: activeFilter,
+                  ),
+                  _buildFilterChip(
+                    context,
+                    ref,
+                    label: l10n.filterTheyOweMe,
+                    filter: ContactFilterType.theyOweMe,
+                    active: activeFilter,
+                  ),
+                  _buildFilterChip(
+                    context,
+                    ref,
+                    label: l10n.filterIOweThem,
+                    filter: ContactFilterType.iOweThem,
+                    active: activeFilter,
+                  ),
+                  _buildFilterChip(
+                    context,
+                    ref,
+                    label: l10n.filterOverdue,
+                    filter: ContactFilterType.overdue,
+                    active: activeFilter,
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
               if (filtered.isEmpty)
@@ -157,6 +185,7 @@ class DebtDirectoryTabView extends ConsumerWidget {
       label: Text(label),
       selected: filter == active,
       visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       onSelected: (_) =>
           ref.read(selectedContactFilterProvider.notifier).state = filter,
     );

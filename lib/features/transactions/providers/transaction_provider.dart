@@ -26,6 +26,20 @@ final Provider<TransactionQueryRepository> transactionQueryRepositoryProvider =
   (Ref ref) => TransactionQueryRepository(DatabaseHelper.instance),
 );
 
+typedef NoteSuggestionQuery = ({String trxType, int? categoryId});
+
+final AutoDisposeFutureProviderFamily<List<String>, NoteSuggestionQuery>
+    transactionNoteSuggestionsProvider =
+    FutureProvider.autoDispose.family<List<String>, NoteSuggestionQuery>(
+  (Ref ref, NoteSuggestionQuery query) async {
+    ref.watch(transactionsProvider);
+    return ref.read(transactionQueryRepositoryProvider).getNoteSuggestions(
+          trxType: query.trxType,
+          categoryId: query.categoryId,
+        );
+  },
+);
+
 final StateProvider<DateTime> selectedPeriodProvider = StateProvider<DateTime>(
   (Ref ref) {
     final DateTime now = DateTime.now();
@@ -38,6 +52,41 @@ final StateProvider<DateTime> selectedCalendarDayProvider =
 
 final StateProvider<LedgerViewSubTab> selectedLedgerSubTabProvider =
     StateProvider<LedgerViewSubTab>((Ref ref) => LedgerViewSubTab.daily);
+
+/// Arah animasi transisi periode (+1 = maju/geser kiri, -1 = mundur/geser kanan).
+final StateProvider<int> periodSlideDirectionProvider =
+    StateProvider<int>((Ref ref) => 1);
+
+/// Menggeser periode aktif sebanyak [delta] bulan (atau tahun pada sub-tab Bulanan)
+/// sekaligus menyinkronkan arah transisi animasi dan tanggal kalender terpilih.
+void shiftSelectedPeriod(WidgetRef ref, int delta) {
+  if (delta == 0) {
+    return;
+  }
+  final LedgerViewSubTab subTab = ref.read(selectedLedgerSubTabProvider);
+  final DateTime current = ref.read(selectedPeriodProvider);
+  final DateTime next = subTab == LedgerViewSubTab.monthly
+      ? DateTime(current.year + delta, current.month, 1)
+      : DateTime(current.year, current.month + delta, 1);
+  ref.read(periodSlideDirectionProvider.notifier).state = delta > 0 ? 1 : -1;
+  ref.read(selectedPeriodProvider.notifier).state = next;
+  ref.read(selectedCalendarDayProvider.notifier).state = next;
+}
+
+/// Melompat kembali ke bulan/tahun berjalan jika sedang melihat periode lain.
+void jumpToCurrentPeriod(WidgetRef ref) {
+  final DateTime now = DateTime.now();
+  final DateTime target = DateTime(now.year, now.month, 1);
+  final DateTime current = ref.read(selectedPeriodProvider);
+  if (current.year == target.year && current.month == target.month) {
+    return;
+  }
+  ref.read(periodSlideDirectionProvider.notifier).state =
+      target.isAfter(current) ? 1 : -1;
+  ref.read(selectedPeriodProvider.notifier).state = target;
+  ref.read(selectedCalendarDayProvider.notifier).state =
+      DateTime(now.year, now.month, now.day);
+}
 
 class TransactionsPeriodState extends Equatable {
   const TransactionsPeriodState({

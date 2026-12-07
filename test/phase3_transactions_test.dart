@@ -201,7 +201,7 @@ void main() {
     );
 
     test(
-      '5. Rollback hapus INCOME/TRANSFER ditolak jika membuat saldo dompet minus',
+      '5. Rollback hapus INCOME diperbolehkan meski membuat saldo dompet minus',
       () async {
         // Saldo awal 500rb + Income 200rb = 700rb
         final int incomeId = await trxRepo.recordTransaction(
@@ -222,21 +222,12 @@ void main() {
           note: 'Belanja Bulanan',
         );
 
-        // Hapus Income 200rb akan membuat saldo -100rb -> wajib ditolak
-        await expectLater(
-          trxRepo.deleteTransaction(incomeId),
-          throwsA(
-            isA<AppException>().having(
-              (AppException e) => e.code,
-              'code',
-              AppErrorCode.insufficientWalletBalance,
-            ),
-          ),
-        );
+        // Hapus Income 200rb membuat saldo menjadi -100rb (diperbolehkan)
+        await trxRepo.deleteTransaction(incomeId);
 
         final FinancialIndicatorsModel ind =
             await walletRepo.calculateIndicators();
-        expect(ind.totalWalletBalance, 100000);
+        expect(ind.totalWalletBalance, -100000);
       },
     );
   });

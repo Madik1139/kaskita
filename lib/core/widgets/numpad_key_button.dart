@@ -1,0 +1,264 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
+
+/// Tombol keypad taktil standar (`1px solid` border, `tabularFigures`)
+/// yang digunakan bersama oleh Mode Numpad dan Mode Kalkulator.
+class NumpadKeyButton extends StatelessWidget {
+  const NumpadKeyButton({
+    required this.onTap,
+    this.label,
+    this.icon,
+    this.tooltip,
+    this.isSecondary = false,
+    this.isAccentTint = false,
+    this.isDanger = false,
+    this.fontSize = 17,
+    super.key,
+  });
+
+  final String? label;
+  final IconData? icon;
+  final String? tooltip;
+  final bool isSecondary;
+  final bool isAccentTint;
+  final bool isDanger;
+  final double fontSize;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color bg;
+    final Color fg;
+    final Color borderColor;
+
+    if (isDanger) {
+      bg = AppColors.negativeBg(context);
+      fg = AppColors.negative(context);
+      borderColor = AppColors.border(context);
+    } else if (isAccentTint) {
+      bg = AppColors.accent(context).withValues(alpha: 0.12);
+      fg = AppColors.accent(context);
+      borderColor = AppColors.accent(context).withValues(alpha: 0.35);
+    } else if (isSecondary) {
+      bg = AppColors.surfaceSecondary(context);
+      fg = AppColors.textPrimary(context);
+      borderColor = AppColors.border(context);
+    } else {
+      bg = AppColors.surface(context);
+      fg = AppColors.textPrimary(context);
+      borderColor = AppColors.border(context);
+    }
+
+    final Widget button = SizedBox(
+      height: 46,
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: borderColor, width: 1),
+            ),
+            child: Center(
+              child: icon != null
+                  ? Icon(icon, size: 19, color: fg)
+                  : Text(
+                      label ?? '',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontSize: fontSize,
+                            fontWeight: FontWeight.w700,
+                            color: fg,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    if (tooltip != null && tooltip!.isNotEmpty) {
+      return Tooltip(message: tooltip, child: button);
+    }
+    return button;
+  }
+}
+
+/// Tombol aksi utama vertikal 2 baris (`height: 98`) untuk Simpan / Lanjut / `=` / Pakai.
+class NumpadPrimaryActionButton extends StatelessWidget {
+  const NumpadPrimaryActionButton({
+    required this.onTap,
+    this.icon,
+    this.label,
+    this.symbol,
+    super.key,
+  });
+
+  final VoidCallback? onTap;
+  final IconData? icon;
+  final String? label;
+  final String? symbol;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool enabled = onTap != null;
+    final Color bg = enabled
+        ? AppColors.accent(context)
+        : AppColors.surfaceSecondary(context);
+    final Color fg = enabled
+        ? (AppColors.isDark(context) ? AppColors.darkBackground : Colors.white)
+        : AppColors.textSecondary(context);
+
+    return SizedBox(
+      height: 98,
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  if (symbol != null)
+                    Text(
+                      symbol!,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            fontSize: 24,
+                            height: 1.0,
+                            fontWeight: FontWeight.w700,
+                            color: fg,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                    )
+                  else if (icon != null)
+                    Icon(icon, size: 20, color: fg),
+                  if (label != null && label!.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 4),
+                    Text(
+                      label!,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontSize: 12.5,
+                            height: 1.15,
+                            fontWeight: FontWeight.w700,
+                            color: fg,
+                          ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Chip cepat nominal (`+10rb`, `+50rb`, `Reset`, dll.) pada baris atas `CustomNumpad`.
+class NumpadQuickChip extends StatelessWidget {
+  const NumpadQuickChip({
+    required this.label,
+    required this.onTap,
+    this.isDanger = false,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool isDanger;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color fg = isDanger
+        ? AppColors.negative(context)
+        : AppColors.textPrimary(context);
+    final Color bg = isDanger
+        ? AppColors.negativeBg(context)
+        : AppColors.surfaceSecondary(context);
+
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(6),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(6),
+        child: Container(
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 11),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: AppColors.border(context), width: 1),
+          ),
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: fg,
+                  fontFeatures: AppTheme.tabularFigures,
+                ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tombol toggle untuk membuka Mode Kalkulator dari panel `CustomNumpad`.
+class NumpadCalculatorToggleChip extends StatelessWidget {
+  const NumpadCalculatorToggleChip({
+    required this.tooltip,
+    required this.onTap,
+    super.key,
+  });
+
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent = AppColors.accent(context);
+
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: accent.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(6),
+        child: InkWell(
+          key: const ValueKey<String>('numpad_open_calculator_btn'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(6),
+          child: Container(
+            height: 32,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: accent.withValues(alpha: 0.35),
+                width: 1,
+              ),
+            ),
+            child: Icon(
+              LucideIcons.calculator,
+              size: 16,
+              color: accent,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

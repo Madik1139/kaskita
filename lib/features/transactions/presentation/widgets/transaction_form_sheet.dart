@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../debts/models/debt_models.dart';
+import '../../../debts/presentation/widgets/contact_and_cap_sheets.dart';
 import '../../../debts/presentation/widgets/debt_smart_alert_banners.dart';
 import '../../../wallets/models/category_model.dart';
 import '../../../wallets/models/wallet_model.dart';
@@ -16,6 +17,7 @@ import 'transaction_bottom_panels.dart';
 import 'transaction_context_selectors.dart';
 import 'transaction_form_actions.dart';
 import 'transaction_form_header.dart';
+import 'transaction_note_field.dart';
 
 /// Halaman Penuh Input Transaksi Satu Pintu & Detail/Ubah Transaksi:
 /// - Panel bawah kontekstual (Numpad <-> Grid Dompet <-> Grid Kategori)
@@ -46,6 +48,8 @@ class TransactionFormSheet extends ConsumerStatefulWidget {
 
 class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   late final TextEditingController _noteController;
+  final FocusNode _noteFocusNode = FocusNode();
+  final GlobalKey _noteFieldKey = GlobalKey();
   late final TextEditingController _contactNameController;
   late String _trxType;
   int? _walletId;
@@ -91,8 +95,39 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   @override
   void dispose() {
     _noteController.dispose();
+    _noteFocusNode.dispose();
     _contactNameController.dispose();
     super.dispose();
+  }
+
+  void _focusNoteField() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _noteFocusNode.requestFocus();
+      Future<void>.delayed(const Duration(milliseconds: 220), () {
+        if (!mounted) return;
+        final BuildContext? noteCtx = _noteFieldKey.currentContext;
+        if (noteCtx != null && noteCtx.mounted) {
+          Scrollable.ensureVisible(
+            noteCtx,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            alignment: 0.15,
+          );
+        }
+      });
+    });
+  }
+
+  Future<void> _addNewContact() async {
+    FocusScope.of(context).unfocus();
+    final ContactSummaryModel? created = await ContactFormSheet.show(context);
+    if (created != null && mounted) {
+      setState(() {
+        _contactId = created.id;
+        _contactNameController.text = created.name;
+      });
+    }
   }
 
   Future<void> _pickDate({required bool isDueDate}) async {
@@ -168,6 +203,17 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     final bool isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final bool isEditing = widget.editingItem != null;
     final bool needsCategory = _trxType == 'EXPENSE' || _trxType == 'INCOME';
+    final List<String> noteSuggestions = ref
+            .watch(
+              transactionNoteSuggestionsProvider(
+                (
+                  trxType: _trxType,
+                  categoryId: needsCategory ? effectiveCategoryId : null,
+                ),
+              ),
+            )
+            .valueOrNull ??
+        const <String>[];
     final bool readyToSave =
         isEditing || (_hasPickedWallet && (!needsCategory || _hasPickedCategory));
     final int existingReceivable =
@@ -203,7 +249,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                     context: context,
                     ref: ref,
                     l10n: l10n,
-                    transactionId: widget.editingItem!.id,
+                    item: widget.editingItem!,
                   ),
                 )
             : null,
@@ -305,15 +351,23 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    TextField(
+                    TransactionNoteField(
+                      key: _noteFieldKey,
                       controller: _noteController,
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        hintText: l10n.transactionNoteHint,
-                        isDense: true,
-                        prefixIcon: const Icon(LucideIcons.fileText, size: 17),
-                        border: const OutlineInputBorder(),
-                      ),
+                      focusNode: _noteFocusNode,
+                      suggestions: noteSuggestions,
+                      onSelectSuggestion: (_) {
+                        _noteFocusNode.unfocus();
+                        setState(
+                          () => _activePanel = TransactionInputPanel.numpad,
+                        );
+                      },
+                      onSubmitted: () {
+                        _noteFocusNode.unfocus();
+                        setState(
+                          () => _activePanel = TransactionInputPanel.numpad,
+                        );
+                      },
                     ),
                     if (_trxType == 'EXPENSE') ...<Widget>[
                       const SizedBox(height: 10),
@@ -348,6 +402,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                         onSelectContactId: (int? id) =>
                             setState(() => _contactId = id),
                         contactNameController: _contactNameController,
+                        onAddContact: _addNewContact,
                         dueDate: _dueDate,
                         onPickDueDate: () => _pickDate(isDueDate: true),
                       ),
@@ -359,6 +414,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
             if (!isKeyboardOpen)
               TransactionBottomPanel(
                 activePanel: _activePanel,
+                numpadKey: ValueKey<bool>(_editingFriendShare),
                 amount: _editingFriendShare
                     ? _friendShareAmount
                     : _totalWalletAmount,
@@ -388,11 +444,16 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                 }),
                 categories: modeCategories,
                 selectedCategoryId: effectiveCategoryId,
-                onSelectCategory: (int id) => setState(() {
-                  _categoryId = id;
-                  _hasPickedCategory = true;
-                  _activePanel = TransactionInputPanel.numpad;
-                }),
+                onSelectCategory: (int id) {
+                  setState(() {
+                    _categoryId = id;
+                    _hasPickedCategory = true;
+                    _activePanel = TransactionInputPanel.numpad;
+                  });
+                  if (!isEditing) {
+                    _focusNoteField();
+                  }
+                },
                 onClosePickerToNumpad: () =>
                     setState(() => _activePanel = TransactionInputPanel.numpad),
               ),

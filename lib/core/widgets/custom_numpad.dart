@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
+import '../utils/calculator_engine.dart';
 import '../utils/localization_helper.dart';
+import 'numpad_calculator_panel.dart';
+import 'numpad_key_button.dart';
 
 /// Komponen Keypad Angka Terintegrasi (`4x4`) beserta Quick Nominal Chips
-/// (`+10rb`, `+20rb`, `+50rb`, `+100rb`, `Reset`) untuk target input < 5 detik.
-class CustomNumpad extends StatelessWidget {
+/// (`+10rb`, `+20rb`, `+50rb`, `+100rb`, `Reset`) dan toggle Mode Kalkulator
+/// untuk target input cepat < 5 detik sekaligus hitung nominal langsung.
+class CustomNumpad extends StatefulWidget {
   const CustomNumpad({
     required this.amount,
     required this.onAmountChanged,
@@ -15,6 +17,7 @@ class CustomNumpad extends StatelessWidget {
     this.submitLabel,
     this.maxAmount = 999999999999,
     this.showQuickChips = true,
+    this.enableCalculator = true,
   });
 
   final int amount;
@@ -23,84 +26,207 @@ class CustomNumpad extends StatelessWidget {
   final String? submitLabel;
   final int maxAmount;
   final bool showQuickChips;
+  final bool enableCalculator;
+
+  @override
+  State<CustomNumpad> createState() => _CustomNumpadState();
+}
+
+class _CustomNumpadState extends State<CustomNumpad> {
+  bool _isCalculatorMode = false;
+  late CalculatorState _calcState;
+  int? _lastEmittedAmount;
+
+  @override
+  void initState() {
+    super.initState();
+    _calcState = CalculatorState.initial(
+      initialAmount: widget.amount,
+      maxAmount: widget.maxAmount,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant CustomNumpad oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final bool externalAmountChanged =
+        widget.amount != oldWidget.amount && widget.amount != _lastEmittedAmount;
+    if (externalAmountChanged || widget.maxAmount != oldWidget.maxAmount) {
+      _calcState = CalculatorState.initial(
+        initialAmount: widget.amount,
+        maxAmount: widget.maxAmount,
+      );
+      _lastEmittedAmount = null;
+    }
+    if (!widget.enableCalculator && _isCalculatorMode) {
+      _isCalculatorMode = false;
+    }
+  }
+
+  void _emitAmount(int nextValue) {
+    _lastEmittedAmount = nextValue;
+    widget.onAmountChanged(nextValue);
+  }
 
   void _appendDigits(String digits) {
-    final String currentStr = amount == 0 ? '' : amount.toString();
+    final String currentStr = widget.amount == 0 ? '' : widget.amount.toString();
     final String nextStr = '$currentStr$digits';
     final int? parsed = int.tryParse(nextStr);
-    if (parsed != null && parsed <= maxAmount) {
-      onAmountChanged(parsed);
+    if (parsed != null && parsed <= widget.maxAmount) {
+      _emitAmount(parsed);
     }
   }
 
   void _backspace() {
-    if (amount <= 9) {
-      onAmountChanged(0);
+    if (widget.amount <= 9) {
+      _emitAmount(0);
       return;
     }
-    final String currentStr = amount.toString();
+    final String currentStr = widget.amount.toString();
     final String nextStr = currentStr.substring(0, currentStr.length - 1);
-    onAmountChanged(int.tryParse(nextStr) ?? 0);
+    _emitAmount(int.tryParse(nextStr) ?? 0);
   }
 
   void _addQuickAmount(int delta) {
-    final int next = amount + delta;
-    if (next <= maxAmount) {
-      onAmountChanged(next);
+    final int next = widget.amount + delta;
+    if (next <= widget.maxAmount) {
+      _emitAmount(next);
     }
+  }
+
+  void _openCalculator() {
+    setState(() {
+      _isCalculatorMode = true;
+      _calcState = CalculatorState.initial(
+        initialAmount: widget.amount,
+        maxAmount: widget.maxAmount,
+      );
+    });
+  }
+
+  void _updateCalcState(CalculatorState nextState) {
+    setState(() => _calcState = nextState);
+  }
+
+  void _evaluateCalculator() {
+    final CalculatorState evaluated = CalculatorEngine.evaluate(_calcState);
+    setState(() => _calcState = evaluated);
+    if (evaluated.canApply && evaluated.previewAmount != null) {
+      _emitAmount(evaluated.previewAmount!);
+    }
+  }
+
+  void _applyAndCloseCalculator() {
+    final CalculatorState evaluated = CalculatorEngine.evaluate(_calcState);
+    if (evaluated.canApply && evaluated.previewAmount != null) {
+      _emitAmount(evaluated.previewAmount!);
+    }
+    setState(() {
+      _calcState = evaluated;
+      _isCalculatorMode = false;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_isCalculatorMode && widget.enableCalculator) {
+      return NumpadCalculatorPanel(
+        state: _calcState,
+        onInputDigits: (String digits) =>
+            _updateCalcState(CalculatorEngine.inputDigits(_calcState, digits)),
+        onInputDecimal: () =>
+            _updateCalcState(CalculatorEngine.inputDecimal(_calcState)),
+        onInputOperator: (CalculatorOperator op) =>
+            _updateCalcState(CalculatorEngine.inputOperator(_calcState, op)),
+        onBackspace: () =>
+            _updateCalcState(CalculatorEngine.backspace(_calcState)),
+        onClear: () => _updateCalcState(CalculatorEngine.clear(_calcState)),
+        onEvaluate: _evaluateCalculator,
+        onApplyAndClose: _applyAndCloseCalculator,
+        onCloseToNumpad: () => setState(() => _isCalculatorMode = false),
+      );
+    }
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (showQuickChips) ...<Widget>[
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: <Widget>[
-                _QuickChip(
-                  label: '+10rb',
-                  onTap: () => _addQuickAmount(10000),
-                ),
-                const SizedBox(width: 6),
-                _QuickChip(
-                  label: '+20rb',
-                  onTap: () => _addQuickAmount(20000),
-                ),
-                const SizedBox(width: 6),
-                _QuickChip(
-                  label: '+50rb',
-                  onTap: () => _addQuickAmount(50000),
-                ),
-                const SizedBox(width: 6),
-                _QuickChip(
-                  label: '+100rb',
-                  onTap: () => _addQuickAmount(100000),
-                ),
-                const SizedBox(width: 6),
-                _QuickChip(
-                  label: context.l10n.reset,
-                  isDanger: true,
-                  onTap: () => onAmountChanged(0),
+        if (widget.showQuickChips || widget.enableCalculator) ...<Widget>[
+          Row(
+            children: <Widget>[
+              if (widget.showQuickChips)
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: <Widget>[
+                        NumpadQuickChip(
+                          label: '+10rb',
+                          onTap: () => _addQuickAmount(10000),
+                        ),
+                        const SizedBox(width: 6),
+                        NumpadQuickChip(
+                          label: '+20rb',
+                          onTap: () => _addQuickAmount(20000),
+                        ),
+                        const SizedBox(width: 6),
+                        NumpadQuickChip(
+                          label: '+50rb',
+                          onTap: () => _addQuickAmount(50000),
+                        ),
+                        const SizedBox(width: 6),
+                        NumpadQuickChip(
+                          label: '+100rb',
+                          onTap: () => _addQuickAmount(100000),
+                        ),
+                        const SizedBox(width: 6),
+                        NumpadQuickChip(
+                          label: context.l10n.reset,
+                          isDanger: true,
+                          onTap: () => _emitAmount(0),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                const Spacer(),
+              if (widget.enableCalculator) ...<Widget>[
+                if (widget.showQuickChips) const SizedBox(width: 6),
+                NumpadCalculatorToggleChip(
+                  tooltip: context.l10n.calculatorTooltip,
+                  onTap: _openCalculator,
                 ),
               ],
-            ),
+            ],
           ),
           const SizedBox(height: 10),
         ],
         // Grid 4 Kolom x 4 Baris
         Row(
           children: <Widget>[
-            Expanded(child: _KeyButton(label: '7', onTap: () => _appendDigits('7'))),
-            const SizedBox(width: 6),
-            Expanded(child: _KeyButton(label: '8', onTap: () => _appendDigits('8'))),
-            const SizedBox(width: 6),
-            Expanded(child: _KeyButton(label: '9', onTap: () => _appendDigits('9'))),
+            Expanded(
+              child: NumpadKeyButton(
+                label: '7',
+                onTap: () => _appendDigits('7'),
+              ),
+            ),
             const SizedBox(width: 6),
             Expanded(
-              child: _KeyButton(
+              child: NumpadKeyButton(
+                label: '8',
+                onTap: () => _appendDigits('8'),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: NumpadKeyButton(
+                label: '9',
+                onTap: () => _appendDigits('9'),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: NumpadKeyButton(
                 icon: LucideIcons.delete,
                 isSecondary: true,
                 onTap: _backspace,
@@ -111,14 +237,29 @@ class CustomNumpad extends StatelessWidget {
         const SizedBox(height: 6),
         Row(
           children: <Widget>[
-            Expanded(child: _KeyButton(label: '4', onTap: () => _appendDigits('4'))),
-            const SizedBox(width: 6),
-            Expanded(child: _KeyButton(label: '5', onTap: () => _appendDigits('5'))),
-            const SizedBox(width: 6),
-            Expanded(child: _KeyButton(label: '6', onTap: () => _appendDigits('6'))),
+            Expanded(
+              child: NumpadKeyButton(
+                label: '4',
+                onTap: () => _appendDigits('4'),
+              ),
+            ),
             const SizedBox(width: 6),
             Expanded(
-              child: _KeyButton(
+              child: NumpadKeyButton(
+                label: '5',
+                onTap: () => _appendDigits('5'),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: NumpadKeyButton(
+                label: '6',
+                onTap: () => _appendDigits('6'),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: NumpadKeyButton(
                 label: '000',
                 isSecondary: true,
                 onTap: () => _appendDigits('000'),
@@ -136,11 +277,26 @@ class CustomNumpad extends StatelessWidget {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      Expanded(child: _KeyButton(label: '1', onTap: () => _appendDigits('1'))),
+                      Expanded(
+                        child: NumpadKeyButton(
+                          label: '1',
+                          onTap: () => _appendDigits('1'),
+                        ),
+                      ),
                       const SizedBox(width: 6),
-                      Expanded(child: _KeyButton(label: '2', onTap: () => _appendDigits('2'))),
+                      Expanded(
+                        child: NumpadKeyButton(
+                          label: '2',
+                          onTap: () => _appendDigits('2'),
+                        ),
+                      ),
                       const SizedBox(width: 6),
-                      Expanded(child: _KeyButton(label: '3', onTap: () => _appendDigits('3'))),
+                      Expanded(
+                        child: NumpadKeyButton(
+                          label: '3',
+                          onTap: () => _appendDigits('3'),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -148,11 +304,17 @@ class CustomNumpad extends StatelessWidget {
                     children: <Widget>[
                       Expanded(
                         flex: 2,
-                        child: _KeyButton(label: '0', onTap: () => _appendDigits('0')),
+                        child: NumpadKeyButton(
+                          label: '0',
+                          onTap: () => _appendDigits('0'),
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Expanded(
-                        child: _KeyButton(label: '00', onTap: () => _appendDigits('00')),
+                        child: NumpadKeyButton(
+                          label: '00',
+                          onTap: () => _appendDigits('00'),
+                        ),
                       ),
                     ],
                   ),
@@ -161,60 +323,10 @@ class CustomNumpad extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Expanded(
-              child: SizedBox(
-                height: 98,
-                child: Material(
-                  color: onSubmit != null
-                      ? AppColors.accent(context)
-                      : AppColors.surfaceSecondary(context),
-                  borderRadius: BorderRadius.circular(8),
-                  child: InkWell(
-                    onTap: onSubmit,
-                    borderRadius: BorderRadius.circular(8),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 8,
-                      ),
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Icon(
-                              LucideIcons.check,
-                              size: 20,
-                              color: onSubmit != null
-                                  ? (AppColors.isDark(context)
-                                      ? AppColors.darkBackground
-                                      : Colors.white)
-                                  : AppColors.textSecondary(context),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              submitLabel ?? context.l10n.save,
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    fontSize: 12.5,
-                                    height: 1.15,
-                                    fontWeight: FontWeight.w700,
-                                    color: onSubmit != null
-                                        ? (AppColors.isDark(context)
-                                            ? AppColors.darkBackground
-                                            : Colors.white)
-                                        : AppColors.textSecondary(context),
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+              child: NumpadPrimaryActionButton(
+                icon: LucideIcons.check,
+                label: widget.submitLabel ?? context.l10n.save,
+                onTap: widget.onSubmit,
               ),
             ),
           ],
@@ -223,101 +335,3 @@ class CustomNumpad extends StatelessWidget {
     );
   }
 }
-
-class _QuickChip extends StatelessWidget {
-  const _QuickChip({
-    required this.label,
-    required this.onTap,
-    this.isDanger = false,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final bool isDanger;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color fg = isDanger
-        ? AppColors.negative(context)
-        : AppColors.textPrimary(context);
-    final Color bg = isDanger
-        ? AppColors.negativeBg(context)
-        : AppColors.surfaceSecondary(context);
-
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(6),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(6),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: AppColors.border(context), width: 1),
-          ),
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: fg,
-                  fontFeatures: AppTheme.tabularFigures,
-                ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _KeyButton extends StatelessWidget {
-  const _KeyButton({
-    required this.onTap,
-    this.label,
-    this.icon,
-    this.isSecondary = false,
-  });
-
-  final String? label;
-  final IconData? icon;
-  final bool isSecondary;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color bg = isSecondary
-        ? AppColors.surfaceSecondary(context)
-        : AppColors.surface(context);
-
-    return SizedBox(
-      height: 46,
-      child: Material(
-        color: bg,
-        borderRadius: BorderRadius.circular(8),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.border(context), width: 1),
-            ),
-            child: Center(
-              child: icon != null
-                  ? Icon(icon, size: 19, color: AppColors.textPrimary(context))
-                  : Text(
-                      label ?? '',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            fontFeatures: AppTheme.tabularFigures,
-                          ),
-                    ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-

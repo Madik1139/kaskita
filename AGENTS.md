@@ -40,8 +40,9 @@ Dokumen ini berisi aturan inti (*always-on rules*) yang **wajib** dipatuhi oleh 
   * `TactileCard`: Kartu ber-border tegas `1px solid` tanpa bayangan berlebihan.
   * `TabularCurrencyText`: Widget teks khusus nominal Rupiah dengan `FontFeature.tabularFigures()`.
   * `StatusBadge`: Badge untuk status hutang (`UNPAID`, `PARTIAL`, `PAID`) dan *Trust Badge* (`GOOD`, `LATE`, `WARNING`).
-  * `CustomNumpad`: Keypad angka terintegrasi di *bottom sheet* beserta *quick chips* (`+10rb`, `+50rb`, `+100rb`).
+  * `CustomNumpad`: Keypad angka terintegrasi di *bottom sheet* beserta *quick chips* (`+10rb`, `+50rb`, `+100rb`) dan mode kalkulator bawaan.
   * `EmptyStateView`: Tampilan standar saat daftar transaksi/hutang masih kosong.
+  * `OverdraftConfirmDialog`: Dialog konfirmasi saat transaksi, transfer, atau pelunasan membuat saldo dompet menjadi minus.
 
 ---
 

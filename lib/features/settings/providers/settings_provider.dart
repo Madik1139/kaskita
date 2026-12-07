@@ -47,6 +47,7 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
   bool _syncedInitialPreferences = false;
   bool _userOverrodeTheme = false;
   bool _userOverrodeLocale = false;
+  bool _userOverrodeHomeBalanceVisibility = false;
 
   @override
   Future<AppSecurityConfigModel> build() async {
@@ -54,6 +55,7 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
     final ({
       ThemeMode themeMode,
       Locale locale,
+      bool homeBalanceCardVisible,
       AppSecurityConfigModel security,
     }) startup = await security.loadStartupSettings();
 
@@ -64,6 +66,10 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
       }
       if (!_userOverrodeLocale) {
         ref.read(appLocaleProvider.notifier).state = startup.locale;
+      }
+      if (!_userOverrodeHomeBalanceVisibility) {
+        ref.read(homeBalanceCardVisibleProvider.notifier).state =
+            startup.homeBalanceCardVisible;
       }
     }
 
@@ -88,6 +94,20 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
     _syncedInitialPreferences = true;
     ref.read(appLocaleProvider.notifier).state = locale;
     await ref.read(appSecurityServiceProvider).saveLocale(locale);
+  }
+
+  Future<void> setHomeBalanceCardVisible(bool visible) async {
+    _userOverrodeHomeBalanceVisibility = true;
+    _syncedInitialPreferences = true;
+    ref.read(homeBalanceCardVisibleProvider.notifier).state = visible;
+    await ref
+        .read(appSecurityServiceProvider)
+        .saveHomeBalanceCardVisible(visible);
+  }
+
+  Future<void> toggleHomeBalanceCardVisible() async {
+    final bool current = ref.read(homeBalanceCardVisibleProvider);
+    await setHomeBalanceCardVisible(!current);
   }
 
   Future<void> enablePinLock(String pin) async {
@@ -159,10 +179,14 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
   Future<void> resetAllFinancialData() async {
     final ThemeMode currentTheme = ref.read(themeModeProvider);
     final Locale currentLocale = ref.read(appLocaleProvider);
+    final bool currentBalanceVisible = ref.read(homeBalanceCardVisibleProvider);
     await ref.read(ledgerOverviewProvider.notifier).resetAllData();
     await ref.read(appSecurityServiceProvider).clearStoredPin();
     await ref.read(appSecurityServiceProvider).saveThemeMode(currentTheme);
     await ref.read(appSecurityServiceProvider).saveLocale(currentLocale);
+    await ref
+        .read(appSecurityServiceProvider)
+        .saveHomeBalanceCardVisible(currentBalanceVisible);
     ref.read(isAppLockedProvider.notifier).state = false;
     await ref.read(walletsProvider.notifier).refresh();
     await ref.read(categoriesProvider.notifier).refresh();

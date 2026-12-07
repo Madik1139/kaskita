@@ -962,4 +962,70 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get verifyCurrentPinSubtitle =>
       'Masukkan PIN 6 digit saat ini untuk melanjutkan.';
+
+  @override
+  String get overdraftConfirmTitle => 'Saldo Dompet Akan Minus';
+
+  @override
+  String get overdraftConfirmSubtitle =>
+      'Aksi ini akan membuat saldo dompet menjadi minus. Apakah Anda yakin ingin tetap melanjutkan?';
+
+  @override
+  String get overdraftCurrentBalanceLabel => 'Saldo saat ini';
+
+  @override
+  String get overdraftProjectedBalanceLabel => 'Perkiraan saldo akhir';
+
+  @override
+  String get overdraftConfirmSaveBtn => 'Tetap Simpan';
+
+  @override
+  String get overdraftConfirmContinueBtn => 'Tetap Lanjutkan';
+
+  @override
+  String get noteSuggestionsTitle => 'Rekomendasi Catatan';
+
+  @override
+  String get clearNoteTooltip => 'Hapus catatan';
+
+  @override
+  String get calculatorTooltip => 'Kalkulator';
+
+  @override
+  String get numpadModeLabel => 'Numpad';
+
+  @override
+  String get calculatorApplyBtn => 'Pakai';
+
+  @override
+  String get calculatorClearTooltip => 'Bersihkan';
+
+  @override
+  String get calculatorErrDivideByZero => 'Tidak bisa dibagi 0';
+
+  @override
+  String get calculatorErrNegative => 'Hasil tidak boleh minus';
+
+  @override
+  String get calculatorErrExceedsMax => 'Melebihi batas nominal';
+
+  @override
+  String get hideBalanceCardTooltip => 'Sembunyikan kartu saldo';
+
+  @override
+  String get showBalanceCardTooltip => 'Tampilkan kartu saldo';
+
+  @override
+  String get previousPeriodTooltip => 'Periode sebelumnya';
+
+  @override
+  String get nextPeriodTooltip => 'Periode berikutnya';
+
+  @override
+  String get jumpToCurrentPeriodTooltip => 'Kembali ke bulan ini';
+
+  @override
+  String contactListHeader(int count) {
+    return 'Daftar Kontak ($count)';
+  }
 }

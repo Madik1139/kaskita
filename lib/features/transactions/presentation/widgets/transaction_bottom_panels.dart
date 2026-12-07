@@ -28,6 +28,7 @@ class TransactionBottomPanel extends StatelessWidget {
     required this.onSelectCategory,
     required this.onClosePickerToNumpad,
     this.numpadSubmitLabel,
+    this.numpadKey,
     super.key,
   });
 
@@ -43,6 +44,7 @@ class TransactionBottomPanel extends StatelessWidget {
   final ValueChanged<int> onSelectCategory;
   final VoidCallback onClosePickerToNumpad;
   final String? numpadSubmitLabel;
+  final Key? numpadKey;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +60,7 @@ class TransactionBottomPanel extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       child: switch (activePanel) {
         TransactionInputPanel.numpad => CustomNumpad(
+            key: numpadKey,
             amount: amount,
             onAmountChanged: onAmountChanged,
             submitLabel: numpadSubmitLabel ?? l10n.save,

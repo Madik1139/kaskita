@@ -958,4 +958,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get verifyCurrentPinSubtitle =>
       'Enter your current 6-digit PIN to continue.';
+
+  @override
+  String get overdraftConfirmTitle => 'Wallet Balance Will Go Negative';
+
+  @override
+  String get overdraftConfirmSubtitle =>
+      'This action will cause the wallet balance to become negative. Are you sure you want to continue?';
+
+  @override
+  String get overdraftCurrentBalanceLabel => 'Current balance';
+
+  @override
+  String get overdraftProjectedBalanceLabel => 'Projected balance';
+
+  @override
+  String get overdraftConfirmSaveBtn => 'Save Anyway';
+
+  @override
+  String get overdraftConfirmContinueBtn => 'Continue Anyway';
+
+  @override
+  String get noteSuggestionsTitle => 'Note Suggestions';
+
+  @override
+  String get clearNoteTooltip => 'Clear note';
+
+  @override
+  String get calculatorTooltip => 'Calculator';
+
+  @override
+  String get numpadModeLabel => 'Numpad';
+
+  @override
+  String get calculatorApplyBtn => 'Apply';
+
+  @override
+  String get calculatorClearTooltip => 'Clear';
+
+  @override
+  String get calculatorErrDivideByZero => 'Cannot divide by 0';
+
+  @override
+  String get calculatorErrNegative => 'Result cannot be negative';
+
+  @override
+  String get calculatorErrExceedsMax => 'Exceeds max amount';
+
+  @override
+  String get hideBalanceCardTooltip => 'Hide balance card';
+
+  @override
+  String get showBalanceCardTooltip => 'Show balance card';
+
+  @override
+  String get previousPeriodTooltip => 'Previous period';
+
+  @override
+  String get nextPeriodTooltip => 'Next period';
+
+  @override
+  String get jumpToCurrentPeriodTooltip => 'Jump to current month';
+
+  @override
+  String contactListHeader(int count) {
+    return 'Contacts ($count)';
+  }
 }

@@ -8,6 +8,7 @@ import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/custom_numpad.dart';
+import '../../../../core/widgets/overdraft_confirm_dialog.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -108,6 +109,17 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
         SnackBar(content: Text(l10n.errWalletRequired)),
       );
       return;
+    }
+    if (_sourceWalletId != _targetWalletId) {
+      final List<WalletModel> wallets =
+          ref.read(walletsProvider).valueOrNull?.wallets ?? widget.wallets;
+      final bool confirmed = await confirmSingleWalletOverdraftIfNeeded(
+        context,
+        wallets: wallets,
+        walletId: _sourceWalletId,
+        outflowAmount: _amount,
+      );
+      if (!confirmed || !mounted) return;
     }
     setState(() => _isSubmitting = true);
     try {

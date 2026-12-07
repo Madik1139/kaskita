@@ -6,10 +6,13 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/localization_helper.dart';
 import '../../../core/widgets/empty_state_view.dart';
+import '../../../core/widgets/overdraft_confirm_dialog.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../core/widgets/tabular_currency_text.dart';
 import '../../../core/widgets/tactile_card.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../wallets/models/wallet_model.dart';
+import '../../wallets/providers/wallet_provider.dart';
 import '../models/debt_models.dart';
 import '../providers/debt_provider.dart';
 import 'widgets/active_debt_row.dart';
@@ -59,6 +62,21 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
       ),
     );
     if (confirmed == true && context.mounted) {
+      if (payment.settlementMethod == 'CASH' &&
+          payment.paymentTrxType == 'RECEIVABLE_SETTLE') {
+        final List<WalletModel> wallets =
+            ref.read(walletsProvider).valueOrNull?.wallets ??
+                const <WalletModel>[];
+        final bool overdraftConfirmed =
+            await confirmSingleWalletOverdraftIfNeeded(
+          context,
+          wallets: wallets,
+          walletId: payment.walletId,
+          outflowAmount: payment.amountPaid,
+          confirmLabel: l10n.overdraftConfirmContinueBtn,
+        );
+        if (!overdraftConfirmed || !context.mounted) return;
+      }
       try {
         await ref
             .read(debtsDirectoryProvider.notifier)

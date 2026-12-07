@@ -162,6 +162,8 @@ class DebtPaymentModel extends Equatable {
     required this.note,
     this.paymentTransactionId,
     this.debtNote,
+    this.walletId,
+    this.paymentTrxType,
   });
 
   factory DebtPaymentModel.fromMap(Map<String, Object?> map) {
@@ -174,6 +176,8 @@ class DebtPaymentModel extends Equatable {
       paymentDate: (map['payment_date'] as String?) ?? '',
       note: (map['note'] as String?) ?? '',
       debtNote: map['debt_note'] as String?,
+      walletId: map['wallet_id'] as int?,
+      paymentTrxType: map['payment_trx_type'] as String?,
     );
   }
 
@@ -185,6 +189,8 @@ class DebtPaymentModel extends Equatable {
   final String paymentDate;
   final String note;
   final String? debtNote;
+  final int? walletId;
+  final String? paymentTrxType;
 
   @override
   List<Object?> get props => <Object?>[
@@ -196,6 +202,8 @@ class DebtPaymentModel extends Equatable {
         paymentDate,
         note,
         debtNote,
+        walletId,
+        paymentTrxType,
       ];
 }
 

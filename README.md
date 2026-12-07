@@ -1,6 +1,6 @@
 # KasKita – Aplikasi Pencatat Keuangan & Buku Hutang Mandiri (Offline-First)
 
-**Versi Saat Ini:** `1.1.1+9` (Rilis Pemeliharaan v1.1.1)  
+**Versi Saat Ini:** `1.2.0+10` (Rilis Fitur v1.2.0)  
 **Platform:** Android & iOS (Flutter)  
 **Penyimpanan:** 100% Lokal / *Standalone* (`SQLite`)
 
@@ -72,6 +72,7 @@ typst compile docs/user_manual.typ docs/user_manual.pdf
 - [x] Fitur Laporan & Pengaturan (`reports/` & `settings/`): Navigasi 4 Tab Terpisah (Laporan & Pengaturan), Grafik Bulanan, Notifikasi Jatuh Tempo, Preferensi Bahasa & Tema, Manajemen Dompet & Kategori, Reset Data, PIN/Biometrik, & Backup/Restore (`.db`/`.json`/`.csv`)
 - [x] Pembaruan `v1.1.0`: Form transaksi layar penuh, tab Pengaturan khusus, Edit/Hapus kontak, penajaman tab navigasi aktif, serta Uji Regresi & E2E (`flutter test`)
 - [x] Pembaruan `v1.1.1`: Audit menyeluruh keamanan PIN & privasi, keandalan backup/restore lokal, proteksi saldo dompet & kontak, pengingat jatuh tempo otomatis, bilah progres cicilan, serta optimasi performa daftar transaksi
+- [x] Pembaruan `v1.2.0`: Kalkulator terintegrasi pada numpad, rekomendasi catatan otomatis, dukungan saldo minus dengan konfirmasi, pembaruan tampilan Beranda & opsi sembunyikan kartu saldo, grafik donat kategori pengeluaran, serta penyempurnaan tata letak Buku Hutang & pilih kontak talangan
 
 ---
 
@@ -79,6 +80,7 @@ typst compile docs/user_manual.typ docs/user_manual.pdf
 
 | Versi | Tanggal | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| **`1.2.0+10`** | 07 Des 2026 | **Peningkatan Pengalaman Catat, Beranda, & Laporan:** Kalkulator bawaan langsung di tombol angka, rekomendasi catatan transaksi otomatis, dukungan transaksi hingga saldo minus dengan dialog konfirmasi, tampilan Beranda baru yang lebih ringkas beserta tombol sembunyikan/tampilkan kartu saldo dan pintasan kembali ke bulan ini, grafik donat rincian pengeluaran per kategori di Laporan, serta penyempurnaan daftar kontak pada Buku Hutang dan pilihan kontak saat talangan teman. |
 | **`1.1.1+9`** | 07 Des 2026 | **Peningkatan Keamanan, Akurasi, & Performa:** Keamanan PIN 2 langkah dengan penguncian otomatis saat aplikasi ditinggalkan, peningkatan keandalan cadangkan/pulihkan data lokal, proteksi penghapusan kontak dan pengarsipan dompet agar saldo selalu akurat, perbaikan tukar dompet saat transfer, sinkronisasi otomatis pengingat jatuh tempo, bilah progres cicilan pada Buku Hutang, serta peningkatan kecepatan muat daftar transaksi. |
 | **`1.1.0+8`** | 13 Nov 2026 | **Peningkatan UI/UX & Pengaturan:** Pemisahan tab **Laporan** dan **Pengaturan** (4 tab navigasi utama), pemindahan manajemen dompet/kategori/bahasa/tema/reset data ke Pengaturan, form catat transaksi layar penuh dengan pemisah kolom tanggal serta pemilih grid dompet dan kategori, fitur ubah dan hapus kontak, perbaikan tombol simpan saldo awal, dan penajaman indikator tab navigasi aktif. |
 | **`1.0.0+7`** | 13 Nov 2026 | **Rilis MVP v1.0.0:** Perbaikan tampilan responsif di layar kecil, peningkatan performa daftar transaksi, serta penambahan font offline dan ikon aplikasi. |

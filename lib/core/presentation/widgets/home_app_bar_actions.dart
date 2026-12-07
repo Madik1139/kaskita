@@ -1,0 +1,139 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../features/settings/providers/settings_provider.dart';
+import '../../../features/transactions/providers/transaction_provider.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../providers/app_preferences_provider.dart';
+import '../../theme/app_colors.dart';
+import '../../utils/date_formatter.dart';
+import '../../utils/localization_helper.dart';
+
+/// Aksi kanan AppBar khusus Tab Beranda:
+/// 1. Tombol Show/Hide kartu saldo dompet (+ dana aman & kekayaan bersih).
+/// 2. Filter navigasi periode (`< Des 2026 >` / `< 2026 >`) sejajar dengan nama aplikasi.
+class HomeAppBarActions extends ConsumerWidget {
+  const HomeAppBarActions({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+    final String langCode = context.currentLanguageCode;
+    final bool isBalanceVisible = ref.watch(homeBalanceCardVisibleProvider);
+    final DateTime activePeriod = ref.watch(selectedPeriodProvider);
+    final LedgerViewSubTab activeSubTab =
+        ref.watch(selectedLedgerSubTabProvider);
+    final Color accent = AppColors.accent(context);
+
+    final String periodLabel = activeSubTab == LedgerViewSubTab.monthly
+        ? activePeriod.year.toString()
+        : DateFormatter.shortMonthYear(activePeriod, localeCode: langCode);
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        IconButton(
+          key: const Key('home_toggle_balance_card_btn'),
+          tooltip: isBalanceVisible
+              ? l10n.hideBalanceCardTooltip
+              : l10n.showBalanceCardTooltip,
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.all(6),
+          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          onPressed: () => ref
+              .read(settingsProvider.notifier)
+              .toggleHomeBalanceCardVisible(),
+          icon: Icon(
+            isBalanceVisible ? LucideIcons.eye : LucideIcons.eyeOff,
+            size: 18,
+            color:
+                isBalanceVisible ? AppColors.textSecondary(context) : accent,
+          ),
+        ),
+        const SizedBox(width: 2),
+        Container(
+          margin: const EdgeInsets.only(right: 10),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceSecondary(context),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.border(context), width: 1),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _CompactNavIconButton(
+                key: const Key('home_prev_period_btn'),
+                tooltip: l10n.previousPeriodTooltip,
+                icon: LucideIcons.chevronLeft,
+                onPressed: () => shiftSelectedPeriod(ref, -1),
+              ),
+              Tooltip(
+                message: l10n.jumpToCurrentPeriodTooltip,
+                child: InkWell(
+                  key: const Key('home_period_label_btn'),
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: () => jumpToCurrentPeriod(ref),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 5,
+                    ),
+                    child: Text(
+                      periodLabel,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary(context),
+                            fontFeatures: const <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                    ),
+                  ),
+                ),
+              ),
+              _CompactNavIconButton(
+                key: const Key('home_next_period_btn'),
+                tooltip: l10n.nextPeriodTooltip,
+                icon: LucideIcons.chevronRight,
+                onPressed: () => shiftSelectedPeriod(ref, 1),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CompactNavIconButton extends StatelessWidget {
+  const _CompactNavIconButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(6),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
+          child: Icon(
+            icon,
+            size: 16,
+            color: AppColors.textPrimary(context),
+          ),
+        ),
+      ),
+    );
+  }
+}

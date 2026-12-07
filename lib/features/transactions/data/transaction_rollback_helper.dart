@@ -100,15 +100,9 @@ class TransactionRollbackHelper {
       } else if (trxType == 'INCOME' ||
           trxType == 'DEBT_IN' ||
           trxType == 'RECEIVABLE_SETTLE') {
-        if (!allowTemporaryNegative && currentBal < amount) {
-          throw const AppException(AppErrorCode.insufficientWalletBalance);
-        }
         await updateWalletBalance(txn, walletId, currentBal - amount);
       } else if (trxType == 'TRANSFER' && targetWalletId != null) {
         final int targetBal = await getWalletBalance(txn, targetWalletId);
-        if (!allowTemporaryNegative && targetBal < amount) {
-          throw const AppException(AppErrorCode.insufficientWalletBalance);
-        }
         await updateWalletBalance(txn, walletId, currentBal + amount);
         await updateWalletBalance(txn, targetWalletId, targetBal - amount);
       }
@@ -306,9 +300,6 @@ class TransactionRollbackHelper {
     );
     final bool isOutflow =
         trxType == 'EXPENSE' || trxType == 'RECEIVABLE_OUT';
-    if (isOutflow && currentWalletBalance < totalWalletAmount) {
-      throw const AppException(AppErrorCode.insufficientWalletBalance);
-    }
 
     final int nextWalletBalance = isOutflow
         ? currentWalletBalance - totalWalletAmount

@@ -216,5 +216,83 @@ class TransactionQueryRepository {
 
     return summaries;
   }
+
+  static const List<String> _ignoredDefaultNotes = <String>[
+    'pengeluaran kas',
+    'pemasukan kas',
+    'transfer antar dompet',
+    'pinjamkan ke teman',
+    'pinjam dari teman',
+    'pengeluaran + talangan',
+  ];
+
+  /// Mengambil rekomendasi teks catatan dari transaksi yang sudah tersimpan.
+  /// Memprioritaskan catatan pada [categoryId] terpilih (urut frekuensi lalu terbaru),
+  /// mengabaikan catatan default otomatis, dan fallback ke catatan pada [trxType]
+  /// yang sama atau seluruh transaksi jika kosong.
+  Future<List<String>> getNoteSuggestions({
+    required String trxType,
+    int? categoryId,
+    int limit = 50,
+  }) async {
+    final Database db = await _dbHelper.database;
+    final String excludedPlaceholders =
+        List<String>.filled(_ignoredDefaultNotes.length, '?').join(', ');
+
+    Future<List<String>> queryNotes(
+      String whereClause,
+      List<Object> args,
+    ) async {
+      final List<Map<String, Object?>> rows = await db.rawQuery(
+        '''
+        SELECT
+          TRIM(note) AS clean_note,
+          COUNT(*) AS usage_count,
+          MAX(id) AS latest_id
+        FROM transactions
+        WHERE note IS NOT NULL
+          AND TRIM(note) != ''
+          AND LOWER(TRIM(note)) NOT IN ($excludedPlaceholders)
+          $whereClause
+        GROUP BY LOWER(TRIM(note))
+        ORDER BY usage_count DESC, latest_id DESC
+        LIMIT ?
+        ''',
+        <Object>[..._ignoredDefaultNotes, ...args, limit],
+      );
+      return rows
+          .map((Map<String, Object?> r) => (r['clean_note'] as String?) ?? '')
+          .where((String s) => s.isNotEmpty)
+          .toList();
+    }
+
+    final List<String> merged = <String>[];
+    final Set<String> seen = <String>{};
+
+    void addAllUnique(List<String> items) {
+      for (final String item in items) {
+        if (merged.length >= limit) break;
+        if (seen.add(item.toLowerCase())) {
+          merged.add(item);
+        }
+      }
+    }
+
+    if (categoryId != null) {
+      addAllUnique(
+        await queryNotes('AND category_id = ?', <Object>[categoryId]),
+      );
+    }
+    if (merged.length < limit) {
+      addAllUnique(
+        await queryNotes('AND trx_type = ?', <Object>[trxType]),
+      );
+    }
+    if (merged.length < limit) {
+      addAllUnique(await queryNotes('', const <Object>[]));
+    }
+
+    return merged;
+  }
 }
 

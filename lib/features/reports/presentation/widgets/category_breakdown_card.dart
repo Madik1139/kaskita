@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/category_icon_mapper.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
@@ -10,10 +11,11 @@ import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../models/report_models.dart';
 import '../../providers/report_provider.dart';
+import 'category_doughnut_chart.dart';
 
 /// Kartu Statistik Pengeluaran & Pemasukan per Kategori
-/// dengan filter rentang Harian / Mingguan / Bulanan / Tahunan.
-class CategoryBreakdownCard extends ConsumerWidget {
+/// dengan grafik donat interaktif serta filter rentang Harian / Mingguan / Bulanan / Tahunan.
+class CategoryBreakdownCard extends ConsumerStatefulWidget {
   const CategoryBreakdownCard({
     required this.report,
     super.key,
@@ -21,9 +23,32 @@ class CategoryBreakdownCard extends ConsumerWidget {
 
   final ReportSummaryState report;
 
-  void _shiftAnchor(WidgetRef ref, int delta) {
+  @override
+  ConsumerState<CategoryBreakdownCard> createState() =>
+      _CategoryBreakdownCardState();
+}
+
+class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
+  int? _selectedIndex;
+
+  @override
+  void didUpdateWidget(covariant CategoryBreakdownCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.report.categoryType != widget.report.categoryType ||
+        oldWidget.report.categoryGranularity !=
+            widget.report.categoryGranularity ||
+        oldWidget.report.categoryRangeStart !=
+            widget.report.categoryRangeStart ||
+        oldWidget.report.categoryRangeEnd != widget.report.categoryRangeEnd ||
+        oldWidget.report.categoryBreakdown.length !=
+            widget.report.categoryBreakdown.length) {
+      _selectedIndex = null;
+    }
+  }
+
+  void _shiftAnchor(int delta) {
     final DateTime cur = ref.read(reportAnchorDateProvider);
-    final DateTime next = switch (report.categoryGranularity) {
+    final DateTime next = switch (widget.report.categoryGranularity) {
       ReportPeriodGranularity.daily => cur.add(Duration(days: delta)),
       ReportPeriodGranularity.weekly => cur.add(Duration(days: delta * 7)),
       ReportPeriodGranularity.monthly => DateTime(cur.year, cur.month + delta, 1),
@@ -33,9 +58,9 @@ class CategoryBreakdownCard extends ConsumerWidget {
   }
 
   String _formatPeriodLabel(String langCode) {
-    final DateTime start = report.categoryRangeStart;
-    final DateTime end = report.categoryRangeEnd;
-    return switch (report.categoryGranularity) {
+    final DateTime start = widget.report.categoryRangeStart;
+    final DateTime end = widget.report.categoryRangeEnd;
+    return switch (widget.report.categoryGranularity) {
       ReportPeriodGranularity.daily =>
         DateFormatter.mediumDate(start, localeCode: langCode),
       ReportPeriodGranularity.weekly =>
@@ -46,14 +71,26 @@ class CategoryBreakdownCard extends ConsumerWidget {
     };
   }
 
+  void _toggleSelection(int? index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final ReportSummaryState report = widget.report;
     final AppLocalizations l10n = context.l10n;
     final String langCode = context.currentLanguageCode;
     final bool isIncome = report.categoryType == ReportCategoryType.income;
     final String title = isIncome
         ? l10n.incomeCategoryBreakdownTitle
         : l10n.expenseCategoryBreakdownTitle;
+    final int? safeSelectedIndex = _selectedIndex != null &&
+            _selectedIndex! >= 0 &&
+            _selectedIndex! < report.categoryBreakdown.length
+        ? _selectedIndex
+        : null;
 
     return TactileCard(
       padding: const EdgeInsets.all(14),
@@ -166,7 +203,7 @@ class CategoryBreakdownCard extends ConsumerWidget {
               children: <Widget>[
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  onPressed: () => _shiftAnchor(ref, -1),
+                  onPressed: () => _shiftAnchor(-1),
                   icon: const Icon(LucideIcons.chevronLeft, size: 17),
                 ),
                 Expanded(
@@ -183,7 +220,7 @@ class CategoryBreakdownCard extends ConsumerWidget {
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  onPressed: () => _shiftAnchor(ref, 1),
+                  onPressed: () => _shiftAnchor(1),
                   icon: const Icon(LucideIcons.chevronRight, size: 17),
                 ),
               ],
@@ -195,74 +232,113 @@ class CategoryBreakdownCard extends ConsumerWidget {
               l10n.emptyReportChartText,
               style: Theme.of(context).textTheme.bodySmall,
             )
-          else
+          else ...<Widget>[
+            CategoryDoughnutChart(
+              items: report.categoryBreakdown,
+              totalAmount: report.totalPureExpenseInMonth,
+              isIncome: isIncome,
+              selectedIndex: safeSelectedIndex,
+              onSelectedChanged: _toggleSelection,
+            ),
+            Divider(
+              height: 20,
+              thickness: 1,
+              color: AppColors.border(context),
+            ),
             Column(
-              children: report.categoryBreakdown.map((CategoryBreakdownItem item) {
-                final Color barColor =
-                    CategoryIconMapper.parseHexColor(item.colorHex);
-                final String localizedCat =
-                    LocalizationHelper.localizeCategoryName(
-                  item.categoryName,
-                  l10n,
-                );
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Icon(
-                            CategoryIconMapper.getIcon(item.iconName),
-                            size: 15,
-                            color: barColor,
+              children: List<Widget>.generate(
+                report.categoryBreakdown.length,
+                (int index) {
+                  final CategoryBreakdownItem item =
+                      report.categoryBreakdown[index];
+                  final bool isSelected = safeSelectedIndex == index;
+                  final Color catColor =
+                      CategoryIconMapper.parseHexColor(item.colorHex);
+                  final String localizedCat =
+                      LocalizationHelper.localizeCategoryName(
+                    item.categoryName,
+                    l10n,
+                  );
+
+                  return Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () =>
+                          _toggleSelection(isSelected ? null : index),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? catColor.withValues(alpha: 0.1)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: isSelected
+                                ? catColor.withValues(alpha: 0.45)
+                                : Colors.transparent,
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              localizedCat,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Container(
+                              width: 26,
+                              height: 26,
+                              decoration: BoxDecoration(
+                                color: catColor.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Icon(
+                                CategoryIconMapper.getIcon(item.iconName),
+                                size: 14,
+                                color: catColor,
                               ),
                             ),
-                          ),
-                          Text(
-                            '${item.percentage.toStringAsFixed(1)}%',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  fontFeatures: const <FontFeature>[
-                                    FontFeature.tabularFigures(),
-                                  ],
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                localizedCat,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w600,
                                 ),
-                          ),
-                          const SizedBox(width: 10),
-                          TabularCurrencyText(
-                            amount: item.totalAmount,
-                            fontSize: 12.5,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(3),
-                        child: LinearProgressIndicator(
-                          value: (item.percentage / 100).clamp(0.0, 1.0),
-                          minHeight: 6,
-                          backgroundColor: AppColors.surfaceSecondary(context),
-                          color: barColor,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${item.percentage.toStringAsFixed(1)}%',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: isSelected
+                                        ? catColor
+                                        : AppColors.textSecondary(context),
+                                    fontFeatures: AppTheme.tabularFigures,
+                                  ),
+                            ),
+                            const SizedBox(width: 10),
+                            TabularCurrencyText(
+                              amount: item.totalAmount,
+                              fontSize: 12.5,
+                            ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
-                );
-              }).toList(),
+                    ),
+                  );
+                },
+              ),
             ),
+          ],
         ],
       ),
     );

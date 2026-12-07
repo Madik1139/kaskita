@@ -63,9 +63,10 @@ class DebtRepository {
 
     final List<Map<String, Object?>> paymentRows = await db.rawQuery(
       '''
-      SELECT dp.*, d.note AS debt_note
+      SELECT dp.*, d.note AS debt_note, t.wallet_id AS wallet_id, t.trx_type AS payment_trx_type
       FROM debt_payments dp
       INNER JOIN debts d ON dp.debt_id = d.id
+      LEFT JOIN transactions t ON dp.payment_transaction_id = t.id
       WHERE d.contact_id = ?
       ORDER BY dp.payment_date DESC, dp.id DESC
       ''',

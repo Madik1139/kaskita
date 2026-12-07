@@ -18,9 +18,11 @@ class UnifiedLedgerSummaryCard extends ConsumerWidget {
   const UnifiedLedgerSummaryCard({
     required this.overview,
     super.key,
+    this.flat = false,
   });
 
   final LedgerOverviewState overview;
+  final bool flat;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,148 +38,163 @@ class UnifiedLedgerSummaryCard extends ConsumerWidget {
         ? LocalizationHelper.localizeWalletName(selectedWallet.name, l10n)
         : '';
 
-    return TactileCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: <Widget>[
+    final Widget body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: <Widget>[
+                _FilterPill(
+                  label: l10n.allWallets,
+                  icon: LucideIcons.layers,
+                  selected: selectedWalletId == null,
+                  onTap: () =>
+                      ref.read(selectedWalletIdProvider.notifier).state = null,
+                ),
+                const SizedBox(width: 6),
+                for (final WalletModel wallet in wallets) ...<Widget>[
                   _FilterPill(
-                    label: l10n.allWallets,
-                    icon: LucideIcons.layers,
-                    selected: selectedWalletId == null,
-                    onTap: () =>
-                        ref.read(selectedWalletIdProvider.notifier).state = null,
+                    label: LocalizationHelper.localizeWalletName(
+                      wallet.name,
+                      l10n,
+                    ),
+                    icon: _walletTypeIcon(wallet.type),
+                    selected: selectedWalletId == wallet.id,
+                    onTap: () {
+                      ref.read(selectedWalletIdProvider.notifier).state =
+                          wallet.id;
+                    },
                   ),
                   const SizedBox(width: 6),
-                  for (final WalletModel wallet in wallets) ...<Widget>[
-                    _FilterPill(
-                      label: LocalizationHelper.localizeWalletName(
-                        wallet.name,
-                        l10n,
-                      ),
-                      icon: _walletTypeIcon(wallet.type),
-                      selected: selectedWalletId == wallet.id,
-                      onTap: () {
-                        ref.read(selectedWalletIdProvider.notifier).state =
-                            wallet.id;
-                      },
-                    ),
-                    const SizedBox(width: 6),
-                  ],
                 ],
-              ),
+              ],
             ),
           ),
-          const Divider(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Expanded(
+        ),
+        const Divider(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      selectedWallet != null
+                          ? l10n
+                              .selectedWalletBalanceLabel(
+                                selectedWalletLabel,
+                              )
+                              .toUpperCase()
+                          : l10n.activeWalletBalanceLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                    const SizedBox(height: 4),
+                    TabularCurrencyText(
+                      amount: overview.walletBalance,
+                      fontSize: 28,
+                    ),
+                  ],
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => WalletTransferSheet.show(
+                  context,
+                  wallets: wallets,
+                  initialSourceWalletId: selectedWalletId,
+                ),
+                icon: Icon(
+                  LucideIcons.arrowLeftRight,
+                  size: 15,
+                  color: AppColors.mutation(context),
+                ),
+                label: Text(
+                  l10n.transferAction,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.mutation(context),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const Divider(),
+        IntrinsicHeight(
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        selectedWallet != null
-                            ? l10n
-                                .selectedWalletBalanceLabel(
-                                  selectedWalletLabel,
-                                )
-                                .toUpperCase()
-                            : l10n.activeWalletBalanceLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall,
+                        l10n.safeToSpendLabel,
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 4),
                       TabularCurrencyText(
-                        amount: overview.walletBalance,
-                        fontSize: 28,
+                        amount: overview.safeToSpend,
+                        fontSize: 15,
+                        semanticType: overview.safeToSpend >= 0
+                            ? CurrencySemanticType.positive
+                            : CurrencySemanticType.negative,
                       ),
                     ],
                   ),
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => WalletTransferSheet.show(
-                    context,
-                    wallets: wallets,
-                    initialSourceWalletId: selectedWalletId,
-                  ),
-                  icon: Icon(
-                    LucideIcons.arrowLeftRight,
-                    size: 15,
-                    color: AppColors.mutation(context),
-                  ),
-                  label: Text(
-                    l10n.transferAction,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.mutation(context),
-                    ),
+              ),
+              const VerticalDivider(width: 1, thickness: 1),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        l10n.netWorthLabel,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 4),
+                      TabularCurrencyText(
+                        amount: overview.netWorth,
+                        fontSize: 15,
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const Divider(),
-          IntrinsicHeight(
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          l10n.safeToSpendLabel,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: 4),
-                        TabularCurrencyText(
-                          amount: overview.safeToSpend,
-                          fontSize: 15,
-                          semanticType: overview.safeToSpend >= 0
-                              ? CurrencySemanticType.positive
-                              : CurrencySemanticType.negative,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const VerticalDivider(width: 1, thickness: 1),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          l10n.netWorthLabel,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        const SizedBox(height: 4),
-                        TabularCurrencyText(
-                          amount: overview.netWorth,
-                          fontSize: 15,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
+    );
+
+    if (flat) {
+      return Material(
+        color: AppColors.surface(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            body,
+            const Divider(),
+          ],
+        ),
+      );
+    }
+
+    return TactileCard(
+      padding: EdgeInsets.zero,
+      child: body,
     );
   }
 

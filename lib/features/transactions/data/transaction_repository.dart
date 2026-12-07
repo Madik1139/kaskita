@@ -146,8 +146,6 @@ class TransactionRepository {
         throw const AppException(AppErrorCode.contactRequired);
       }
 
-      final int? oldWalletId = existingRows.first['wallet_id'] as int?;
-
       await TransactionRollbackHelper.rollbackAndDeleteInTxn(
         txn,
         transactionId,
@@ -178,20 +176,6 @@ class TransactionRepository {
         newContactName: newContactName,
         dueDate: dueDate,
       );
-
-      // Pastikan saldo akhir bersih pada dompet lama & baru tidak pernah negatif
-      if (oldWalletId != null && oldWalletId != walletId) {
-        final int finalOldBal =
-            await TransactionRollbackHelper.getWalletBalance(txn, oldWalletId);
-        if (finalOldBal < 0) {
-          throw const AppException(AppErrorCode.insufficientWalletBalance);
-        }
-      }
-      final int finalNewBal =
-          await TransactionRollbackHelper.getWalletBalance(txn, walletId);
-      if (finalNewBal < 0) {
-        throw const AppException(AppErrorCode.insufficientWalletBalance);
-      }
     });
   }
 

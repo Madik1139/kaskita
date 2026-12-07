@@ -52,9 +52,6 @@ class DebtSettlementHelper {
         walletId,
         requireActive: true,
       );
-      if (debtType == 'PAYABLE' && currentBalance < amount) {
-        throw const AppException(AppErrorCode.insufficientWalletBalance);
-      }
       final int nextBalance = debtType == 'RECEIVABLE'
           ? currentBalance + amount
           : currentBalance - amount;
@@ -133,9 +130,6 @@ class DebtSettlementHelper {
         requireActive: true,
       );
       final bool isOutflow = newDebtType == 'RECEIVABLE';
-      if (isOutflow && currentWalletBalance < amount) {
-        throw const AppException(AppErrorCode.insufficientWalletBalance);
-      }
       final int nextWalletBalance = isOutflow
           ? currentWalletBalance - amount
           : currentWalletBalance + amount;
@@ -319,9 +313,6 @@ class DebtSettlementHelper {
           );
           if (wRows.isNotEmpty) {
             final int wBal = (wRows.first['current_balance'] as int?) ?? 0;
-            if (trxType == 'RECEIVABLE_SETTLE' && wBal < amountPaid) {
-              throw const AppException(AppErrorCode.insufficientWalletBalance);
-            }
             final int nextWBal = trxType == 'RECEIVABLE_SETTLE'
                 ? wBal - amountPaid
                 : wBal + amountPaid;

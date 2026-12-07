@@ -29,10 +29,15 @@ class AppSecurityService {
   static const String _keyLockoutUntilMs = 'pin_lockout_until';
   static const int _maxFailedAttemptsBeforeLock = 5;
 
-  /// Memuat Tema, Bahasa, dan Konfigurasi Keamanan dalam 1 kali query SQLite
+  /// Memuat Tema, Bahasa, visibilitas kartu saldo, dan Konfigurasi Keamanan dalam 1 kali query SQLite
   /// untuk mempercepat cold-start dan mencegah multiple sequential await.
-  Future<({ThemeMode themeMode, Locale locale, AppSecurityConfigModel security})>
-      loadStartupSettings() async {
+  Future<
+      ({
+        ThemeMode themeMode,
+        Locale locale,
+        bool homeBalanceCardVisible,
+        AppSecurityConfigModel security,
+      })> loadStartupSettings() async {
     final Database db = await _dbHelper.database;
     final List<Map<String, Object?>> rows = await db.query('app_settings');
     final Map<String, String> settings = <String, String>{};
@@ -52,10 +57,17 @@ class AppSecurityService {
     final Locale locale = settings[AppConstants.keyAppLocale] == 'en'
         ? const Locale('en')
         : const Locale('id');
+    final bool homeBalanceCardVisible =
+        settings[AppConstants.keyHomeBalanceCardVisible] != '0';
     final AppSecurityConfigModel security =
         await _buildSecurityConfigFromMap(settings);
 
-    return (themeMode: themeMode, locale: locale, security: security);
+    return (
+      themeMode: themeMode,
+      locale: locale,
+      homeBalanceCardVisible: homeBalanceCardVisible,
+      security: security,
+    );
   }
 
   Future<AppSecurityConfigModel> getSecurityConfig() async {
@@ -242,6 +254,19 @@ class AppSecurityService {
 
   Future<void> saveLocale(Locale locale) async {
     await _setSetting(AppConstants.keyAppLocale, locale.languageCode);
+  }
+
+  Future<bool> loadHomeBalanceCardVisible() async {
+    final String? val =
+        await _getSetting(AppConstants.keyHomeBalanceCardVisible);
+    return val != '0';
+  }
+
+  Future<void> saveHomeBalanceCardVisible(bool visible) async {
+    await _setSetting(
+      AppConstants.keyHomeBalanceCardVisible,
+      visible ? '1' : '0',
+    );
   }
 
   Future<String?> _getSetting(String key) async {

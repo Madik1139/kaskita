@@ -126,15 +126,17 @@ class DebtsDirectoryNotifier extends AsyncNotifier<DebtsDirectoryState> {
     } catch (_) {}
   }
 
-  Future<void> createContact({
+  Future<ContactSummaryModel> createContact({
     required String name,
     String? phoneNote,
   }) async {
-    await ref.read(debtRepositoryProvider).createContact(
-          name: name,
-          phoneNote: phoneNote,
-        );
+    final ContactSummaryModel created =
+        await ref.read(debtRepositoryProvider).createContact(
+              name: name,
+              phoneNote: phoneNote,
+            );
     await _syncAllLedgers();
+    return created;
   }
 
   Future<void> updateContact({

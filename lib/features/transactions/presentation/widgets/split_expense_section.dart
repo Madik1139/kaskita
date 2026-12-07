@@ -23,10 +23,13 @@ class SplitExpenseSection extends StatelessWidget {
     required this.selectedContactId,
     required this.onSelectContactId,
     required this.contactNameController,
+    this.onAddContact,
     this.dueDate,
     this.onPickDueDate,
     super.key,
   });
+
+  static const int _addContactSentinelId = -1;
 
   final bool enabled;
   final ValueChanged<bool> onToggle;
@@ -39,6 +42,7 @@ class SplitExpenseSection extends StatelessWidget {
   final int? selectedContactId;
   final ValueChanged<int?> onSelectContactId;
   final TextEditingController contactNameController;
+  final VoidCallback? onAddContact;
   final DateTime? dueDate;
   final VoidCallback? onPickDueDate;
 
@@ -104,49 +108,13 @@ class SplitExpenseSection extends StatelessWidget {
           ),
           if (enabled) ...<Widget>[
             const Divider(height: 14),
-            if (contacts.isNotEmpty) ...<Widget>[
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: contacts.map((ContactOptionModel c) {
-                  final bool isSelected = selectedContactId == c.id;
-                  return ChoiceChip(
-                    label: Text(c.name),
-                    selected: isSelected,
-                    visualDensity: VisualDensity.compact,
-                    onSelected: (bool val) {
-                      if (val) {
-                        onSelectContactId(c.id);
-                        contactNameController.text = c.name;
-                      } else {
-                        onSelectContactId(null);
-                        contactNameController.clear();
-                      }
-                    },
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 8),
-            ],
             Row(
               children: <Widget>[
                 Expanded(
-                  child: TextField(
-                    controller: contactNameController,
-                    onChanged: (String text) {
-                      final String trimmed = text.trim().toLowerCase();
-                      final ContactOptionModel? matched = contacts
-                          .where((ContactOptionModel c) =>
-                              c.name.trim().toLowerCase() == trimmed)
-                          .firstOrNull;
-                      onSelectContactId(matched?.id);
-                    },
-                    decoration: InputDecoration(
-                      hintText: l10n.contactNameHint,
-                      isDense: true,
-                      prefixIcon: const Icon(LucideIcons.userPlus, size: 16),
-                      border: const OutlineInputBorder(),
-                    ),
+                  child: _buildContactDropdown(
+                    context: context,
+                    l10n: l10n,
+                    accent: accent,
                   ),
                 ),
                 if (onPickDueDate != null) ...<Widget>[
@@ -239,6 +207,94 @@ class SplitExpenseSection extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _buildContactDropdown({
+    required BuildContext context,
+    required AppLocalizations l10n,
+    required Color accent,
+  }) {
+    final int? validSelectedId = contacts.any(
+      (ContactOptionModel c) => c.id == selectedContactId,
+    )
+        ? selectedContactId
+        : null;
+
+    return InputDecorator(
+      decoration: const InputDecoration(
+        isDense: true,
+        prefixIcon: Icon(LucideIcons.user, size: 16),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: 6,
+        ),
+        border: OutlineInputBorder(),
+      ),
+      isEmpty: validSelectedId == null,
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<int>(
+          value: validSelectedId,
+          isExpanded: true,
+          isDense: true,
+          hint: Text(
+            l10n.selectContactLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          items: <DropdownMenuItem<int>>[
+            ...contacts.map(
+              (ContactOptionModel c) => DropdownMenuItem<int>(
+                value: c.id,
+                child: Text(
+                  c.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            if (onAddContact != null)
+              DropdownMenuItem<int>(
+                value: _addContactSentinelId,
+                child: Row(
+                  children: <Widget>[
+                    Icon(LucideIcons.userPlus, size: 15, color: accent),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.addContactTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: accent,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+          onChanged: (int? val) {
+            if (val == _addContactSentinelId) {
+              onAddContact?.call();
+              return;
+            }
+            if (val == null) {
+              onSelectContactId(null);
+              contactNameController.clear();
+              return;
+            }
+            final ContactOptionModel? picked = contacts
+                .where((ContactOptionModel c) => c.id == val)
+                .firstOrNull;
+            onSelectContactId(val);
+            if (picked != null) {
+              contactNameController.text = picked.name;
+            }
+          },
+        ),
       ),
     );
   }
