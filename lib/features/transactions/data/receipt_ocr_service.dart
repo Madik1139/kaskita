@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui' show Rect;
 import 'package:flutter/services.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
