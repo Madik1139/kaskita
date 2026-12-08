@@ -49,9 +49,13 @@ class DailyTransactionGroupCard extends ConsumerWidget {
       return;
     }
 
+    final bool isNonCashAutoNettingExcess = item.walletId == null &&
+        (item.trxType == 'RECEIVABLE_OUT' || item.trxType == 'DEBT_IN');
+
     if (item.trxType == 'TRANSFER' ||
         item.trxType == 'RECEIVABLE_SETTLE' ||
-        item.trxType == 'PAYABLE_SETTLE') {
+        item.trxType == 'PAYABLE_SETTLE' ||
+        isNonCashAutoNettingExcess) {
       final bool? shouldDelete = await showDialog<bool>(
         context: context,
         builder: (BuildContext ctx) => AlertDialog(

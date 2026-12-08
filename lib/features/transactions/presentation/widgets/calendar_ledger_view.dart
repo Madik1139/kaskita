@@ -46,6 +46,8 @@ class CalendarLedgerView extends ConsumerWidget {
     final DailyTransactionGroupModel? selectedGroup =
         periodState.groupForDate(focusedDay);
 
+    final double textScale =
+        MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
     final Widget calendarWidget = TableCalendar<TransactionItemModel>(
       firstDay: DateTime(2020, 1, 1),
       lastDay: DateTime(2035, 12, 31),
@@ -55,7 +57,8 @@ class CalendarLedgerView extends ConsumerWidget {
       availableGestures: enableInternalSwipe
           ? AvailableGestures.horizontalSwipe
           : AvailableGestures.none,
-      rowHeight: 56,
+      daysOfWeekHeight: 20.0 * textScale,
+      rowHeight: 56.0 * textScale,
       selectedDayPredicate: (DateTime day) => isSameDay(day, focusedDay),
       onDaySelected: (DateTime selected, DateTime focused) {
         ref.read(selectedCalendarDayProvider.notifier).state = selected;

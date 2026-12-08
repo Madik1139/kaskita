@@ -154,6 +154,7 @@ class NumpadCalculatorPanel extends StatelessWidget {
             Expanded(
               child: NumpadKeyButton(
                 label: CalculatorOperator.divide.symbol,
+                tooltip: l10n.calcDivideTooltip,
                 isAccentTint: true,
                 fontSize: 19,
                 onTap: () => onInputOperator(CalculatorOperator.divide),
@@ -163,6 +164,7 @@ class NumpadCalculatorPanel extends StatelessWidget {
             Expanded(
               child: NumpadKeyButton(
                 icon: LucideIcons.delete,
+                tooltip: l10n.backspaceTooltip,
                 isSecondary: true,
                 onTap: onBackspace,
               ),
@@ -197,6 +199,7 @@ class NumpadCalculatorPanel extends StatelessWidget {
             Expanded(
               child: NumpadKeyButton(
                 label: CalculatorOperator.multiply.symbol,
+                tooltip: l10n.calcMultiplyTooltip,
                 isAccentTint: true,
                 fontSize: 19,
                 onTap: () => onInputOperator(CalculatorOperator.multiply),
@@ -248,6 +251,7 @@ class NumpadCalculatorPanel extends StatelessWidget {
                       Expanded(
                         child: NumpadKeyButton(
                           label: CalculatorOperator.subtract.symbol,
+                          tooltip: l10n.calcSubtractTooltip,
                           isAccentTint: true,
                           fontSize: 19,
                           onTap: () =>
@@ -278,6 +282,7 @@ class NumpadCalculatorPanel extends StatelessWidget {
                       Expanded(
                         child: NumpadKeyButton(
                           label: ',',
+                          tooltip: l10n.calcDecimalTooltip,
                           isSecondary: true,
                           fontSize: 19,
                           onTap: onInputDecimal,
@@ -287,6 +292,7 @@ class NumpadCalculatorPanel extends StatelessWidget {
                       Expanded(
                         child: NumpadKeyButton(
                           label: CalculatorOperator.add.symbol,
+                          tooltip: l10n.calcAddTooltip,
                           isAccentTint: true,
                           fontSize: 19,
                           onTap: () => onInputOperator(CalculatorOperator.add),
@@ -303,6 +309,7 @@ class NumpadCalculatorPanel extends StatelessWidget {
                   ? NumpadPrimaryActionButton(
                       key: const ValueKey<String>('calc_equals_btn'),
                       symbol: '=',
+                      semanticLabel: l10n.calcEqualsTooltip,
                       onTap: state.canApply ? onEvaluate : null,
                     )
                   : NumpadPrimaryActionButton(

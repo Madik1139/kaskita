@@ -305,24 +305,20 @@ class DebtSettlementHelper {
             (trx['pure_consumption_amount'] as int?) ?? 0;
 
         if (walletId != null && amountPaid > 0) {
-          final List<Map<String, Object?>> wRows = await txn.query(
-            'wallets',
-            where: 'id = ?',
-            whereArgs: <Object>[walletId],
-            limit: 1,
+          final int wBal = await TransactionRollbackHelper.getWalletBalance(
+            txn,
+            walletId,
+            requireActive: true,
+            archivedErrorCode: AppErrorCode.walletArchivedLocked,
           );
-          if (wRows.isNotEmpty) {
-            final int wBal = (wRows.first['current_balance'] as int?) ?? 0;
-            final int nextWBal = trxType == 'RECEIVABLE_SETTLE'
-                ? wBal - amountPaid
-                : wBal + amountPaid;
-            await txn.update(
-              'wallets',
-              <String, Object?>{'current_balance': nextWBal},
-              where: 'id = ?',
-              whereArgs: <Object>[walletId],
-            );
-          }
+          final int nextWBal = trxType == 'RECEIVABLE_SETTLE'
+              ? wBal - amountPaid
+              : wBal + amountPaid;
+          await TransactionRollbackHelper.updateWalletBalance(
+            txn,
+            walletId,
+            nextWBal,
+          );
         }
 
         final List<Map<String, Object?>> otherUses = await txn.query(

@@ -117,8 +117,32 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
     if (editing == null || _isSubmitting) {
       return;
     }
-    setState(() => _isSubmitting = true);
     final AppLocalizations l10n = context.l10n;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: Text(l10n.archiveWalletConfirmTitle),
+        content: Text(l10n.archiveWalletConfirmSubtitle),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.negative(ctx),
+              foregroundColor: AppColors.onNegative(ctx),
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.archiveWalletConfirmBtn),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    setState(() => _isSubmitting = true);
     try {
       await ref.read(walletsProvider.notifier).archiveWallet(editing.id);
       await ref.read(transactionsProvider.notifier).refresh();

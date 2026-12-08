@@ -220,6 +220,7 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   child: IconButton(
+                    tooltip: l10n.swapWalletsTooltip,
                     onPressed: _swapWallets,
                     icon: const Icon(LucideIcons.arrowLeftRight, size: 18),
                   ),

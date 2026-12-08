@@ -1028,4 +1028,72 @@ class AppLocalizationsId extends AppLocalizations {
   String contactListHeader(int count) {
     return 'Daftar Kontak ($count)';
   }
+
+  @override
+  String get tryAgainBtn => 'Coba Lagi';
+
+  @override
+  String get errWalletArchivedLocked =>
+      'Dompet terkait transaksi ini sudah diarsipkan. Aktifkan kembali dompet terlebih dahulu untuk mengubah atau menghapus catatan ini.';
+
+  @override
+  String get errNonCashAutoNettingNotEditable =>
+      'Transaksi sisa Auto-Netting non-tunai tidak dapat diubah langsung ke dompet. Hapus transaksi jika ingin mencatat ulang.';
+
+  @override
+  String get archiveWalletConfirmTitle => 'Arsipkan Dompet?';
+
+  @override
+  String get archiveWalletConfirmSubtitle =>
+      'Dompet ini akan disembunyikan dari daftar dompet aktif, namun riwayat transaksi lamanya tetap tersimpan.';
+
+  @override
+  String get archiveWalletConfirmBtn => 'Arsipkan';
+
+  @override
+  String get restoreBackupConfirmTitle => 'Pulihkan Cadangan?';
+
+  @override
+  String get restoreBackupConfirmSubtitle =>
+      'Seluruh data transaksi, dompet, kategori, kontak, dan buku hutang saat ini akan ditimpa secara permanen oleh file cadangan. Lanjutkan?';
+
+  @override
+  String get restoreBackupConfirmBtn => 'Pilih File & Pulihkan';
+
+  @override
+  String get backspaceTooltip => 'Hapus digit terakhir';
+
+  @override
+  String get biometricUnlockTooltip => 'Buka kunci dengan biometrik';
+
+  @override
+  String get swapWalletsTooltip => 'Tukar dompet asal dan tujuan';
+
+  @override
+  String pinDigitsEnteredSemantics(int entered, int total) {
+    return '$entered dari $total digit PIN terisi';
+  }
+
+  @override
+  String get calcDivideTooltip => 'Bagi';
+
+  @override
+  String get calcMultiplyTooltip => 'Kali';
+
+  @override
+  String get calcSubtractTooltip => 'Kurang';
+
+  @override
+  String get calcAddTooltip => 'Tambah';
+
+  @override
+  String get calcDecimalTooltip => 'Koma desimal';
+
+  @override
+  String get calcEqualsTooltip => 'Hitung hasil';
+
+  @override
+  String sixMonthChartSemantics(String details) {
+    return 'Grafik perbandingan 6 bulan terakhir: $details';
+  }
 }

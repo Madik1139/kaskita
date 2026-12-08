@@ -222,6 +222,7 @@ class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               IconButton(
+                tooltip: l10n.close,
                 onPressed: () => Navigator.of(context).pop(false),
                 icon: const Icon(LucideIcons.x, size: 18),
               ),
@@ -332,6 +333,7 @@ class _PinVerifySheetState extends ConsumerState<PinVerifySheet> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               IconButton(
+                tooltip: l10n.close,
                 onPressed: () => Navigator.of(context).pop(false),
                 icon: const Icon(LucideIcons.x, size: 18),
               ),

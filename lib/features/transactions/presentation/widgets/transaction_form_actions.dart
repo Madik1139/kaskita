@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/overdraft_confirm_dialog.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../debts/providers/debt_provider.dart';
@@ -285,6 +286,31 @@ class TransactionFormActions {
     required AppLocalizations l10n,
     required TransactionItemModel item,
   }) async {
+    final bool? deleteConfirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: Text(l10n.deleteTransactionConfirmTitle),
+        content: Text(l10n.deleteTransactionConfirmSubtitle),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.negative(ctx),
+              foregroundColor: AppColors.onNegative(ctx),
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (deleteConfirmed != true || !context.mounted) {
+      return false;
+    }
+
     final bool confirmed = await confirmDeleteOverdraftIfNeeded(
       context: context,
       ref: ref,

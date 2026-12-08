@@ -132,6 +132,7 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
                 ),
               ),
               IconButton(
+                tooltip: l10n.close,
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(LucideIcons.x, size: 18),
               ),
@@ -222,7 +223,7 @@ class ContactActionsHelper {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.negative(ctx),
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.onNegative(ctx),
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(l10n.delete),
@@ -327,6 +328,7 @@ class _LendingCapSheetState extends ConsumerState<LendingCapSheet> {
                 ),
               ),
               IconButton(
+                tooltip: l10n.close,
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(LucideIcons.x, size: 18),
               ),

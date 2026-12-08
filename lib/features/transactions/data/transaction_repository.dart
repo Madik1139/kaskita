@@ -133,6 +133,11 @@ class TransactionRepository {
       if (!_editableTrxTypes.contains(trxType)) {
         throw const AppException(AppErrorCode.transactionLockedHasInstallments);
       }
+      final int? existingWalletId = existingRows.first['wallet_id'] as int?;
+      if (existingWalletId == null &&
+          (trxType == 'RECEIVABLE_OUT' || trxType == 'DEBT_IN')) {
+        throw const AppException(AppErrorCode.nonCashAutoNettingNotEditable);
+      }
       if ((trxType == 'EXPENSE' || trxType == 'INCOME') && categoryId == null) {
         throw const AppException(AppErrorCode.categoryRequired);
       }

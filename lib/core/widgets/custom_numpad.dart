@@ -228,6 +228,7 @@ class _CustomNumpadState extends State<CustomNumpad> {
             Expanded(
               child: NumpadKeyButton(
                 icon: LucideIcons.delete,
+                tooltip: context.l10n.backspaceTooltip,
                 isSecondary: true,
                 onTap: _backspace,
               ),

@@ -82,10 +82,17 @@ class NumpadKeyButton extends StatelessWidget {
       ),
     );
 
+    final Widget semanticButton = Semantics(
+      button: true,
+      label: tooltip ?? label,
+      excludeSemantics: tooltip != null && tooltip!.isNotEmpty,
+      child: button,
+    );
+
     if (tooltip != null && tooltip!.isNotEmpty) {
-      return Tooltip(message: tooltip, child: button);
+      return Tooltip(message: tooltip, child: semanticButton);
     }
-    return button;
+    return semanticButton;
   }
 }
 
@@ -96,6 +103,7 @@ class NumpadPrimaryActionButton extends StatelessWidget {
     this.icon,
     this.label,
     this.symbol,
+    this.semanticLabel,
     super.key,
   });
 
@@ -103,6 +111,7 @@ class NumpadPrimaryActionButton extends StatelessWidget {
   final IconData? icon;
   final String? label;
   final String? symbol;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -114,8 +123,13 @@ class NumpadPrimaryActionButton extends StatelessWidget {
         ? (AppColors.isDark(context) ? AppColors.darkBackground : Colors.white)
         : AppColors.textSecondary(context);
 
-    return SizedBox(
-      height: 98,
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: semanticLabel ?? label ?? symbol,
+      excludeSemantics: semanticLabel != null,
+      child: SizedBox(
+        height: 98,
       child: Material(
         color: bg,
         borderRadius: BorderRadius.circular(8),
@@ -161,6 +175,7 @@ class NumpadPrimaryActionButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

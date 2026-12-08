@@ -112,6 +112,7 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               IconButton(
+                tooltip: l10n.close,
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(LucideIcons.x, size: 18),
               ),

@@ -203,6 +203,7 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
               children: <Widget>[
                 IconButton(
                   visualDensity: VisualDensity.compact,
+                  tooltip: l10n.previousPeriodTooltip,
                   onPressed: () => _shiftAnchor(-1),
                   icon: const Icon(LucideIcons.chevronLeft, size: 17),
                 ),
@@ -220,6 +221,7 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
+                  tooltip: l10n.nextPeriodTooltip,
                   onPressed: () => _shiftAnchor(1),
                   icon: const Icon(LucideIcons.chevronRight, size: 17),
                 ),
@@ -260,9 +262,12 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                     l10n,
                   );
 
-                  return Material(
-                    color: Colors.transparent,
-                    child: InkWell(
+                  return Semantics(
+                    button: true,
+                    selected: isSelected,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
                       borderRadius: BorderRadius.circular(8),
                       onTap: () =>
                           _toggleSelection(isSelected ? null : index),
@@ -333,6 +338,7 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                           ],
                         ),
                       ),
+                    ),
                     ),
                   );
                 },

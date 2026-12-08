@@ -13,6 +13,8 @@ enum AppErrorCode {
   duplicateWalletName,
   cannotArchiveLastWallet,
   cannotArchiveNonZeroWallet,
+  walletArchivedLocked,
+  nonCashAutoNettingNotEditable,
   categoryRequired,
   categoryNameRequired,
   duplicateCategoryName,
@@ -63,6 +65,10 @@ class AppException implements Exception {
         return l10n.errCannotArchiveLastWallet;
       case AppErrorCode.cannotArchiveNonZeroWallet:
         return l10n.errCannotArchiveNonZeroWallet;
+      case AppErrorCode.walletArchivedLocked:
+        return l10n.errWalletArchivedLocked;
+      case AppErrorCode.nonCashAutoNettingNotEditable:
+        return l10n.errNonCashAutoNettingNotEditable;
       case AppErrorCode.categoryRequired:
         return l10n.errCategoryRequired;
       case AppErrorCode.categoryNameRequired:

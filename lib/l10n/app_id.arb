@@ -489,5 +489,42 @@
         "type": "int"
       }
     }
+  },
+  "tryAgainBtn": "Coba Lagi",
+  "errWalletArchivedLocked": "Dompet terkait transaksi ini sudah diarsipkan. Aktifkan kembali dompet terlebih dahulu untuk mengubah atau menghapus catatan ini.",
+  "errNonCashAutoNettingNotEditable": "Transaksi sisa Auto-Netting non-tunai tidak dapat diubah langsung ke dompet. Hapus transaksi jika ingin mencatat ulang.",
+  "archiveWalletConfirmTitle": "Arsipkan Dompet?",
+  "archiveWalletConfirmSubtitle": "Dompet ini akan disembunyikan dari daftar dompet aktif, namun riwayat transaksi lamanya tetap tersimpan.",
+  "archiveWalletConfirmBtn": "Arsipkan",
+  "restoreBackupConfirmTitle": "Pulihkan Cadangan?",
+  "restoreBackupConfirmSubtitle": "Seluruh data transaksi, dompet, kategori, kontak, dan buku hutang saat ini akan ditimpa secara permanen oleh file cadangan. Lanjutkan?",
+  "restoreBackupConfirmBtn": "Pilih File & Pulihkan",
+  "backspaceTooltip": "Hapus digit terakhir",
+  "biometricUnlockTooltip": "Buka kunci dengan biometrik",
+  "swapWalletsTooltip": "Tukar dompet asal dan tujuan",
+  "pinDigitsEnteredSemantics": "{entered} dari {total} digit PIN terisi",
+  "@pinDigitsEnteredSemantics": {
+    "placeholders": {
+      "entered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "calcDivideTooltip": "Bagi",
+  "calcMultiplyTooltip": "Kali",
+  "calcSubtractTooltip": "Kurang",
+  "calcAddTooltip": "Tambah",
+  "calcDecimalTooltip": "Koma desimal",
+  "calcEqualsTooltip": "Hitung hasil",
+  "sixMonthChartSemantics": "Grafik perbandingan 6 bulan terakhir: {details}",
+  "@sixMonthChartSemantics": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
   }
 }

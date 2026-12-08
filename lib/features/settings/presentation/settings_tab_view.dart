@@ -51,6 +51,44 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
     }
   }
 
+  Future<void> _confirmAndRestoreBackup() async {
+    final AppLocalizations l10n = context.l10n;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: Text(l10n.restoreBackupConfirmTitle),
+        content: Text(l10n.restoreBackupConfirmSubtitle),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.negative(ctx),
+              foregroundColor: AppColors.onNegative(ctx),
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.restoreBackupConfirmBtn),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    await _runWithFeedback(() async {
+      final bool restored = await ref
+          .read(settingsProvider.notifier)
+          .restoreFromBackupFile();
+      if (restored && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.backupRestoredMsg)),
+        );
+      }
+    });
+  }
+
   Future<void> _confirmAndResetAllData() async {
     final AppLocalizations l10n = context.l10n;
     final bool? confirmed = await showDialog<bool>(
@@ -66,7 +104,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.negative(ctx),
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.onNegative(ctx),
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(l10n.resetDataConfirmBtn),
@@ -311,16 +349,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   trailing: const Icon(LucideIcons.chevronRight, size: 16),
-                  onTap: () => _runWithFeedback(() async {
-                    final bool restored = await ref
-                        .read(settingsProvider.notifier)
-                        .restoreFromBackupFile();
-                    if (restored && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l10n.backupRestoredMsg)),
-                      );
-                    }
-                  }),
+                  onTap: () => _confirmAndRestoreBackup(),
                 ),
                 const Divider(),
                 ListTile(

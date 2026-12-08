@@ -78,6 +78,9 @@ class AppColors {
   static Color negative(BuildContext context) =>
       isDark(context) ? darkNegative : lightNegative;
 
+  static Color onNegative(BuildContext context) =>
+      isDark(context) ? darkBackground : Colors.white;
+
   static Color negativeBg(BuildContext context) =>
       isDark(context) ? darkNegativeBg : lightNegativeBg;
 
@@ -89,6 +92,9 @@ class AppColors {
 
   static Color warning(BuildContext context) =>
       isDark(context) ? darkWarning : lightWarning;
+
+  static Color onWarning(BuildContext context) =>
+      isDark(context) ? darkBackground : Colors.white;
 
   static Color warningBg(BuildContext context) =>
       isDark(context) ? darkWarningBg : lightWarningBg;

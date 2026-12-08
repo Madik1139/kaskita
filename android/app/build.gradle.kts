@@ -1,5 +1,6 @@
 import java.io.FileInputStream
 import java.util.Properties
+import org.gradle.api.GradleException
 
 plugins {
     id("com.android.application")
@@ -11,8 +12,14 @@ plugins {
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 val hasReleaseKeystore = keystorePropertiesFile.exists()
+val requireReleaseKeystore = System.getenv("REQUIRE_RELEASE_KEYSTORE") == "true"
 if (hasReleaseKeystore) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+} else if (requireReleaseKeystore) {
+    throw GradleException(
+        "Missing android/key.properties while REQUIRE_RELEASE_KEYSTORE=true. " +
+            "Refusing to sign a release APK with an ephemeral debug keystore."
+    )
 }
 
 android {

@@ -140,7 +140,30 @@ jobs:
       - name: Compile docs/user_manual.typ to PDF
         run: typst compile docs/user_manual.typ Panduan_Pengguna_KasKita.pdf
 
+      - name: Configure Android Release Keystore
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SHOULD_RELEASE: ${{ steps.release_meta.outputs.should_release }}
+        run: |
+          if [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$KEYSTORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release-keystore.jks
+            printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=release-keystore.jks\n' \
+              "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
+            echo "Release keystore configured successfully."
+          elif [[ "$SHOULD_RELEASE" == "true" ]]; then
+            echo "::error::Missing Android release signing secrets (ANDROID_KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Aborting release to prevent publishing an ephemeral debug-signed APK that breaks OTA updates."
+            exit 1
+          else
+            echo "Non-release CI build: signing secrets not configured, using local debug signing."
+          fi
+
       - name: Build Android Release APK
+        env:
+          REQUIRE_RELEASE_KEYSTORE: ${{ steps.release_meta.outputs.should_release }}
         run: flutter build apk --release
 
       - name: Rename APK Artifact

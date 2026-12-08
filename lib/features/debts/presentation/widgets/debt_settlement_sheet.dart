@@ -227,6 +227,7 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
                   ),
                 ),
                 IconButton(
+                  tooltip: l10n.close,
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(LucideIcons.x, size: 18),
                 ),
@@ -374,8 +375,11 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
             TactileCard(
               backgroundColor: AppColors.surfaceSecondary(context),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
                 children: <Widget>[
                   ActionChip(
                     label: Text(
@@ -386,10 +390,14 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
                     visualDensity: VisualDensity.compact,
                     onPressed: () => setState(() => _amount = maxRemaining),
                   ),
-                  TabularCurrencyText(
-                    amount: _amount,
-                    fontSize: 26,
-                    semanticType: CurrencySemanticType.mutation,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: TabularCurrencyText(
+                      amount: _amount,
+                      fontSize: 26,
+                      semanticType: CurrencySemanticType.mutation,
+                    ),
                   ),
                 ],
               ),

@@ -1024,4 +1024,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String contactListHeader(int count) {
     return 'Contacts ($count)';
   }
+
+  @override
+  String get tryAgainBtn => 'Try Again';
+
+  @override
+  String get errWalletArchivedLocked =>
+      'The wallet linked to this transaction is archived. Unarchive the wallet first before modifying or deleting this record.';
+
+  @override
+  String get errNonCashAutoNettingNotEditable =>
+      'Non-cash Auto-Netting excess transactions cannot be edited into a wallet transaction. Delete it if you want to re-record.';
+
+  @override
+  String get archiveWalletConfirmTitle => 'Archive Wallet?';
+
+  @override
+  String get archiveWalletConfirmSubtitle =>
+      'This wallet will be hidden from your active wallets list, while past transaction history remains preserved.';
+
+  @override
+  String get archiveWalletConfirmBtn => 'Archive';
+
+  @override
+  String get restoreBackupConfirmTitle => 'Restore Backup?';
+
+  @override
+  String get restoreBackupConfirmSubtitle =>
+      'All current transactions, wallets, categories, contacts, and debt records will be permanently overwritten by the backup file. Continue?';
+
+  @override
+  String get restoreBackupConfirmBtn => 'Pick File & Restore';
+
+  @override
+  String get backspaceTooltip => 'Backspace';
+
+  @override
+  String get biometricUnlockTooltip => 'Unlock with biometrics';
+
+  @override
+  String get swapWalletsTooltip => 'Swap source and target wallets';
+
+  @override
+  String pinDigitsEnteredSemantics(int entered, int total) {
+    return '$entered of $total PIN digits entered';
+  }
+
+  @override
+  String get calcDivideTooltip => 'Divide';
+
+  @override
+  String get calcMultiplyTooltip => 'Multiply';
+
+  @override
+  String get calcSubtractTooltip => 'Subtract';
+
+  @override
+  String get calcAddTooltip => 'Add';
+
+  @override
+  String get calcDecimalTooltip => 'Decimal point';
+
+  @override
+  String get calcEqualsTooltip => 'Calculate result';
+
+  @override
+  String sixMonthChartSemantics(String details) {
+    return 'Last 6 months comparison chart: $details';
+  }
 }

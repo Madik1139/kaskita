@@ -76,7 +76,7 @@ class _CategoryManagementSheetState
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.negative(ctx),
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.onNegative(ctx),
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(l10n.delete),

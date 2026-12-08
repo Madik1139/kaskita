@@ -1938,6 +1938,126 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Daftar Kontak ({count})'**
   String contactListHeader(int count);
+
+  /// No description provided for @tryAgainBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba Lagi'**
+  String get tryAgainBtn;
+
+  /// No description provided for @errWalletArchivedLocked.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet terkait transaksi ini sudah diarsipkan. Aktifkan kembali dompet terlebih dahulu untuk mengubah atau menghapus catatan ini.'**
+  String get errWalletArchivedLocked;
+
+  /// No description provided for @errNonCashAutoNettingNotEditable.
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi sisa Auto-Netting non-tunai tidak dapat diubah langsung ke dompet. Hapus transaksi jika ingin mencatat ulang.'**
+  String get errNonCashAutoNettingNotEditable;
+
+  /// No description provided for @archiveWalletConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Arsipkan Dompet?'**
+  String get archiveWalletConfirmTitle;
+
+  /// No description provided for @archiveWalletConfirmSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet ini akan disembunyikan dari daftar dompet aktif, namun riwayat transaksi lamanya tetap tersimpan.'**
+  String get archiveWalletConfirmSubtitle;
+
+  /// No description provided for @archiveWalletConfirmBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Arsipkan'**
+  String get archiveWalletConfirmBtn;
+
+  /// No description provided for @restoreBackupConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pulihkan Cadangan?'**
+  String get restoreBackupConfirmTitle;
+
+  /// No description provided for @restoreBackupConfirmSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Seluruh data transaksi, dompet, kategori, kontak, dan buku hutang saat ini akan ditimpa secara permanen oleh file cadangan. Lanjutkan?'**
+  String get restoreBackupConfirmSubtitle;
+
+  /// No description provided for @restoreBackupConfirmBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih File & Pulihkan'**
+  String get restoreBackupConfirmBtn;
+
+  /// No description provided for @backspaceTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus digit terakhir'**
+  String get backspaceTooltip;
+
+  /// No description provided for @biometricUnlockTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka kunci dengan biometrik'**
+  String get biometricUnlockTooltip;
+
+  /// No description provided for @swapWalletsTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Tukar dompet asal dan tujuan'**
+  String get swapWalletsTooltip;
+
+  /// No description provided for @pinDigitsEnteredSemantics.
+  ///
+  /// In id, this message translates to:
+  /// **'{entered} dari {total} digit PIN terisi'**
+  String pinDigitsEnteredSemantics(int entered, int total);
+
+  /// No description provided for @calcDivideTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagi'**
+  String get calcDivideTooltip;
+
+  /// No description provided for @calcMultiplyTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Kali'**
+  String get calcMultiplyTooltip;
+
+  /// No description provided for @calcSubtractTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Kurang'**
+  String get calcSubtractTooltip;
+
+  /// No description provided for @calcAddTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah'**
+  String get calcAddTooltip;
+
+  /// No description provided for @calcDecimalTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Koma desimal'**
+  String get calcDecimalTooltip;
+
+  /// No description provided for @calcEqualsTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Hitung hasil'**
+  String get calcEqualsTooltip;
+
+  /// No description provided for @sixMonthChartSemantics.
+  ///
+  /// In id, this message translates to:
+  /// **'Grafik perbandingan 6 bulan terakhir: {details}'**
+  String sixMonthChartSemantics(String details);
 }
 
 class _AppLocalizationsDelegate

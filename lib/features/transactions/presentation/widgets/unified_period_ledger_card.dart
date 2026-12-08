@@ -35,7 +35,7 @@ class StickyLedgerHeaderDelegate extends SliverPersistentHeaderDelegate {
     required bool showTopBorder,
   }) {
     final double textScale =
-        MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.35);
+        MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
     return (showTopBorder ? 1.0 : 0.0) + (48.0 + 62.0) * textScale + 2.0;
   }
 

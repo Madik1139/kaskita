@@ -169,7 +169,7 @@ Future<bool> showOverdraftConfirmDialog(
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: warningColor,
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.onWarning(ctx),
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(confirmLabel ?? l10n.overdraftConfirmSaveBtn),

@@ -89,14 +89,21 @@ class AppSecurityService {
   ) async {
     final bool lockEnabled = settings[AppConstants.keyAppLockEnabled] == '1';
     String? savedPin;
+    bool secureStorageFailed = false;
     if (lockEnabled || settings.containsKey(_keyFallbackPin)) {
       try {
         savedPin = await _secureStorage
             .read(key: AppConstants.secureKeyAppPin)
-            .timeout(const Duration(milliseconds: 500));
+            .timeout(const Duration(seconds: 5));
       } catch (_) {
+        secureStorageFailed = true;
         savedPin = settings[_keyFallbackPin];
       }
+    }
+
+    if (lockEnabled && secureStorageFailed && savedPin == null) {
+      // Fail-closed: jangan pernah menonaktifkan Kunci PIN saat Keystore gagal/timeout
+      throw const AppException(AppErrorCode.databaseOperation);
     }
 
     final bool hasValidPin = savedPin != null &&

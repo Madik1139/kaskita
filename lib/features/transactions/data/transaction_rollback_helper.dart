@@ -92,7 +92,12 @@ class TransactionRollbackHelper {
     }
 
     if (walletId != null && amount > 0) {
-      final int currentBal = await getWalletBalance(txn, walletId);
+      final int currentBal = await getWalletBalance(
+        txn,
+        walletId,
+        requireActive: true,
+        archivedErrorCode: AppErrorCode.walletArchivedLocked,
+      );
       if (trxType == 'EXPENSE' ||
           trxType == 'RECEIVABLE_OUT' ||
           trxType == 'PAYABLE_SETTLE') {
@@ -102,7 +107,12 @@ class TransactionRollbackHelper {
           trxType == 'RECEIVABLE_SETTLE') {
         await updateWalletBalance(txn, walletId, currentBal - amount);
       } else if (trxType == 'TRANSFER' && targetWalletId != null) {
-        final int targetBal = await getWalletBalance(txn, targetWalletId);
+        final int targetBal = await getWalletBalance(
+          txn,
+          targetWalletId,
+          requireActive: true,
+          archivedErrorCode: AppErrorCode.walletArchivedLocked,
+        );
         await updateWalletBalance(txn, walletId, currentBal + amount);
         await updateWalletBalance(txn, targetWalletId, targetBal - amount);
       }
@@ -128,16 +138,21 @@ class TransactionRollbackHelper {
     Transaction txn,
     int walletId, {
     bool requireActive = false,
+    AppErrorCode archivedErrorCode = AppErrorCode.walletRequired,
   }) async {
     final List<Map<String, Object?>> rows = await txn.query(
       'wallets',
-      columns: <String>['current_balance'],
-      where: requireActive ? 'id = ? AND is_archived = 0' : 'id = ?',
+      columns: <String>['current_balance', 'is_archived'],
+      where: 'id = ?',
       whereArgs: <Object>[walletId],
       limit: 1,
     );
     if (rows.isEmpty) {
       throw const AppException(AppErrorCode.walletRequired);
+    }
+    final bool isArchived = ((rows.first['is_archived'] as int?) ?? 0) != 0;
+    if (requireActive && isArchived) {
+      throw AppException(archivedErrorCode);
     }
     return (rows.first['current_balance'] as int?) ?? 0;
   }

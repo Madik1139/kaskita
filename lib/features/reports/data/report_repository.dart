@@ -32,12 +32,17 @@ class ReportRepository {
     final List<Map<String, Object?>> rows = await db.rawQuery(
       '''
       SELECT 
-        trx_type,
-        total_wallet_amount,
-        pure_consumption_amount,
-        trx_date
-      FROM transactions
-      WHERE trx_date >= ? AND trx_date <= ?
+        t.trx_type,
+        t.total_wallet_amount,
+        t.pure_consumption_amount,
+        t.trx_date,
+        (
+          SELECT COALESCE(SUM(d.principal_amount), 0)
+          FROM debts d
+          WHERE d.source_transaction_id = t.id
+        ) AS debt_principal_amount
+      FROM transactions t
+      WHERE t.trx_date >= ? AND t.trx_date <= ?
       ''',
       <Object>[startIso, endIso],
     );
@@ -58,6 +63,7 @@ class ReportRepository {
         final String type = (r['trx_type'] as String?) ?? '';
         final int walletAmt = (r['total_wallet_amount'] as int?) ?? 0;
         final int pureAmt = (r['pure_consumption_amount'] as int?) ?? 0;
+        final int debtPrincipal = (r['debt_principal_amount'] as int?) ?? 0;
 
         if (type == 'EXPENSE') {
           pureExp += pureAmt;
@@ -65,7 +71,7 @@ class ReportRepository {
             recLent += walletAmt - pureAmt;
           }
         } else if (type == 'RECEIVABLE_OUT') {
-          recLent += walletAmt;
+          recLent += walletAmt > 0 ? walletAmt : debtPrincipal;
         } else if (type == 'INCOME') {
           income += pureAmt;
         }

@@ -104,6 +104,17 @@ class BackupRestoreService {
     final Database db = await _dbHelper.database;
     try {
       await db.transaction((Transaction txn) async {
+        // Pertahankan kunci keamanan lokal perangkat (status PIN, fallback, lockout)
+        final List<Map<String, Object?>> existingSettings =
+            await txn.query('app_settings');
+        final List<Map<String, Object?>> preservedSecurityRows =
+            existingSettings
+                .where(
+                  (Map<String, Object?> r) => _excludedSecuritySettingKeys
+                      .contains(r['setting_key'] as String?),
+                )
+                .toList();
+
         // Hapus urutan terbalik agar mematuhi Foreign Keys
         for (final String table in _orderedTables.reversed) {
           await txn.delete(table);
@@ -130,6 +141,14 @@ class BackupRestoreService {
               );
             }
           }
+        }
+
+        for (final Map<String, Object?> secRow in preservedSecurityRows) {
+          await txn.insert(
+            'app_settings',
+            secRow,
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
         }
       });
     } catch (_) {
@@ -226,12 +245,30 @@ class BackupRestoreService {
     final File copyFile =
         File(p.join(tempDir.path, 'kaskita_backup_$dateTag.db'));
     await sourceDb.copy(copyFile.path);
+    await _stripSecurityKeysFromDbFile(copyFile.path);
     await SharePlus.instance.share(
       ShareParams(
         files: <XFile>[XFile(copyFile.path)],
         text: 'KasKita SQLite Database Backup ($dateTag)',
       ),
     );
+  }
+
+  /// Menghapus seluruh kunci keamanan lokal dari salinan file `.db` sebelum dibagikan.
+  Future<void> _stripSecurityKeysFromDbFile(String dbFilePath) async {
+    final Database exportDb = await databaseFactory.openDatabase(dbFilePath);
+    try {
+      final List<String> keys = _excludedSecuritySettingKeys.toList();
+      final String placeholders = List<String>.filled(keys.length, '?').join(',');
+      await exportDb.delete(
+        'app_settings',
+        where: 'setting_key IN ($placeholders)',
+        whereArgs: keys,
+      );
+      await exportDb.execute('VACUUM;');
+    } finally {
+      await exportDb.close();
+    }
   }
 
   Future<void> exportAndShareCsvReport() async {
@@ -331,6 +368,16 @@ class BackupRestoreService {
       await testOpen.close();
     }
 
+    // Simpan kunci keamanan perangkat lokal sebelum DB ditutup agar tidak hilang/tertimpa
+    final List<Map<String, Object?>> existingSettings =
+        await currentDb.query('app_settings');
+    final List<Map<String, Object?>> preservedSecurityRows = existingSettings
+        .where(
+          (Map<String, Object?> r) => _excludedSecuritySettingKeys
+              .contains(r['setting_key'] as String?),
+        )
+        .toList();
+
     final File targetFile = File(targetPath);
     final File backupOld = File('$targetPath.bak');
     await currentDb.close();
@@ -345,6 +392,41 @@ class BackupRestoreService {
         }
       }
       await sourceFile.copy(targetPath);
+
+      // Buka ulang DB hasil restore, bersihkan kunci keamanan bawaan backup,
+      // dan kembalikan konfigurasi keamanan perangkat lokal.
+      final Database restoredDb = await databaseFactory.openDatabase(
+        targetPath,
+        options: OpenDatabaseOptions(
+          version: AppConstants.dbVersion,
+          onConfigure: (Database d) async {
+            await d.execute('PRAGMA foreign_keys = ON;');
+          },
+          onUpgrade: DatabaseHelper.onUpgradeDatabase,
+        ),
+      );
+      try {
+        await restoredDb.transaction((Transaction txn) async {
+          final List<String> keys = _excludedSecuritySettingKeys.toList();
+          final String placeholders =
+              List<String>.filled(keys.length, '?').join(',');
+          await txn.delete(
+            'app_settings',
+            where: 'setting_key IN ($placeholders)',
+            whereArgs: keys,
+          );
+          for (final Map<String, Object?> secRow in preservedSecurityRows) {
+            await txn.insert(
+              'app_settings',
+              secRow,
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            );
+          }
+        });
+      } finally {
+        await restoredDb.close();
+      }
+
       if (await backupOld.exists()) {
         await backupOld.delete();
       }

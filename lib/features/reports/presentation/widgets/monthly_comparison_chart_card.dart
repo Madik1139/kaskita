@@ -32,6 +32,14 @@ class MonthlyComparisonChartCard extends StatelessWidget {
     }
     final double chartMaxY = maxVal <= 0 ? 100000.0 : (maxVal * 1.2);
 
+    final String chartSummaryDetails = points.map((MonthlyComparisonPoint pt) {
+      final String mLabel =
+          DateFormatter.shortMonthByIndex(pt.month, localeCode: langCode);
+      final String exp = CurrencyFormatter.format(pt.pureExpense);
+      final String rec = CurrencyFormatter.format(pt.receivableLent);
+      return '$mLabel: ${l10n.legendPureExpense} $exp, ${l10n.legendReceivablesOut} $rec';
+    }).join('; ');
+
     return TactileCard(
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -52,9 +60,12 @@ class MonthlyComparisonChartCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          SizedBox(
-            height: 190,
-            child: BarChart(
+          Semantics(
+            label: l10n.sixMonthChartSemantics(chartSummaryDetails),
+            excludeSemantics: true,
+            child: SizedBox(
+              height: 190,
+              child: BarChart(
               BarChartData(
                 maxY: chartMaxY,
                 gridData: FlGridData(
@@ -175,6 +186,7 @@ class MonthlyComparisonChartCard extends StatelessWidget {
                   },
                 ),
               ),
+            ),
             ),
           ),
         ],

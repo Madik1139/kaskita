@@ -50,7 +50,7 @@ class AppTheme {
         secondary: surfaceSec,
         onSecondary: textPri,
         error: negative,
-        onError: Colors.white,
+        onError: isDark ? AppColors.darkBackground : Colors.white,
         surface: surface,
         onSurface: textPri,
         outline: border,
