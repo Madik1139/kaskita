@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
@@ -96,8 +97,15 @@ class SplitExpenseSection extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
-          if (enabled) ...<Widget>[
-            const Divider(height: 14),
+          AnimatedSize(
+            duration: AppMotion.durationOf(context, AppMotion.medium),
+            curve: AppMotion.enterCurve,
+            alignment: Alignment.topCenter,
+            child: enabled
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      const Divider(height: 14),
             Row(
               children: <Widget>[
                 Expanded(
@@ -207,7 +215,10 @@ class SplitExpenseSection extends StatelessWidget {
                     ),
               ),
             ),
-          ],
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
       ),
     );

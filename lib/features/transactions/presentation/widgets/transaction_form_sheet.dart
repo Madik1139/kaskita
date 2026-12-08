@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../debts/models/debt_models.dart';
@@ -25,24 +26,26 @@ class TransactionFormSheet extends ConsumerStatefulWidget {
   const TransactionFormSheet({
     this.editingItem,
     this.initialQuickInput,
+    this.initialDate,
     super.key,
   });
 
   final TransactionItemModel? editingItem;
   final TransactionQuickInputAction? initialQuickInput;
+  final DateTime? initialDate;
 
   static Future<void> show(
     BuildContext context, {
     TransactionItemModel? editingItem,
     TransactionQuickInputAction? initialQuickInput,
+    DateTime? initialDate,
   }) =>
-      Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
-          fullscreenDialog: true,
-          builder: (_) => TransactionFormSheet(
-            editingItem: editingItem,
-            initialQuickInput: initialQuickInput,
-          ),
+      AppMotion.pushFullScreenForm<void>(
+        context,
+        builder: (_) => TransactionFormSheet(
+          editingItem: editingItem,
+          initialQuickInput: initialQuickInput,
+          initialDate: initialDate,
         ),
       );
 
@@ -55,6 +58,8 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   late final TextEditingController _noteController;
   final FocusNode _noteFocusNode = FocusNode();
   final GlobalKey _noteFieldKey = GlobalKey();
+  late final TextEditingController _descriptionController;
+  final FocusNode _descriptionFocusNode = FocusNode();
   late final TextEditingController _contactNameController;
   late String _trxType;
   int? _walletId;
@@ -79,6 +84,9 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     super.initState();
     final TransactionItemModel? item = widget.editingItem;
     _noteController = TextEditingController(text: item?.note ?? '');
+    _descriptionController = TextEditingController(
+      text: item?.description ?? '',
+    );
     _contactNameController =
         TextEditingController(text: item?.contactName ?? '');
     _trxType = item?.trxType ?? 'EXPENSE';
@@ -87,7 +95,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     _contactId = item?.contactId;
     _trxDate = item != null
         ? (DateTime.tryParse(item.trxDate) ?? DateTime.now())
-        : DateTime.now();
+        : (widget.initialDate ?? DateTime.now());
     _dueDate =
         item?.dueDate != null ? DateTime.tryParse(item!.dueDate!) : null;
     _totalWalletAmount = item?.totalWalletAmount ?? 0;
@@ -176,6 +184,8 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   void dispose() {
     _noteController.dispose();
     _noteFocusNode.dispose();
+    _descriptionController.dispose();
+    _descriptionFocusNode.dispose();
     _contactNameController.dispose();
     super.dispose();
   }
@@ -350,7 +360,9 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
             trxType: _trxType, wallets: wallets, categories: allCategories,
             explicitWalletId: _walletId, explicitCategoryId: _categoryId,
             totalWalletAmount: _totalWalletAmount, trxDate: _trxDate,
-            note: _noteController.text, isSplitTalangan: _isSplitTalangan,
+            note: _noteController.text,
+            description: _descriptionController.text,
+            isSplitTalangan: _isSplitTalangan,
             friendShareAmount: _friendShareAmount, contactId: _contactId,
             newContactName: _contactNameController.text, dueDate: _dueDate,
             pendingReceiptTempPath: _pendingReceiptTempPath,
@@ -393,6 +405,8 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                 existingReceivableAmount: existingReceivable,
                 noteFieldKey: _noteFieldKey, noteController: _noteController,
                 noteFocusNode: _noteFocusNode, noteSuggestions: noteSuggestions,
+                descriptionController: _descriptionController,
+                descriptionFocusNode: _descriptionFocusNode,
                 existingReceiptFileName: widget.editingItem?.receiptImagePath,
                 pendingReceiptTempPath: _pendingReceiptTempPath,
                 removeExistingReceipt: _removeExistingReceipt,
@@ -434,6 +448,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                 ),
                 onCloseNoteToNumpad: () {
                   _noteFocusNode.unfocus();
+                  _descriptionFocusNode.unfocus();
                   setState(() => _activePanel = TransactionInputPanel.numpad);
                 },
                 onToggleSplit: _toggleSplit,

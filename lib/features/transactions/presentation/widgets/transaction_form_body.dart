@@ -37,6 +37,8 @@ class TransactionFormBody extends StatelessWidget {
     required this.noteController,
     required this.noteFocusNode,
     required this.noteSuggestions,
+    required this.descriptionController,
+    required this.descriptionFocusNode,
     required this.existingReceiptFileName,
     required this.pendingReceiptTempPath,
     required this.removeExistingReceipt,
@@ -86,6 +88,8 @@ class TransactionFormBody extends StatelessWidget {
   final TextEditingController noteController;
   final FocusNode noteFocusNode;
   final List<String> noteSuggestions;
+  final TextEditingController descriptionController;
+  final FocusNode descriptionFocusNode;
   final String? existingReceiptFileName;
   final String? pendingReceiptTempPath;
   final bool removeExistingReceipt;
@@ -170,6 +174,12 @@ class TransactionFormBody extends StatelessWidget {
             suggestions: noteSuggestions,
             onSelectSuggestion: (_) => onCloseNoteToNumpad(),
             onSubmitted: onCloseNoteToNumpad,
+          ),
+          const SizedBox(height: 6),
+          TransactionDescriptionField(
+            controller: descriptionController,
+            focusNode: descriptionFocusNode,
+            initiallyExpanded: descriptionController.text.trim().isNotEmpty,
           ),
           const SizedBox(height: 8),
           SmartInputActionBar(

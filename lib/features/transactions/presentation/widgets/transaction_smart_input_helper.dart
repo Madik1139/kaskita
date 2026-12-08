@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -52,7 +53,7 @@ class TransactionSmartInputHelper {
 
   static Future<ImageSource?> pickReceiptSource(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    return showModalBottomSheet<ImageSource>(
+    return AppMotion.showSmoothBottomSheet<ImageSource>(
       context: context,
       useSafeArea: true,
       builder: (BuildContext ctx) => SafeArea(

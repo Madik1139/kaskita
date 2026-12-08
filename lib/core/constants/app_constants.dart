@@ -2,9 +2,9 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'KasKita';
-  static const String appVersion = '1.3.2';
+  static const String appVersion = '1.4.0';
   static const String dbName = 'kaskita_ledger.db';
-  static const int dbVersion = 4;
+  static const int dbVersion = 5;
 
   // GitHub OTA Release Endpoint
   static const String githubRepoOwner = 'Madik1139';

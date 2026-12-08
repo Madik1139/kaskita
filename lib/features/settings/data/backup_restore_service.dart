@@ -187,7 +187,8 @@ class BackupRestoreService {
         COALESCE(c.name, ?) AS category_name,
         t.total_wallet_amount,
         t.pure_consumption_amount,
-        COALESCE(t.note, '') AS note
+        COALESCE(t.note, '') AS note,
+        COALESCE(t.description, '') AS description
       FROM transactions t
       LEFT JOIN wallets w ON t.wallet_id = w.id
       LEFT JOIN wallets tw ON t.target_wallet_id = tw.id
@@ -209,6 +210,7 @@ class BackupRestoreService {
           'Wallet Cashflow (Rp)',
           'Pure Consumption/Income (Rp)',
           'Note',
+          'Description',
         ]
       else
         <dynamic>[
@@ -221,6 +223,7 @@ class BackupRestoreService {
           'Keluar/Masuk Dompet (Rp)',
           'Konsumsi/Pemasukan Murni (Rp)',
           'Catatan',
+          'Deskripsi',
         ],
       ...rows.map((Map<String, Object?> r) {
         return <dynamic>[
@@ -233,6 +236,7 @@ class BackupRestoreService {
           r['total_wallet_amount'],
           r['pure_consumption_amount'],
           sanitizeCsvCell(r['note']),
+          sanitizeCsvCell(r['description']),
         ];
       }),
     ];

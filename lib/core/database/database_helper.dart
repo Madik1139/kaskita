@@ -116,6 +116,7 @@ class DatabaseHelper {
           total_wallet_amount INTEGER NOT NULL DEFAULT 0 CHECK (total_wallet_amount >= 0),
           pure_consumption_amount INTEGER NOT NULL DEFAULT 0 CHECK (pure_consumption_amount >= 0),
           note TEXT,
+          description TEXT,
           receipt_image_path TEXT,
           trx_date TEXT NOT NULL,
           created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
@@ -261,6 +262,9 @@ class DatabaseHelper {
     if (oldVersion < 4) {
       await _addReceiptColumnIfMissing(db);
     }
+    if (oldVersion < 5) {
+      await _addDescriptionColumnIfMissing(db);
+    }
   }
 
   static Future<void> _addReceiptColumnIfMissing(DatabaseExecutor db) async {
@@ -272,6 +276,21 @@ class DatabaseHelper {
     if (!hasColumn) {
       await db.execute(
         'ALTER TABLE transactions ADD COLUMN receipt_image_path TEXT;',
+      );
+    }
+  }
+
+  static Future<void> _addDescriptionColumnIfMissing(
+    DatabaseExecutor db,
+  ) async {
+    final List<Map<String, Object?>> cols =
+        await db.rawQuery('PRAGMA table_info(transactions);');
+    final bool hasColumn = cols.any(
+      (Map<String, Object?> col) => col['name'] == 'description',
+    );
+    if (!hasColumn) {
+      await db.execute(
+        'ALTER TABLE transactions ADD COLUMN description TEXT;',
       );
     }
   }

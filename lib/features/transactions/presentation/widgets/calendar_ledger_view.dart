@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:table_calendar/table_calendar.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
@@ -12,6 +13,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/transaction_provider.dart';
 import 'daily_transaction_group_card.dart';
+import 'transaction_form_sheet.dart';
 
 /// Sub-Tab Kalender bergaya Money Manager (Realbyte):
 /// Menampilkan ringkasan Pemasukan (+) & Konsumsi Murni (-) di tiap sel tanggal
@@ -32,7 +34,7 @@ class CalendarLedgerView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
     final String langCode = context.currentLanguageCode;
-    final DateTime activePeriod = ref.watch(selectedPeriodProvider);
+    final DateTime activePeriod = periodState.activePeriod;
     final DateTime selectedDay = ref.watch(selectedCalendarDayProvider);
 
     final DateTime minCalendarDay = DateTime(2020, 1, 1);
@@ -66,13 +68,17 @@ class CalendarLedgerView extends ConsumerWidget {
       rowHeight: 56.0 * textScale,
       selectedDayPredicate: (DateTime day) => isSameDay(day, focusedDay),
       onDaySelected: (DateTime selected, DateTime focused) {
-        ref.read(selectedCalendarDayProvider.notifier).state = selected;
+        ref.read(selectedCalendarDayProvider.notifier).state =
+            DateTime(selected.year, selected.month, selected.day);
       },
-      onPageChanged: (DateTime focused) {
-        ref.read(selectedPeriodProvider.notifier).state =
-            DateTime(focused.year, focused.month, 1);
-        ref.read(selectedCalendarDayProvider.notifier).state = focused;
-      },
+      onPageChanged: enableInternalSwipe
+          ? (DateTime focused) {
+              ref.read(selectedPeriodProvider.notifier).state =
+                  DateTime(focused.year, focused.month, 1);
+              ref.read(selectedCalendarDayProvider.notifier).state =
+                  DateTime(focused.year, focused.month, focused.day);
+            }
+          : null,
       calendarBuilders: CalendarBuilders<TransactionItemModel>(
         dowBuilder: (BuildContext context, DateTime day) {
           final String label =
@@ -172,20 +178,33 @@ class CalendarLedgerView extends ConsumerWidget {
             ),
           ),
         if (embedded) const Divider() else const SizedBox(height: 12),
-        if (selectedGroup != null)
-          DailyTransactionGroupCard(
-            group: selectedGroup,
-            embedded: embedded,
-          )
-        else
-          EmptyStateView(
-            icon: LucideIcons.calendarSearch,
-            title: l10n.selectedDateTransactionsLabel(
-              DateFormatter.mediumDate(focusedDay, localeCode: langCode),
-            ),
-            subtitle: l10n.noTransactionsInPeriodSubtitle,
-            framed: !embedded,
-          ),
+        AnimatedSwitcher(
+          duration: AppMotion.durationOf(context, AppMotion.fast),
+          switchInCurve: AppMotion.enterCurve,
+          switchOutCurve: AppMotion.exitCurve,
+          child: selectedGroup != null
+              ? DailyTransactionGroupCard(
+                  key: ValueKey<String>('cal_group_${selectedGroup.isoDate}'),
+                  group: selectedGroup,
+                  embedded: embedded,
+                )
+              : EmptyStateView(
+                  key: ValueKey<String>(
+                    'cal_empty_${DateFormatter.toIsoDate(focusedDay)}',
+                  ),
+                  icon: LucideIcons.calendarSearch,
+                  title: l10n.selectedDateTransactionsLabel(
+                    DateFormatter.mediumDate(focusedDay, localeCode: langCode),
+                  ),
+                  subtitle: l10n.noTransactionsInPeriodSubtitle,
+                  actionLabel: l10n.recordTransactionBtn,
+                  onActionTap: () => TransactionFormSheet.show(
+                    context,
+                    initialDate: focusedDay,
+                  ),
+                  framed: !embedded,
+                ),
+        ),
       ],
     );
   }

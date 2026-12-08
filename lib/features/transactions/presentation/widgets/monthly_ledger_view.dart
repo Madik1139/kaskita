@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
@@ -181,68 +182,77 @@ class _MonthRowItem extends StatelessWidget {
             ),
           ),
         ),
-        if (expanded && summary.weeks.isNotEmpty)
-          Container(
-            color: AppColors.surfaceSecondary(context),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Column(
-              children: summary.weeks.map((WeeklyBreakdownModel w) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        flex: 3,
-                        child: Text(
-                          l10n.weekRangeLabel(
-                            w.weekNumber,
-                            w.startDay.toString().padLeft(2, '0'),
-                            w.endDay.toString().padLeft(2, '0'),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerRight,
-                            child: TabularCurrencyText(
-                              amount: w.totalIncome,
-                              fontSize: 11,
-                              semanticType: CurrencySemanticType.positive,
-                              showPlusSign: w.totalIncome > 0,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        flex: 2,
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerRight,
-                            child: TabularCurrencyText(
-                              amount: -w.totalPureExpense,
-                              fontSize: 11,
-                              semanticType: CurrencySemanticType.negative,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 52),
-                    ],
+        AnimatedSize(
+          duration: AppMotion.durationOf(context, AppMotion.medium),
+          curve: AppMotion.enterCurve,
+          alignment: Alignment.topCenter,
+          child: (expanded && summary.weeks.isNotEmpty)
+              ? Container(
+                  color: AppColors.surfaceSecondary(context),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
                   ),
-                );
-              }).toList(),
-            ),
-          ),
+                  child: Column(
+                    children: summary.weeks.map((WeeklyBreakdownModel w) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: <Widget>[
+                            Expanded(
+                              flex: 3,
+                              child: Text(
+                                l10n.weekRangeLabel(
+                                  w.weekNumber,
+                                  w.startDay.toString().padLeft(2, '0'),
+                                  w.endDay.toString().padLeft(2, '0'),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ),
+                            Expanded(
+                              flex: 2,
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: TabularCurrencyText(
+                                    amount: w.totalIncome,
+                                    fontSize: 11,
+                                    semanticType: CurrencySemanticType.positive,
+                                    showPlusSign: w.totalIncome > 0,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              flex: 2,
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: TabularCurrencyText(
+                                    amount: -w.totalPureExpense,
+                                    fontSize: 11,
+                                    semanticType: CurrencySemanticType.negative,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 52),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
       ],
     );
   }

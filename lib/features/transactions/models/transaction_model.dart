@@ -9,6 +9,7 @@ class TransactionItemModel extends Equatable {
     required this.pureConsumptionAmount,
     required this.note,
     required this.trxDate,
+    this.description,
     this.receiptImagePath,
     this.walletId,
     this.walletName,
@@ -17,6 +18,7 @@ class TransactionItemModel extends Equatable {
     this.categoryId,
     this.categoryName,
     this.categoryIcon,
+    this.categoryColor,
     this.contactId,
     this.contactName,
     this.linkedDebtId,
@@ -44,10 +46,12 @@ class TransactionItemModel extends Equatable {
       categoryId: map['category_id'] as int?,
       categoryName: map['category_name'] as String?,
       categoryIcon: map['category_icon'] as String?,
+      categoryColor: map['category_color'] as String?,
       trxType: (map['trx_type'] as String?) ?? 'EXPENSE',
       totalWalletAmount: (map['total_wallet_amount'] as int?) ?? 0,
       pureConsumptionAmount: (map['pure_consumption_amount'] as int?) ?? 0,
       note: (map['note'] as String?) ?? '',
+      description: map['description'] as String?,
       receiptImagePath: map['receipt_image_path'] as String?,
       trxDate: (map['trx_date'] as String?) ?? '',
       contactId: map['contact_id'] as int?,
@@ -72,10 +76,12 @@ class TransactionItemModel extends Equatable {
   final int? categoryId;
   final String? categoryName;
   final String? categoryIcon;
+  final String? categoryColor;
   final String trxType;
   final int totalWalletAmount;
   final int pureConsumptionAmount;
   final String note;
+  final String? description;
   final String? receiptImagePath;
   final String trxDate;
   final int? contactId;
@@ -100,6 +106,10 @@ class TransactionItemModel extends Equatable {
     return linkedDebtPrincipal;
   }
 
+  /// Apakah transaksi memiliki deskripsi tambahan opsional.
+  bool get hasDescription =>
+      description != null && description!.trim().isNotEmpty;
+
   /// Apakah transaksi memiliki lampiran foto struk yang tersimpan lokal.
   bool get hasReceiptImage =>
       receiptImagePath != null && receiptImagePath!.trim().isNotEmpty;
@@ -120,10 +130,12 @@ class TransactionItemModel extends Equatable {
         categoryId,
         categoryName,
         categoryIcon,
+        categoryColor,
         trxType,
         totalWalletAmount,
         pureConsumptionAmount,
         note,
+        description,
         receiptImagePath,
         trxDate,
         contactId,

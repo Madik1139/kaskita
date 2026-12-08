@@ -7,6 +7,7 @@ import 'package:kaskita/core/database/database_helper.dart';
 import 'package:kaskita/core/presentation/widgets/home_app_bar_actions.dart';
 import 'package:kaskita/core/presentation/widgets/unified_ledger_summary_card.dart';
 import 'package:kaskita/core/providers/app_preferences_provider.dart';
+import 'package:kaskita/core/providers/ledger_overview_provider.dart';
 import 'package:kaskita/core/utils/date_formatter.dart';
 import 'package:kaskita/core/widgets/tactile_card.dart';
 import 'package:kaskita/features/settings/data/app_security_service.dart';
@@ -14,7 +15,8 @@ import 'package:kaskita/features/transactions/data/transaction_repository.dart';
 import 'package:kaskita/features/transactions/presentation/widgets/calendar_ledger_view.dart';
 import 'package:kaskita/features/transactions/presentation/widgets/daily_transaction_group_card.dart';
 import 'package:kaskita/features/transactions/presentation/widgets/monthly_ledger_view.dart';
-import 'package:kaskita/features/transactions/presentation/widgets/unified_period_ledger_card.dart';
+import 'package:kaskita/features/transactions/presentation/widgets/period_ledger_pager.dart';
+import 'package:kaskita/features/transactions/presentation/widgets/period_summary_header.dart';
 import 'package:kaskita/features/transactions/providers/transaction_provider.dart';
 import 'package:kaskita/features/wallets/data/wallet_repository.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -111,9 +113,11 @@ void main() {
             child: const KasKitaApp(),
           ),
         );
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 500)),
-        );
+        await tester.runAsync(() async {
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+          await container.read(ledgerOverviewProvider.future);
+          await container.read(transactionsProvider.future);
+        });
         await tester.pump();
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 200)),
@@ -160,7 +164,7 @@ void main() {
         expect(find.byType(UnifiedLedgerSummaryCard), findsOneWidget);
 
         // 3. Verifikasi tampilan Full Flat (tanpa TactileCard) + Sticky Header
-        expect(find.byType(FlatPeriodLedgerBody), findsOneWidget);
+        expect(find.byType(PeriodLedgerPager), findsOneWidget);
         expect(find.byType(SliverPersistentHeader), findsOneWidget);
         expect(
           find.descendant(
@@ -171,7 +175,7 @@ void main() {
         );
         expect(
           find.descendant(
-            of: find.byType(FlatPeriodLedgerBody),
+            of: find.byType(PeriodLedgerPager),
             matching: find.byType(TactileCard),
           ),
           findsNothing,
@@ -180,31 +184,55 @@ void main() {
         expect(find.text('Konsumsi Murni'), findsOneWidget);
         expect(find.text('Selisih Bersih'), findsOneWidget);
 
-        // 4. Swipe ke kiri pada kartu terpadu -> bulan berikutnya (Des 2026)
+        // 3b. Pastikan selama drag horizontal pada list catatan, bagian atas (kartu saldo & sub-tab) tetap diam
+        final double summaryDxBefore =
+            tester.getTopLeft(find.byType(UnifiedLedgerSummaryCard)).dx;
+        final double subTabDxBefore =
+            tester.getTopLeft(find.byType(PeriodSubTabBar)).dx;
+        final TestGesture dragGesture = await tester.startGesture(
+          tester.getTopLeft(find.byKey(const Key('period_swipe_area'))) +
+              const Offset(240, 80),
+        );
+        await dragGesture.moveBy(const Offset(-90, 0));
+        await tester.pump();
+        expect(
+          tester.getTopLeft(find.byType(UnifiedLedgerSummaryCard)).dx,
+          summaryDxBefore,
+        );
+        expect(
+          tester.getTopLeft(find.byType(PeriodSubTabBar)).dx,
+          subTabDxBefore,
+        );
+        await dragGesture.cancel();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 280));
+
+        // 4. Swipe ke kiri pada list catatan -> bulan berikutnya (Des 2026)
         final Offset swipeStart =
             tester.getTopLeft(find.byKey(const Key('period_swipe_area'))) +
-                const Offset(240, 60);
-        await tester.dragFrom(swipeStart, const Offset(-200, 0));
+                const Offset(280, 80);
+        await tester.flingFrom(swipeStart, const Offset(-260, 0), 900);
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 200)),
         );
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 260));
+        await tester.pump(const Duration(milliseconds: 350));
 
         expect(container.read(selectedPeriodProvider), DateTime(2026, 12, 1));
         expect(find.text('Des 2026'), findsOneWidget);
 
-        // 5. Swipe ke kanan pada kartu terpadu -> kembali ke bulan sebelumnya (Nov 2026)
-        await tester.dragFrom(
+        // 5. Swipe ke kanan pada list catatan -> kembali ke bulan sebelumnya (Nov 2026)
+        await tester.flingFrom(
           tester.getTopLeft(find.byKey(const Key('period_swipe_area'))) +
-              const Offset(60, 60),
-          const Offset(200, 0),
+              const Offset(40, 80),
+          const Offset(260, 0),
+          900,
         );
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 200)),
         );
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 260));
+        await tester.pump(const Duration(milliseconds: 350));
 
         expect(container.read(selectedPeriodProvider), DateTime(2026, 11, 1));
         expect(find.text('Nov 2026'), findsOneWidget);
@@ -215,7 +243,7 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 150)),
         );
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 260));
+        await tester.pump(const Duration(milliseconds: 350));
         expect(container.read(selectedPeriodProvider), DateTime(2026, 10, 1));
         expect(find.text('Okt 2026'), findsOneWidget);
 
@@ -225,16 +253,17 @@ void main() {
         await tester.pump(const Duration(milliseconds: 260));
         expect(find.text('2026'), findsOneWidget);
 
-        await tester.dragFrom(
+        await tester.flingFrom(
           tester.getTopLeft(find.byKey(const Key('period_swipe_area'))) +
-              const Offset(240, 60),
-          const Offset(-200, 0),
+              const Offset(280, 80),
+          const Offset(-260, 0),
+          900,
         );
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 150)),
         );
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 260));
+        await tester.pump(const Duration(milliseconds: 350));
         expect(container.read(selectedPeriodProvider).year, 2027);
         expect(find.text('2027'), findsOneWidget);
 
@@ -322,6 +351,19 @@ void main() {
         await tester.tap(dayOneInCalendar);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 200));
+        expect(
+          container.read(selectedLedgerSubTabProvider),
+          LedgerViewSubTab.calendar,
+        );
+        expect(container.read(selectedPeriodProvider), DateTime(2026, 11, 1));
+        expect(find.byType(CalendarLedgerView), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(CalendarLedgerView),
+            matching: find.text('1'),
+          ),
+          findsWidgets,
+        );
         final Finder selectedCellContainer = find.ancestor(
           of: dayOneInCalendar,
           matching: find.byType(Container),
@@ -345,6 +387,160 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(DailyTransactionGroupCard), findsOneWidget);
         expect(find.text('Kopi Susu Gula Aren'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 11));
+      },
+    );
+
+    testWidgets(
+      '5. Tombol tunggal + Speed Dial membuka opsi Manual, Scan, Suara dan menutup via scrim',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 3.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final ProviderContainer container = ProviderContainer();
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const KasKitaApp(),
+          ),
+        );
+        await tester.runAsync(() async {
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+          await container.read(ledgerOverviewProvider.future);
+        });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
+
+        // Hanya ada 1 FAB (+) di kanan bawah, opsi Speed Dial belum tampil
+        expect(find.byKey(const Key('primary_quick_record_fab')), findsOneWidget);
+        expect(find.byKey(const Key('speed_dial_manual_btn')), findsNothing);
+        expect(find.byKey(const Key('speed_dial_scan_btn')), findsNothing);
+        expect(find.byKey(const Key('speed_dial_voice_btn')), findsNothing);
+
+        // Ketuk FAB (+) -> 3 opsi muncul
+        await tester.tap(find.byKey(const Key('primary_quick_record_fab')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 260));
+        expect(find.text('Catat Manual'), findsOneWidget);
+        expect(find.text('Scan Struk'), findsOneWidget);
+        expect(find.text('Catat Suara'), findsOneWidget);
+
+        // Ketuk scrim -> menu tertutup
+        await tester.tapAt(const Offset(40, 200));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 260));
+        expect(find.byKey(const Key('speed_dial_manual_btn')), findsNothing);
+
+        // Buka lagi lalu ketuk Catat Manual -> form terbuka
+        await tester.tap(find.byKey(const Key('primary_quick_record_fab')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 260));
+        await tester.tap(find.byKey(const Key('speed_dial_manual_btn')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Catat Transaksi'), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 11));
+      },
+    );
+
+    testWidgets(
+      '6. Klik header tanggal di list catatan & tanggal kosong di Kalender membuka form sesuai tanggal terpilih',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 3.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.runAsync(() async {
+          final TransactionRepository trxRepo =
+              TransactionRepository(DatabaseHelper.instance);
+          await trxRepo.recordTransaction(
+            trxType: 'EXPENSE',
+            walletId: 1,
+            totalWalletAmount: 18000,
+            trxDate: DateTime(2026, 11, 13),
+            categoryId: 1,
+            note: 'Es Teh Manis',
+          );
+        });
+
+        final DateTime initialMonth = DateTime(2026, 11, 1);
+        final ProviderContainer container = ProviderContainer(
+          overrides: <Override>[
+            selectedPeriodProvider.overrideWith((Ref ref) => initialMonth),
+            selectedCalendarDayProvider
+                .overrideWith((Ref ref) => DateTime(2026, 11, 13)),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const KasKitaApp(),
+          ),
+        );
+        await tester.runAsync(() async {
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+          await container.read(transactionsProvider.future);
+        });
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
+        await tester.pump(const Duration(milliseconds: 250));
+
+        // 1. Klik header tanggal 13 Nov 2026 di list harian -> Form terbuka dengan tanggal 13 Nov 2026
+        final Finder headerFinder =
+            find.byKey(const Key('daily_group_header_2026-11-13'));
+        expect(headerFinder, findsOneWidget);
+        await tester.tap(headerFinder);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Catat Transaksi'), findsOneWidget);
+        expect(find.text('13 Nov 2026'), findsOneWidget);
+
+        // Tutup form kembali ke Beranda
+        Navigator.of(tester.element(find.text('Catat Transaksi'))).pop();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+
+        // 2. Pindah ke sub-tab Kalender -> pilih tanggal 1 (kosong) -> klik Catat Transaksi -> Form terbuka dengan 01 Nov 2026
+        await tester.tap(find.text('Kalender'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        final Finder dayOneInCalendar = find.descendant(
+          of: find.byType(CalendarLedgerView),
+          matching: find.text('1'),
+        ).first;
+        await tester.tap(dayOneInCalendar);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+
+        final Finder emptyRecordBtn = find.descendant(
+          of: find.byType(CalendarLedgerView),
+          matching: find.text('Catat Transaksi'),
+        );
+        await tester.ensureVisible(emptyRecordBtn);
+        await tester.pump();
+        expect(emptyRecordBtn, findsOneWidget);
+        await tester.tap(emptyRecordBtn);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('01 Nov 2026'), findsOneWidget);
+        expect(tester.takeException(), isNull);
 
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump(const Duration(seconds: 11));

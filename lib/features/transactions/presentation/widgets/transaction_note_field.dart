@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../l10n/app_localizations.dart';
 
@@ -93,20 +94,29 @@ class TransactionNoteField extends StatelessWidget {
                 border: const OutlineInputBorder(),
               ),
             ),
-            if (filtered.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 6),
-              _NoteSuggestionsDropdown(
-                title: l10n.noteSuggestionsTitle,
-                suggestions: filtered,
-                onSelect: (String value) {
-                  controller.value = TextEditingValue(
-                    text: value,
-                    selection: TextSelection.collapsed(offset: value.length),
-                  );
-                  onSelectSuggestion(value);
-                },
-              ),
-            ],
+            AnimatedSize(
+              duration: AppMotion.durationOf(context, AppMotion.fast),
+              curve: AppMotion.enterCurve,
+              alignment: Alignment.topCenter,
+              child: filtered.isNotEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: _NoteSuggestionsDropdown(
+                        title: l10n.noteSuggestionsTitle,
+                        suggestions: filtered,
+                        onSelect: (String value) {
+                          controller.value = TextEditingValue(
+                            text: value,
+                            selection: TextSelection.collapsed(
+                              offset: value.length,
+                            ),
+                          );
+                          onSelectSuggestion(value);
+                        },
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           ],
         );
       },
@@ -218,6 +228,136 @@ class _NoteSuggestionsDropdown extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Kolom opsional Deskripsi Lainnya model terlipat (`+ Tambah deskripsi`)
+/// agar form catat transaksi tetap ringkas (< 5 detik) namun tetap mendukung
+/// rincian tambahan multi-baris saat diperlukan.
+class TransactionDescriptionField extends StatefulWidget {
+  const TransactionDescriptionField({
+    required this.controller,
+    required this.focusNode,
+    this.initiallyExpanded = false,
+    super.key,
+  });
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final bool initiallyExpanded;
+
+  @override
+  State<TransactionDescriptionField> createState() =>
+      _TransactionDescriptionFieldState();
+}
+
+class _TransactionDescriptionFieldState
+    extends State<TransactionDescriptionField> {
+  late bool _expanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _expanded =
+        widget.initiallyExpanded || widget.controller.text.trim().isNotEmpty;
+  }
+
+  void _expandAndFocus() {
+    setState(() => _expanded = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.focusNode.requestFocus();
+      }
+    });
+  }
+
+  void _collapse() {
+    widget.focusNode.unfocus();
+    setState(() => _expanded = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final Color accent = AppColors.accent(context);
+    final Color secondaryText = AppColors.textSecondary(context);
+
+    return AnimatedSize(
+      duration: AppMotion.durationOf(context, AppMotion.medium),
+      curve: AppMotion.enterCurve,
+      alignment: Alignment.topCenter,
+      child: _expanded
+          ? AnimatedBuilder(
+              animation: widget.controller,
+              builder: (BuildContext context, _) {
+                final bool hasText = widget.controller.text.isNotEmpty;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    TextField(
+                      key: const Key('transaction_description_input'),
+                      controller: widget.controller,
+                      focusNode: widget.focusNode,
+                      minLines: 2,
+                      maxLines: 4,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.newline,
+                      decoration: InputDecoration(
+                        labelText: l10n.transactionDescriptionLabel,
+                        hintText: l10n.transactionDescriptionHint,
+                        isDense: true,
+                        alignLabelWithHint: true,
+                        prefixIcon: const Padding(
+                          padding: EdgeInsets.only(bottom: 18),
+                          child: Icon(LucideIcons.alignLeft, size: 17),
+                        ),
+                        suffixIcon: hasText
+                            ? IconButton(
+                                tooltip: l10n.clearDescriptionTooltip,
+                                onPressed: () => widget.controller.clear(),
+                                icon: const Icon(LucideIcons.x, size: 16),
+                              )
+                            : IconButton(
+                                tooltip: l10n.hideDescriptionBtn,
+                                onPressed: _collapse,
+                                icon: const Icon(LucideIcons.chevronUp, size: 16),
+                              ),
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            )
+          : Align(
+              alignment: Alignment.centerLeft,
+              child: InkWell(
+                key: const Key('add_description_toggle_btn'),
+                onTap: _expandAndFocus,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(LucideIcons.plus, size: 14, color: accent),
+                      const SizedBox(width: 5),
+                      Text(
+                        l10n.addDescriptionBtn,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: secondaryText,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }

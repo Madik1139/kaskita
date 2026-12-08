@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/custom_numpad.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
@@ -25,7 +26,7 @@ class WalletFormSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     WalletModel? editingWallet,
   }) {
-    return showModalBottomSheet<void>(
+    return AppMotion.showSmoothBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -115,7 +116,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
       return;
     }
     final AppLocalizations l10n = context.l10n;
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await AppMotion.showSmoothDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
         title: Text(l10n.archiveWalletConfirmTitle),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/app_motion.dart';
 import 'app_colors.dart';
 
 class AppTheme {
@@ -45,6 +46,7 @@ class AppTheme {
       brightness: brightness,
       fontFamily: fontFamilyName,
       scaffoldBackgroundColor: bg,
+      pageTransitionsTheme: AppMotion.buildPageTransitionsTheme(),
       colorScheme: ColorScheme(
         brightness: brightness,
         primary: accent,

@@ -141,7 +141,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get emptyTransactionsSubtitle =>
-      'Ketuk tombol Catat Cepat di kanan bawah atau Transfer untuk mulai mencatat arus kas Anda.';
+      'Ketuk tombol + di kanan bawah atau Transfer untuk mulai mencatat arus kas Anda.';
 
   @override
   String get recordTransactionBtn => 'Catat Transaksi';
@@ -408,7 +408,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get noTransactionsInPeriodSubtitle =>
-      'Ketuk tombol Catat Transaksi di bawah atau + Catat Cepat di kanan bawah untuk mencatat transaksi.';
+      'Ketuk tombol Catat Transaksi di bawah atau tombol + di kanan bawah untuk mencatat transaksi.';
 
   @override
   String get trxTypeReceivableOut => 'Piutang Keluar';
@@ -1308,4 +1308,40 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get aiFallbackOfflineNotice =>
       'Mode AI tidak terjangkau — menggunakan hasil deteksi lokal.';
+
+  @override
+  String get speedDialManualLabel => 'Catat Manual';
+
+  @override
+  String get speedDialScanLabel => 'Scan Struk';
+
+  @override
+  String get speedDialVoiceLabel => 'Catat Suara';
+
+  @override
+  String get speedDialCloseTooltip => 'Tutup menu catat';
+
+  @override
+  String addRecordForDateTooltip(String date) {
+    return 'Tambah catatan untuk $date';
+  }
+
+  @override
+  String get addDescriptionBtn => 'Tambah deskripsi';
+
+  @override
+  String get hideDescriptionBtn => 'Sembunyikan deskripsi';
+
+  @override
+  String get transactionDescriptionLabel => 'Deskripsi (Opsional)';
+
+  @override
+  String get transactionDescriptionHint =>
+      'Rincian tambahan, lokasi, daftar barang, dll.';
+
+  @override
+  String get clearDescriptionTooltip => 'Hapus deskripsi';
+
+  @override
+  String get hasDescriptionTooltip => 'Memiliki deskripsi tambahan';
 }

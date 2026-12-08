@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
@@ -40,7 +41,7 @@ class DebtSettlementSheet extends ConsumerStatefulWidget {
     required List<DebtItemModel> activeDebts,
     DebtItemModel? initialSpecificDebt,
   }) {
-    return showModalBottomSheet<void>(
+    return AppMotion.showSmoothBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

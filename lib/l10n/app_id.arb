@@ -49,7 +49,7 @@
   },
   "safeToSpendLabel": "Dana Aman Siap Pakai",
   "netWorthLabel": "Kekayaan Bersih",
-  "emptyTransactionsSubtitle": "Ketuk tombol Catat Cepat di kanan bawah atau Transfer untuk mulai mencatat arus kas Anda.",
+  "emptyTransactionsSubtitle": "Ketuk tombol + di kanan bawah atau Transfer untuk mulai mencatat arus kas Anda.",
   "recordTransactionBtn": "Catat Transaksi",
   "quickRecord": "Catat Cepat",
   "transactionAmountLabel": "NOMINAL TRANSAKSI",
@@ -189,7 +189,7 @@
     }
   },
   "noTransactionsInPeriodTitle": "Belum Ada Transaksi di Periode Ini",
-  "noTransactionsInPeriodSubtitle": "Ketuk tombol Catat Transaksi di bawah atau + Catat Cepat di kanan bawah untuk mencatat transaksi.",
+  "noTransactionsInPeriodSubtitle": "Ketuk tombol Catat Transaksi di bawah atau tombol + di kanan bawah untuk mencatat transaksi.",
   "trxTypeReceivableOut": "Piutang Keluar",
   "trxTypeDebtIn": "Hutang Masuk",
   "trxTypeReceivableSettle": "Terima Cicilan",
@@ -608,5 +608,23 @@
   "aiStatusBadgeOffline": "Offline Lokal",
   "aiAnalyzingStatus": "Menganalisis dengan Gemini AI...",
   "aiRefineWithAiBtn": "Analisis AI",
-  "aiFallbackOfflineNotice": "Mode AI tidak terjangkau — menggunakan hasil deteksi lokal."
+  "aiFallbackOfflineNotice": "Mode AI tidak terjangkau — menggunakan hasil deteksi lokal.",
+  "speedDialManualLabel": "Catat Manual",
+  "speedDialScanLabel": "Scan Struk",
+  "speedDialVoiceLabel": "Catat Suara",
+  "speedDialCloseTooltip": "Tutup menu catat",
+  "addRecordForDateTooltip": "Tambah catatan untuk {date}",
+  "@addRecordForDateTooltip": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "addDescriptionBtn": "Tambah deskripsi",
+  "hideDescriptionBtn": "Sembunyikan deskripsi",
+  "transactionDescriptionLabel": "Deskripsi (Opsional)",
+  "transactionDescriptionHint": "Rincian tambahan, lokasi, daftar barang, dll.",
+  "clearDescriptionTooltip": "Hapus deskripsi",
+  "hasDescriptionTooltip": "Memiliki deskripsi tambahan"
 }

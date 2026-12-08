@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
@@ -29,7 +30,7 @@ class CleanInvoiceReceiptSheet extends StatefulWidget {
     BuildContext context, {
     required ContactDetailStateModel detail,
   }) {
-    return showModalBottomSheet<void>(
+    return AppMotion.showSmoothBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

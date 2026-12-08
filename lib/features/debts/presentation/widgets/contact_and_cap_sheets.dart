@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/custom_numpad.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
@@ -24,7 +25,7 @@ class ContactFormSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     ContactSummaryModel? editingContact,
   }) {
-    return showModalBottomSheet<ContactSummaryModel>(
+    return AppMotion.showSmoothBottomSheet<ContactSummaryModel>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -194,7 +195,7 @@ class ContactActionsHelper {
         contact.openDebtsCount > 0 || contact.netBalance != 0;
 
     if (hasActiveDebts) {
-      await showDialog<void>(
+      await AppMotion.showSmoothDialog<void>(
         context: context,
         builder: (BuildContext ctx) => AlertDialog(
           title: Text(l10n.deleteContactBlockedTitle),
@@ -210,7 +211,7 @@ class ContactActionsHelper {
       return;
     }
 
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await AppMotion.showSmoothDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
         title: Text(l10n.deleteContactConfirmTitle),
@@ -269,7 +270,7 @@ class LendingCapSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     required int initialLimit,
   }) {
-    return showModalBottomSheet<void>(
+    return AppMotion.showSmoothBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

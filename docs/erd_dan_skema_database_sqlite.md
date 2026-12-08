@@ -55,6 +55,7 @@ erDiagram
         int total_wallet_amount "Uang fisik keluar/masuk dompet"
         int pure_consumption_amount "Murni pengeluaran/pemasukan pribadi"
         string note
+        string description "Nullable, deskripsi rincian tambahan opsional (v5)"
         string receipt_image_path "Nullable, nama file foto struk lokal (v4)"
         string trx_date
         string created_at
@@ -241,6 +242,7 @@ CREATE TABLE transactions (
     total_wallet_amount INTEGER NOT NULL DEFAULT 0 CHECK (total_wallet_amount >= 0),
     pure_consumption_amount INTEGER NOT NULL DEFAULT 0 CHECK (pure_consumption_amount >= 0),
     note TEXT,
+    description TEXT,
     receipt_image_path TEXT,
     trx_date TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),

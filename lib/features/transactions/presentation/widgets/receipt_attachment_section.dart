@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -259,7 +260,7 @@ class ReceiptImageViewerDialog extends StatelessWidget {
     BuildContext context, {
     required File file,
   }) {
-    return showDialog<void>(
+    return AppMotion.showSmoothDialog<void>(
       context: context,
       builder: (_) => ReceiptImageViewerDialog(file: file),
     );

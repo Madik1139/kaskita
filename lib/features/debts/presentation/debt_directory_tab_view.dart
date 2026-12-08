@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/app_motion.dart';
 import '../../../core/utils/localization_helper.dart';
 import '../../../core/widgets/empty_state_view.dart';
 import '../../../core/widgets/tactile_card.dart';
@@ -149,11 +150,10 @@ class DebtDirectoryTabView extends ConsumerWidget {
                           contact: filtered[i],
                           l10n: l10n,
                           onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => ContactDetailScreen(
-                                  contactId: filtered[i].id,
-                                ),
+                            AppMotion.pushPage<void>(
+                              context,
+                              builder: (_) => ContactDetailScreen(
+                                contactId: filtered[i].id,
                               ),
                             );
                           },

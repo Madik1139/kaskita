@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../core/widgets/tactile_card.dart';
@@ -129,7 +130,7 @@ class AiApiKeySetupSheet extends ConsumerStatefulWidget {
     BuildContext context, {
     required AiConfigModel config,
   }) {
-    return showModalBottomSheet<void>(
+    return AppMotion.showSmoothBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

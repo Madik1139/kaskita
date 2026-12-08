@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/status_badge.dart';
@@ -38,7 +39,7 @@ class VoiceInputSheet extends ConsumerStatefulWidget {
     required List<CategoryModel> categories,
     required List<ContactOptionModel> contacts,
   }) {
-    return showModalBottomSheet<SmartInputResult>(
+    return AppMotion.showSmoothBottomSheet<SmartInputResult>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

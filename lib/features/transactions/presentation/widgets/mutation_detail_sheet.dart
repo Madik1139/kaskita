@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
@@ -24,7 +25,7 @@ class MutationDetailSheet extends StatelessWidget {
     BuildContext context, {
     required TransactionItemModel item,
   }) {
-    return showModalBottomSheet<bool>(
+    return AppMotion.showSmoothBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -130,6 +131,13 @@ class MutationDetailSheet extends StatelessWidget {
                         ),
                   ),
                 ],
+                if (item.hasDescription) ...<Widget>[
+                  const SizedBox(height: 6),
+                  Text(
+                    item.description!.trim(),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
               ],
             ),
           ),
@@ -140,7 +148,7 @@ class MutationDetailSheet extends StatelessWidget {
               foregroundColor: AppColors.onNegative(context),
             ),
             onPressed: () async {
-              final bool? confirmed = await showDialog<bool>(
+              final bool? confirmed = await AppMotion.showSmoothDialog<bool>(
                 context: context,
                 builder: (BuildContext ctx) => AlertDialog(
                   title: Text(l10n.deleteTransactionConfirmTitle),

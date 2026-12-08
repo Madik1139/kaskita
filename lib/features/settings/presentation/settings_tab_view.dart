@@ -5,6 +5,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/providers/app_preferences_provider.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/app_motion.dart';
 import '../../../core/utils/localization_helper.dart';
 import '../../../core/widgets/tactile_card.dart';
 import '../../../l10n/app_localizations.dart';
@@ -55,7 +56,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
 
   Future<void> _confirmAndRestoreBackup() async {
     final AppLocalizations l10n = context.l10n;
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await AppMotion.showSmoothDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
         title: Text(l10n.restoreBackupConfirmTitle),
@@ -93,7 +94,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
 
   Future<void> _confirmAndResetAllData() async {
     final AppLocalizations l10n = context.l10n;
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await AppMotion.showSmoothDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
         title: Text(l10n.resetDataConfirmTitle),
@@ -157,7 +158,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
       return;
     }
 
-    final bool? shouldDownload = await showDialog<bool>(
+    final bool? shouldDownload = await AppMotion.showSmoothDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
         title: Text(l10n.updateAvailableTitle(release.latestVersion)),

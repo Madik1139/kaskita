@@ -2424,6 +2424,72 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mode AI tidak terjangkau — menggunakan hasil deteksi lokal.'**
   String get aiFallbackOfflineNotice;
+
+  /// No description provided for @speedDialManualLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat Manual'**
+  String get speedDialManualLabel;
+
+  /// No description provided for @speedDialScanLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Scan Struk'**
+  String get speedDialScanLabel;
+
+  /// No description provided for @speedDialVoiceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat Suara'**
+  String get speedDialVoiceLabel;
+
+  /// No description provided for @speedDialCloseTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup menu catat'**
+  String get speedDialCloseTooltip;
+
+  /// No description provided for @addRecordForDateTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah catatan untuk {date}'**
+  String addRecordForDateTooltip(String date);
+
+  /// No description provided for @addDescriptionBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah deskripsi'**
+  String get addDescriptionBtn;
+
+  /// No description provided for @hideDescriptionBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Sembunyikan deskripsi'**
+  String get hideDescriptionBtn;
+
+  /// No description provided for @transactionDescriptionLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Deskripsi (Opsional)'**
+  String get transactionDescriptionLabel;
+
+  /// No description provided for @transactionDescriptionHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Rincian tambahan, lokasi, daftar barang, dll.'**
+  String get transactionDescriptionHint;
+
+  /// No description provided for @clearDescriptionTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus deskripsi'**
+  String get clearDescriptionTooltip;
+
+  /// No description provided for @hasDescriptionTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Memiliki deskripsi tambahan'**
+  String get hasDescriptionTooltip;
 }
 
 class _AppLocalizationsDelegate

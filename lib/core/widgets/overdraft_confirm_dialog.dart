@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../features/wallets/models/wallet_model.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
+import '../utils/app_motion.dart';
 import '../utils/localization_helper.dart';
 import 'tabular_currency_text.dart';
 
@@ -70,7 +71,7 @@ Future<bool> showOverdraftConfirmDialog(
     return true;
   }
   final AppLocalizations l10n = context.l10n;
-  final bool? result = await showDialog<bool>(
+  final bool? result = await AppMotion.showSmoothDialog<bool>(
     context: context,
     builder: (BuildContext ctx) {
       final Color warningColor = AppColors.warning(ctx);

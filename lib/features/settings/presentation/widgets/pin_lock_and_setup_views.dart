@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../providers/settings_provider.dart';
@@ -164,7 +165,7 @@ class PinSetupSheet extends ConsumerStatefulWidget {
   const PinSetupSheet({super.key});
 
   static Future<bool?> show(BuildContext context) {
-    return showModalBottomSheet<bool>(
+    return AppMotion.showSmoothBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -303,7 +304,7 @@ class PinVerifySheet extends ConsumerStatefulWidget {
   const PinVerifySheet({super.key});
 
   static Future<bool?> show(BuildContext context) {
-    return showModalBottomSheet<bool>(
+    return AppMotion.showSmoothBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/category_icon_mapper.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
@@ -58,27 +59,64 @@ class TransactionBottomPanel extends StatelessWidget {
         ),
       ),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-      child: switch (activePanel) {
-        TransactionInputPanel.numpad => CustomNumpad(
-            key: numpadKey,
-            amount: amount,
-            onAmountChanged: onAmountChanged,
-            submitLabel: numpadSubmitLabel ?? l10n.save,
-            onSubmit: onSubmit,
-          ),
-        TransactionInputPanel.wallet => _WalletGridPanel(
-            wallets: wallets,
-            selectedWalletId: selectedWalletId,
-            onSelectWallet: onSelectWallet,
-            onBackToNumpad: onClosePickerToNumpad,
-          ),
-        TransactionInputPanel.category => _CategoryGridPanel(
-            categories: categories,
-            selectedCategoryId: selectedCategoryId,
-            onSelectCategory: onSelectCategory,
-            onBackToNumpad: onClosePickerToNumpad,
-          ),
-      },
+      child: AnimatedSize(
+        duration: AppMotion.durationOf(context, AppMotion.medium),
+        curve: AppMotion.enterCurve,
+        alignment: Alignment.topCenter,
+        child: AnimatedSwitcher(
+          duration: AppMotion.durationOf(context, AppMotion.fast),
+          switchInCurve: AppMotion.enterCurve,
+          switchOutCurve: AppMotion.exitCurve,
+          transitionBuilder: (Widget child, Animation<double> animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.04),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            );
+          },
+          child: switch (activePanel) {
+            TransactionInputPanel.numpad => KeyedSubtree(
+                key: const ValueKey<TransactionInputPanel>(
+                  TransactionInputPanel.numpad,
+                ),
+                child: CustomNumpad(
+                  key: numpadKey,
+                  amount: amount,
+                  onAmountChanged: onAmountChanged,
+                  submitLabel: numpadSubmitLabel ?? l10n.save,
+                  onSubmit: onSubmit,
+                ),
+              ),
+            TransactionInputPanel.wallet => KeyedSubtree(
+                key: const ValueKey<TransactionInputPanel>(
+                  TransactionInputPanel.wallet,
+                ),
+                child: _WalletGridPanel(
+                  wallets: wallets,
+                  selectedWalletId: selectedWalletId,
+                  onSelectWallet: onSelectWallet,
+                  onBackToNumpad: onClosePickerToNumpad,
+                ),
+              ),
+            TransactionInputPanel.category => KeyedSubtree(
+                key: const ValueKey<TransactionInputPanel>(
+                  TransactionInputPanel.category,
+                ),
+                child: _CategoryGridPanel(
+                  categories: categories,
+                  selectedCategoryId: selectedCategoryId,
+                  onSelectCategory: onSelectCategory,
+                  onBackToNumpad: onClosePickerToNumpad,
+                ),
+              ),
+          },
+        ),
+      ),
     );
   }
 }

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
+import '../../../../core/utils/category_icon_mapper.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
@@ -34,7 +36,7 @@ class DailyTransactionGroupCard extends ConsumerWidget {
   ) async {
     final AppLocalizations l10n = context.l10n;
     if (item.isPaymentTransaction) {
-      await showDialog<void>(
+      await AppMotion.showSmoothDialog<void>(
         context: context,
         builder: (BuildContext ctx) => AlertDialog(
           title: Text(l10n.settlementTrxInfoTitle),
@@ -97,78 +99,107 @@ class DailyTransactionGroupCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
     final String langCode = context.currentLanguageCode;
+    final String addDateTooltip = l10n.addRecordForDateTooltip(
+      DateFormatter.mediumDate(group.date, localeCode: langCode),
+    );
 
     final Widget content = Column(
       children: <Widget>[
-        Semantics(
-          header: true,
-          child: ColoredBox(
-            color: embedded
-                ? AppColors.surfaceSecondary(context)
-                : Colors.transparent,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Row(
+        Tooltip(
+          message: addDateTooltip,
+          child: Semantics(
+            header: true,
+            button: true,
+            label: addDateTooltip,
+            child: Material(
+              color: embedded
+                  ? AppColors.surfaceSecondary(context)
+                  : Colors.transparent,
+              child: InkWell(
+                key: Key('daily_group_header_${group.isoDate}'),
+                onTap: () => TransactionFormSheet.show(
+                  context,
+                  initialDate: group.date,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Text(
-                        DateFormatter.dayNumber(group.date),
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontSize: 20,
-                              fontFeatures: const <FontFeature>[
-                                FontFeature.tabularFigures(),
+                      Row(
+                        children: <Widget>[
+                          Text(
+                            DateFormatter.dayNumber(group.date),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                  fontSize: 20,
+                                  fontFeatures: const <FontFeature>[
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                          const SizedBox(width: 6),
+                          StatusBadge(
+                            label: DateFormatter.shortDayName(
+                              group.date,
+                              localeCode: langCode,
+                            ),
+                            compact: true,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            DateFormatter.monthYearDot(group.date),
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      fontFeatures: const <FontFeature>[
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                          ),
+                          const SizedBox(width: 5),
+                          Icon(
+                            LucideIcons.plus,
+                            size: 13,
+                            color: AppColors.accent(context),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                TabularCurrencyText(
+                                  amount: group.totalIncome,
+                                  fontSize: 13,
+                                  semanticType: CurrencySemanticType.positive,
+                                  showPlusSign: true,
+                                ),
+                                const SizedBox(width: 10),
+                                TabularCurrencyText(
+                                  amount: -group.totalPureExpense,
+                                  fontSize: 13,
+                                  semanticType: CurrencySemanticType.negative,
+                                ),
                               ],
                             ),
-                      ),
-                      const SizedBox(width: 6),
-                      StatusBadge(
-                        label: DateFormatter.shortDayName(
-                          group.date,
-                          localeCode: langCode,
+                          ),
                         ),
-                        compact: true,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        DateFormatter.monthYearDot(group.date),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontFeatures: const <FontFeature>[
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
                       ),
                     ],
                   ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            TabularCurrencyText(
-                              amount: group.totalIncome,
-                              fontSize: 13,
-                              semanticType: CurrencySemanticType.positive,
-                              showPlusSign: true,
-                            ),
-                            const SizedBox(width: 10),
-                            TabularCurrencyText(
-                              amount: -group.totalPureExpense,
-                              fontSize: 13,
-                              semanticType: CurrencySemanticType.negative,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -219,21 +250,44 @@ class _TransactionItemRow extends StatelessWidget {
         : '';
 
     String categoryLabel;
+    IconData categoryIconData;
+    Color categoryIconColor;
     if (isTransfer) {
       categoryLabel = l10n.transferCategoryLabel;
+      categoryIconData = LucideIcons.arrowLeftRight;
+      categoryIconColor = AppColors.mutation(context);
     } else if (item.trxType == 'RECEIVABLE_OUT') {
       categoryLabel = l10n.trxTypeReceivableOut;
+      categoryIconData = LucideIcons.arrowUpRight;
+      categoryIconColor = AppColors.positive(context);
     } else if (item.trxType == 'DEBT_IN') {
       categoryLabel = l10n.trxTypeDebtIn;
+      categoryIconData = LucideIcons.arrowDownLeft;
+      categoryIconColor = AppColors.negative(context);
     } else if (item.trxType == 'RECEIVABLE_SETTLE') {
       categoryLabel = l10n.trxTypeReceivableSettle;
+      categoryIconData = LucideIcons.circleCheck;
+      categoryIconColor = AppColors.mutation(context);
     } else if (item.trxType == 'PAYABLE_SETTLE') {
       categoryLabel = l10n.trxTypePayableSettle;
+      categoryIconData = LucideIcons.circleCheck;
+      categoryIconColor = AppColors.mutation(context);
     } else {
       categoryLabel = LocalizationHelper.localizeCategoryName(
         item.categoryName,
         l10n,
       );
+      categoryIconData = CategoryIconMapper.getIcon(
+        item.categoryIcon ?? 'more_horizontal',
+      );
+      categoryIconColor = item.categoryColor != null
+          ? CategoryIconMapper.resolveAdaptiveColor(
+              context,
+              item.categoryColor!,
+            )
+          : (isIncome
+              ? AppColors.positive(context)
+              : AppColors.negative(context));
     }
 
     String subtitleText;
@@ -255,24 +309,40 @@ class _TransactionItemRow extends StatelessWidget {
       subtitleText = walletName;
     }
 
+    final double screenWidth = MediaQuery.sizeOf(context).width;
+    final double categoryColWidth = screenWidth < 360 ? 94 : 118;
+    final double maxAmountWidth = screenWidth < 360 ? 86 : 112;
+
     return InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(
           children: <Widget>[
-            ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 72, maxWidth: 108),
-              child: Text(
-                categoryLabel,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+            SizedBox(
+              width: categoryColWidth,
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    categoryIconData,
+                    size: 15,
+                    color: categoryIconColor,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      categoryLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                     ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,6 +360,20 @@ class _TransactionItemRow extends StatelessWidget {
                                   ),
                         ),
                       ),
+                      if (item.hasDescription) ...<Widget>[
+                        const SizedBox(width: 4),
+                        Tooltip(
+                          message: l10n.hasDescriptionTooltip,
+                          child: Semantics(
+                            label: l10n.hasDescriptionTooltip,
+                            child: Icon(
+                              LucideIcons.alignLeft,
+                              size: 12,
+                              color: AppColors.textSecondary(context),
+                            ),
+                          ),
+                        ),
+                      ],
                       if (item.hasReceiptImage) ...<Widget>[
                         const SizedBox(width: 4),
                         Tooltip(
@@ -331,18 +415,25 @@ class _TransactionItemRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            TabularCurrencyText(
-              amount: isIncome
-                  ? item.pureConsumptionAmount
-                  : isExpense
-                      ? -item.pureConsumptionAmount
-                      : item.displayMutationAmount,
-              showPlusSign: isIncome,
-              semanticType: isIncome
-                  ? CurrencySemanticType.positive
-                  : isExpense
-                      ? CurrencySemanticType.negative
-                      : CurrencySemanticType.mutation,
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxAmountWidth),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: TabularCurrencyText(
+                  amount: isIncome
+                      ? item.pureConsumptionAmount
+                      : isExpense
+                          ? -item.pureConsumptionAmount
+                          : item.displayMutationAmount,
+                  showPlusSign: isIncome,
+                  semanticType: isIncome
+                      ? CurrencySemanticType.positive
+                      : isExpense
+                          ? CurrencySemanticType.negative
+                          : CurrencySemanticType.mutation,
+                ),
+              ),
             ),
           ],
         ),

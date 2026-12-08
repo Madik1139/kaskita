@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/widgets/overdraft_confirm_dialog.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../debts/providers/debt_provider.dart';
@@ -199,6 +200,7 @@ class TransactionFormActions {
     required int totalWalletAmount,
     required DateTime trxDate,
     required String note,
+    String? description,
     required bool isSplitTalangan,
     required int friendShareAmount,
     required int? contactId,
@@ -265,6 +267,7 @@ class TransactionFormActions {
                   trxDate: trxDate,
                   categoryId: effectiveCatId,
                   note: note,
+                  description: description,
                   receiptImagePath: persistedReceiptName,
                   isSplitTalangan: isSplit,
                   friendShareAmount: friendShareAmount,
@@ -280,6 +283,7 @@ class TransactionFormActions {
                   trxDate: trxDate,
                   categoryId: effectiveCatId,
                   note: note,
+                  description: description,
                   receiptImagePath: persistedReceiptName,
                   keepExistingReceipt: !removeExistingReceipt,
                   isSplitTalangan: isSplit,
@@ -307,7 +311,7 @@ class TransactionFormActions {
     required AppLocalizations l10n,
     required TransactionItemModel item,
   }) async {
-    final bool? deleteConfirmed = await showDialog<bool>(
+    final bool? deleteConfirmed = await AppMotion.showSmoothDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
         title: Text(l10n.deleteTransactionConfirmTitle),

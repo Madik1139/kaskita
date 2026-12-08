@@ -141,7 +141,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyTransactionsSubtitle =>
-      'Tap Quick Add at the bottom right or Transfer to start recording your cash flow.';
+      'Tap the + button at the bottom right or Transfer to start recording your cash flow.';
 
   @override
   String get recordTransactionBtn => 'Record Transaction';
@@ -406,7 +406,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noTransactionsInPeriodSubtitle =>
-      'Tap Record Transaction below or + Quick Add at the bottom right to record a transaction.';
+      'Tap Record Transaction below or the + button at the bottom right to record a transaction.';
 
   @override
   String get trxTypeReceivableOut => 'Lent Out';
@@ -1302,4 +1302,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiFallbackOfflineNotice =>
       'AI unavailable — using local offline detection.';
+
+  @override
+  String get speedDialManualLabel => 'Manual Entry';
+
+  @override
+  String get speedDialScanLabel => 'Scan Receipt';
+
+  @override
+  String get speedDialVoiceLabel => 'Voice Entry';
+
+  @override
+  String get speedDialCloseTooltip => 'Close quick actions';
+
+  @override
+  String addRecordForDateTooltip(String date) {
+    return 'Add record for $date';
+  }
+
+  @override
+  String get addDescriptionBtn => 'Add description';
+
+  @override
+  String get hideDescriptionBtn => 'Hide description';
+
+  @override
+  String get transactionDescriptionLabel => 'Description (Optional)';
+
+  @override
+  String get transactionDescriptionHint =>
+      'Extra details, location, item list, etc.';
+
+  @override
+  String get clearDescriptionTooltip => 'Clear description';
+
+  @override
+  String get hasDescriptionTooltip => 'Has additional description';
 }

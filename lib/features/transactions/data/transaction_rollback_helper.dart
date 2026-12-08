@@ -319,6 +319,7 @@ class TransactionRollbackHelper {
     required DateTime trxDate,
     int? categoryId,
     String? note,
+    String? description,
     String? receiptImagePath,
     required bool isSplitTalangan,
     required int friendShareAmount,
@@ -346,6 +347,12 @@ class TransactionRollbackHelper {
       newContactName: newContactName,
     );
 
+    final String? trimmedDescription = description?.trim();
+    final String? cleanDescription =
+        (trimmedDescription != null && trimmedDescription.isNotEmpty)
+            ? trimmedDescription
+            : null;
+
     final Map<String, Object?> payload = <String, Object?>{
       'id': ?fixedTransactionId,
       'wallet_id': walletId,
@@ -356,6 +363,7 @@ class TransactionRollbackHelper {
       'total_wallet_amount': totalWalletAmount,
       'pure_consumption_amount': pureConsumption,
       'note': cleanNote,
+      'description': cleanDescription,
       'receipt_image_path': receiptImagePath,
       'trx_date': DateFormatter.toIsoDate(trxDate),
       'created_at': ?fixedCreatedAt,
