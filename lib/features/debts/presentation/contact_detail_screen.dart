@@ -386,10 +386,7 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
   }
 
   String _formatIso(String raw, String langCode) {
-    final DateTime? parsed = DateTime.tryParse(raw);
-    return parsed != null
-        ? DateFormatter.mediumDate(parsed, localeCode: langCode)
-        : raw;
+    return DateFormatter.formatRawDateTime(raw, localeCode: langCode);
   }
 
   String _localizeMethod(String method, AppLocalizations l10n) {

@@ -3,9 +3,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/category_icon_mapper.dart';
-import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/custom_numpad.dart';
+import '../../../../core/widgets/tabular_currency_text.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../wallets/models/category_model.dart';
 import '../../../wallets/models/wallet_model.dart';
@@ -36,7 +36,7 @@ class TransactionBottomPanel extends StatelessWidget {
   final TransactionInputPanel activePanel;
   final int amount;
   final ValueChanged<int> onAmountChanged;
-  final VoidCallback onSubmit;
+  final VoidCallback? onSubmit;
   final List<WalletModel> wallets;
   final int selectedWalletId;
   final ValueChanged<int> onSelectWallet;
@@ -219,16 +219,20 @@ class _WalletGridPanel extends StatelessWidget {
                                       : AppColors.textPrimary(ctx),
                                 ),
                               ),
-                              Text(
-                                CurrencyFormatter.format(w.currentBalance),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style:
-                                    Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                                          fontFeatures: const <FontFeature>[
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: TabularCurrencyText(
+                                  amount: w.currentBalance,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  semanticType: w.currentBalance < 0
+                                      ? CurrencySemanticType.negative
+                                      : CurrencySemanticType.neutral,
+                                  customColor: w.currentBalance < 0
+                                      ? null
+                                      : AppColors.textSecondary(ctx),
+                                ),
                               ),
                             ],
                           ),
@@ -316,8 +320,12 @@ class _CategoryGridPanel extends StatelessWidget {
                         Icon(
                           CategoryIconMapper.getIcon(cat.iconName),
                           size: 18,
-                          color:
-                              selected ? accent : AppColors.textSecondary(ctx),
+                          color: selected
+                              ? accent
+                              : CategoryIconMapper.resolveAdaptiveColor(
+                                  ctx,
+                                  cat.colorHex,
+                                ),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -377,7 +385,7 @@ class _PickerPanelHeader extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           ),
           icon: const Icon(LucideIcons.calculator, size: 15),
-          label: Text(context.l10n.transactionAmountLabel),
+          label: Text(context.l10n.numpadModeLabel),
         ),
       ],
     );

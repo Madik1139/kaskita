@@ -10,6 +10,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/localization_helper.dart';
 import '../../widgets/tabular_currency_text.dart';
 import '../../widgets/tactile_card.dart';
+import '../../widgets/tactile_filter_chip.dart';
 
 /// Kartu Buku Kas Terpadu (Unified Ledger Card):
 /// Menampilkan Filter Pill Multi-Dompet, Pintasan Transfer & Kategori,
@@ -47,7 +48,7 @@ class UnifiedLedgerSummaryCard extends ConsumerWidget {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: <Widget>[
-                _FilterPill(
+                TactileFilterChip(
                   label: l10n.allWallets,
                   icon: LucideIcons.layers,
                   selected: selectedWalletId == null,
@@ -56,7 +57,7 @@ class UnifiedLedgerSummaryCard extends ConsumerWidget {
                 ),
                 const SizedBox(width: 6),
                 for (final WalletModel wallet in wallets) ...<Widget>[
-                  _FilterPill(
+                  TactileFilterChip(
                     label: LocalizationHelper.localizeWalletName(
                       wallet.name,
                       l10n,
@@ -219,59 +220,5 @@ class UnifiedLedgerSummaryCard extends ConsumerWidget {
       default:
         return LucideIcons.wallet;
     }
-  }
-}
-
-class _FilterPill extends StatelessWidget {
-  const _FilterPill({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color accent = AppColors.accent(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected
-              ? accent.withValues(alpha: 0.14)
-              : AppColors.surfaceSecondary(context),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(
-            color: selected ? accent : AppColors.border(context),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(
-              icon,
-              size: 13,
-              color: selected ? accent : AppColors.textSecondary(context),
-            ),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                color: selected ? accent : AppColors.textPrimary(context),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

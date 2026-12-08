@@ -100,9 +100,12 @@ class _MonthRowItem extends StatelessWidget {
 
     return Column(
       children: <Widget>[
-        InkWell(
-          onTap: summary.weeks.isEmpty ? null : onToggleExpand,
-          child: Padding(
+        Semantics(
+          button: summary.weeks.isNotEmpty,
+          expanded: summary.weeks.isNotEmpty ? expanded : null,
+          child: InkWell(
+            onTap: summary.weeks.isEmpty ? null : onToggleExpand,
+            child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: <Widget>[
@@ -181,6 +184,7 @@ class _MonthRowItem extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
         AnimatedSize(
           duration: AppMotion.durationOf(context, AppMotion.medium),

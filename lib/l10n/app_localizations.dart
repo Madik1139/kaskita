@@ -692,6 +692,18 @@ abstract class AppLocalizations {
   /// **'Tanggal'**
   String get transactionDateLabel;
 
+  /// No description provided for @transactionTimeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Jam'**
+  String get transactionTimeLabel;
+
+  /// No description provided for @pickTimeTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih jam'**
+  String get pickTimeTooltip;
+
   /// No description provided for @transactionNoteHint.
   ///
   /// In id, this message translates to:

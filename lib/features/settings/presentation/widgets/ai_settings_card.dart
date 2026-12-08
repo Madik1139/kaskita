@@ -88,7 +88,17 @@ class AiSettingsCard extends ConsumerWidget {
                   await AiApiKeySetupSheet.show(context, config: config);
                   return;
                 }
-                await ref.read(aiConfigProvider.notifier).setEnabled(nextVal);
+                try {
+                  await ref.read(aiConfigProvider.notifier).setEnabled(nextVal);
+                } catch (error) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(AppException.resolveError(error, l10n)),
+                      ),
+                    );
+                  }
+                }
               },
             ),
             const Divider(),
@@ -165,11 +175,50 @@ class _AiApiKeySetupSheetState extends ConsumerState<AiApiKeySetupSheet> {
     final AppLocalizations l10n = context.l10n;
     final String rawKey = _keyController.text.trim();
     if (rawKey.isEmpty) {
-      if (widget.config.hasApiKey && _selectedModel != widget.config.model) {
-        setState(() => _isBusy = true);
-        await ref.read(aiConfigProvider.notifier).setModel(_selectedModel);
-        if (mounted) {
-          Navigator.of(context).pop();
+      if (widget.config.hasApiKey) {
+        setState(() {
+          _isBusy = true;
+          _errorText = null;
+        });
+        try {
+          if (_selectedModel != widget.config.model) {
+            await ref.read(aiConfigProvider.notifier).setModel(_selectedModel);
+            if (mounted) {
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.aiKeySavedMsg)),
+              );
+            }
+            return;
+          }
+          final String? existingKey =
+              await ref.read(aiConfigServiceProvider).getApiKey();
+          if (existingKey == null || existingKey.trim().isEmpty) {
+            if (mounted) {
+              setState(() => _errorText = l10n.errAiApiKeyInvalid);
+            }
+            return;
+          }
+          await ref.read(aiConfigProvider.notifier).verifyAndSaveApiKey(
+                apiKey: existingKey,
+                model: _selectedModel,
+              );
+          if (mounted) {
+            Navigator.of(context).pop();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.aiKeySavedMsg)),
+            );
+          }
+        } catch (error) {
+          if (mounted) {
+            setState(() {
+              _errorText = AppException.resolveError(error, l10n);
+            });
+          }
+        } finally {
+          if (mounted) {
+            setState(() => _isBusy = false);
+          }
         }
         return;
       }
@@ -207,7 +256,34 @@ class _AiApiKeySetupSheetState extends ConsumerState<AiApiKeySetupSheet> {
 
   Future<void> _deleteKey() async {
     final AppLocalizations l10n = context.l10n;
-    setState(() => _isBusy = true);
+    final bool? confirmed = await AppMotion.showSmoothDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: Text(l10n.aiDeleteKeyBtn),
+        content: Text(l10n.aiPrivacyNote),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.negative(ctx),
+              foregroundColor: AppColors.onNegative(ctx),
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    setState(() {
+      _isBusy = true;
+      _errorText = null;
+    });
     try {
       await ref.read(aiConfigProvider.notifier).clearApiKey();
       if (mounted) {
@@ -215,6 +291,10 @@ class _AiApiKeySetupSheetState extends ConsumerState<AiApiKeySetupSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.aiKeyDeletedMsg)),
         );
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _errorText = AppException.resolveError(error, l10n));
       }
     } finally {
       if (mounted) {
@@ -226,7 +306,9 @@ class _AiApiKeySetupSheetState extends ConsumerState<AiApiKeySetupSheet> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    return SingleChildScrollView(
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         16,
         12,
@@ -278,6 +360,7 @@ class _AiApiKeySetupSheetState extends ConsumerState<AiApiKeySetupSheet> {
               border: const OutlineInputBorder(),
               prefixIcon: const Icon(LucideIcons.keyRound, size: 18),
               suffixIcon: IconButton(
+                tooltip: l10n.aiApiKeyInputLabel,
                 onPressed: () => setState(() => _obscureKey = !_obscureKey),
                 icon: Icon(
                   _obscureKey ? LucideIcons.eye : LucideIcons.eyeOff,
@@ -292,7 +375,20 @@ class _AiApiKeySetupSheetState extends ConsumerState<AiApiKeySetupSheet> {
             child: TextButton.icon(
               onPressed: _isBusy
                   ? null
-                  : () => ref.read(aiConfigServiceProvider).openGoogleAiStudio(),
+                  : () async {
+                      try {
+                        await ref
+                            .read(aiConfigServiceProvider)
+                            .openGoogleAiStudio();
+                      } catch (error) {
+                        if (mounted) {
+                          setState(
+                            () => _errorText =
+                                AppException.resolveError(error, l10n),
+                          );
+                        }
+                      }
+                    },
               icon: const Icon(LucideIcons.externalLink, size: 15),
               label: Text(l10n.aiGetFreeKeyBtn),
             ),
@@ -340,12 +436,16 @@ class _AiApiKeySetupSheetState extends ConsumerState<AiApiKeySetupSheet> {
           ),
           if (_errorText != null) ...<Widget>[
             const SizedBox(height: 10),
-            Text(
-              _errorText!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.negative(context),
-                    fontWeight: FontWeight.w600,
-                  ),
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: Text(
+                _errorText!,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.negative(context),
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
             ),
           ],
           const SizedBox(height: 14),
@@ -373,12 +473,17 @@ class _AiApiKeySetupSheetState extends ConsumerState<AiApiKeySetupSheet> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(LucideIcons.check, size: 16),
-                  label: Text(l10n.aiTestAndSaveBtn),
+                  label: Text(
+                    l10n.aiTestAndSaveBtn,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ],
           ),
         ],
+      ),
       ),
     );
   }

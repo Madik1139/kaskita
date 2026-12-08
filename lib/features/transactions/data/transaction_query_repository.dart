@@ -159,12 +159,13 @@ class TransactionQueryRepository {
   }) async {
     final Database db = await _dbHelper.database;
     final String yearPrefix = year.toString().padLeft(4, '0');
+    final String nextYearPrefix = (year + 1).toString().padLeft(4, '0');
     final String walletClause = selectedWalletId != null
         ? 'AND (t.wallet_id = ? OR t.target_wallet_id = ?)'
         : '';
     final List<Object> args = <Object>[
       '$yearPrefix-01-01',
-      '$yearPrefix-12-31',
+      '$nextYearPrefix-01-01',
       if (selectedWalletId != null) ...<Object>[
         selectedWalletId,
         selectedWalletId,
@@ -179,7 +180,7 @@ class TransactionQueryRepository {
         t.trx_type,
         COALESCE(SUM(t.pure_consumption_amount), 0) AS total_pure
       FROM transactions t
-      WHERE t.trx_date >= ? AND t.trx_date <= ?
+      WHERE t.trx_date >= ? AND t.trx_date < ?
         AND t.trx_type IN ('INCOME', 'EXPENSE')
         $walletClause
       GROUP BY month_num, week_num, t.trx_type

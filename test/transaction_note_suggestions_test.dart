@@ -245,7 +245,7 @@ void main() {
     );
 
     testWidgets(
-      'TransactionFormSheet mengarahkan fokus ke kolom Catatan setelah memilih kategori dan menampilkan rekomendasi',
+      'TransactionFormSheet tidak memaksa fokus Catatan setelah memilih kategori, menampilkan rekomendasi saat Catatan diketik, dan langsung siap Simpan',
       (WidgetTester tester) async {
         await tester.pumpWidget(
           ProviderScope(
@@ -275,6 +275,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        // Default dompet & kategori sudah valid -> tombol langsung berlabel Simpan (bukan Lanjut)
+        expect(find.text('Simpan'), findsWidgets);
+        expect(find.text('Lanjut'), findsNothing);
+
         // Buka panel Kategori dengan mengetuk field Kategori
         await tester.tap(find.text('KATEGORI'));
         await tester.pumpAndSettle();
@@ -284,20 +288,26 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
         await tester.pumpAndSettle();
 
-        // Kolom Catatan otomatis fokus, namun rekomendasi belum tampil sebelum diketik
-        final TextField focusedNoteField = tester.widget<TextField>(
+        // Kolom Catatan TIDAK dipaksa fokus agar keyboard OS tidak memicu layout shift / loop
+        final TextField noteFieldBeforeTap = tester.widget<TextField>(
           find.byType(TextField).first,
         );
-        expect(focusedNoteField.focusNode?.hasFocus, isTrue);
+        expect(noteFieldBeforeTap.focusNode?.hasFocus, isFalse);
         expect(find.text('Sarapan Bubur Ayam'), findsNothing);
 
-        // Setelah mengetik "sar", hanya rekomendasi yang sesuai yang muncul
+        // Saat pengguna mengetuk kolom Catatan & mengetik "sar", rekomendasi muncul
+        await tester.ensureVisible(find.byType(TextField).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(TextField).first);
+        await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField).first, 'sar');
         await tester.pumpAndSettle();
         expect(find.text('Sarapan Bubur Ayam'), findsOneWidget);
         expect(find.text('Nasi Padang'), findsNothing);
 
         // Klik rekomendasi -> teks terisi otomatis dan fokus ditutup
+        await tester.ensureVisible(find.text('Sarapan Bubur Ayam'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Sarapan Bubur Ayam'));
         await tester.pumpAndSettle();
 

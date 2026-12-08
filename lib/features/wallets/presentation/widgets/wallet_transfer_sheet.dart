@@ -55,6 +55,7 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
   DateTime _transferDate = DateTime.now();
   int _amount = 0;
   bool _isSubmitting = false;
+  String? _errorText;
 
   @override
   void initState() {
@@ -83,7 +84,27 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
       final int? temp = _sourceWalletId;
       _sourceWalletId = _targetWalletId;
       _targetWalletId = temp;
+      _errorText = null;
     });
+  }
+
+  Future<void> _openAddWallet() async {
+    await WalletFormSheet.show(context);
+    if (!mounted) return;
+    final List<WalletModel> updatedWallets =
+        ref.read(walletsProvider).valueOrNull?.wallets ?? widget.wallets;
+    if (updatedWallets.length >= 2 &&
+        (_targetWalletId == null || _targetWalletId == _sourceWalletId)) {
+      final WalletModel? candidate = updatedWallets
+          .where((WalletModel w) => w.id != _sourceWalletId)
+          .lastOrNull;
+      if (candidate != null) {
+        setState(() {
+          _targetWalletId = candidate.id;
+          _errorText = null;
+        });
+      }
+    }
   }
 
   Future<void> _pickTransferDate() async {
@@ -94,7 +115,33 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
       lastDate: DateTime(2035),
     );
     if (picked != null && mounted) {
-      setState(() => _transferDate = picked);
+      setState(
+        () => _transferDate = DateFormatter.combineDateAndTime(
+          picked,
+          _transferDate.hour,
+          _transferDate.minute,
+        ),
+      );
+    }
+  }
+
+  Future<void> _pickTransferTime() async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_transferDate),
+      builder: (BuildContext ctx, Widget? child) => MediaQuery(
+        data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    );
+    if (picked != null && mounted) {
+      setState(
+        () => _transferDate = DateFormatter.combineDateAndTime(
+          _transferDate,
+          picked.hour,
+          picked.minute,
+        ),
+      );
     }
   }
 
@@ -104,22 +151,27 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
     }
     final AppLocalizations l10n = context.l10n;
     if (_sourceWalletId == null || _targetWalletId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.errWalletRequired)),
-      );
+      setState(() => _errorText = l10n.errWalletRequired);
       return;
     }
-    if (_sourceWalletId != _targetWalletId) {
-      final List<WalletModel> wallets =
-          ref.read(walletsProvider).valueOrNull?.wallets ?? widget.wallets;
-      final bool confirmed = await confirmSingleWalletOverdraftIfNeeded(
-        context,
-        wallets: wallets,
-        walletId: _sourceWalletId,
-        outflowAmount: _amount,
-      );
-      if (!confirmed || !mounted) return;
+    if (_sourceWalletId == _targetWalletId) {
+      setState(() => _errorText = l10n.errTransferSameWallet);
+      return;
     }
+    if (_amount <= 0) {
+      setState(() => _errorText = l10n.errAmountMustBePositive);
+      return;
+    }
+    setState(() => _errorText = null);
+    final List<WalletModel> wallets =
+        ref.read(walletsProvider).valueOrNull?.wallets ?? widget.wallets;
+    final bool confirmed = await confirmSingleWalletOverdraftIfNeeded(
+      context,
+      wallets: wallets,
+      walletId: _sourceWalletId,
+      outflowAmount: _amount,
+    );
+    if (!confirmed || !mounted) return;
     setState(() => _isSubmitting = true);
     try {
       await ref.read(walletsProvider.notifier).transferBetweenWallets(
@@ -137,9 +189,7 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppException.resolveError(error, l10n))),
-        );
+        setState(() => _errorText = AppException.resolveError(error, l10n));
       }
     } finally {
       if (mounted) {
@@ -153,15 +203,19 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
     final AppLocalizations l10n = context.l10n;
     final List<WalletModel> wallets =
         ref.watch(walletsProvider).valueOrNull?.wallets ?? widget.wallets;
+    final bool isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final bool hasMultipleWallets = wallets.length >= 2;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        12,
-        16,
-        16 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: SingleChildScrollView(
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -192,9 +246,14 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
                   ),
                 ),
                 TextButton.icon(
-                  onPressed: () => WalletFormSheet.show(context),
+                  onPressed: _openAddWallet,
                   icon: const Icon(LucideIcons.plus, size: 15),
                   label: Text(l10n.addWallet),
+                ),
+                IconButton(
+                  tooltip: l10n.close,
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(LucideIcons.x, size: 18),
                 ),
               ],
             ),
@@ -202,6 +261,32 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
               l10n.transferSubtitle,
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (!hasMultipleWallets) ...<Widget>[
+              const SizedBox(height: 10),
+              TactileCard(
+                backgroundColor: AppColors.warningBg(context),
+                borderColor: AppColors.warning(context),
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(
+                      l10n.errTransferSameWallet,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: AppColors.warning(context),
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    const SizedBox(height: 8),
+                    FilledButton.icon(
+                      onPressed: _openAddWallet,
+                      icon: const Icon(LucideIcons.plus, size: 15),
+                      label: Text(l10n.addWalletTitle),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             _WalletDropdownField(
               label: l10n.sourceWalletLabel,
@@ -223,20 +308,20 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
               onChanged: (int? val) => setState(() => _targetWalletId = val),
             ),
             const SizedBox(height: 10),
-            Row(
+            TextField(
+              controller: _noteController,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(
+                hintText: l10n.transferNoteHint,
+                isDense: true,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
               children: <Widget>[
-                Expanded(
-                  child: TextField(
-                    controller: _noteController,
-                    textInputAction: TextInputAction.done,
-                    decoration: InputDecoration(
-                      hintText: l10n.transferNoteHint,
-                      isDense: true,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
                 ActionChip(
                   avatar: const Icon(LucideIcons.calendar, size: 14),
                   label: Text(
@@ -247,6 +332,20 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
                   ),
                   visualDensity: VisualDensity.compact,
                   onPressed: _pickTransferDate,
+                ),
+                ActionChip(
+                  key: const Key('transfer_time_picker'),
+                  avatar: const Icon(LucideIcons.clock, size: 14),
+                  label: Text(
+                    DateFormatter.time24(_transferDate),
+                    style: const TextStyle(
+                      fontFeatures: <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: _pickTransferTime,
                 ),
               ],
             ),
@@ -274,18 +373,50 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
                 ],
               ),
             ),
-            if (MediaQuery.viewInsetsOf(context).bottom == 0) ...<Widget>[
+            if (_errorText != null) ...<Widget>[
+              const SizedBox(height: 10),
+              Semantics(
+                container: true,
+                liveRegion: true,
+                child: TactileCard(
+                  backgroundColor: AppColors.negativeBg(context),
+                  borderColor: AppColors.negative(context),
+                  padding: const EdgeInsets.all(10),
+                  child: Text(
+                    _errorText!,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.negative(context),
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+              ),
+            ],
+            if (!isKeyboardOpen) ...<Widget>[
               const SizedBox(height: 12),
               CustomNumpad(
                 amount: _amount,
-                onAmountChanged: (int nextValue) =>
-                    setState(() => _amount = nextValue),
+                onAmountChanged: (int nextValue) => setState(() {
+                  _amount = nextValue;
+                  _errorText = null;
+                }),
                 submitLabel: l10n.transferAction,
-                onSubmit: _submitTransfer,
+                onSubmit:
+                    (_isSubmitting || !hasMultipleWallets) ? null : _submitTransfer,
+              ),
+            ] else ...<Widget>[
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                key: const Key('wallet_transfer_keyboard_submit_btn'),
+                onPressed:
+                    (_isSubmitting || !hasMultipleWallets) ? null : _submitTransfer,
+                icon: const Icon(LucideIcons.arrowLeftRight, size: 16),
+                label: Text(l10n.transferAction),
               ),
             ],
           ],
         ),
+      ),
       ),
     );
   }

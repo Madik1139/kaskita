@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
@@ -24,6 +25,18 @@ class ActiveDebtRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isReceivable = item.debtType == 'RECEIVABLE';
+    final DateTime? parsedDue =
+        (item.dueDate != null && item.dueDate!.isNotEmpty)
+            ? DateTime.tryParse(item.dueDate!)
+            : null;
+    final DateTime todayStart = DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+    );
+    final bool isOverdue =
+        parsedDue != null && parsedDue.isBefore(todayStart);
+
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -34,17 +47,17 @@ class ActiveDebtRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Row(
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
-                      Flexible(
-                        child: Text(
-                          item.note,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
+                      Text(
+                        item.note,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      const SizedBox(width: 6),
                       StatusBadge.fromDebtStatus(item.status, l10n: l10n),
                     ],
                   ),
@@ -64,7 +77,9 @@ class ActiveDebtRow extends StatelessWidget {
                     Text(
                       '${l10n.dueDateLabel}: ${_formatIso(item.dueDate!, context.currentLanguageCode)}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.warning(context),
+                            color: isOverdue
+                                ? AppColors.negative(context)
+                                : AppColors.warning(context),
                             fontWeight: FontWeight.w600,
                           ),
                     ),
@@ -94,14 +109,27 @@ class ActiveDebtRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            TabularCurrencyText(
-              amount: isReceivable
-                  ? item.remainingAmount
-                  : -item.remainingAmount,
-              showPlusSign: isReceivable,
-              semanticType: isReceivable
-                  ? CurrencySemanticType.positive
-                  : CurrencySemanticType.negative,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 120),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: TabularCurrencyText(
+                  amount: isReceivable
+                      ? item.remainingAmount
+                      : -item.remainingAmount,
+                  showPlusSign: isReceivable,
+                  semanticType: isReceivable
+                      ? CurrencySemanticType.positive
+                      : CurrencySemanticType.negative,
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            Icon(
+              LucideIcons.chevronRight,
+              size: 15,
+              color: AppColors.textSecondary(context),
             ),
           ],
         ),

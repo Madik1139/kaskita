@@ -27,6 +27,7 @@ class SplitExpenseSection extends StatelessWidget {
     this.onAddContact,
     this.dueDate,
     this.onPickDueDate,
+    this.onClearDueDate,
     super.key,
   });
 
@@ -46,11 +47,14 @@ class SplitExpenseSection extends StatelessWidget {
   final VoidCallback? onAddContact;
   final DateTime? dueDate;
   final VoidCallback? onPickDueDate;
+  final VoidCallback? onClearDueDate;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final Color accent = AppColors.accent(context);
+    final Color negative = AppColors.negative(context);
+    final bool isOverSplit = friendShareAmount > totalWalletAmount;
     final int pureExpense =
         (totalWalletAmount - friendShareAmount).clamp(0, totalWalletAmount);
 
@@ -106,33 +110,34 @@ class SplitExpenseSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       const Divider(height: 14),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: _buildContactDropdown(
-                    context: context,
-                    l10n: l10n,
-                    accent: accent,
-                  ),
-                ),
-                if (onPickDueDate != null) ...<Widget>[
-                  const SizedBox(width: 8),
-                  ActionChip(
-                    avatar: const Icon(LucideIcons.calendarClock, size: 14),
-                    label: Text(
-                      dueDate != null
-                          ? DateFormatter.mediumDate(
-                              dueDate!,
-                              localeCode: context.currentLanguageCode,
-                            )
-                          : l10n.dueDateLabel,
-                    ),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: onPickDueDate,
-                  ),
-                ],
-              ],
+            _buildContactDropdown(
+              context: context,
+              l10n: l10n,
+              accent: accent,
             ),
+            if (onPickDueDate != null) ...<Widget>[
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: dueDate != null
+                    ? InputChip(
+                        avatar: const Icon(LucideIcons.calendarClock, size: 14),
+                        label: Text(
+                          DateFormatter.mediumDate(
+                            dueDate!,
+                            localeCode: context.currentLanguageCode,
+                          ),
+                        ),
+                        onPressed: onPickDueDate,
+                        onDeleted: onClearDueDate,
+                      )
+                    : ActionChip(
+                        avatar: const Icon(LucideIcons.calendarClock, size: 14),
+                        label: Text(l10n.dueDateLabel),
+                        onPressed: onPickDueDate,
+                      ),
+              ),
+            ],
             const SizedBox(height: 8),
             Row(
               children: <Widget>[
@@ -150,10 +155,12 @@ class SplitExpenseSection extends StatelessWidget {
                         color: AppColors.surface(context),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: editingFriendShare
-                              ? accent
-                              : AppColors.border(context),
-                          width: editingFriendShare ? 1.5 : 1,
+                          color: isOverSplit
+                              ? negative
+                              : (editingFriendShare
+                                  ? accent
+                                  : AppColors.border(context)),
+                          width: (editingFriendShare || isOverSplit) ? 1.5 : 1,
                         ),
                       ),
                       child: Column(
@@ -170,7 +177,9 @@ class SplitExpenseSection extends StatelessWidget {
                             child: TabularCurrencyText(
                               amount: friendShareAmount,
                               fontSize: 16,
-                              semanticType: CurrencySemanticType.positive,
+                              semanticType: isOverSplit
+                                  ? CurrencySemanticType.negative
+                                  : CurrencySemanticType.positive,
                             ),
                           ),
                         ],
@@ -192,27 +201,39 @@ class SplitExpenseSection extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-              decoration: BoxDecoration(
-                color: AppColors.surface(context),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppColors.border(context)),
-              ),
-              child: Text(
-                l10n.splitSummaryText(
-                  CurrencyFormatter.format(totalWalletAmount),
-                  CurrencyFormatter.format(pureExpense),
-                  resolvedContactLabel,
-                  CurrencyFormatter.format(friendShareAmount),
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                decoration: BoxDecoration(
+                  color: isOverSplit
+                      ? AppColors.negativeBg(context)
+                      : AppColors.surface(context),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: isOverSplit ? negative : AppColors.border(context),
+                  ),
                 ),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary(context),
-                      fontFeatures: const <FontFeature>[
-                        FontFeature.tabularFigures(),
-                      ],
-                    ),
+                child: Text(
+                  isOverSplit
+                      ? l10n.errSplitAmountExceedsTotal
+                      : l10n.splitSummaryText(
+                          CurrencyFormatter.format(totalWalletAmount),
+                          CurrencyFormatter.format(pureExpense),
+                          resolvedContactLabel,
+                          CurrencyFormatter.format(friendShareAmount),
+                        ),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: isOverSplit
+                            ? negative
+                            : AppColors.textPrimary(context),
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                ),
               ),
             ),
                     ],

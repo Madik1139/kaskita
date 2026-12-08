@@ -54,16 +54,24 @@ class MutationDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final String langCode = context.currentLanguageCode;
-    final DateTime? parsedDate = DateTime.tryParse(item.trxDate);
-    final String dateLabel = parsedDate != null
-        ? DateFormatter.mediumDate(parsedDate, localeCode: langCode)
-        : item.trxDate;
+    final String dateLabel = DateFormatter.formatRawDateTime(
+      item.trxDate,
+      localeCode: langCode,
+    );
+    final String localizedWallet = item.walletName != null
+        ? LocalizationHelper.localizeWalletName(item.walletName!, l10n)
+        : l10n.nonCashLabel;
+    final String localizedTargetWallet = item.targetWalletName != null
+        ? LocalizationHelper.localizeWalletName(item.targetWalletName!, l10n)
+        : '-';
     final String walletLabel = item.trxType == 'TRANSFER'
-        ? '${item.walletName ?? '-'} -> ${item.targetWalletName ?? '-'}'
-        : (item.walletName ?? l10n.nonCashLabel);
+        ? '$localizedWallet -> $localizedTargetWallet'
+        : localizedWallet;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -177,6 +185,7 @@ class MutationDetailSheet extends StatelessWidget {
             label: Text(l10n.deleteMutationActionBtn),
           ),
         ],
+      ),
       ),
     );
   }

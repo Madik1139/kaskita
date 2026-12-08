@@ -30,18 +30,39 @@ class SettingsTabView extends ConsumerStatefulWidget {
 }
 
 class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
-  bool _isBusy = false;
+  String? _busyAction;
 
-  Future<void> _runWithFeedback(Future<void> Function() action) async {
+  bool get _isBusy => _busyAction != null;
+
+  Widget _buildTrailingFor(String actionKey, IconData idleIcon, {Color? color}) {
+    if (_busyAction == actionKey) {
+      return SizedBox(
+        width: 16,
+        height: 16,
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          semanticsLabel: context.l10n.loadingDataSemantics,
+        ),
+      );
+    }
+    return Icon(idleIcon, size: 16, color: color);
+  }
+
+  Future<void> _runWithFeedback(
+    String actionKey,
+    Future<void> Function() action,
+  ) async {
     if (_isBusy) {
       return;
     }
-    setState(() => _isBusy = true);
+    setState(() => _busyAction = actionKey);
     try {
       await action();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+        messenger.hideCurrentSnackBar();
+        messenger.showSnackBar(
           SnackBar(
             content: Text(AppException.resolveError(error, context.l10n)),
           ),
@@ -49,7 +70,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
       }
     } finally {
       if (mounted) {
-        setState(() => _isBusy = false);
+        setState(() => _busyAction = null);
       }
     }
   }
@@ -80,7 +101,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
     if (confirmed != true || !mounted) {
       return;
     }
-    await _runWithFeedback(() async {
+    await _runWithFeedback('restore', () async {
       final bool restored = await ref
           .read(settingsProvider.notifier)
           .restoreFromBackupFile();
@@ -119,7 +140,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
     if (confirmed != true || !mounted) {
       return;
     }
-    await _runWithFeedback(() async {
+    await _runWithFeedback('reset', () async {
       await ref.read(settingsProvider.notifier).resetAllFinancialData();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -140,7 +161,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
     );
 
     OtaReleaseCheckResult? result;
-    await _runWithFeedback(() async {
+    await _runWithFeedback('ota', () async {
       result = await ref.read(otaUpdateServiceProvider).checkLatestRelease();
     });
     if (!mounted || result == null) {
@@ -163,10 +184,25 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
       builder: (BuildContext ctx) => AlertDialog(
         title: Text(l10n.updateAvailableTitle(release.latestVersion)),
         content: SingleChildScrollView(
-          child: Text(
-            release.releaseNotes.isNotEmpty
-                ? release.releaseNotes
-                : '${release.currentVersion} -> ${release.latestVersion}',
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                '${release.currentVersion} -> ${release.latestVersion}',
+                style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.accent(ctx),
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
+              ),
+              if (release.releaseNotes.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 8),
+                Text(release.releaseNotes),
+              ],
+            ],
           ),
         ),
         actions: <Widget>[
@@ -186,7 +222,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
     if (shouldDownload != true || !mounted) {
       return;
     }
-    await _runWithFeedback(() async {
+    await _runWithFeedback('ota', () async {
       await ref.read(otaUpdateServiceProvider).openReleaseUrl(
             release.downloadUrl ?? release.releaseUrl,
           );
@@ -277,7 +313,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                           !context.mounted) {
                         return;
                       }
-                      await _runWithFeedback(() async {
+                      await _runWithFeedback('disable_pin', () async {
                         await ref
                             .read(settingsProvider.notifier)
                             .disablePinLock();
@@ -323,7 +359,8 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     value: config.dueRemindersEnabled,
-                    onChanged: (bool val) => _runWithFeedback(() async {
+                    onChanged: (bool val) =>
+                        _runWithFeedback('reminders', () async {
                       final int count = await ref
                           .read(settingsProvider.notifier)
                           .setAndSyncReminders(val, langCode);
@@ -355,6 +392,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
             child: Column(
               children: <Widget>[
                 ListTile(
+                  enabled: !_isBusy || _busyAction == 'export_zip',
                   leading: Icon(
                     LucideIcons.archive,
                     size: 19,
@@ -368,8 +406,8 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                     l10n.exportBackupZipSubtitle,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
-                  trailing: const Icon(LucideIcons.share2, size: 16),
-                  onTap: () => _runWithFeedback(() async {
+                  trailing: _buildTrailingFor('export_zip', LucideIcons.share2),
+                  onTap: () => _runWithFeedback('export_zip', () async {
                     await ref
                         .read(backupRestoreServiceProvider)
                         .exportAndShareZipBackup();
@@ -377,10 +415,12 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                 ),
                 const Divider(),
                 ListTile(
+                  enabled: !_isBusy || _busyAction == 'export_json',
                   leading: const Icon(LucideIcons.fileJson, size: 19),
                   title: Text(l10n.exportBackupJsonBtn),
-                  trailing: const Icon(LucideIcons.share2, size: 16),
-                  onTap: () => _runWithFeedback(() async {
+                  trailing:
+                      _buildTrailingFor('export_json', LucideIcons.share2),
+                  onTap: () => _runWithFeedback('export_json', () async {
                     await ref
                         .read(backupRestoreServiceProvider)
                         .exportAndShareJsonBackup();
@@ -388,10 +428,11 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                 ),
                 const Divider(),
                 ListTile(
+                  enabled: !_isBusy || _busyAction == 'export_db',
                   leading: const Icon(LucideIcons.databaseBackup, size: 19),
                   title: Text(l10n.exportBackupDbBtn),
-                  trailing: const Icon(LucideIcons.share2, size: 16),
-                  onTap: () => _runWithFeedback(() async {
+                  trailing: _buildTrailingFor('export_db', LucideIcons.share2),
+                  onTap: () => _runWithFeedback('export_db', () async {
                     await ref
                         .read(backupRestoreServiceProvider)
                         .exportAndShareDbBackup();
@@ -399,10 +440,11 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                 ),
                 const Divider(),
                 ListTile(
+                  enabled: !_isBusy || _busyAction == 'export_csv',
                   leading: const Icon(LucideIcons.fileSpreadsheet, size: 19),
                   title: Text(l10n.exportCsvBtn),
-                  trailing: const Icon(LucideIcons.share2, size: 16),
-                  onTap: () => _runWithFeedback(() async {
+                  trailing: _buildTrailingFor('export_csv', LucideIcons.share2),
+                  onTap: () => _runWithFeedback('export_csv', () async {
                     await ref
                         .read(backupRestoreServiceProvider)
                         .exportAndShareCsvReport(languageCode: langCode);
@@ -410,6 +452,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                 ),
                 const Divider(),
                 ListTile(
+                  enabled: !_isBusy || _busyAction == 'restore',
                   leading: Icon(
                     LucideIcons.folderUp,
                     size: 19,
@@ -419,35 +462,41 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                     l10n.restoreBackupBtn,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                  trailing:
+                      _buildTrailingFor('restore', LucideIcons.chevronRight),
                   onTap: () => _confirmAndRestoreBackup(),
                 ),
-                const Divider(),
-                ListTile(
-                  leading: Icon(
-                    LucideIcons.rotateCcw,
-                    size: 19,
-                    color: AppColors.negative(context),
-                  ),
-                  title: Text(
-                    l10n.resetDataTitle,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.negative(context),
-                    ),
-                  ),
-                  subtitle: Text(
-                    l10n.resetDataSubtitle,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  trailing: Icon(
-                    LucideIcons.chevronRight,
-                    size: 16,
-                    color: AppColors.negative(context),
-                  ),
-                  onTap: _confirmAndResetAllData,
-                ),
               ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          TactileCard(
+            padding: EdgeInsets.zero,
+            borderColor: AppColors.negative(context).withValues(alpha: 0.45),
+            child: ListTile(
+              enabled: !_isBusy || _busyAction == 'reset',
+              leading: Icon(
+                LucideIcons.rotateCcw,
+                size: 19,
+                color: AppColors.negative(context),
+              ),
+              title: Text(
+                l10n.resetDataTitle,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.negative(context),
+                ),
+              ),
+              subtitle: Text(
+                l10n.resetDataSubtitle,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              trailing: _buildTrailingFor(
+                'reset',
+                LucideIcons.chevronRight,
+                color: AppColors.negative(context),
+              ),
+              onTap: _confirmAndResetAllData,
             ),
           ),
           const SizedBox(height: 18),
@@ -467,6 +516,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                 ),
                 const Divider(),
                 ListTile(
+                  enabled: !_isBusy || _busyAction == 'ota',
                   leading: Icon(
                     LucideIcons.refreshCw,
                     size: 19,
@@ -476,13 +526,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                     l10n.checkUpdateBtn,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  trailing: _isBusy
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(LucideIcons.chevronRight, size: 16),
+                  trailing: _buildTrailingFor('ota', LucideIcons.chevronRight),
                   onTap: _checkOtaUpdates,
                 ),
               ],

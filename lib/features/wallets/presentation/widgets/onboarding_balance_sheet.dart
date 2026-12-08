@@ -66,24 +66,15 @@ class _OnboardingBalanceSheetState
 
     return PopScope(
       canPop: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.border(context),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
               children: <Widget>[
                 Icon(
                   LucideIcons.wallet,
@@ -117,6 +108,7 @@ class _OnboardingBalanceSheetState
                 children: <Widget>[
                   Text(
                     '${l10n.initialBalanceLabel} (${l10n.defaultWalletCash.toUpperCase()})',
+                    textAlign: TextAlign.right,
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                   const SizedBox(height: 4),
@@ -138,9 +130,10 @@ class _OnboardingBalanceSheetState
               onAmountChanged: (int nextValue) =>
                   setState(() => _amount = nextValue),
               submitLabel: l10n.save,
-              onSubmit: () => _submitBalance(_amount),
+              onSubmit: _isSaving ? null : () => _submitBalance(_amount),
             ),
           ],
+        ),
         ),
       ),
     );

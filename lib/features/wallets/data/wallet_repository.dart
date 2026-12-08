@@ -271,7 +271,7 @@ class WalletRepository {
         'total_wallet_amount': amount,
         'pure_consumption_amount': 0,
         'note': cleanNote,
-        'trx_date': DateFormatter.toIsoDate(date),
+        'trx_date': DateFormatter.toIsoDateTime(date),
       });
 
       await txn.update(

@@ -256,7 +256,7 @@ class DebtRepository {
         throw const AppException(AppErrorCode.overpaymentExceedsRemaining);
       }
 
-      final String isoDate = DateFormatter.toIsoDate(paymentDate);
+      final String isoDate = DateFormatter.toIsoDateTime(paymentDate);
       final String cleanNote = (note != null && note.trim().isNotEmpty)
           ? note.trim()
           : (settlementMethod == 'ITEM_TREAT'

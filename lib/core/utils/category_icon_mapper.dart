@@ -53,22 +53,38 @@ class CategoryIconMapper {
   }
 
   /// Menghasilkan warna kategori yang adaptif terhadap Light/Dark Mode
-  /// agar memenuhi standar kontras WCAG 2.1 AA pada kartu surface.
+  /// agar memenuhi standar kontras WCAG 2.1 AA (>= 4.5:1) pada kartu surface.
   static Color resolveAdaptiveColor(BuildContext context, String hexColor) {
     final Color base = parseHexColor(hexColor);
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color surface =
+        isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final double surfaceLum = surface.computeLuminance();
     final HSLColor hsl = HSLColor.fromColor(base);
-    if (isDark) {
-      final double adjustedLightness = hsl.lightness < 0.68 ? 0.68 : hsl.lightness;
-      final double adjustedSaturation =
-          hsl.saturation > 0.72 ? 0.72 : hsl.saturation;
-      return hsl
-          .withLightness(adjustedLightness)
-          .withSaturation(adjustedSaturation)
-          .toColor();
+
+    double lightness = isDark
+        ? (hsl.lightness < 0.68 ? 0.68 : hsl.lightness)
+        : (hsl.lightness > 0.38 ? 0.38 : hsl.lightness);
+    final double saturation =
+        isDark && hsl.saturation > 0.72 ? 0.72 : hsl.saturation;
+
+    Color candidate =
+        hsl.withLightness(lightness).withSaturation(saturation).toColor();
+    for (int i = 0; i < 12; i++) {
+      final double lum = candidate.computeLuminance();
+      final double hi = lum > surfaceLum ? lum : surfaceLum;
+      final double lo = lum > surfaceLum ? surfaceLum : lum;
+      final double contrast = (hi + 0.05) / (lo + 0.05);
+      if (contrast >= 4.8) {
+        break;
+      }
+      lightness = isDark
+          ? (lightness + 0.04).clamp(0.0, 0.96)
+          : (lightness - 0.04).clamp(0.08, 1.0);
+      candidate =
+          hsl.withLightness(lightness).withSaturation(saturation).toColor();
     }
-    final double adjustedLightness = hsl.lightness > 0.38 ? 0.38 : hsl.lightness;
-    return hsl.withLightness(adjustedLightness).toColor();
+    return candidate;
   }
 }
 

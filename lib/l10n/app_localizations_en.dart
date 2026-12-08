@@ -331,6 +331,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionDateLabel => 'Date';
 
   @override
+  String get transactionTimeLabel => 'Time';
+
+  @override
+  String get pickTimeTooltip => 'Pick time';
+
+  @override
   String get transactionNoteHint => 'Transaction note (optional)...';
 
   @override
@@ -669,7 +675,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportBackupDbBtn => 'Backup (.DB)';
 
   @override
-  String get restoreBackupBtn => 'Restore Backup (.JSON / .DB)';
+  String get restoreBackupBtn => 'Restore Backup (.ZIP / .JSON / .DB)';
 
   @override
   String get exportCsvBtn => 'Export Report (.CSV)';
@@ -1266,7 +1272,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiApiKeyInputLabel => 'Gemini API Key';
 
   @override
-  String get aiApiKeyInputHint => 'Paste API Key (AIza...)';
+  String get aiApiKeyInputHint => 'Paste API Key (AIza... / AQ....)';
 
   @override
   String get aiGetFreeKeyBtn => 'Get a Free API Key at Google AI Studio';

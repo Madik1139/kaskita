@@ -41,6 +41,7 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _phoneNoteController;
   bool _isSaving = false;
+  String? _errorText;
 
   @override
   void initState() {
@@ -66,7 +67,10 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
     }
     final AppLocalizations l10n = context.l10n;
     final ContactSummaryModel? editing = widget.editingContact;
-    setState(() => _isSaving = true);
+    setState(() {
+      _isSaving = true;
+      _errorText = null;
+    });
     try {
       ContactSummaryModel? createdContact;
       if (editing == null) {
@@ -94,9 +98,7 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppException.resolveError(error, l10n))),
-        );
+        setState(() => _errorText = AppException.resolveError(error, l10n));
       }
     } finally {
       if (mounted) {
@@ -110,7 +112,9 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
     final AppLocalizations l10n = context.l10n;
     final bool isEditing = widget.editingContact != null;
 
-    return SingleChildScrollView(
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         16,
         12,
@@ -163,6 +167,25 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
               border: const OutlineInputBorder(),
             ),
           ),
+          if (_errorText != null) ...<Widget>[
+            const SizedBox(height: 10),
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: TactileCard(
+                backgroundColor: AppColors.negativeBg(context),
+                borderColor: AppColors.negative(context),
+                padding: const EdgeInsets.all(10),
+                child: Text(
+                  _errorText!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.negative(context),
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           FilledButton.icon(
             onPressed: _isSaving ? null : _saveContact,
@@ -173,6 +196,7 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
             label: Text(l10n.save),
           ),
         ],
+      ),
       ),
     );
   }
@@ -285,6 +309,7 @@ class LendingCapSheet extends ConsumerStatefulWidget {
 class _LendingCapSheetState extends ConsumerState<LendingCapSheet> {
   late int _limitAmount;
   bool _isSaving = false;
+  String? _errorText;
 
   @override
   void initState() {
@@ -296,7 +321,10 @@ class _LendingCapSheetState extends ConsumerState<LendingCapSheet> {
     if (_isSaving) {
       return;
     }
-    setState(() => _isSaving = true);
+    setState(() {
+      _isSaving = true;
+      _errorText = null;
+    });
     final AppLocalizations l10n = context.l10n;
     try {
       await ref
@@ -307,9 +335,7 @@ class _LendingCapSheetState extends ConsumerState<LendingCapSheet> {
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppException.resolveError(error, l10n))),
-        );
+        setState(() => _errorText = AppException.resolveError(error, l10n));
       }
     } finally {
       if (mounted) {
@@ -322,7 +348,9 @@ class _LendingCapSheetState extends ConsumerState<LendingCapSheet> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
 
-    return SingleChildScrollView(
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -371,14 +399,37 @@ class _LendingCapSheetState extends ConsumerState<LendingCapSheet> {
               ],
             ),
           ),
+          if (_errorText != null) ...<Widget>[
+            const SizedBox(height: 10),
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: TactileCard(
+                backgroundColor: AppColors.negativeBg(context),
+                borderColor: AppColors.negative(context),
+                padding: const EdgeInsets.all(10),
+                child: Text(
+                  _errorText!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.negative(context),
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           CustomNumpad(
             amount: _limitAmount,
-            onAmountChanged: (int val) => setState(() => _limitAmount = val),
+            onAmountChanged: (int val) => setState(() {
+              _limitAmount = val;
+              _errorText = null;
+            }),
             submitLabel: l10n.save,
-            onSubmit: _saveLimit,
+            onSubmit: _isSaving ? null : _saveLimit,
           ),
         ],
+      ),
       ),
     );
   }

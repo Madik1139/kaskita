@@ -250,10 +250,10 @@ class TransactionRollbackHelper {
         AND d.due_date IS NOT NULL
         AND d.due_date != ''
         AND (
-          SELECT MAX(dp.payment_date)
+          SELECT substr(MAX(dp.payment_date), 1, 10)
           FROM debt_payments dp
           WHERE dp.debt_id = d.id
-        ) > d.due_date
+        ) > substr(d.due_date, 1, 10)
       ''',
       <Object>[contactId],
     );
@@ -317,6 +317,7 @@ class TransactionRollbackHelper {
     required int totalWalletAmount,
     required int pureConsumption,
     required DateTime trxDate,
+    bool includeTime = true,
     int? categoryId,
     String? note,
     String? description,
@@ -365,7 +366,9 @@ class TransactionRollbackHelper {
       'note': cleanNote,
       'description': cleanDescription,
       'receipt_image_path': receiptImagePath,
-      'trx_date': DateFormatter.toIsoDate(trxDate),
+      'trx_date': includeTime
+          ? DateFormatter.toIsoDateTime(trxDate)
+          : DateFormatter.toIsoDate(trxDate),
       'created_at': ?fixedCreatedAt,
     };
     final int trxId = await txn.insert('transactions', payload);

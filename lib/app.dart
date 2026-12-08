@@ -117,7 +117,6 @@ class _AppSecurityGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<AppSecurityConfigModel> settingsAsync =
         ref.watch(settingsProvider);
-    final bool isLocked = ref.watch(isAppLockedProvider);
 
     return settingsAsync.when(
       loading: () => Scaffold(
@@ -132,10 +131,9 @@ class _AppSecurityGate extends ConsumerWidget {
         error: error,
         onRetry: () => ref.read(settingsProvider.notifier).refresh(),
       ),
-      data: (AppSecurityConfigModel config) =>
-          (config.appLockEnabled && isLocked)
-              ? const PinLockOverlay()
-              : const FoundationWorkspaceScreen(),
+      // Penguncian PIN ditangani terpusat oleh `_AppSessionLockOverlay` di
+      // `MaterialApp.builder` agar tidak me-mount dua `PinLockOverlay` sekaligus.
+      data: (AppSecurityConfigModel _) => const FoundationWorkspaceScreen(),
     );
   }
 }

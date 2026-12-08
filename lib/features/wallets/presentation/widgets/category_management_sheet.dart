@@ -7,6 +7,7 @@ import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/category_icon_mapper.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tactile_card.dart';
+import '../../../../core/widgets/tactile_filter_chip.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../models/category_model.dart';
 import '../../providers/category_provider.dart';
@@ -102,14 +103,16 @@ class _CategoryManagementSheetState
     final AsyncValue<List<CategoryModel>> categoriesAsync =
         ref.watch(categoriesProvider);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        12,
-        16,
-        16 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -127,9 +130,13 @@ class _CategoryManagementSheetState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                l10n.categoryManagementTitle,
-                style: Theme.of(context).textTheme.titleMedium,
+              Expanded(
+                child: Text(
+                  l10n.categoryManagementTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
               IconButton(
                 tooltip: l10n.close,
@@ -142,18 +149,20 @@ class _CategoryManagementSheetState
           Row(
             children: <Widget>[
               Expanded(
-                child: ChoiceChip(
-                  label: Center(child: Text(l10n.expenseTab)),
+                child: TactileFilterChip(
+                  label: l10n.expenseTab,
+                  expand: true,
                   selected: _selectedType == 'EXPENSE',
-                  onSelected: (_) => setState(() => _selectedType = 'EXPENSE'),
+                  onTap: () => setState(() => _selectedType = 'EXPENSE'),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: ChoiceChip(
-                  label: Center(child: Text(l10n.incomeTab)),
+                child: TactileFilterChip(
+                  label: l10n.incomeTab,
+                  expand: true,
                   selected: _selectedType == 'INCOME',
-                  onSelected: (_) => setState(() => _selectedType = 'INCOME'),
+                  onTap: () => setState(() => _selectedType = 'INCOME'),
                 ),
               ),
             ],
@@ -237,6 +246,7 @@ class _CategoryManagementSheetState
             ),
           ),
         ],
+      ),
       ),
     );
   }

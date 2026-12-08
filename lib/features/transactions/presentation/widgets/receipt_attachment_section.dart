@@ -112,7 +112,7 @@ class _SmartActionChipButton extends StatelessWidget {
 }
 
 /// Kartu pratinjau lampiran foto struk yang tersimpan atau akan disimpan pada transaksi.
-class ReceiptAttachmentSection extends ConsumerWidget {
+class ReceiptAttachmentSection extends ConsumerStatefulWidget {
   const ReceiptAttachmentSection({
     required this.existingReceiptFileName,
     required this.pendingTempImagePath,
@@ -128,30 +128,71 @@ class ReceiptAttachmentSection extends ConsumerWidget {
   final VoidCallback onRemovePhoto;
   final VoidCallback onReplacePhoto;
 
+  @override
+  ConsumerState<ReceiptAttachmentSection> createState() =>
+      _ReceiptAttachmentSectionState();
+}
+
+class _ReceiptAttachmentSectionState
+    extends ConsumerState<ReceiptAttachmentSection> {
+  Future<File?>? _resolvedFuture;
+  String? _cachedFileName;
+
   bool get _hasActivePhoto =>
-      (pendingTempImagePath != null && pendingTempImagePath!.isNotEmpty) ||
-      (!removeExistingReceipt &&
-          existingReceiptFileName != null &&
-          existingReceiptFileName!.isNotEmpty);
+      (widget.pendingTempImagePath != null &&
+          widget.pendingTempImagePath!.isNotEmpty) ||
+      (!widget.removeExistingReceipt &&
+          widget.existingReceiptFileName != null &&
+          widget.existingReceiptFileName!.isNotEmpty);
+
+  void _ensureFuture() {
+    final String? fileName = widget.existingReceiptFileName;
+    if (fileName == null || fileName.isEmpty) {
+      _cachedFileName = null;
+      _resolvedFuture = null;
+      return;
+    }
+    if (_cachedFileName != fileName || _resolvedFuture == null) {
+      _cachedFileName = fileName;
+      _resolvedFuture = ref
+          .read(receiptStorageServiceProvider)
+          .resolveReceiptFile(fileName);
+    }
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    _ensureFuture();
+  }
+
+  @override
+  void didUpdateWidget(covariant ReceiptAttachmentSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.existingReceiptFileName != widget.existingReceiptFileName) {
+      _ensureFuture();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     if (!_hasActivePhoto) {
       return const SizedBox.shrink();
     }
 
     final AppLocalizations l10n = context.l10n;
-    if (pendingTempImagePath != null && pendingTempImagePath!.isNotEmpty) {
-      return _buildCard(context, l10n, File(pendingTempImagePath!));
+    if (widget.pendingTempImagePath != null &&
+        widget.pendingTempImagePath!.isNotEmpty) {
+      return _buildCard(context, l10n, File(widget.pendingTempImagePath!));
     }
 
+    _ensureFuture();
     return FutureBuilder<File?>(
-      future: ref
-          .read(receiptStorageServiceProvider)
-          .resolveReceiptFile(existingReceiptFileName),
+      future: _resolvedFuture,
       builder: (BuildContext context, AsyncSnapshot<File?> snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const SizedBox.shrink();
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
+          return const SizedBox(height: 74);
         }
         return _buildCard(context, l10n, snapshot.data);
       },
@@ -168,27 +209,32 @@ class ReceiptAttachmentSection extends ConsumerWidget {
       padding: const EdgeInsets.all(10),
       child: Row(
         children: <Widget>[
-          InkWell(
-            onTap: fileExists
-                ? () => ReceiptImageViewerDialog.show(
-                      context,
-                      file: resolvedFile,
-                    )
-                : null,
-            borderRadius: BorderRadius.circular(8),
-            child: ClipRRect(
+          Semantics(
+            button: fileExists,
+            label: fileExists ? l10n.receiptAttachmentViewTooltip : null,
+            excludeSemantics: fileExists,
+            child: InkWell(
+              onTap: fileExists
+                  ? () => ReceiptImageViewerDialog.show(
+                        context,
+                        file: resolvedFile,
+                      )
+                  : null,
               borderRadius: BorderRadius.circular(8),
-              child: Container(
-                width: 52,
-                height: 52,
-                color: AppColors.surfaceSecondary(context),
-                child: fileExists
-                    ? Image.file(resolvedFile, fit: BoxFit.cover)
-                    : Icon(
-                        LucideIcons.imageOff,
-                        size: 20,
-                        color: AppColors.textSecondary(context),
-                      ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  color: AppColors.surfaceSecondary(context),
+                  child: fileExists
+                      ? Image.file(resolvedFile, fit: BoxFit.cover)
+                      : Icon(
+                          LucideIcons.imageOff,
+                          size: 20,
+                          color: AppColors.textSecondary(context),
+                        ),
+                ),
               ),
             ),
           ),
@@ -229,12 +275,12 @@ class ReceiptAttachmentSection extends ConsumerWidget {
             ),
           IconButton(
             tooltip: l10n.receiptAttachmentReplaceBtn,
-            onPressed: onReplacePhoto,
+            onPressed: widget.onReplacePhoto,
             icon: const Icon(LucideIcons.refreshCw, size: 17),
           ),
           IconButton(
             tooltip: l10n.receiptAttachmentRemoveTooltip,
-            onPressed: onRemovePhoto,
+            onPressed: widget.onRemovePhoto,
             icon: Icon(
               LucideIcons.trash2,
               size: 17,

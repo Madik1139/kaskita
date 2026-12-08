@@ -97,17 +97,16 @@ class TactilePinKeypad extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: row.map((String key) {
                 if (key == 'BIO') {
+                  if (onBiometricTap == null) {
+                    return const SizedBox(width: 68, height: 54);
+                  }
                   return _PinKeyButton(
                     onTap: onBiometricTap,
-                    semanticLabel: onBiometricTap != null
-                        ? l10n.biometricUnlockTooltip
-                        : null,
+                    semanticLabel: l10n.biometricUnlockTooltip,
                     child: Icon(
                       LucideIcons.fingerprintPattern,
                       size: 22,
-                      color: onBiometricTap != null
-                          ? AppColors.accent(context)
-                          : Colors.transparent,
+                      color: AppColors.accent(context),
                     ),
                   );
                 }
@@ -196,23 +195,34 @@ class _PinKeyButton extends StatelessWidget {
     if (onTap == null) {
       return const SizedBox(width: 68, height: 54);
     }
+    final BorderRadius radius = BorderRadius.circular(10);
     return Semantics(
       button: true,
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          width: 68,
-          height: 54,
-          alignment: Alignment.center,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        child: Ink(
           decoration: BoxDecoration(
             color: AppColors.surface(context),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.border(context)),
+            borderRadius: radius,
+            border: Border.all(color: AppColors.inputBorder(context)),
           ),
-          child: child,
+          child: InkWell(
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onTap!();
+            },
+            borderRadius: radius,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 68, minHeight: 54),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Center(child: child),
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kaskita/core/constants/app_constants.dart';
 import 'package:kaskita/core/database/database_helper.dart';
 import 'package:kaskita/core/theme/app_theme.dart';
+import 'package:kaskita/core/utils/category_icon_mapper.dart';
+import 'package:kaskita/core/widgets/custom_numpad.dart';
 import 'package:kaskita/core/widgets/tactile_filter_chip.dart';
 import 'package:kaskita/features/settings/presentation/widgets/pin_lock_and_setup_views.dart';
 import 'package:kaskita/l10n/app_localizations.dart';
@@ -116,12 +118,79 @@ void main() {
         );
         await tester.pumpAndSettle();
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
 
         await tester.tap(find.text('Semua Dompet'));
         await tester.pumpAndSettle();
         expect(selected, isTrue);
 
         semantics.dispose();
+      },
+    );
+
+    testWidgets(
+      'CustomNumpad & CategoryIconMapper memenuhi kontras WCAG AA serta bebas overflow pada skala teks 2.0x',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 3.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        for (final ThemeData theme in <ThemeData>[
+          AppTheme.lightTheme,
+          AppTheme.darkTheme,
+        ]) {
+          final SemanticsHandle semantics = tester.ensureSemantics();
+          late Color resolvedAmber;
+          await tester.pumpWidget(
+            MaterialApp(
+              locale: const Locale('id'),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              theme: theme,
+              builder: (BuildContext context, Widget? child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: const TextScaler.linear(2.0),
+                ),
+                child: child!,
+              ),
+              home: Scaffold(
+                body: Builder(
+                  builder: (BuildContext context) {
+                    resolvedAmber = CategoryIconMapper.resolveAdaptiveColor(
+                      context,
+                      '#D97706',
+                    );
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: CustomNumpad(
+                        amount: 50000,
+                        onAmountChanged: (_) {},
+                        onSubmit: () {},
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+
+          // Verifikasi kontras warna kategori amber >= 4.5:1 di Light & Dark Mode
+          final double surfaceLum = theme.colorScheme.surface.computeLuminance();
+          final double colorLum = resolvedAmber.computeLuminance();
+          final double hi = colorLum > surfaceLum ? colorLum : surfaceLum;
+          final double lo = colorLum > surfaceLum ? surfaceLum : colorLum;
+          expect((hi + 0.05) / (lo + 0.05), greaterThanOrEqualTo(4.5));
+
+          semantics.dispose();
+        }
       },
     );
   });

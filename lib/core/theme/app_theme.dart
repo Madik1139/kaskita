@@ -147,6 +147,25 @@ class AppTheme {
           side: BorderSide(color: border, width: 1),
         ),
       ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        elevation: 0,
+        backgroundColor: isDark ? AppColors.darkSurfaceSecondary : textPri,
+        contentTextStyle: TextStyle(
+          fontFamily: fontFamilyName,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: isDark ? textPri : Colors.white,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(
+            color: isDark ? border : textPri,
+            width: 1,
+          ),
+        ),
+        insetPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surfaceSec,

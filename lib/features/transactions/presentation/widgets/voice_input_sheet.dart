@@ -116,7 +116,12 @@ class _VoiceInputSheetState extends ConsumerState<VoiceInputSheet> {
             },
             onError: (_) {
               if (!mounted) return;
-              setState(() => _isListening = false);
+              setState(() {
+                _isListening = false;
+                if (_transcript.trim().isEmpty) {
+                  _errorMessage = l10n.errVoiceInputUnavailable;
+                }
+              });
             },
           );
     } catch (error) {
@@ -235,13 +240,17 @@ class _VoiceInputSheetState extends ConsumerState<VoiceInputSheet> {
     final Color border = AppColors.border(context);
     final bool aiEnabled =
         ref.watch(aiConfigProvider).valueOrNull?.isActive ?? false;
+    final bool showAiBadge =
+        _parsed.parsedByAi || (aiEnabled && _aiFallbackNotice == null);
     final String? matchedWalletName =
         _resolveWalletName(l10n, _parsed.matchedWalletId);
     final String? matchedCategoryName =
         _resolveCategoryName(l10n, _parsed.matchedCategoryId);
     final bool canApply = _transcript.trim().isNotEmpty && !_isAnalyzingAi;
 
-    return SingleChildScrollView(
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         16,
         12,
@@ -277,10 +286,10 @@ class _VoiceInputSheetState extends ConsumerState<VoiceInputSheet> {
                     ),
                     const SizedBox(width: 8),
                     StatusBadge(
-                      label: (_parsed.parsedByAi || aiEnabled)
+                      label: showAiBadge
                           ? l10n.aiStatusBadgeActive
                           : l10n.aiStatusBadgeOffline,
-                      variant: (_parsed.parsedByAi || aiEnabled)
+                      variant: showAiBadge
                           ? BadgeVariant.positive
                           : BadgeVariant.neutral,
                       compact: true,
@@ -302,7 +311,9 @@ class _VoiceInputSheetState extends ConsumerState<VoiceInputSheet> {
               label: _isListening ? l10n.voiceStopBtn : l10n.voiceStartBtn,
               child: InkWell(
                 key: const Key('voice_mic_toggle_btn'),
-                onTap: _isListening ? _stopListening : _startListening,
+                onTap: _isAnalyzingAi
+                    ? null
+                    : (_isListening ? _stopListening : _startListening),
                 customBorder: const CircleBorder(),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 220),
@@ -453,14 +464,18 @@ class _VoiceInputSheetState extends ConsumerState<VoiceInputSheet> {
                   ),
                   if (_parsed.amount != null && _parsed.amount! > 0) ...<Widget>[
                     const SizedBox(height: 8),
-                    TabularCurrencyText(
-                      amount: _parsed.amount!,
-                      fontSize: 22,
-                      semanticType: _parsed.trxType == 'INCOME'
-                          ? CurrencySemanticType.positive
-                          : _parsed.trxType == 'EXPENSE'
-                              ? CurrencySemanticType.negative
-                              : CurrencySemanticType.mutation,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: TabularCurrencyText(
+                        amount: _parsed.amount!,
+                        fontSize: 22,
+                        semanticType: _parsed.trxType == 'INCOME'
+                            ? CurrencySemanticType.positive
+                            : _parsed.trxType == 'EXPENSE'
+                                ? CurrencySemanticType.negative
+                                : CurrencySemanticType.mutation,
+                      ),
                     ),
                   ],
                   if (_parsed.note != null && _parsed.note!.isNotEmpty) ...<Widget>[
@@ -481,7 +496,7 @@ class _VoiceInputSheetState extends ConsumerState<VoiceInputSheet> {
             children: <Widget>[
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _retry,
+                  onPressed: _isAnalyzingAi ? null : _retry,
                   icon: const Icon(LucideIcons.rotateCcw, size: 16),
                   label: Text(l10n.voiceRetryBtn),
                 ),
@@ -506,6 +521,7 @@ class _VoiceInputSheetState extends ConsumerState<VoiceInputSheet> {
             ],
           ),
         ],
+      ),
       ),
     );
   }

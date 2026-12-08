@@ -22,57 +22,68 @@ class TactileFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color accent = AppColors.accent(context);
-    final Widget content = Semantics(
+    final BorderRadius radius = BorderRadius.circular(8);
+    return Semantics(
       button: true,
       selected: selected,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 40),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            alignment: expand ? Alignment.center : null,
-            decoration: BoxDecoration(
-              color: selected
-                  ? accent.withValues(alpha: 0.14)
-                  : AppColors.surfaceSecondary(context),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: selected ? accent : AppColors.inputBorder(context),
-                width: 1,
-              ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: selected
+                ? accent.withValues(alpha: 0.14)
+                : AppColors.surfaceSecondary(context),
+            borderRadius: radius,
+            border: Border.all(
+              color: selected ? accent : AppColors.inputBorder(context),
+              width: 1,
             ),
-            child: Row(
-              mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                if (icon != null) ...<Widget>[
-                  Icon(
-                    icon,
-                    size: 14,
-                    color: selected ? accent : AppColors.textSecondary(context),
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                      color: selected ? accent : AppColors.textPrimary(context),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Row(
+                  mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    if (icon != null) ...<Widget>[
+                      Icon(
+                        icon,
+                        size: 14,
+                        color: selected
+                            ? accent
+                            : AppColors.textSecondary(context),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w600,
+                          color: selected
+                              ? accent
+                              : AppColors.textPrimary(context),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
-    return content;
   }
 }

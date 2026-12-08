@@ -6,8 +6,10 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/category_icon_mapper.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
+import '../../../../core/widgets/empty_state_view.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
 import '../../../../core/widgets/tactile_card.dart';
+import '../../../../core/widgets/tactile_filter_chip.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../models/report_models.dart';
 import '../../providers/report_provider.dart';
@@ -60,6 +62,15 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
   String _formatPeriodLabel(String langCode) {
     final DateTime start = widget.report.categoryRangeStart;
     final DateTime end = widget.report.categoryRangeEnd;
+    if (widget.report.categoryGranularity == ReportPeriodGranularity.weekly &&
+        start.year == end.year &&
+        start.month == end.month) {
+      final String monthName =
+          DateFormatter.shortMonthByIndex(start.month, localeCode: langCode);
+      final String sDay = start.day.toString().padLeft(2, '0');
+      final String eDay = end.day.toString().padLeft(2, '0');
+      return '$sDay–$eDay $monthName ${start.year}';
+    }
     return switch (widget.report.categoryGranularity) {
       ReportPeriodGranularity.daily =>
         DateFormatter.mediumDate(start, localeCode: langCode),
@@ -108,7 +119,8 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                       ),
                 ),
               ),
-              if (report.totalPureExpenseInMonth > 0)
+              if (report.totalPureExpenseInMonth > 0) ...<Widget>[
+                const SizedBox(width: 8),
                 TabularCurrencyText(
                   amount: report.totalPureExpenseInMonth,
                   fontSize: 13.5,
@@ -117,6 +129,7 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                       ? CurrencySemanticType.positive
                       : CurrencySemanticType.negative,
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 10),
@@ -124,22 +137,22 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
           Row(
             children: <Widget>[
               Expanded(
-                child: ChoiceChip(
-                  label: Center(child: Text(l10n.modeExpense)),
+                child: TactileFilterChip(
+                  label: l10n.modeExpense,
+                  expand: true,
                   selected: !isIncome,
-                  visualDensity: VisualDensity.compact,
-                  onSelected: (_) => ref
+                  onTap: () => ref
                       .read(reportCategoryTypeProvider.notifier)
                       .state = ReportCategoryType.expense,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: ChoiceChip(
-                  label: Center(child: Text(l10n.modeIncome)),
+                child: TactileFilterChip(
+                  label: l10n.modeIncome,
+                  expand: true,
                   selected: isIncome,
-                  visualDensity: VisualDensity.compact,
-                  onSelected: (_) => ref
+                  onTap: () => ref
                       .read(reportCategoryTypeProvider.notifier)
                       .state = ReportCategoryType.income,
                 ),
@@ -152,7 +165,7 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: <Widget>[
-                _GranularityChip(
+                TactileFilterChip(
                   label: l10n.reportPeriodDaily,
                   selected: report.categoryGranularity ==
                       ReportPeriodGranularity.daily,
@@ -161,7 +174,7 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                       .state = ReportPeriodGranularity.daily,
                 ),
                 const SizedBox(width: 6),
-                _GranularityChip(
+                TactileFilterChip(
                   label: l10n.reportPeriodWeekly,
                   selected: report.categoryGranularity ==
                       ReportPeriodGranularity.weekly,
@@ -170,7 +183,7 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                       .state = ReportPeriodGranularity.weekly,
                 ),
                 const SizedBox(width: 6),
-                _GranularityChip(
+                TactileFilterChip(
                   label: l10n.reportPeriodMonthly,
                   selected: report.categoryGranularity ==
                       ReportPeriodGranularity.monthly,
@@ -179,7 +192,7 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                       .state = ReportPeriodGranularity.monthly,
                 ),
                 const SizedBox(width: 6),
-                _GranularityChip(
+                TactileFilterChip(
                   label: l10n.reportPeriodYearly,
                   selected: report.categoryGranularity ==
                       ReportPeriodGranularity.yearly,
@@ -207,15 +220,42 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                   icon: const Icon(LucideIcons.chevronLeft, size: 17),
                 ),
                 Expanded(
-                  child: Text(
-                    _formatPeriodLabel(langCode),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary(context),
+                  child: Tooltip(
+                    message: l10n.jumpToCurrentPeriodTooltip,
+                    excludeFromSemantics: true,
+                    child: Semantics(
+                      button: true,
+                      label:
+                          '${_formatPeriodLabel(langCode)}, ${l10n.jumpToCurrentPeriodTooltip}',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(6),
+                        onTap: () => ref
+                            .read(reportAnchorDateProvider.notifier)
+                            .state = DateTime.now(),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 8,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _formatPeriodLabel(langCode),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary(context),
+                                    fontFeatures: AppTheme.tabularFigures,
+                                  ),
+                            ),
+                          ),
                         ),
+                      ),
+                    ),
                   ),
                 ),
                 IconButton(
@@ -228,11 +268,13 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
           ),
           const SizedBox(height: 12),
           if (report.categoryBreakdown.isEmpty)
-            Text(
-              isIncome
+            EmptyStateView(
+              icon: LucideIcons.pieChart,
+              title: l10n.noTransactionsInPeriodTitle,
+              subtitle: isIncome
                   ? l10n.emptyCategoryIncomePeriodText
                   : l10n.emptyCategoryExpensePeriodText,
-              style: Theme.of(context).textTheme.bodySmall,
+              framed: false,
             )
           else ...<Widget>[
             CategoryDoughnutChart(
@@ -265,83 +307,94 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                     l10n,
                   );
 
-                  return Semantics(
-                    button: true,
-                    selected: isSelected,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                      borderRadius: BorderRadius.circular(8),
-                      onTap: () =>
-                          _toggleSelection(isSelected ? null : index),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? catColor.withValues(alpha: 0.1)
-                              : Colors.transparent,
+                  return MergeSemantics(
+                    child: Semantics(
+                      button: true,
+                      selected: isSelected,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: isSelected
-                                ? catColor.withValues(alpha: 0.45)
-                                : Colors.transparent,
+                          onTap: () =>
+                              _toggleSelection(isSelected ? null : index),
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 44),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? catColor.withValues(alpha: 0.1)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: isSelected
+                                    ? catColor.withValues(alpha: 0.45)
+                                    : Colors.transparent,
+                              ),
+                            ),
+                            child: Row(
+                              children: <Widget>[
+                                Container(
+                                  width: 26,
+                                  height: 26,
+                                  decoration: BoxDecoration(
+                                    color: catColor.withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Icon(
+                                    CategoryIconMapper.getIcon(item.iconName),
+                                    size: 14,
+                                    color: catColor,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    localizedCat,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w700
+                                          : FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '${item.percentage.toStringAsFixed(1)}%',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: isSelected
+                                            ? catColor
+                                            : AppColors.textSecondary(context),
+                                        fontFeatures: AppTheme.tabularFigures,
+                                      ),
+                                ),
+                                const SizedBox(width: 10),
+                                ConstrainedBox(
+                                  constraints:
+                                      const BoxConstraints(maxWidth: 118),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerRight,
+                                    child: TabularCurrencyText(
+                                      amount: item.totalAmount,
+                                      fontSize: 12.5,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                        child: Row(
-                          children: <Widget>[
-                            Container(
-                              width: 26,
-                              height: 26,
-                              decoration: BoxDecoration(
-                                color: catColor.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Icon(
-                                CategoryIconMapper.getIcon(item.iconName),
-                                size: 14,
-                                color: catColor,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                localizedCat,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              '${item.percentage.toStringAsFixed(1)}%',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: isSelected
-                                        ? catColor
-                                        : AppColors.textSecondary(context),
-                                    fontFeatures: AppTheme.tabularFigures,
-                                  ),
-                            ),
-                            const SizedBox(width: 10),
-                            TabularCurrencyText(
-                              amount: item.totalAmount,
-                              fontSize: 12.5,
-                            ),
-                          ],
-                        ),
                       ),
-                    ),
                     ),
                   );
                 },
@@ -349,56 +402,6 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-class _GranularityChip extends StatelessWidget {
-  const _GranularityChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color accent = AppColors.accent(context);
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(6),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 38),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected
-                  ? accent.withValues(alpha: 0.14)
-                  : AppColors.surfaceSecondary(context),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(
-                color: selected ? accent : AppColors.border(context),
-              ),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                color: selected ? accent : AppColors.textSecondary(context),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

@@ -40,12 +40,35 @@ class FoundationWorkspaceScreen extends ConsumerStatefulWidget {
 }
 
 class _FoundationWorkspaceScreenState
-    extends ConsumerState<FoundationWorkspaceScreen> {
+    extends ConsumerState<FoundationWorkspaceScreen>
+    with SingleTickerProviderStateMixin {
   int _selectedTabIndex = 0;
   int _tabSlideDirection = 1;
   final Set<int> _mountedTabs = <int>{0};
   bool _onboardingDialogOpened = false;
   bool _isSpeedDialOpen = false;
+  late final AnimationController _tabAnimController;
+  late final Animation<double> _tabAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabAnimController = AnimationController(
+      vsync: this,
+      duration: AppMotion.medium,
+      value: 1.0,
+    );
+    _tabAnim = CurvedAnimation(
+      parent: _tabAnimController,
+      curve: AppMotion.enterCurve,
+    );
+  }
+
+  @override
+  void dispose() {
+    _tabAnimController.dispose();
+    super.dispose();
+  }
 
   Future<void> _refreshAllProviders() async {
     await ref.read(walletsProvider.notifier).refresh();
@@ -132,16 +155,10 @@ class _FoundationWorkspaceScreenState
             children: <Widget>[
               FocusTraversalOrder(
                 order: const NumericFocusOrder(1),
-                child: TweenAnimationBuilder<double>(
-                  key: ValueKey<int>(_selectedTabIndex),
-                  tween: Tween<double>(begin: 0, end: 1),
-                  duration: AppMotion.durationOf(context, AppMotion.medium),
-                  curve: AppMotion.enterCurve,
-                  builder: (
-                    BuildContext context,
-                    double value,
-                    Widget? child,
-                  ) {
+                child: AnimatedBuilder(
+                  animation: _tabAnim,
+                  builder: (BuildContext context, Widget? child) {
+                    final double value = _tabAnim.value;
                     return Opacity(
                       opacity: value,
                       child: Transform.translate(
@@ -153,28 +170,34 @@ class _FoundationWorkspaceScreenState
                       ),
                     );
                   },
-                  child: IndexedStack(
-                    index: _selectedTabIndex,
-                    children: <Widget>[
-                      _buildHomeTab(
-                        context,
-                        overviewAsync,
-                        transactionsAsync,
-                        l10n,
+                  child: ExcludeSemantics(
+                    excluding: _isSpeedDialOpen,
+                    child: FocusScope(
+                      canRequestFocus: !_isSpeedDialOpen,
+                      child: IndexedStack(
+                        index: _selectedTabIndex,
+                        children: <Widget>[
+                          _buildHomeTab(
+                            context,
+                            overviewAsync,
+                            transactionsAsync,
+                            l10n,
+                          ),
+                          if (_mountedTabs.contains(1))
+                            const DebtDirectoryTabView()
+                          else
+                            const SizedBox.shrink(),
+                          if (_mountedTabs.contains(2))
+                            const ReportsTabView()
+                          else
+                            const SizedBox.shrink(),
+                          if (_mountedTabs.contains(3))
+                            const SettingsTabView()
+                          else
+                            const SizedBox.shrink(),
+                        ],
                       ),
-                      if (_mountedTabs.contains(1))
-                        const DebtDirectoryTabView()
-                      else
-                        const SizedBox.shrink(),
-                      if (_mountedTabs.contains(2))
-                        const ReportsTabView()
-                      else
-                        const SizedBox.shrink(),
-                      if (_mountedTabs.contains(3))
-                        const SettingsTabView()
-                      else
-                        const SizedBox.shrink(),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -209,14 +232,24 @@ class _FoundationWorkspaceScreenState
               ),
               child: NavigationBar(
                 selectedIndex: _selectedTabIndex,
-                onDestinationSelected: (int index) => setState(() {
-                  if (index != _selectedTabIndex) {
-                    _tabSlideDirection = index > _selectedTabIndex ? 1 : -1;
+                onDestinationSelected: (int index) {
+                  final bool tabChanged = index != _selectedTabIndex;
+                  setState(() {
+                    if (tabChanged) {
+                      _tabSlideDirection = index > _selectedTabIndex ? 1 : -1;
+                    }
+                    _selectedTabIndex = index;
+                    _mountedTabs.add(index);
+                    _isSpeedDialOpen = false;
+                  });
+                  if (tabChanged) {
+                    if (MediaQuery.disableAnimationsOf(context)) {
+                      _tabAnimController.value = 1.0;
+                    } else {
+                      _tabAnimController.forward(from: 0.0);
+                    }
                   }
-                  _selectedTabIndex = index;
-                  _mountedTabs.add(index);
-                  _isSpeedDialOpen = false;
-                }),
+                },
                 destinations: <NavigationDestination>[
                   NavigationDestination(
                     icon: const Icon(LucideIcons.wallet),
@@ -302,7 +335,10 @@ class _FoundationWorkspaceScreenState
                 (BuildContext context, bool innerBoxIsScrolled) => <Widget>[
               SliverToBoxAdapter(
                 child: AnimatedSize(
-                  duration: const Duration(milliseconds: 220),
+                  duration: AppMotion.durationOf(
+                    context,
+                    const Duration(milliseconds: 220),
+                  ),
                   curve: Curves.easeOutCubic,
                   alignment: Alignment.topCenter,
                   child: isBalanceCardVisible

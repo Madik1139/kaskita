@@ -5,6 +5,7 @@ import '../../../../core/providers/app_preferences_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tactile_card.dart';
+import '../../../../core/widgets/tactile_filter_chip.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../wallets/presentation/widgets/category_management_sheet.dart';
 import '../../../wallets/presentation/widgets/wallet_management_sheet.dart';
@@ -35,11 +36,13 @@ class PreferencesSettingsCard extends ConsumerWidget {
                 color: AppColors.accent(context),
               ),
               const SizedBox(width: 8),
-              Text(
-                l10n.languageSettingTitle,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  l10n.languageSettingTitle,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -48,9 +51,10 @@ class PreferencesSettingsCard extends ConsumerWidget {
           Row(
             children: <Widget>[
               Expanded(
-                child: _SelectorChip(
+                child: TactileFilterChip(
                   label: '${l10n.languageIndonesian} (ID)',
                   icon: LucideIcons.globe,
+                  expand: true,
                   selected: currentLocale.languageCode == 'id',
                   onTap: () => ref
                       .read(settingsProvider.notifier)
@@ -59,9 +63,10 @@ class PreferencesSettingsCard extends ConsumerWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: _SelectorChip(
+                child: TactileFilterChip(
                   label: '${l10n.languageEnglish} (EN)',
                   icon: LucideIcons.globe,
+                  expand: true,
                   selected: currentLocale.languageCode == 'en',
                   onTap: () => ref
                       .read(settingsProvider.notifier)
@@ -82,11 +87,13 @@ class PreferencesSettingsCard extends ConsumerWidget {
                 color: AppColors.accent(context),
               ),
               const SizedBox(width: 8),
-              Text(
-                l10n.themeSettingTitle,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  l10n.themeSettingTitle,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -95,9 +102,10 @@ class PreferencesSettingsCard extends ConsumerWidget {
           Row(
             children: <Widget>[
               Expanded(
-                child: _SelectorChip(
+                child: TactileFilterChip(
                   label: l10n.themeSystem,
                   icon: LucideIcons.monitor,
+                  expand: true,
                   selected: currentTheme == ThemeMode.system,
                   onTap: () => ref
                       .read(settingsProvider.notifier)
@@ -106,9 +114,10 @@ class PreferencesSettingsCard extends ConsumerWidget {
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: _SelectorChip(
+                child: TactileFilterChip(
                   label: l10n.themeLight,
                   icon: LucideIcons.sun,
+                  expand: true,
                   selected: currentTheme == ThemeMode.light,
                   onTap: () => ref
                       .read(settingsProvider.notifier)
@@ -117,9 +126,10 @@ class PreferencesSettingsCard extends ConsumerWidget {
               ),
               const SizedBox(width: 6),
               Expanded(
-                child: _SelectorChip(
+                child: TactileFilterChip(
                   label: l10n.themeDark,
                   icon: LucideIcons.moon,
+                  expand: true,
                   selected: currentTheme == ThemeMode.dark,
                   onTap: () => ref
                       .read(settingsProvider.notifier)
@@ -192,64 +202,6 @@ class LedgerManagementSettingsCard extends ConsumerWidget {
             onTap: () => CategoryManagementSheet.show(context),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SelectorChip extends StatelessWidget {
-  const _SelectorChip({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color accent = AppColors.accent(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
-        decoration: BoxDecoration(
-          color: selected
-              ? accent.withValues(alpha: 0.14)
-              : AppColors.surfaceSecondary(context),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: selected ? accent : AppColors.border(context),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Icon(
-              icon,
-              size: 14,
-              color: selected ? accent : AppColors.textSecondary(context),
-            ),
-            const SizedBox(width: 5),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                  color: selected ? accent : AppColors.textPrimary(context),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

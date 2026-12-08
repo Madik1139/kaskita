@@ -11,15 +11,15 @@ class AppColors {
   static const Color lightSurface = Color(0xFFFFFFFF); // Pure White
   static const Color lightSurfaceSecondary = Color(0xFFEFECE6); // Soft Stone
   static const Color lightBorder = Color(0xFFE4E2DD); // 1px Crisp Border
-  static const Color lightInputBorder = Color(0xFF8C8F96); // WCAG 1.4.11 >= 3.2:1
+  static const Color lightInputBorder = Color(0xFF767A82); // WCAG 1.4.11 >= 3.6:1 on #EFECE6
   static const Color lightTextPrimary = Color(0xFF141518); // Deep Ink
   static const Color lightTextSecondary = Color(0xFF686B73); // Slate Grey
   static const Color lightAccentPrimary = Color(0xFF0F5247); // Deep Forest Teal
 
   // Semantic Light
-  static const Color lightPositive = Color(0xFF0D7A5F); // Emerald Ink (Pemasukan / Piutang)
+  static const Color lightPositive = Color(0xFF0B7057); // Emerald Ink (>= 5.0:1 on #EFECE6)
   static const Color lightPositiveBg = Color(0xFFECFDF5);
-  static const Color lightNegative = Color(0xFFC83349); // Crimson Terra (Pengeluaran / Hutang)
+  static const Color lightNegative = Color(0xFFBF2A40); // Crimson Terra (>= 4.8:1 on #EFECE6)
   static const Color lightNegativeBg = Color(0xFFFFF1F2);
   static const Color lightMutation = Color(0xFF1D4ED8); // Ledger Blue (Transfer / Pelunasan)
   static const Color lightMutationBg = Color(0xFFEFF6FF);

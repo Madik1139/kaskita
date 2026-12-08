@@ -121,29 +121,47 @@ class _SubTabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color accent = AppColors.accent(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
-      child: Container(
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected
-              ? accent.withValues(alpha: 0.14)
-              : AppColors.surfaceSecondary(context),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(
-            color: selected ? accent : AppColors.border(context),
+    final BorderRadius radius = BorderRadius.circular(6);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: selected
+                ? accent.withValues(alpha: 0.14)
+                : AppColors.surfaceSecondary(context),
+            borderRadius: radius,
+            border: Border.all(
+              color: selected ? accent : AppColors.inputBorder(context),
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-            color: selected ? accent : AppColors.textSecondary(context),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 38),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Center(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                      color: selected
+                          ? accent
+                          : AppColors.textPrimary(context),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),

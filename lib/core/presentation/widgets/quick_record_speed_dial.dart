@@ -116,13 +116,17 @@ class _QuickRecordSpeedDialState extends State<QuickRecordSpeedDial>
                   ignoring: !widget.isOpen,
                   child: FadeTransition(
                     opacity: _scrimOpacity,
-                    child: GestureDetector(
-                      key: const Key('speed_dial_scrim'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: widget.onClose,
-                      child: ColoredBox(
-                        color: Colors.black.withValues(
-                          alpha: isDark ? 0.45 : 0.26,
+                    child: Semantics(
+                      button: true,
+                      label: l10n.speedDialCloseTooltip,
+                      child: GestureDetector(
+                        key: const Key('speed_dial_scrim'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: widget.onClose,
+                        child: ColoredBox(
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.45 : 0.26,
+                          ),
                         ),
                       ),
                     ),
@@ -173,24 +177,27 @@ class _QuickRecordSpeedDialState extends State<QuickRecordSpeedDial>
                           ],
                         ),
                       ),
-                    FloatingActionButton(
-                      key: const Key('primary_quick_record_fab'),
-                      heroTag: 'primary_quick_record_fab',
-                      elevation: 2,
-                      highlightElevation: 4,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      tooltip: widget.isOpen
-                          ? l10n.speedDialCloseTooltip
-                          : l10n.quickRecord,
-                      backgroundColor: AppColors.accent(context),
-                      foregroundColor:
-                          isDark ? AppColors.darkBackground : Colors.white,
-                      onPressed: widget.onToggle,
-                      child: RotationTransition(
-                        turns: _iconTurns,
-                        child: const Icon(LucideIcons.plus, size: 24),
+                    Semantics(
+                      expanded: widget.isOpen,
+                      child: FloatingActionButton(
+                        key: const Key('primary_quick_record_fab'),
+                        heroTag: 'primary_quick_record_fab',
+                        elevation: 2,
+                        highlightElevation: 4,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        tooltip: widget.isOpen
+                            ? l10n.speedDialCloseTooltip
+                            : l10n.quickRecord,
+                        backgroundColor: AppColors.accent(context),
+                        foregroundColor:
+                            isDark ? AppColors.darkBackground : Colors.white,
+                        onPressed: widget.onToggle,
+                        child: RotationTransition(
+                          turns: _iconTurns,
+                          child: const Icon(LucideIcons.plus, size: 24),
+                        ),
                       ),
                     ),
                   ],

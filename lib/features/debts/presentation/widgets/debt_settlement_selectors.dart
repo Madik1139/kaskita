@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
+import '../../../../core/widgets/tactile_filter_chip.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../models/debt_models.dart';
 
@@ -41,18 +42,20 @@ class DebtSettlementSelectors extends StatelessWidget {
           Row(
             children: <Widget>[
               Expanded(
-                child: ChoiceChip(
-                  label: Text(l10n.modeReceivable),
+                child: TactileFilterChip(
+                  label: l10n.modeReceivable,
+                  expand: true,
                   selected: debtType == 'RECEIVABLE',
-                  onSelected: (_) => onSelectDebtType('RECEIVABLE'),
+                  onTap: () => onSelectDebtType('RECEIVABLE'),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: ChoiceChip(
-                  label: Text(l10n.modePayable),
+                child: TactileFilterChip(
+                  label: l10n.modePayable,
+                  expand: true,
                   selected: debtType == 'PAYABLE',
-                  onSelected: (_) => onSelectDebtType('PAYABLE'),
+                  onTap: () => onSelectDebtType('PAYABLE'),
                 ),
               ),
             ],
@@ -62,20 +65,22 @@ class DebtSettlementSelectors extends StatelessWidget {
         Row(
           children: <Widget>[
             Expanded(
-              child: ChoiceChip(
-                avatar: const Icon(LucideIcons.wallet, size: 14),
-                label: Text(l10n.settlementMethodCash),
+              child: TactileFilterChip(
+                icon: LucideIcons.wallet,
+                label: l10n.settlementMethodCash,
+                expand: true,
                 selected: settlementMethod == 'CASH',
-                onSelected: (_) => onSelectMethod('CASH'),
+                onTap: () => onSelectMethod('CASH'),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: ChoiceChip(
-                avatar: const Icon(LucideIcons.utensils, size: 14),
-                label: Text(l10n.settlementMethodItemTreat),
+              child: TactileFilterChip(
+                icon: LucideIcons.utensils,
+                label: l10n.settlementMethodItemTreat,
+                expand: true,
                 selected: settlementMethod == 'ITEM_TREAT',
-                onSelected: (_) => onSelectMethod('ITEM_TREAT'),
+                onTap: () => onSelectMethod('ITEM_TREAT'),
               ),
             ),
           ],
@@ -95,6 +100,11 @@ class DebtSettlementSelectors extends StatelessWidget {
                 ChoiceChip(
                   label: Text(
                     '${d.note} (${CurrencyFormatter.format(d.remainingAmount)})',
+                    style: const TextStyle(
+                      fontFeatures: <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
                   ),
                   selected: specificDebtId == d.id,
                   onSelected: (_) => onSelectSpecificDebt(d),

@@ -86,12 +86,42 @@ class DateFormatter {
   static bool _isEn(String localeCode) =>
       localeCode.toLowerCase().startsWith('en');
 
-  /// Mengembalikan string ISO `YYYY-MM-DD` untuk penyimpanan SQLite.
+  /// Mengembalikan string ISO `YYYY-MM-DD` untuk penyimpanan SQLite (hanya tanggal).
   static String toIsoDate(DateTime date) {
     final String y = date.year.toString().padLeft(4, '0');
     final String m = date.month.toString().padLeft(2, '0');
     final String d = date.day.toString().padLeft(2, '0');
     return '$y-$m-$d';
+  }
+
+  /// Mengembalikan string ISO `YYYY-MM-DD HH:mm` (24 jam) untuk penyimpanan SQLite
+  /// agar urutan transaksi harian dan tampilan detail menyimpan jam pencatatan.
+  static String toIsoDateTime(DateTime date) {
+    return '${toIsoDate(date)} ${time24(date)}';
+  }
+
+  /// Memeriksa apakah string tanggal mentah dari database memuat komponen jam
+  /// eksplisit (misal `YYYY-MM-DD HH:mm` atau `YYYY-MM-DDTHH:mm`).
+  /// Data lama berformat `YYYY-MM-DD` mengembalikan `false` agar tidak menampilkan `00:00`.
+  static bool hasExplicitTime(String rawDate) {
+    final String trimmed = rawDate.trim();
+    if (trimmed.length < 16) {
+      return false;
+    }
+    final String separator = trimmed[10];
+    return (separator == ' ' || separator == 'T') && trimmed.indexOf(':', 11) > 10;
+  }
+
+  /// Mengembalikan format jam 24 jam (`HH:mm`, misal `18:54`).
+  static String time24(DateTime date) {
+    final String h = date.hour.toString().padLeft(2, '0');
+    final String m = date.minute.toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+
+  /// Menggabungkan tanggal dari [date] dengan [hour] dan [minute].
+  static DateTime combineDateAndTime(DateTime date, int hour, int minute) {
+    return DateTime(date.year, date.month, date.day, hour, minute);
   }
 
   /// Mengembalikan angka tanggal 2 digit (misal `13`) untuk Header Harian Money Manager.
@@ -112,6 +142,23 @@ class DateFormatter {
     final List<String> months =
         _isEn(localeCode) ? _shortMonthsEn : _shortMonthsId;
     return '${date.day.toString().padLeft(2, '0')} ${months[date.month - 1]} ${date.year}';
+  }
+
+  /// Mengembalikan format `13 Nov 2026, 18:54` (format 24 jam).
+  static String mediumDateTime(DateTime date, {String localeCode = 'id'}) {
+    return '${mediumDate(date, localeCode: localeCode)}, ${time24(date)}';
+  }
+
+  /// Memformat string tanggal mentah dari database (`YYYY-MM-DD` atau
+  /// `YYYY-MM-DD HH:mm`): menampilkan jam hanya jika data memiliki jam eksplisit.
+  static String formatRawDateTime(String rawDate, {String localeCode = 'id'}) {
+    final DateTime? parsed = DateTime.tryParse(rawDate.trim());
+    if (parsed == null) {
+      return rawDate;
+    }
+    return hasExplicitTime(rawDate)
+        ? mediumDateTime(parsed, localeCode: localeCode)
+        : mediumDate(parsed, localeCode: localeCode);
   }
 
   /// Mengembalikan format `November 2026` sesuai bahasa aktif.

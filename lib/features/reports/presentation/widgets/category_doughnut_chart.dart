@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/category_icon_mapper.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
@@ -97,7 +98,10 @@ class CategoryDoughnutChart extends StatelessWidget {
                   },
                 ),
               ),
-              duration: const Duration(milliseconds: 220),
+              duration: AppMotion.durationOf(
+                context,
+                const Duration(milliseconds: 220),
+              ),
               curve: Curves.easeOutCubic,
             ),
           ),
@@ -132,6 +136,7 @@ class CategoryDoughnutChart extends StatelessWidget {
                           child: TabularCurrencyText(
                             amount: centerAmount,
                             fontSize: 14,
+                            compact: centerAmount.abs() >= 100000000,
                             semanticType: activeItem != null
                                 ? CurrencySemanticType.neutral
                                 : (isIncome

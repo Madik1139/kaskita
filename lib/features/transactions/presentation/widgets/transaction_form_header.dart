@@ -14,6 +14,7 @@ class TransactionFormAppBar extends StatelessWidget
     required this.isSubmitting,
     required this.readyToSave,
     required this.onSaveOrNext,
+    this.editingFriendShare = false,
     this.onDelete,
     super.key,
   });
@@ -21,6 +22,7 @@ class TransactionFormAppBar extends StatelessWidget
   final bool isEditing;
   final bool isSubmitting;
   final bool readyToSave;
+  final bool editingFriendShare;
   final VoidCallback onSaveOrNext;
   final VoidCallback? onDelete;
 
@@ -51,7 +53,9 @@ class TransactionFormAppBar extends StatelessWidget
             onPressed: isSubmitting ? null : onSaveOrNext,
             icon: const Icon(LucideIcons.check, size: 17),
             label: Text(
-              readyToSave ? l10n.save : l10n.nextStepBtn,
+              editingFriendShare
+                  ? l10n.doneStepBtn
+                  : (readyToSave ? l10n.save : l10n.nextStepBtn),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -71,11 +75,13 @@ class TransactionFormHeader extends StatelessWidget {
     required this.trxType,
     required this.totalWalletAmount,
     required this.trxDate,
+    required this.hasExplicitTime,
     required this.isAmountFocused,
     required this.onSelectMode,
     required this.onOpenTransfer,
     required this.onFocusTotalAmount,
     required this.onPickTrxDate,
+    required this.onPickTrxTime,
     required this.onSelectQuickDate,
     super.key,
   });
@@ -84,11 +90,13 @@ class TransactionFormHeader extends StatelessWidget {
   final String trxType;
   final int totalWalletAmount;
   final DateTime trxDate;
+  final bool hasExplicitTime;
   final bool isAmountFocused;
   final ValueChanged<String> onSelectMode;
   final VoidCallback onOpenTransfer;
   final VoidCallback onFocusTotalAmount;
   final VoidCallback onPickTrxDate;
+  final VoidCallback onPickTrxTime;
   final ValueChanged<DateTime> onSelectQuickDate;
 
   bool _isSameDay(DateTime a, DateTime b) =>
@@ -126,45 +134,101 @@ class TransactionFormHeader extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
-        // Field Tanggal Terpisah
+        // Field Tanggal & Jam Terpisah (1 baris ringkas agar Dompet/Kategori tetap terlihat di atas Numpad)
         TactileCard(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Row(
             children: <Widget>[
               Expanded(
-                child: InkWell(
-                  onTap: onPickTrxDate,
-                  borderRadius: BorderRadius.circular(6),
+                flex: 3,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Icon(
-                        LucideIcons.calendar,
-                        size: 17,
-                        color: AppColors.accent(context),
+                      Tooltip(
+                        message: l10n.transactionDateLabel,
+                        child: InkWell(
+                          key: const Key('trx_form_date_picker'),
+                          onTap: onPickTrxDate,
+                          borderRadius: BorderRadius.circular(6),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 2,
+                              vertical: 4,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Icon(
+                                  LucideIcons.calendar,
+                                  size: 16,
+                                  color: AppColors.accent(context),
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  DateFormatter.mediumDate(
+                                    trxDate,
+                                    localeCode: langCode,
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    fontFeatures: <FontFeature>[
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              l10n.transactionDateLabel.toUpperCase(),
-                              style: Theme.of(context).textTheme.labelSmall,
+                      Container(
+                        width: 1,
+                        height: 20,
+                        margin: const EdgeInsets.symmetric(horizontal: 6),
+                        color: AppColors.border(context),
+                      ),
+                      Tooltip(
+                        message: l10n.pickTimeTooltip,
+                        child: InkWell(
+                          key: const Key('trx_form_time_picker'),
+                          onTap: onPickTrxTime,
+                          borderRadius: BorderRadius.circular(6),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 2,
+                              vertical: 4,
                             ),
-                            const SizedBox(height: 1),
-                            Text(
-                              DateFormatter.mediumDate(
-                                trxDate,
-                                localeCode: langCode,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Icon(
+                                  LucideIcons.clock,
+                                  size: 15,
+                                  color: AppColors.accent(context),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  hasExplicitTime
+                                      ? DateFormatter.time24(trxDate)
+                                      : '--:--',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: hasExplicitTime
+                                        ? null
+                                        : AppColors.textSecondary(context),
+                                    fontFeatures: const <FontFeature>[
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ],
@@ -172,16 +236,31 @@ class TransactionFormHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              _QuickDatePill(
-                label: l10n.dateYesterday,
-                selected: isYesterday,
-                onTap: () => onSelectQuickDate(yesterday),
-              ),
-              const SizedBox(width: 4),
-              _QuickDatePill(
-                label: l10n.dateToday,
-                selected: isToday,
-                onTap: () => onSelectQuickDate(today),
+              Flexible(
+                flex: 2,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        _QuickDatePill(
+                          label: l10n.dateYesterday,
+                          selected: isYesterday,
+                          onTap: () => onSelectQuickDate(yesterday),
+                        ),
+                        const SizedBox(width: 4),
+                        _QuickDatePill(
+                          label: l10n.dateToday,
+                          selected: isToday,
+                          onTap: () => onSelectQuickDate(today),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

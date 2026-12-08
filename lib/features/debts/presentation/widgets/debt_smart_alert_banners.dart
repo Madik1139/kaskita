@@ -111,18 +111,22 @@ class _DebtSmartAlertBannersState extends ConsumerState<DebtSmartAlertBanners> {
         if (hasOppositeBalance) ...<Widget>[
           const SizedBox(height: 8),
           TactileCard(
-            backgroundColor: mutationColor.withValues(alpha: 0.08),
+            backgroundColor: AppColors.mutationBg(context),
             borderColor: mutationColor,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Icon(
-                      LucideIcons.arrowLeftRight,
-                      size: 16,
-                      color: mutationColor,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(
+                        LucideIcons.arrowLeftRight,
+                        size: 16,
+                        color: mutationColor,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -137,6 +141,7 @@ class _DebtSmartAlertBannersState extends ConsumerState<DebtSmartAlertBanners> {
                               color: mutationColor,
                             ),
                           ),
+                          const SizedBox(height: 2),
                           Text(
                             l10n.autoNettingBannerSubtitle(
                               contact.name,
@@ -144,25 +149,13 @@ class _DebtSmartAlertBannersState extends ConsumerState<DebtSmartAlertBanners> {
                                 contact.netBalance.abs(),
                               ),
                             ),
-                            style: Theme.of(context).textTheme.bodySmall,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  fontFeatures: const <FontFeature>[
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                           ),
                         ],
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    FilledButton.tonal(
-                      onPressed: () =>
-                          widget.onApplyAutoNetting(nonCashOnly: _nonCashOnly),
-                      style: FilledButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                      ),
-                      child: Text(
-                        l10n.applyAutoNettingBtn,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
                       ),
                     ),
                   ],
@@ -178,6 +171,18 @@ class _DebtSmartAlertBannersState extends ConsumerState<DebtSmartAlertBanners> {
                   title: Text(
                     l10n.autoNettingNonCashToggle,
                     style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                FilledButton.tonal(
+                  onPressed: () =>
+                      widget.onApplyAutoNetting(nonCashOnly: _nonCashOnly),
+                  child: Text(
+                    l10n.applyAutoNettingBtn,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],

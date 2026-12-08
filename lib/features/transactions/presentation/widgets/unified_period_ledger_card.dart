@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../providers/transaction_provider.dart';
 import 'period_summary_header.dart';
 
@@ -28,8 +29,8 @@ class StickyLedgerHeaderDelegate extends SliverPersistentHeaderDelegate {
     required bool showTopBorder,
   }) {
     final double textScale =
-        MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
-    return (showTopBorder ? 1.0 : 0.0) + (48.0 + 62.0) * textScale + 2.0;
+        MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 3.0);
+    return (showTopBorder ? 1.0 : 0.0) + (56.0 + 62.0) * textScale + 2.0;
   }
 
   @override
@@ -94,7 +95,7 @@ class _SubtleSummaryFadeSwitcher extends ConsumerWidget {
     );
 
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 180),
+      duration: AppMotion.durationOf(context, AppMotion.fast),
       switchInCurve: Curves.easeOut,
       switchOutCurve: Curves.easeIn,
       child: Center(

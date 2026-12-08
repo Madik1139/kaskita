@@ -43,6 +43,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
   late String _selectedType;
   late int _balance;
   bool _isSubmitting = false;
+  String? _errorText;
 
   static const List<MapEntry<String, String>> _quickPresets =
       <MapEntry<String, String>>[
@@ -73,7 +74,10 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
     if (_isSubmitting) {
       return;
     }
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _errorText = null;
+    });
     final AppLocalizations l10n = context.l10n;
     try {
       final WalletModel? editing = widget.editingWallet;
@@ -99,9 +103,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppException.resolveError(error, l10n))),
-        );
+        setState(() => _errorText = AppException.resolveError(error, l10n));
       }
     } finally {
       if (mounted) {
@@ -140,7 +142,10 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
     if (confirmed != true || !mounted) {
       return;
     }
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _errorText = null;
+    });
     try {
       await ref.read(walletsProvider.notifier).archiveWallet(editing.id);
       if (mounted) {
@@ -148,9 +153,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppException.resolveError(error, l10n))),
-        );
+        setState(() => _errorText = AppException.resolveError(error, l10n));
       }
     } finally {
       if (mounted) {
@@ -163,15 +166,18 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final bool isEditing = widget.editingWallet != null;
+    final bool isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        12,
-        16,
-        16 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: SingleChildScrollView(
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -197,10 +203,10 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
                 ),
                 if (isEditing)
                   IconButton(
-                    tooltip: l10n.delete,
+                    tooltip: l10n.archiveWalletConfirmBtn,
                     onPressed: _isSubmitting ? null : _archiveWallet,
                     icon: Icon(
-                      LucideIcons.trash2,
+                      LucideIcons.archive,
                       size: 18,
                       color: AppColors.negative(context),
                     ),
@@ -308,18 +314,48 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
                 ],
               ),
             ),
-            if (MediaQuery.viewInsetsOf(context).bottom == 0) ...<Widget>[
+            if (_errorText != null) ...<Widget>[
+              const SizedBox(height: 10),
+              Semantics(
+                container: true,
+                liveRegion: true,
+                child: TactileCard(
+                  backgroundColor: AppColors.negativeBg(context),
+                  borderColor: AppColors.negative(context),
+                  padding: const EdgeInsets.all(10),
+                  child: Text(
+                    _errorText!,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.negative(context),
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+              ),
+            ],
+            if (!isKeyboardOpen) ...<Widget>[
               const SizedBox(height: 12),
               CustomNumpad(
                 amount: _balance,
-                onAmountChanged: (int nextValue) =>
-                    setState(() => _balance = nextValue),
+                onAmountChanged: (int nextValue) => setState(() {
+                  _balance = nextValue;
+                  _errorText = null;
+                }),
                 submitLabel: l10n.save,
-                onSubmit: _saveWallet,
+                onSubmit: _isSubmitting ? null : _saveWallet,
+              ),
+            ] else ...<Widget>[
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                key: const Key('wallet_form_keyboard_save_btn'),
+                onPressed: _isSubmitting ? null : _saveWallet,
+                icon: const Icon(LucideIcons.check, size: 16),
+                label: Text(l10n.save),
               ),
             ],
           ],
         ),
+      ),
       ),
     );
   }

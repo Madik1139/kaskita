@@ -30,7 +30,11 @@ class DebtDirectoryTabView extends ConsumerWidget {
         ref.watch(selectedContactFilterProvider);
 
     return dirAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => Center(
+        child: CircularProgressIndicator(
+          semanticsLabel: l10n.loadingDataSemantics,
+        ),
+      ),
       error: (Object err, StackTrace _) => Center(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -136,8 +140,14 @@ class DebtDirectoryTabView extends ConsumerWidget {
                   subtitle: state.contacts.isEmpty
                       ? l10n.emptyContactsSubtitle
                       : l10n.emptyFilteredContactsSubtitle,
-                  actionLabel: l10n.addContactBtn,
-                  onActionTap: () => ContactFormSheet.show(context),
+                  actionLabel: state.contacts.isEmpty
+                      ? l10n.addContactBtn
+                      : l10n.filterAllContacts,
+                  onActionTap: state.contacts.isEmpty
+                      ? () => ContactFormSheet.show(context)
+                      : () => ref
+                          .read(selectedContactFilterProvider.notifier)
+                          .state = ContactFilterType.all,
                 )
               else
                 TactileCard(

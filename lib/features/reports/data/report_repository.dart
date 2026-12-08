@@ -23,11 +23,9 @@ class ReportRepository {
     }
 
     final DateTime start = months.first;
-    final DateTime end = DateTime(endPeriod.year, endPeriod.month + 1, 0);
-    final String startIso =
-        '${start.year.toString().padLeft(4, '0')}-${start.month.toString().padLeft(2, '0')}-01';
-    final String endIso =
-        '${end.year.toString().padLeft(4, '0')}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')}';
+    final DateTime endExclusive = DateTime(endPeriod.year, endPeriod.month + 1, 1);
+    final String startIso = DateFormatter.toIsoDate(start);
+    final String endExclusiveIso = DateFormatter.toIsoDate(endExclusive);
 
     final List<Map<String, Object?>> rows = await db.rawQuery(
       '''
@@ -51,11 +49,11 @@ class ReportRepository {
         WHERE source_transaction_id IS NOT NULL
         GROUP BY source_transaction_id
       ) d ON d.source_transaction_id = t.id
-      WHERE t.trx_date >= ? AND t.trx_date <= ?
+      WHERE t.trx_date >= ? AND t.trx_date < ?
         AND t.trx_type IN ('EXPENSE', 'RECEIVABLE_OUT', 'INCOME')
       GROUP BY ym
       ''',
-      <Object>[startIso, endIso],
+      <Object>[startIso, endExclusiveIso],
     );
 
     final Map<String, Map<String, Object?>> byMonth =
@@ -98,7 +96,9 @@ class ReportRepository {
   }) async {
     final Database db = await _dbHelper.database;
     final String startIso = DateFormatter.toIsoDate(startDate);
-    final String endIso = DateFormatter.toIsoDate(endDate);
+    final String endExclusiveIso = DateFormatter.toIsoDate(
+      DateTime(endDate.year, endDate.month, endDate.day + 1),
+    );
 
     final List<Map<String, Object?>> rows = await db.rawQuery(
       '''
@@ -111,14 +111,14 @@ class ReportRepository {
       LEFT JOIN categories c ON t.category_id = c.id
       WHERE t.trx_type = ?
         AND t.pure_consumption_amount > 0
-        AND t.trx_date >= ? AND t.trx_date <= ?
+        AND t.trx_date >= ? AND t.trx_date < ?
       GROUP BY
         COALESCE(c.name, 'Lainnya'),
         COALESCE(c.icon_name, 'more_horizontal'),
         COALESCE(c.color_hex, '#686B73')
       ORDER BY total_amount DESC
       ''',
-      <Object>[trxType, startIso, endIso],
+      <Object>[trxType, startIso, endExclusiveIso],
     );
 
     int grandTotal = 0;

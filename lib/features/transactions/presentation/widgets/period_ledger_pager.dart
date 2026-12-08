@@ -82,7 +82,9 @@ class _PeriodLedgerPagerState extends ConsumerState<PeriodLedgerPager> {
     if (visiblePage == targetPage) {
       return;
     }
-    if ((targetPage - visiblePage).abs() <= 2) {
+    final bool reduceMotion =
+        mounted && MediaQuery.disableAnimationsOf(context);
+    if (!reduceMotion && (targetPage - visiblePage).abs() <= 2) {
       _isProgrammaticScroll = true;
       controller
           .animateToPage(
@@ -366,7 +368,7 @@ class _PeriodLedgerPageContent extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(vertical: 56),
           child: Center(
             child: CircularProgressIndicator(
-              semanticsLabel: l10n.appTitle,
+              semanticsLabel: l10n.loadingDataSemantics,
             ),
           ),
         ),

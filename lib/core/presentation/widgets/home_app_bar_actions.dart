@@ -25,6 +25,10 @@ class HomeAppBarActions extends ConsumerWidget {
         ref.watch(selectedLedgerSubTabProvider);
     final Color accent = AppColors.accent(context);
 
+    final DateTime now = DateTime.now();
+    final bool isCurrentPeriod = activeSubTab == LedgerViewSubTab.monthly
+        ? activePeriod.year == now.year
+        : (activePeriod.year == now.year && activePeriod.month == now.month);
     final String periodLabel = activeSubTab == LedgerViewSubTab.monthly
         ? activePeriod.year.toString()
         : DateFormatter.shortMonthYear(activePeriod, localeCode: langCode);
@@ -37,7 +41,7 @@ class HomeAppBarActions extends ConsumerWidget {
           tooltip: isBalanceVisible
               ? l10n.hideBalanceCardTooltip
               : l10n.showBalanceCardTooltip,
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           onPressed: () => ref
               .read(settingsProvider.notifier)
               .toggleHomeBalanceCardVisible(),
@@ -54,7 +58,12 @@ class HomeAppBarActions extends ConsumerWidget {
           decoration: BoxDecoration(
             color: AppColors.surfaceSecondary(context),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.border(context), width: 1),
+            border: Border.all(
+              color: isCurrentPeriod
+                  ? AppColors.inputBorder(context)
+                  : accent,
+              width: 1,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -67,6 +76,7 @@ class HomeAppBarActions extends ConsumerWidget {
               ),
               Tooltip(
                 message: l10n.jumpToCurrentPeriodTooltip,
+                excludeFromSemantics: true,
                 child: Semantics(
                   button: true,
                   label: '$periodLabel, ${l10n.jumpToCurrentPeriodTooltip}',
@@ -75,24 +85,44 @@ class HomeAppBarActions extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(6),
                     onTap: () => jumpToCurrentPeriod(ref),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 40),
+                      constraints: const BoxConstraints(minHeight: 44),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 6,
                           vertical: 8,
                         ),
                         child: Center(
-                          child: Text(
-                            periodLabel,
-                            style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              if (!isCurrentPeriod) ...<Widget>[
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: accent,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                              ],
+                              Text(
+                                periodLabel,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
                                       fontSize: 12.5,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary(context),
+                                      color: isCurrentPeriod
+                                          ? AppColors.textPrimary(context)
+                                          : accent,
                                       fontFeatures: const <FontFeature>[
                                         FontFeature.tabularFigures(),
                                       ],
                                     ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -130,6 +160,7 @@ class _CompactNavIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
+      excludeFromSemantics: true,
       child: Semantics(
         button: true,
         label: tooltip,
@@ -137,7 +168,7 @@ class _CompactNavIconButton extends StatelessWidget {
           onTap: onPressed,
           borderRadius: BorderRadius.circular(6),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 36, minHeight: 40),
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
             child: Center(
               child: Icon(
                 icon,

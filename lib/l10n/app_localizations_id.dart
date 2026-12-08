@@ -332,6 +332,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get transactionDateLabel => 'Tanggal';
 
   @override
+  String get transactionTimeLabel => 'Jam';
+
+  @override
+  String get pickTimeTooltip => 'Pilih jam';
+
+  @override
   String get transactionNoteHint => 'Catatan transaksi (opsional)...';
 
   @override
@@ -672,7 +678,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get exportBackupDbBtn => 'Cadangkan (.DB)';
 
   @override
-  String get restoreBackupBtn => 'Pulihkan Cadangan (.JSON / .DB)';
+  String get restoreBackupBtn => 'Pulihkan Cadangan (.ZIP / .JSON / .DB)';
 
   @override
   String get exportCsvBtn => 'Ekspor Laporan (.CSV)';
@@ -1271,7 +1277,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get aiApiKeyInputLabel => 'Gemini API Key';
 
   @override
-  String get aiApiKeyInputHint => 'Tempel API Key (AIza...)';
+  String get aiApiKeyInputHint => 'Tempel API Key (AIza... / AQ....)';
 
   @override
   String get aiGetFreeKeyBtn => 'Dapatkan API Key Gratis di Google AI Studio';

@@ -342,39 +342,47 @@ class _TransactionDescriptionFieldState
                 );
               },
             )
-          : Align(
-              alignment: Alignment.centerLeft,
-              child: InkWell(
-                key: const Key('add_description_toggle_btn'),
-                onTap: _expandAndFocus,
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 7,
+          : InkWell(
+              key: const Key('add_description_toggle_btn'),
+              onTap: _expandAndFocus,
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 44),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface(context),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: AppColors.border(context),
+                    width: 1,
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceSecondary(context),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppColors.border(context),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Icon(LucideIcons.alignLeft, size: 14, color: accent),
-                      const SizedBox(width: 6),
-                      Text(
+                ),
+                child: Row(
+                  children: <Widget>[
+                    Icon(LucideIcons.alignLeft, size: 17, color: accent),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
                         l10n.addDescriptionBtn,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontSize: 13.5,
                               color: AppColors.textPrimary(context),
                               fontWeight: FontWeight.w600,
                             ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      LucideIcons.plus,
+                      size: 16,
+                      color: AppColors.textSecondary(context),
+                    ),
+                  ],
                 ),
               ),
             ),

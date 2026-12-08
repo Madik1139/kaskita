@@ -19,6 +19,7 @@ class TransactionFormBody extends StatelessWidget {
     required this.trxType,
     required this.totalWalletAmount,
     required this.trxDate,
+    required this.hasExplicitTime,
     required this.activePanel,
     required this.editingFriendShare,
     required this.wallets,
@@ -50,6 +51,7 @@ class TransactionFormBody extends StatelessWidget {
     required this.onOpenTransfer,
     required this.onFocusTotalAmount,
     required this.onPickTrxDate,
+    required this.onPickTrxTime,
     required this.onSelectQuickDate,
     required this.onTapWalletField,
     required this.onTapCategoryField,
@@ -70,6 +72,7 @@ class TransactionFormBody extends StatelessWidget {
   final String trxType;
   final int totalWalletAmount;
   final DateTime trxDate;
+  final bool hasExplicitTime;
   final TransactionInputPanel activePanel;
   final bool editingFriendShare;
   final List<WalletModel> wallets;
@@ -101,6 +104,7 @@ class TransactionFormBody extends StatelessWidget {
   final VoidCallback onOpenTransfer;
   final VoidCallback onFocusTotalAmount;
   final VoidCallback onPickTrxDate;
+  final VoidCallback onPickTrxTime;
   final ValueChanged<DateTime> onSelectQuickDate;
   final VoidCallback onTapWalletField;
   final VoidCallback onTapCategoryField;
@@ -126,6 +130,7 @@ class TransactionFormBody extends StatelessWidget {
             trxType: trxType,
             totalWalletAmount: totalWalletAmount,
             trxDate: trxDate,
+            hasExplicitTime: hasExplicitTime,
             isAmountFocused:
                 activePanel == TransactionInputPanel.numpad &&
                     !editingFriendShare,
@@ -133,6 +138,7 @@ class TransactionFormBody extends StatelessWidget {
             onOpenTransfer: onOpenTransfer,
             onFocusTotalAmount: onFocusTotalAmount,
             onPickTrxDate: onPickTrxDate,
+            onPickTrxTime: onPickTrxTime,
             onSelectQuickDate: onSelectQuickDate,
           ),
           const SizedBox(height: 6),
@@ -217,6 +223,7 @@ class TransactionFormBody extends StatelessWidget {
               onAddContact: onAddContact,
               dueDate: dueDate,
               onPickDueDate: onPickDueDate,
+              onClearDueDate: onClearDueDate,
             ),
           ],
         ],

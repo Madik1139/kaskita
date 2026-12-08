@@ -69,6 +69,7 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
   DateTime _paymentDate = DateTime.now();
   late int _amount;
   bool _isSubmitting = false;
+  String? _errorText;
 
   @override
   void initState() {
@@ -123,7 +124,33 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
       lastDate: DateTime(2035),
     );
     if (picked != null && mounted) {
-      setState(() => _paymentDate = picked);
+      setState(
+        () => _paymentDate = DateFormatter.combineDateAndTime(
+          picked,
+          _paymentDate.hour,
+          _paymentDate.minute,
+        ),
+      );
+    }
+  }
+
+  Future<void> _pickPaymentTime() async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_paymentDate),
+      builder: (BuildContext ctx, Widget? child) => MediaQuery(
+        data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
+    );
+    if (picked != null && mounted) {
+      setState(
+        () => _paymentDate = DateFormatter.combineDateAndTime(
+          _paymentDate,
+          picked.hour,
+          picked.minute,
+        ),
+      );
     }
   }
 
@@ -150,7 +177,10 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
       if (!confirmed || !mounted) return;
     }
 
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _errorText = null;
+    });
     try {
       await ref.read(debtsDirectoryProvider.notifier).settleDebts(
             contactId: widget.contact.id,
@@ -173,9 +203,7 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppException.resolveError(error, l10n))),
-        );
+        setState(() => _errorText = AppException.resolveError(error, l10n));
       }
     } finally {
       if (mounted) {
@@ -205,14 +233,18 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
         widget.activeDebts.any((DebtItemModel d) => d.debtType == 'RECEIVABLE') &&
         widget.activeDebts.any((DebtItemModel d) => d.debtType == 'PAYABLE');
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        10,
-        16,
-        14 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: SingleChildScrollView(
+    final bool isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          10,
+          16,
+          14 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -274,20 +306,20 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
                   setState(() => _treatCategoryId = id),
             ),
             const SizedBox(height: 8),
-            Row(
+            TextField(
+              controller: _noteController,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(
+                hintText: l10n.settlementNoteHint,
+                isDense: true,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
               children: <Widget>[
-                Expanded(
-                  child: TextField(
-                    controller: _noteController,
-                    textInputAction: TextInputAction.done,
-                    decoration: InputDecoration(
-                      hintText: l10n.settlementNoteHint,
-                      isDense: true,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
                 ActionChip(
                   avatar: const Icon(LucideIcons.calendar, size: 14),
                   label: Text(
@@ -298,6 +330,20 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
                   ),
                   visualDensity: VisualDensity.compact,
                   onPressed: _pickPaymentDate,
+                ),
+                ActionChip(
+                  key: const Key('settlement_time_picker'),
+                  avatar: const Icon(LucideIcons.clock, size: 14),
+                  label: Text(
+                    DateFormatter.time24(_paymentDate),
+                    style: const TextStyle(
+                      fontFeatures: <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: _pickPaymentTime,
                 ),
               ],
             ),
@@ -332,17 +378,52 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
                 ],
               ),
             ),
-            if (MediaQuery.viewInsetsOf(context).bottom == 0) ...<Widget>[
+            if (_errorText != null) ...<Widget>[
+              const SizedBox(height: 10),
+              Semantics(
+                container: true,
+                liveRegion: true,
+                child: TactileCard(
+                  backgroundColor: AppColors.negativeBg(context),
+                  borderColor: AppColors.negative(context),
+                  padding: const EdgeInsets.all(10),
+                  child: Text(
+                    _errorText!,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.negative(context),
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+              ),
+            ],
+            if (!isKeyboardOpen) ...<Widget>[
               const SizedBox(height: 10),
               CustomNumpad(
                 amount: _amount,
-                onAmountChanged: (int val) => setState(() => _amount = val),
+                onAmountChanged: (int val) => setState(() {
+                  _amount = val;
+                  _errorText = null;
+                }),
                 submitLabel: l10n.settleOrPayBtn,
-                onSubmit: () => _submitSettlement(wallets, expenseCategories),
+                onSubmit: _isSubmitting
+                    ? null
+                    : () => _submitSettlement(wallets, expenseCategories),
+              ),
+            ] else ...<Widget>[
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                key: const Key('debt_settlement_keyboard_submit_btn'),
+                onPressed: _isSubmitting
+                    ? null
+                    : () => _submitSettlement(wallets, expenseCategories),
+                icon: const Icon(LucideIcons.check, size: 16),
+                label: Text(l10n.settleOrPayBtn),
               ),
             ],
           ],
         ),
+      ),
       ),
     );
   }

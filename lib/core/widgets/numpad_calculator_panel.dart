@@ -57,8 +57,9 @@ class NumpadCalculatorPanel extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: Container(
-                height: 32,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                constraints: const BoxConstraints(minHeight: 40),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceSecondary(context),
                   borderRadius: BorderRadius.circular(6),
@@ -346,37 +347,43 @@ class _BackToNumpadChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surfaceSecondary(context),
-      borderRadius: BorderRadius.circular(6),
-      child: InkWell(
-        key: const ValueKey<String>('calc_close_to_numpad_btn'),
-        onTap: onTap,
+    return Semantics(
+      button: true,
+      child: Material(
+        color: AppColors.surfaceSecondary(context),
         borderRadius: BorderRadius.circular(6),
-        child: Container(
-          height: 32,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: AppColors.border(context), width: 1),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(
-                LucideIcons.grid2x2,
-                size: 14,
-                color: AppColors.textPrimary(context),
+        child: InkWell(
+          key: const ValueKey<String>('calc_close_to_numpad_btn'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(6),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 40),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: AppColors.inputBorder(context),
+                width: 1,
               ),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary(context),
-                    ),
-              ),
-            ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  LucideIcons.grid2x2,
+                  size: 14,
+                  color: AppColors.textPrimary(context),
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary(context),
+                      ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

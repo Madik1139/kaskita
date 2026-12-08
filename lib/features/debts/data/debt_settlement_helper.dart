@@ -117,7 +117,7 @@ class DebtSettlementHelper {
     }
     final String oppositeDebtType =
         newDebtType == 'RECEIVABLE' ? 'PAYABLE' : 'RECEIVABLE';
-    final String isoDate = DateFormatter.toIsoDate(date);
+    final String isoDate = DateFormatter.toIsoDateTime(date);
     final String cleanNote = (note != null && note.trim().isNotEmpty)
         ? note.trim()
         : 'Potong Saldo Silang (Auto-Netting)';

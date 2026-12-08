@@ -31,14 +31,16 @@ class WalletManagementSheet extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
     final AsyncValue<WalletsState> walletsAsync = ref.watch(walletsProvider);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        12,
-        16,
-        16 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -56,9 +58,13 @@ class WalletManagementSheet extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                l10n.walletManagementSheetTitle,
-                style: Theme.of(context).textTheme.titleMedium,
+              Expanded(
+                child: Text(
+                  l10n.walletManagementSheetTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
               IconButton(
                 tooltip: l10n.close,
@@ -71,7 +77,11 @@ class WalletManagementSheet extends ConsumerWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 360),
             child: walletsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => Center(
+                child: CircularProgressIndicator(
+                  semanticsLabel: l10n.loadingDataSemantics,
+                ),
+              ),
               error: (Object err, StackTrace _) => EmptyStateView(
                 icon: LucideIcons.triangleAlert,
                 title: l10n.errUnexpectedUiTitle,
@@ -131,9 +141,19 @@ class WalletManagementSheet extends ConsumerWidget {
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            TabularCurrencyText(
-                              amount: wallet.currentBalance,
-                              fontSize: 13.5,
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 120),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerRight,
+                                child: TabularCurrencyText(
+                                  amount: wallet.currentBalance,
+                                  fontSize: 13.5,
+                                  semanticType: wallet.currentBalance < 0
+                                      ? CurrencySemanticType.negative
+                                      : CurrencySemanticType.neutral,
+                                ),
+                              ),
                             ),
                             const SizedBox(width: 4),
                             IconButton(
@@ -168,6 +188,7 @@ class WalletManagementSheet extends ConsumerWidget {
             label: Text(l10n.addNewWalletBtn),
           ),
         ],
+      ),
       ),
     );
   }

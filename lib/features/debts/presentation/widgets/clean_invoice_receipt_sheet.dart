@@ -46,12 +46,16 @@ class CleanInvoiceReceiptSheet extends StatefulWidget {
 class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
   final GlobalKey _receiptBoundaryKey = GlobalKey();
   bool _isSharing = false;
+  String? _errorText;
 
   Future<void> _captureAndSharePng() async {
     if (_isSharing) {
       return;
     }
-    setState(() => _isSharing = true);
+    setState(() {
+      _isSharing = true;
+      _errorText = null;
+    });
     final String shareCaption = context.l10n.invoiceShareCaption(
       widget.detail.contact.name,
       CurrencyFormatter.format(widget.detail.contact.netBalance.abs()),
@@ -90,8 +94,8 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppException.resolveError(error, context.l10n))),
+        setState(
+          () => _errorText = AppException.resolveError(error, context.l10n),
         );
       }
     } finally {
@@ -107,8 +111,10 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
     final AppLocalizations l10n = context.l10n;
     final String langCode = context.currentLanguageCode;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -144,13 +150,42 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
               ),
             ),
           ),
+          if (_errorText != null) ...<Widget>[
+            const SizedBox(height: 10),
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.negativeBg(context),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.negative(context)),
+                ),
+                child: Text(
+                  _errorText!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.negative(context),
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           FilledButton.icon(
             onPressed: _isSharing ? null : _captureAndSharePng,
-            icon: const Icon(LucideIcons.share2, size: 16),
+            icon: _isSharing
+                ? const SizedBox(
+                    width: 15,
+                    height: 15,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(LucideIcons.share2, size: 16),
             label: Text(l10n.shareInvoiceActionBtn),
           ),
         ],
+      ),
       ),
     );
   }
@@ -209,7 +244,7 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               l10n.invoicePrintedDate(
-                DateFormatter.mediumDate(DateTime.now(), localeCode: langCode),
+                '${DateFormatter.mediumDate(DateTime.now(), localeCode: langCode)}, ${DateFormatter.time24(DateTime.now())}',
               ),
               style: const TextStyle(
                 fontSize: 11,
@@ -245,16 +280,20 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      CurrencyFormatter.format(contact.netBalance.abs()),
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: contact.netBalance >= 0
-                            ? AppColors.lightPositive
-                            : AppColors.lightNegative,
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        CurrencyFormatter.format(contact.netBalance.abs()),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: contact.netBalance > 0
+                              ? AppColors.lightPositive
+                              : contact.netBalance < 0
+                                  ? AppColors.lightNegative
+                                  : AppColors.lightTextPrimary,
+                        ),
                       ),
                     ),
                   ),
@@ -284,7 +323,7 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        '• ${item.note}',
+                        '• ${_formatPaymentDate(item.createdAt)} - ${item.note}',
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       Text(
@@ -316,7 +355,7 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
                   child: Text(
-                    '✓ ${_formatPaymentDate(pay.paymentDate)} - ${pay.note} (${CurrencyFormatter.format(pay.amountPaid)})',
+                    '✓ ${_formatPaymentDate(pay.paymentDate)} - ${pay.note} (-${CurrencyFormatter.format(pay.amountPaid)})',
                     style: const TextStyle(
                       fontSize: 11,
                       color: AppColors.lightPositive,

@@ -5,6 +5,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/localization_helper.dart';
+import '../../../../core/widgets/status_badge.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../providers/settings_provider.dart';
 import 'pin_keypad_widgets.dart';
@@ -21,6 +22,7 @@ class _PinLockOverlayState extends ConsumerState<PinLockOverlay> {
   String _pin = '';
   String? _errorText;
   bool _canUseBiometrics = false;
+  bool _isProcessing = false;
 
   @override
   void initState() {
@@ -37,7 +39,7 @@ class _PinLockOverlayState extends ConsumerState<PinLockOverlay> {
   }
 
   Future<void> _onDigitTap(String digit) async {
-    if (_pin.length >= 6) {
+    if (_isProcessing || _pin.length >= 6) {
       return;
     }
     setState(() {
@@ -45,8 +47,12 @@ class _PinLockOverlayState extends ConsumerState<PinLockOverlay> {
       _errorText = null;
     });
     if (_pin.length == 6) {
+      setState(() => _isProcessing = true);
       try {
         await ref.read(settingsProvider.notifier).unlockWithPin(_pin);
+        if (mounted && ref.read(isAppLockedProvider)) {
+          setState(() => _pin = '');
+        }
       } catch (error) {
         if (mounted) {
           setState(() {
@@ -54,12 +60,16 @@ class _PinLockOverlayState extends ConsumerState<PinLockOverlay> {
             _errorText = AppException.resolveError(error, context.l10n);
           });
         }
+      } finally {
+        if (mounted) {
+          setState(() => _isProcessing = false);
+        }
       }
     }
   }
 
   void _onBackspace() {
-    if (_pin.isEmpty) {
+    if (_isProcessing || _pin.isEmpty) {
       return;
     }
     setState(() {
@@ -181,9 +191,10 @@ class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
   String _pin = '';
   String? _firstPin;
   String? _errorText;
+  bool _isProcessing = false;
 
   Future<void> _onDigitTap(String digit) async {
-    if (_pin.length >= 6) {
+    if (_isProcessing || _pin.length >= 6) {
       return;
     }
     setState(() {
@@ -207,6 +218,7 @@ class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
         });
         return;
       }
+      setState(() => _isProcessing = true);
       try {
         await ref.read(settingsProvider.notifier).enablePinLock(_pin);
         if (mounted) {
@@ -223,12 +235,16 @@ class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
             _errorText = AppException.resolveError(error, l10n);
           });
         }
+      } finally {
+        if (mounted) {
+          setState(() => _isProcessing = false);
+        }
       }
     }
   }
 
   void _onBackspace() {
-    if (_pin.isEmpty) {
+    if (_isProcessing || _pin.isEmpty) {
       return;
     }
     setState(() {
@@ -241,7 +257,9 @@ class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final bool isConfirmStep = _firstPin != null;
-    return SingleChildScrollView(
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -250,24 +268,55 @@ class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Expanded(
-                child: Text(
-                  l10n.setupPinTitle,
-                  style: Theme.of(context).textTheme.titleMedium,
+                child: Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        l10n.setupPinTitle,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    StatusBadge(
+                      label: isConfirmStep ? '2/2' : '1/2',
+                      variant: isConfirmStep
+                          ? BadgeVariant.positive
+                          : BadgeVariant.neutral,
+                      compact: true,
+                    ),
+                  ],
                 ),
               ),
               IconButton(
                 tooltip: l10n.close,
-                onPressed: () => Navigator.of(context).pop(false),
+                onPressed:
+                    _isProcessing ? null : () => Navigator.of(context).pop(false),
                 icon: const Icon(LucideIcons.x, size: 18),
               ),
             ],
           ),
-          Text(
-            isConfirmStep ? l10n.confirmPinSubtitle : l10n.enterPinSubtitle,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Text(
+              isConfirmStep ? l10n.confirmPinSubtitle : l10n.enterPinSubtitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
-          const SizedBox(height: 18),
+          if (isConfirmStep)
+            TextButton(
+              onPressed: _isProcessing
+                  ? null
+                  : () => setState(() {
+                        _firstPin = null;
+                        _pin = '';
+                        _errorText = null;
+                      }),
+              child: Text(l10n.reset),
+            ),
+          const SizedBox(height: 14),
           PinDigitDots(length: _pin.length),
           const SizedBox(height: 10),
           Semantics(
@@ -295,6 +344,7 @@ class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
           ),
         ],
       ),
+      ),
     );
   }
 }
@@ -319,9 +369,10 @@ class PinVerifySheet extends ConsumerStatefulWidget {
 class _PinVerifySheetState extends ConsumerState<PinVerifySheet> {
   String _pin = '';
   String? _errorText;
+  bool _isProcessing = false;
 
   Future<void> _onDigitTap(String digit) async {
-    if (_pin.length >= 6) {
+    if (_isProcessing || _pin.length >= 6) {
       return;
     }
     setState(() {
@@ -330,11 +381,18 @@ class _PinVerifySheetState extends ConsumerState<PinVerifySheet> {
     });
     if (_pin.length == 6) {
       final AppLocalizations l10n = context.l10n;
+      setState(() => _isProcessing = true);
       try {
         final bool ok =
             await ref.read(settingsProvider.notifier).verifyCurrentPin(_pin);
-        if (ok && mounted) {
+        if (!mounted) return;
+        if (ok) {
           Navigator.of(context).pop(true);
+        } else {
+          setState(() {
+            _pin = '';
+            _errorText = l10n.errPinInvalid;
+          });
         }
       } catch (error) {
         if (mounted) {
@@ -343,12 +401,16 @@ class _PinVerifySheetState extends ConsumerState<PinVerifySheet> {
             _errorText = AppException.resolveError(error, l10n);
           });
         }
+      } finally {
+        if (mounted) {
+          setState(() => _isProcessing = false);
+        }
       }
     }
   }
 
   void _onBackspace() {
-    if (_pin.isEmpty) {
+    if (_isProcessing || _pin.isEmpty) {
       return;
     }
     setState(() {
@@ -360,7 +422,9 @@ class _PinVerifySheetState extends ConsumerState<PinVerifySheet> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    return SingleChildScrollView(
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -376,7 +440,8 @@ class _PinVerifySheetState extends ConsumerState<PinVerifySheet> {
               ),
               IconButton(
                 tooltip: l10n.close,
-                onPressed: () => Navigator.of(context).pop(false),
+                onPressed:
+                    _isProcessing ? null : () => Navigator.of(context).pop(false),
                 icon: const Icon(LucideIcons.x, size: 18),
               ),
             ],
@@ -413,6 +478,7 @@ class _PinVerifySheetState extends ConsumerState<PinVerifySheet> {
             onBackspaceTap: _onBackspace,
           ),
         ],
+      ),
       ),
     );
   }

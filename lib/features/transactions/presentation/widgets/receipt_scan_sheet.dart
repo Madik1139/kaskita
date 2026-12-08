@@ -179,7 +179,19 @@ class _ReceiptScanPreviewSheetState
     final String? categoryName =
         _resolveCategoryName(l10n, _parsed.matchedCategoryId);
 
-    return SingleChildScrollView(
+    final bool canRetryScan = !_isScanning &&
+        (_errorMessage != null ||
+            _parsed.amount == null ||
+            _parsed.amount! <= 0);
+    final CurrencySemanticType amountSemantic = switch (_parsed.trxType) {
+      'INCOME' => CurrencySemanticType.positive,
+      'EXPENSE' => CurrencySemanticType.negative,
+      _ => CurrencySemanticType.mutation,
+    };
+
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         16,
         12,
@@ -239,24 +251,29 @@ class _ReceiptScanPreviewSheetState
             backgroundColor: AppColors.surfaceSecondary(context),
             child: Row(
               children: <Widget>[
-                InkWell(
-                  onTap: () => ReceiptImageViewerDialog.show(
-                    context,
-                    file: imageFile,
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                  child: ClipRRect(
+                Semantics(
+                  button: true,
+                  label: l10n.receiptAttachmentViewTooltip,
+                  excludeSemantics: true,
+                  child: InkWell(
+                    onTap: () => ReceiptImageViewerDialog.show(
+                      context,
+                      file: imageFile,
+                    ),
                     borderRadius: BorderRadius.circular(8),
-                    child: SizedBox(
-                      width: 68,
-                      height: 86,
-                      child: Image.file(
-                        imageFile,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Center(
-                          child: Icon(
-                            LucideIcons.imageOff,
-                            color: AppColors.textSecondary(context),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: SizedBox(
+                        width: 68,
+                        height: 86,
+                        child: Image.file(
+                          imageFile,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Center(
+                            child: Icon(
+                              LucideIcons.imageOff,
+                              color: AppColors.textSecondary(context),
+                            ),
                           ),
                         ),
                       ),
@@ -288,10 +305,14 @@ class _ReceiptScanPreviewSheetState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             if (_parsed.amount != null && _parsed.amount! > 0)
-                              TabularCurrencyText(
-                                amount: _parsed.amount!,
-                                fontSize: 22,
-                                semanticType: CurrencySemanticType.negative,
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: TabularCurrencyText(
+                                  amount: _parsed.amount!,
+                                  fontSize: 22,
+                                  semanticType: amountSemantic,
+                                ),
                               )
                             else
                               Text(
@@ -381,28 +402,39 @@ class _ReceiptScanPreviewSheetState
           ),
           if (!_isScanning && _parsed.rawText.isNotEmpty) ...<Widget>[
             const SizedBox(height: 8),
-            InkWell(
-              onTap: () => setState(() => _showRawText = !_showRawText),
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                child: Row(
-                  children: <Widget>[
-                    Icon(
-                      _showRawText
-                          ? LucideIcons.chevronUp
-                          : LucideIcons.chevronDown,
-                      size: 15,
-                      color: AppColors.textSecondary(context),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      l10n.receiptRawTextToggle,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
+            Semantics(
+              button: true,
+              expanded: _showRawText,
+              child: InkWell(
+                onTap: () => setState(() => _showRawText = !_showRawText),
+                borderRadius: BorderRadius.circular(8),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                    child: Row(
+                      children: <Widget>[
+                        Icon(
+                          _showRawText
+                              ? LucideIcons.chevronUp
+                              : LucideIcons.chevronDown,
+                          size: 15,
+                          color: AppColors.textSecondary(context),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            l10n.receiptRawTextToggle,
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
                           ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -430,7 +462,22 @@ class _ReceiptScanPreviewSheetState
                   child: Text(l10n.cancel),
                 ),
               ),
-              const SizedBox(width: 10),
+              if (canRetryScan) ...<Widget>[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('receipt_retry_btn'),
+                    onPressed: _runScan,
+                    icon: const Icon(LucideIcons.rotateCcw, size: 15),
+                    label: Text(
+                      l10n.tryAgainBtn,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(width: 8),
               Expanded(
                 flex: 2,
                 child: FilledButton.icon(
@@ -444,12 +491,17 @@ class _ReceiptScanPreviewSheetState
                             ),
                           ),
                   icon: const Icon(LucideIcons.check, size: 16),
-                  label: Text(l10n.applyToFormBtn),
+                  label: Text(
+                    l10n.applyToFormBtn,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ],
           ),
         ],
+      ),
       ),
     );
   }
