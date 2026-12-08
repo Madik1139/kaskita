@@ -292,7 +292,9 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
                   TabularCurrencyText(
                     amount: _balance,
                     fontSize: 28,
-                    semanticType: CurrencySemanticType.positive,
+                    semanticType: _balance < 0
+                        ? CurrencySemanticType.negative
+                        : CurrencySemanticType.positive,
                   ),
                 ],
               ),
@@ -329,42 +331,50 @@ class _WalletTypeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color accent = AppColors.accent(context);
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
-          decoration: BoxDecoration(
-            color: selected
-                ? accent.withValues(alpha: 0.14)
-                : AppColors.surfaceSecondary(context),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: selected ? accent : AppColors.border(context),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Icon(
-                icon,
-                size: 15,
-                color: selected ? accent : AppColors.textSecondary(context),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                    color: selected ? accent : AppColors.textPrimary(context),
-                  ),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
+              decoration: BoxDecoration(
+                color: selected
+                    ? accent.withValues(alpha: 0.14)
+                    : AppColors.surfaceSecondary(context),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: selected ? accent : AppColors.border(context),
                 ),
               ),
-            ],
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Icon(
+                    icon,
+                    size: 15,
+                    color: selected ? accent : AppColors.textSecondary(context),
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                        color: selected ? accent : AppColors.textPrimary(context),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

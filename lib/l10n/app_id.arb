@@ -526,5 +526,60 @@
         "type": "String"
       }
     }
+  },
+  "quickChip10k": "+10rb",
+  "quickChip20k": "+20rb",
+  "quickChip50k": "+50rb",
+  "quickChip100k": "+100rb",
+  "invoiceShareCaption": "Ringkasan Buku Hutang KasKita - {name} ({amount})",
+  "@invoiceShareCaption": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteCategoryConfirmTitle": "Hapus Kategori \"{name}\"?",
+  "@deleteCategoryConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteCategoryConfirmSubtitle": "Kategori ini akan dihapus dari daftar. Transaksi lama yang pernah menggunakan kategori ini tetap tersimpan tanpa mengubah saldo dompet.",
+  "emptyCategoryExpensePeriodText": "Belum ada data pengeluaran konsumsi pada periode terpilih.",
+  "emptyCategoryIncomePeriodText": "Belum ada data pemasukan pada periode terpilih.",
+  "deleteContactBlockedTitle": "Kontak Tidak Dapat Dihapus",
+  "deleteContactBlockedSubtitle": "Kontak \"{name}\" masih memiliki catatan hutang atau piutang terkait. Selesaikan atau hapus seluruh transaksi terkait terlebih dahulu sebelum menghapus kontak ini.",
+  "@deleteContactBlockedSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mutationDetailTitle": "Detail Mutasi",
+  "deleteMutationActionBtn": "Hapus Transaksi Ini",
+  "lockedTransactionTooltip": "Transaksi terkunci karena sudah memiliki riwayat cicilan",
+  "loadingDataSemantics": "Memuat data",
+  "lendingCapProgressSemantics": "Penggunaan batas rem piutang {percent}%",
+  "@lendingCapProgressSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "debtPaidProgressSemantics": "Progres pelunasan {percent}%",
+  "@debtPaidProgressSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   }
 }

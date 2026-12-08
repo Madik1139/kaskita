@@ -12,6 +12,7 @@ import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/transaction_provider.dart';
+import 'mutation_detail_sheet.dart';
 import 'transaction_form_actions.dart';
 import 'transaction_form_sheet.dart';
 
@@ -56,22 +57,9 @@ class DailyTransactionGroupCard extends ConsumerWidget {
         item.trxType == 'RECEIVABLE_SETTLE' ||
         item.trxType == 'PAYABLE_SETTLE' ||
         isNonCashAutoNettingExcess) {
-      final bool? shouldDelete = await showDialog<bool>(
-        context: context,
-        builder: (BuildContext ctx) => AlertDialog(
-          title: Text(l10n.deleteTransactionConfirmTitle),
-          content: Text(l10n.deleteTransactionConfirmSubtitle),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(l10n.delete),
-            ),
-          ],
-        ),
+      final bool? shouldDelete = await MutationDetailSheet.show(
+        context,
+        item: item,
       );
       if (shouldDelete == true && context.mounted) {
         final bool overdraftConfirmed =
@@ -294,10 +282,16 @@ class _TransactionItemRow extends StatelessWidget {
                       ),
                       if (item.hasInstallments) ...<Widget>[
                         const SizedBox(width: 4),
-                        Icon(
-                          LucideIcons.lock,
-                          size: 12,
-                          color: AppColors.textSecondary(context),
+                        Tooltip(
+                          message: l10n.lockedTransactionTooltip,
+                          child: Semantics(
+                            label: l10n.lockedTransactionTooltip,
+                            child: Icon(
+                              LucideIcons.lock,
+                              size: 12,
+                              color: AppColors.textSecondary(context),
+                            ),
+                          ),
                         ),
                       ],
                     ],

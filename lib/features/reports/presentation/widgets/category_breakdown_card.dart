@@ -202,7 +202,6 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
             child: Row(
               children: <Widget>[
                 IconButton(
-                  visualDensity: VisualDensity.compact,
                   tooltip: l10n.previousPeriodTooltip,
                   onPressed: () => _shiftAnchor(-1),
                   icon: const Icon(LucideIcons.chevronLeft, size: 17),
@@ -220,7 +219,6 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                   ),
                 ),
                 IconButton(
-                  visualDensity: VisualDensity.compact,
                   tooltip: l10n.nextPeriodTooltip,
                   onPressed: () => _shiftAnchor(1),
                   icon: const Icon(LucideIcons.chevronRight, size: 17),
@@ -231,7 +229,9 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
           const SizedBox(height: 12),
           if (report.categoryBreakdown.isEmpty)
             Text(
-              l10n.emptyReportChartText,
+              isIncome
+                  ? l10n.emptyCategoryIncomePeriodText
+                  : l10n.emptyCategoryExpensePeriodText,
               style: Theme.of(context).textTheme.bodySmall,
             )
           else ...<Widget>[
@@ -255,7 +255,10 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                       report.categoryBreakdown[index];
                   final bool isSelected = safeSelectedIndex == index;
                   final Color catColor =
-                      CategoryIconMapper.parseHexColor(item.colorHex);
+                      CategoryIconMapper.resolveAdaptiveColor(
+                    context,
+                    item.colorHex,
+                  );
                   final String localizedCat =
                       LocalizationHelper.localizeCategoryName(
                     item.categoryName,
@@ -365,26 +368,35 @@ class _GranularityChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color accent = AppColors.accent(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: selected
-              ? accent.withValues(alpha: 0.14)
-              : AppColors.surfaceSecondary(context),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(
-            color: selected ? accent : AppColors.border(context),
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 11.5,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-            color: selected ? accent : AppColors.textSecondary(context),
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(6),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 38),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected
+                  ? accent.withValues(alpha: 0.14)
+                  : AppColors.surfaceSecondary(context),
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: selected ? accent : AppColors.border(context),
+              ),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                color: selected ? accent : AppColors.textSecondary(context),
+              ),
+            ),
           ),
         ),
       ),

@@ -160,15 +160,27 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
         await ref.read(backupRestoreServiceProvider).pickAndRestoreBackupFile();
     if (restored) {
       ref.read(selectedWalletIdProvider.notifier).state = null;
+      final ({
+        ThemeMode themeMode,
+        Locale locale,
+        bool homeBalanceCardVisible,
+        AppSecurityConfigModel security,
+      }) startup =
+          await ref.read(appSecurityServiceProvider).loadStartupSettings();
+      ref.read(themeModeProvider.notifier).state = startup.themeMode;
+      ref.read(appLocaleProvider.notifier).state = startup.locale;
+      ref.read(homeBalanceCardVisibleProvider.notifier).state =
+          startup.homeBalanceCardVisible;
+      state = AsyncData<AppSecurityConfigModel>(startup.security);
+
       await ref.read(walletsProvider.notifier).refresh();
       await ref.read(categoriesProvider.notifier).refresh();
       await ref.read(transactionsProvider.notifier).refresh();
       await ref.read(debtsDirectoryProvider.notifier).refresh();
       await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
       ref.invalidate(reportsProvider);
-      await refresh();
       await ref.read(notificationReminderServiceProvider).syncIfEnabled(
-            languageCode: ref.read(appLocaleProvider).languageCode,
+            languageCode: startup.locale.languageCode,
           );
     }
     return restored;
@@ -180,6 +192,7 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
     final ThemeMode currentTheme = ref.read(themeModeProvider);
     final Locale currentLocale = ref.read(appLocaleProvider);
     final bool currentBalanceVisible = ref.read(homeBalanceCardVisibleProvider);
+    await ref.read(notificationReminderServiceProvider).cancelAllReminders();
     await ref.read(ledgerOverviewProvider.notifier).resetAllData();
     await ref.read(appSecurityServiceProvider).clearStoredPin();
     await ref.read(appSecurityServiceProvider).saveThemeMode(currentTheme);

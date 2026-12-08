@@ -74,6 +74,13 @@ class ActiveDebtRow extends StatelessWidget {
                                 item.principalAmount)
                             .clamp(0.0, 1.0),
                         minHeight: 5,
+                        semanticsLabel: l10n.debtPaidProgressSemantics(
+                          (((item.principalAmount - item.remainingAmount) /
+                                      item.principalAmount)
+                                  .clamp(0.0, 1.0) *
+                              100)
+                              .round(),
+                        ),
                         backgroundColor: AppColors.surfaceSecondary(context),
                         color: AppColors.accent(context),
                       ),

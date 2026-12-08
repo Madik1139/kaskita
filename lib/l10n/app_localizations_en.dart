@@ -1092,4 +1092,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String sixMonthChartSemantics(String details) {
     return 'Last 6 months comparison chart: $details';
   }
+
+  @override
+  String get quickChip10k => '+10k';
+
+  @override
+  String get quickChip20k => '+20k';
+
+  @override
+  String get quickChip50k => '+50k';
+
+  @override
+  String get quickChip100k => '+100k';
+
+  @override
+  String invoiceShareCaption(String name, String amount) {
+    return 'KasKita Debt Book Summary - $name ($amount)';
+  }
+
+  @override
+  String deleteCategoryConfirmTitle(String name) {
+    return 'Delete Category "$name"?';
+  }
+
+  @override
+  String get deleteCategoryConfirmSubtitle =>
+      'This category will be removed from the list. Existing transactions using it will remain preserved without changing wallet balances.';
+
+  @override
+  String get emptyCategoryExpensePeriodText =>
+      'No pure expense data in the selected period.';
+
+  @override
+  String get emptyCategoryIncomePeriodText =>
+      'No income data in the selected period.';
+
+  @override
+  String get deleteContactBlockedTitle => 'Cannot Delete Contact';
+
+  @override
+  String deleteContactBlockedSubtitle(String name) {
+    return 'Contact "$name" still has linked debt or receivable records. Settle or delete all related transactions first before deleting this contact.';
+  }
+
+  @override
+  String get mutationDetailTitle => 'Mutation Details';
+
+  @override
+  String get deleteMutationActionBtn => 'Delete This Transaction';
+
+  @override
+  String get lockedTransactionTooltip =>
+      'Transaction is locked because it already has installment history';
+
+  @override
+  String get loadingDataSemantics => 'Loading data';
+
+  @override
+  String lendingCapProgressSemantics(int percent) {
+    return 'Lending cap usage $percent%';
+  }
+
+  @override
+  String debtPaidProgressSemantics(int percent) {
+    return 'Repayment progress $percent%';
+  }
 }

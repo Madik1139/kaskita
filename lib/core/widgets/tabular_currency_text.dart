@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../utils/currency_formatter.dart';
+import '../utils/localization_helper.dart';
 
 enum CurrencySemanticType {
   neutral,
@@ -56,7 +57,11 @@ class TabularCurrencyText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String text = compact
-        ? CurrencyFormatter.formatCompact(amount, showSign: showPlusSign)
+        ? CurrencyFormatter.formatCompact(
+            amount,
+            showSign: showPlusSign,
+            localeCode: context.currentLanguageCode,
+          )
         : CurrencyFormatter.format(amount, showPlusSign: showPlusSign);
 
     return Text(

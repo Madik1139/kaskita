@@ -2058,6 +2058,108 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Grafik perbandingan 6 bulan terakhir: {details}'**
   String sixMonthChartSemantics(String details);
+
+  /// No description provided for @quickChip10k.
+  ///
+  /// In id, this message translates to:
+  /// **'+10rb'**
+  String get quickChip10k;
+
+  /// No description provided for @quickChip20k.
+  ///
+  /// In id, this message translates to:
+  /// **'+20rb'**
+  String get quickChip20k;
+
+  /// No description provided for @quickChip50k.
+  ///
+  /// In id, this message translates to:
+  /// **'+50rb'**
+  String get quickChip50k;
+
+  /// No description provided for @quickChip100k.
+  ///
+  /// In id, this message translates to:
+  /// **'+100rb'**
+  String get quickChip100k;
+
+  /// No description provided for @invoiceShareCaption.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan Buku Hutang KasKita - {name} ({amount})'**
+  String invoiceShareCaption(String name, String amount);
+
+  /// No description provided for @deleteCategoryConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Kategori "{name}"?'**
+  String deleteCategoryConfirmTitle(String name);
+
+  /// No description provided for @deleteCategoryConfirmSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori ini akan dihapus dari daftar. Transaksi lama yang pernah menggunakan kategori ini tetap tersimpan tanpa mengubah saldo dompet.'**
+  String get deleteCategoryConfirmSubtitle;
+
+  /// No description provided for @emptyCategoryExpensePeriodText.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada data pengeluaran konsumsi pada periode terpilih.'**
+  String get emptyCategoryExpensePeriodText;
+
+  /// No description provided for @emptyCategoryIncomePeriodText.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada data pemasukan pada periode terpilih.'**
+  String get emptyCategoryIncomePeriodText;
+
+  /// No description provided for @deleteContactBlockedTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kontak Tidak Dapat Dihapus'**
+  String get deleteContactBlockedTitle;
+
+  /// No description provided for @deleteContactBlockedSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kontak "{name}" masih memiliki catatan hutang atau piutang terkait. Selesaikan atau hapus seluruh transaksi terkait terlebih dahulu sebelum menghapus kontak ini.'**
+  String deleteContactBlockedSubtitle(String name);
+
+  /// No description provided for @mutationDetailTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Detail Mutasi'**
+  String get mutationDetailTitle;
+
+  /// No description provided for @deleteMutationActionBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Transaksi Ini'**
+  String get deleteMutationActionBtn;
+
+  /// No description provided for @lockedTransactionTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi terkunci karena sudah memiliki riwayat cicilan'**
+  String get lockedTransactionTooltip;
+
+  /// No description provided for @loadingDataSemantics.
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat data'**
+  String get loadingDataSemantics;
+
+  /// No description provided for @lendingCapProgressSemantics.
+  ///
+  /// In id, this message translates to:
+  /// **'Penggunaan batas rem piutang {percent}%'**
+  String lendingCapProgressSemantics(int percent);
+
+  /// No description provided for @debtPaidProgressSemantics.
+  ///
+  /// In id, this message translates to:
+  /// **'Progres pelunasan {percent}%'**
+  String debtPaidProgressSemantics(int percent);
 }
 
 class _AppLocalizationsDelegate

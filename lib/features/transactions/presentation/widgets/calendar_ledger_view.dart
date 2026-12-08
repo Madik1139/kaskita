@@ -35,13 +35,20 @@ class CalendarLedgerView extends ConsumerWidget {
     final DateTime activePeriod = ref.watch(selectedPeriodProvider);
     final DateTime selectedDay = ref.watch(selectedCalendarDayProvider);
 
+    final DateTime minCalendarDay = DateTime(2020, 1, 1);
+    final DateTime maxCalendarDay = DateTime(2035, 12, 31);
     final DateTime firstDay = DateTime(activePeriod.year, activePeriod.month, 1);
     final DateTime lastDay =
         DateTime(activePeriod.year, activePeriod.month + 1, 0);
-    final DateTime focusedDay = (selectedDay.year == activePeriod.year &&
+    final DateTime rawFocusedDay = (selectedDay.year == activePeriod.year &&
             selectedDay.month == activePeriod.month)
         ? selectedDay
         : firstDay;
+    final DateTime focusedDay = rawFocusedDay.isBefore(minCalendarDay)
+        ? minCalendarDay
+        : (rawFocusedDay.isAfter(maxCalendarDay)
+            ? maxCalendarDay
+            : rawFocusedDay);
 
     final DailyTransactionGroupModel? selectedGroup =
         periodState.groupForDate(focusedDay);
@@ -49,15 +56,15 @@ class CalendarLedgerView extends ConsumerWidget {
     final double textScale =
         MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
     final Widget calendarWidget = TableCalendar<TransactionItemModel>(
-      firstDay: DateTime(2020, 1, 1),
-      lastDay: DateTime(2035, 12, 31),
+      firstDay: minCalendarDay,
+      lastDay: maxCalendarDay,
       focusedDay: focusedDay,
       headerVisible: false,
       startingDayOfWeek: StartingDayOfWeek.monday,
       availableGestures: enableInternalSwipe
           ? AvailableGestures.horizontalSwipe
           : AvailableGestures.none,
-      daysOfWeekHeight: 20.0 * textScale,
+      daysOfWeekHeight: 22.0 * textScale,
       rowHeight: 56.0 * textScale,
       selectedDayPredicate: (DateTime day) => isSameDay(day, focusedDay),
       onDaySelected: (DateTime selected, DateTime focused) {
@@ -69,6 +76,23 @@ class CalendarLedgerView extends ConsumerWidget {
         ref.read(selectedCalendarDayProvider.notifier).state = focused;
       },
       calendarBuilders: CalendarBuilders<TransactionItemModel>(
+        dowBuilder: (BuildContext context, DateTime day) {
+          final String label =
+              DateFormatter.shortDayName(day, localeCode: langCode);
+          final bool isWeekend = day.weekday == DateTime.sunday;
+          return Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: isWeekend
+                    ? AppColors.negative(context)
+                    : AppColors.textSecondary(context),
+              ),
+            ),
+          );
+        },
         defaultBuilder: (
           BuildContext context,
           DateTime day,
@@ -115,7 +139,7 @@ class CalendarLedgerView extends ConsumerWidget {
             '${day.day}',
             style: TextStyle(
               fontSize: 11,
-              color: AppColors.textSecondary(context).withValues(alpha: 0.4),
+              color: AppColors.textSecondary(context).withValues(alpha: 0.72),
             ),
           ),
         ),
@@ -207,7 +231,7 @@ class CalendarLedgerView extends ConsumerWidget {
           ),
           if (inc > 0)
             Text(
-              '+${CurrencyFormatter.formatCompact(inc)}',
+              '+${CurrencyFormatter.formatCompact(inc, localeCode: context.currentLanguageCode)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -222,7 +246,7 @@ class CalendarLedgerView extends ConsumerWidget {
             ),
           if (exp > 0)
             Text(
-              '-${CurrencyFormatter.formatCompact(exp)}',
+              '-${CurrencyFormatter.formatCompact(exp, localeCode: context.currentLanguageCode)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

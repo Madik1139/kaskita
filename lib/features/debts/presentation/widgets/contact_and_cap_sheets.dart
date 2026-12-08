@@ -109,7 +109,7 @@ class _ContactFormSheetState extends ConsumerState<ContactFormSheet> {
     final AppLocalizations l10n = context.l10n;
     final bool isEditing = widget.editingContact != null;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         16,
         12,
@@ -193,28 +193,28 @@ class ContactActionsHelper {
     final bool hasActiveDebts =
         contact.openDebtsCount > 0 || contact.netBalance != 0;
 
+    if (hasActiveDebts) {
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext ctx) => AlertDialog(
+          title: Text(l10n.deleteContactBlockedTitle),
+          content: Text(l10n.deleteContactBlockedSubtitle(contact.name)),
+          actions: <Widget>[
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(l10n.close),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
         title: Text(l10n.deleteContactConfirmTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(l10n.deleteContactConfirmSubtitle(contact.name)),
-            if (hasActiveDebts) ...<Widget>[
-              const SizedBox(height: 10),
-              Text(
-                l10n.deleteContactActiveDebtsWarning(contact.openDebtsCount),
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.warning(ctx),
-                ),
-              ),
-            ],
-          ],
-        ),
+        content: Text(l10n.deleteContactConfirmSubtitle(contact.name)),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -312,7 +312,7 @@ class _LendingCapSheetState extends ConsumerState<LendingCapSheet> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,

@@ -52,7 +52,7 @@ class NumpadKeyButton extends StatelessWidget {
     }
 
     final Widget button = SizedBox(
-      height: 46,
+      height: 48,
       child: Material(
         color: bg,
         borderRadius: BorderRadius.circular(8),
@@ -129,7 +129,7 @@ class NumpadPrimaryActionButton extends StatelessWidget {
       label: semanticLabel ?? label ?? symbol,
       excludeSemantics: semanticLabel != null,
       child: SizedBox(
-        height: 98,
+        height: 102,
       child: Material(
         color: bg,
         borderRadius: BorderRadius.circular(8),
@@ -210,7 +210,7 @@ class NumpadQuickChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(6),
         child: Container(
-          height: 32,
+          height: 34,
           padding: const EdgeInsets.symmetric(horizontal: 11),
           alignment: Alignment.center,
           decoration: BoxDecoration(
@@ -246,30 +246,35 @@ class NumpadCalculatorToggleChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color accent = AppColors.accent(context);
 
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
-        child: InkWell(
-          key: const ValueKey<String>('numpad_open_calculator_btn'),
-          onTap: onTap,
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: accent.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(6),
-          child: Container(
-            height: 32,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(
-                color: accent.withValues(alpha: 0.35),
-                width: 1,
+          child: InkWell(
+            key: const ValueKey<String>('numpad_open_calculator_btn'),
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(6),
+            child: Container(
+              height: 34,
+              constraints: const BoxConstraints(minWidth: 44),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: accent.withValues(alpha: 0.35),
+                  width: 1,
+                ),
               ),
-            ),
-            child: Icon(
-              LucideIcons.calculator,
-              size: 16,
-              color: accent,
+              child: Icon(
+                LucideIcons.calculator,
+                size: 16,
+                color: accent,
+              ),
             ),
           ),
         ),

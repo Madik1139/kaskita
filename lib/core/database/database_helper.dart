@@ -12,18 +12,32 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._internal();
 
   static Database? _database;
+  static Future<Database>? _openingFuture;
 
   /// Membuka atau mengembalikan instance database aktif.
   Future<Database> get database async {
     if (_database != null && _database!.isOpen) {
       return _database!;
     }
-    _database = await _initDatabase();
-    return _database!;
+    if (_openingFuture != null) {
+      return _openingFuture!;
+    }
+    final Future<Database> opening = _initDatabase();
+    _openingFuture = opening;
+    try {
+      final Database db = await opening;
+      _database = db;
+      return db;
+    } finally {
+      if (identical(_openingFuture, opening)) {
+        _openingFuture = null;
+      }
+    }
   }
 
   /// Digunakan khusus pada Unit Test untuk menginjeksi in-memory database (FFI).
   static void overrideForTest(Database testDb) {
+    _openingFuture = null;
     _database = testDb;
   }
 
@@ -48,10 +62,11 @@ class DatabaseHelper {
   }
 
   /// Membuat seluruh 7 tabel, index performa (<100ms), dan melakukan seeding awal.
+  /// Catatan: callback `onCreate` pada sqflite sudah berjalan di dalam transaksi
+  /// internal sehingga tidak boleh membungkus ulang dengan `db.transaction(...)`.
   static Future<void> createSchemaAndSeed(Database db, int version) async {
-    await db.transaction((Transaction txn) async {
-      // 1. Tabel Dompet (wallets)
-      await txn.execute('''
+    // 1. Tabel Dompet (wallets)
+    await db.execute('''
         CREATE TABLE wallets (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           name TEXT NOT NULL,
@@ -63,8 +78,8 @@ class DatabaseHelper {
         );
       ''');
 
-      // 2. Tabel Kategori (categories)
-      await txn.execute('''
+    // 2. Tabel Kategori (categories)
+    await db.execute('''
         CREATE TABLE categories (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           name TEXT NOT NULL,
@@ -75,8 +90,8 @@ class DatabaseHelper {
         );
       ''');
 
-      // 3. Tabel Kontak Teman (contacts)
-      await txn.execute('''
+    // 3. Tabel Kontak Teman (contacts)
+    await db.execute('''
         CREATE TABLE contacts (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           name TEXT NOT NULL UNIQUE,
@@ -88,8 +103,8 @@ class DatabaseHelper {
         );
       ''');
 
-      // 4. Tabel Transaksi Utama (transactions)
-      await txn.execute('''
+    // 4. Tabel Transaksi Utama (transactions)
+    await db.execute('''
         CREATE TABLE transactions (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           wallet_id INTEGER,
@@ -115,8 +130,8 @@ class DatabaseHelper {
         );
       ''');
 
-      // 5. Tabel Hutang & Piutang (debts)
-      await txn.execute('''
+    // 5. Tabel Hutang & Piutang (debts)
+    await db.execute('''
         CREATE TABLE debts (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           contact_id INTEGER NOT NULL,
@@ -133,8 +148,8 @@ class DatabaseHelper {
         );
       ''');
 
-      // 6. Tabel Riwayat Pelunasan / Cicilan (debt_payments)
-      await txn.execute('''
+    // 6. Tabel Riwayat Pelunasan / Cicilan (debt_payments)
+    await db.execute('''
         CREATE TABLE debt_payments (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           debt_id INTEGER NOT NULL,
@@ -148,35 +163,34 @@ class DatabaseHelper {
         );
       ''');
 
-      // 7. Tabel Pengaturan Aplikasi (app_settings)
-      await txn.execute('''
+    // 7. Tabel Pengaturan Aplikasi (app_settings)
+    await db.execute('''
         CREATE TABLE app_settings (
           setting_key TEXT PRIMARY KEY,
           setting_value TEXT NOT NULL
         );
       ''');
 
-      // Indexes untuk performa query <100ms
-      await txn.execute(
-        'CREATE INDEX idx_transactions_date ON transactions(trx_date DESC);',
-      );
-      await txn.execute(
-        'CREATE INDEX idx_transactions_type ON transactions(trx_type);',
-      );
-      await txn.execute(
-        'CREATE INDEX idx_transactions_wallet ON transactions(wallet_id, target_wallet_id);',
-      );
-      await txn.execute(
-        'CREATE INDEX idx_debts_contact_status ON debts(contact_id, status);',
-      );
-      await txn.execute(
-        "CREATE INDEX idx_debts_due_date ON debts(due_date) WHERE status != 'PAID';",
-      );
-      await _createV2Indexes(txn);
+    // Indexes untuk performa query <100ms
+    await db.execute(
+      'CREATE INDEX idx_transactions_date ON transactions(trx_date DESC);',
+    );
+    await db.execute(
+      'CREATE INDEX idx_transactions_type ON transactions(trx_type);',
+    );
+    await db.execute(
+      'CREATE INDEX idx_transactions_wallet ON transactions(wallet_id, target_wallet_id);',
+    );
+    await db.execute(
+      'CREATE INDEX idx_debts_contact_status ON debts(contact_id, status);',
+    );
+    await db.execute(
+      "CREATE INDEX idx_debts_due_date ON debts(due_date) WHERE status != 'PAID';",
+    );
+    await _createV2Indexes(db);
 
-      // Seeding Default Wallet, Default Categories, & Default Settings
-      await _seedInitialDefaults(txn);
-    });
+    // Seeding Default Wallet, Default Categories, & Default Settings
+    await _seedInitialDefaults(db);
   }
 
   static Future<void> _createV2Indexes(DatabaseExecutor txn) async {
@@ -233,7 +247,7 @@ class DatabaseHelper {
     int newVersion,
   ) async {
     if (oldVersion < 2) {
-      await db.transaction(_createV2Indexes);
+      await _createV2Indexes(db);
     }
   }
 

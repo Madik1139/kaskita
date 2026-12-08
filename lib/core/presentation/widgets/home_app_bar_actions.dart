@@ -37,9 +37,7 @@ class HomeAppBarActions extends ConsumerWidget {
           tooltip: isBalanceVisible
               ? l10n.hideBalanceCardTooltip
               : l10n.showBalanceCardTooltip,
-          visualDensity: VisualDensity.compact,
-          padding: const EdgeInsets.all(6),
-          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           onPressed: () => ref
               .read(settingsProvider.notifier)
               .toggleHomeBalanceCardVisible(),
@@ -69,25 +67,35 @@ class HomeAppBarActions extends ConsumerWidget {
               ),
               Tooltip(
                 message: l10n.jumpToCurrentPeriodTooltip,
-                child: InkWell(
-                  key: const Key('home_period_label_btn'),
-                  borderRadius: BorderRadius.circular(6),
-                  onTap: () => jumpToCurrentPeriod(ref),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 5,
-                    ),
-                    child: Text(
-                      periodLabel,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary(context),
-                            fontFeatures: const <FontFeature>[
-                              FontFeature.tabularFigures(),
-                            ],
+                child: Semantics(
+                  button: true,
+                  label: '$periodLabel, ${l10n.jumpToCurrentPeriodTooltip}',
+                  child: InkWell(
+                    key: const Key('home_period_label_btn'),
+                    borderRadius: BorderRadius.circular(6),
+                    onTap: () => jumpToCurrentPeriod(ref),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 40),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 8,
+                        ),
+                        child: Center(
+                          child: Text(
+                            periodLabel,
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textPrimary(context),
+                                      fontFeatures: const <FontFeature>[
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
                           ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -122,15 +130,21 @@ class _CompactNavIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(6),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
-          child: Icon(
-            icon,
-            size: 16,
-            color: AppColors.textPrimary(context),
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(6),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 36, minHeight: 40),
+            child: Center(
+              child: Icon(
+                icon,
+                size: 16,
+                color: AppColors.textPrimary(context),
+              ),
+            ),
           ),
         ),
       ),

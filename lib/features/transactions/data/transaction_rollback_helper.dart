@@ -237,15 +237,27 @@ class TransactionRollbackHelper {
       }
     }
 
-    final List<Map<String, Object?>> contactRows = await txn.query(
-      'contacts',
-      columns: <String>['late_count'],
-      where: 'id = ?',
-      whereArgs: <Object>[contactId],
-      limit: 1,
+    // Hitung ulang late_count secara deterministik dari riwayat pelunasan
+    // piutang PAID yang tanggal pembayaran terakhirnya melewati jatuh tempo.
+    final List<Map<String, Object?>> lateRows = await txn.rawQuery(
+      '''
+      SELECT COUNT(*) AS late_cnt
+      FROM debts d
+      WHERE d.contact_id = ?
+        AND d.debt_type = 'RECEIVABLE'
+        AND d.status = 'PAID'
+        AND d.due_date IS NOT NULL
+        AND d.due_date != ''
+        AND (
+          SELECT MAX(dp.payment_date)
+          FROM debt_payments dp
+          WHERE dp.debt_id = d.id
+        ) > d.due_date
+      ''',
+      <Object>[contactId],
     );
-    final int lateCount = contactRows.isNotEmpty
-        ? ((contactRows.first['late_count'] as int?) ?? 0)
+    final int lateCount = lateRows.isNotEmpty
+        ? ((lateRows.first['late_cnt'] as int?) ?? 0)
         : 0;
     final String trustBadge = (maxOverdueDays > 7 || lateCount > 2)
         ? 'WARNING'
@@ -255,6 +267,7 @@ class TransactionRollbackHelper {
       'contacts',
       <String, Object?>{
         'net_balance': receivable - payable,
+        'late_count': lateCount,
         'trust_badge': trustBadge,
         'updated_at': now.toIso8601String(),
       },
@@ -295,6 +308,9 @@ class TransactionRollbackHelper {
   static Future<int> writeTransactionAndDebtInTxn(
     Transaction txn, {
     int? fixedTransactionId,
+    String? fixedCreatedAt,
+    int? fixedDebtId,
+    String? fixedDebtCreatedAt,
     required String trxType,
     required int walletId,
     required int totalWalletAmount,
@@ -339,6 +355,7 @@ class TransactionRollbackHelper {
       'pure_consumption_amount': pureConsumption,
       'note': cleanNote,
       'trx_date': DateFormatter.toIsoDate(trxDate),
+      'created_at': ?fixedCreatedAt,
     };
     final int trxId = await txn.insert('transactions', payload);
 
@@ -356,6 +373,7 @@ class TransactionRollbackHelper {
       final String debtType = trxType == 'DEBT_IN' ? 'PAYABLE' : 'RECEIVABLE';
 
       await txn.insert('debts', <String, Object?>{
+        'id': ?fixedDebtId,
         'contact_id': resolvedContactId,
         'source_transaction_id': trxId,
         'debt_type': debtType,
@@ -365,6 +383,7 @@ class TransactionRollbackHelper {
         'due_date':
             dueDate != null ? DateFormatter.toIsoDate(dueDate) : null,
         'note': cleanNote,
+        'created_at': ?fixedDebtCreatedAt,
       });
 
       await recalculateContactBalance(txn, resolvedContactId);

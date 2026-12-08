@@ -117,7 +117,10 @@ class MonthlyComparisonChartCard extends StatelessWidget {
                           return const SizedBox.shrink();
                         }
                         return Text(
-                          CurrencyFormatter.formatCompact(value.round()),
+                          CurrencyFormatter.formatCompact(
+                            value.round(),
+                            localeCode: langCode,
+                          ),
                           style: TextStyle(
                             fontSize: 10,
                             color: AppColors.textSecondary(context),

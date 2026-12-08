@@ -170,7 +170,6 @@ class DebtSettlementHelper {
     }
 
     int remainingToOffset = amount;
-    int newLateIncidents = 0;
     for (final Map<String, Object?> row in oppositeDebts) {
       if (remainingToOffset <= 0) {
         break;
@@ -203,23 +202,7 @@ class DebtSettlementHelper {
         'note': cleanNote,
       });
 
-      final String? dueStr = row['due_date'] as String?;
-      if (oppositeDebtType == 'RECEIVABLE' &&
-          nextStatus == 'PAID' &&
-          dueStr != null &&
-          dueStr.isNotEmpty &&
-          isoDate.compareTo(dueStr) > 0) {
-        newLateIncidents++;
-      }
-
       remainingToOffset -= offsetAmount;
-    }
-
-    if (newLateIncidents > 0) {
-      await txn.rawUpdate(
-        'UPDATE contacts SET late_count = late_count + ? WHERE id = ?',
-        <Object>[newLateIncidents, contactId],
-      );
     }
 
     if (remainingToOffset > 0) {
@@ -269,7 +252,6 @@ class DebtSettlementHelper {
     final int debtId = (pay['debt_id'] as int?) ?? 0;
     final int amountPaid = (pay['amount_paid'] as int?) ?? 0;
     final int? payTrxId = pay['payment_transaction_id'] as int?;
-    final String paymentDate = (pay['payment_date'] as String?) ?? '';
 
     final List<Map<String, Object?>> debtRows = await txn.query(
       'debts',
@@ -282,9 +264,6 @@ class DebtSettlementHelper {
     }
     final Map<String, Object?> debt = debtRows.first;
     final int contactId = (debt['contact_id'] as int?) ?? 0;
-    final String debtType = (debt['debt_type'] as String?) ?? 'RECEIVABLE';
-    final String prevStatus = (debt['status'] as String?) ?? 'UNPAID';
-    final String? dueStr = debt['due_date'] as String?;
     final int principal = (debt['principal_amount'] as int?) ?? 0;
     final int currentRem = (debt['remaining_amount'] as int?) ?? 0;
     final int restoredRem = math.min(principal, currentRem + amountPaid);
@@ -367,18 +346,6 @@ class DebtSettlementHelper {
       where: 'id = ?',
       whereArgs: <Object>[paymentId],
     );
-
-    if (debtType == 'RECEIVABLE' &&
-        prevStatus == 'PAID' &&
-        dueStr != null &&
-        dueStr.isNotEmpty &&
-        paymentDate.isNotEmpty &&
-        paymentDate.compareTo(dueStr) > 0) {
-      await txn.rawUpdate(
-        'UPDATE contacts SET late_count = MAX(0, late_count - 1) WHERE id = ?',
-        <Object>[contactId],
-      );
-    }
 
     await TransactionRepository.recalculateContactBalance(txn, contactId);
   }

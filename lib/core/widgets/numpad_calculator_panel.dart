@@ -90,29 +90,38 @@ class NumpadCalculatorPanel extends StatelessWidget {
                     if (state.error != null) ...<Widget>[
                       const SizedBox(width: 8),
                       Flexible(
-                        child: Text(
-                          _resolveError(state.error!, l10n),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.negative(context),
-                                  ),
+                        child: Semantics(
+                          container: true,
+                          liveRegion: true,
+                          child: Text(
+                            _resolveError(state.error!, l10n),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.negative(context),
+                                    ),
+                          ),
                         ),
                       ),
                     ] else if (showLivePreview &&
                         state.previewAmount != null) ...<Widget>[
                       const SizedBox(width: 8),
-                      Text(
-                        '= ${CurrencyFormatter.format(state.previewAmount!)}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.accent(context),
-                              fontFeatures: AppTheme.tabularFigures,
-                            ),
+                      Semantics(
+                        container: true,
+                        liveRegion: true,
+                        child: Text(
+                          '= ${CurrencyFormatter.format(state.previewAmount!)}',
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.accent(context),
+                                    fontFeatures: AppTheme.tabularFigures,
+                                  ),
+                        ),
                       ),
                     ],
                   ],

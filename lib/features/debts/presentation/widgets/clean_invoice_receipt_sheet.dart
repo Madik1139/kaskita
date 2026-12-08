@@ -50,6 +50,10 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
       return;
     }
     setState(() => _isSharing = true);
+    final String shareCaption = context.l10n.invoiceShareCaption(
+      widget.detail.contact.name,
+      CurrencyFormatter.format(widget.detail.contact.netBalance.abs()),
+    );
     ui.Image? image;
     try {
       final RenderRepaintBoundary? boundary = _receiptBoundaryKey.currentContext
@@ -75,8 +79,7 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
       await SharePlus.instance.share(
         ShareParams(
           files: <XFile>[XFile(file.path)],
-          text:
-              'Ringkasan Buku Hutang KasKita - ${widget.detail.contact.name} (${CurrencyFormatter.format(widget.detail.contact.netBalance.abs())})',
+          text: shareCaption,
         ),
       );
     } catch (error) {
@@ -296,7 +299,7 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
                   child: Text(
-                    '✓ ${pay.paymentDate} - ${pay.note} (${CurrencyFormatter.format(pay.amountPaid)})',
+                    '✓ ${_formatPaymentDate(pay.paymentDate)} - ${pay.note} (${CurrencyFormatter.format(pay.amountPaid)})',
                     style: const TextStyle(
                       fontSize: 11,
                       color: AppColors.lightPositive,
@@ -321,6 +324,14 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _formatPaymentDate(String rawDate) {
+    final DateTime? parsed = DateTime.tryParse(rawDate);
+    if (parsed == null) {
+      return rawDate;
+    }
+    return DateFormatter.mediumDate(parsed, localeCode: langCode);
   }
 
   Widget _buildKeyValRow(String key, String value) {

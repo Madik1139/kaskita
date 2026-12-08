@@ -39,8 +39,8 @@ class AppColors {
   static const Color darkPositiveBg = Color(0xFF064E3B);
   static const Color darkNegative = Color(0xFFFB7185); // Rose Light
   static const Color darkNegativeBg = Color(0xFF4C0519);
-  static const Color darkMutation = Color(0xFF60A5FA); // Sky Blue
-  static const Color darkMutationBg = Color(0xFF1E3A8A);
+  static const Color darkMutation = Color(0xFF93C5FD); // Sky Blue Light (AA >= 5.7:1)
+  static const Color darkMutationBg = Color(0xFF172554);
   static const Color darkWarning = Color(0xFFFBBF24); // Warm Amber
   static const Color darkWarningBg = Color(0xFF451A03);
 

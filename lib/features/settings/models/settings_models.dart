@@ -36,7 +36,9 @@ class OtaReleaseCheckResult extends Equatable {
   final String? downloadUrl;
   final String releaseNotes;
 
-  /// Membandingkan dua string versi semantik (`v0.6.0+6` vs `0.5.0`).
+  /// Membandingkan dua string versi semantik (`v1.2.0+10` vs `1.1.1`),
+  /// dengan pemisahan sufiks pre-release (`-rc2`, `-beta.1`) agar pre-release
+  /// tidak dianggap lebih baru dari rilis stabil dengan angka utama sama.
   static bool isNewerVersion(String latestRaw, String currentRaw) {
     final List<int> latest = _parseVersionTuple(latestRaw);
     final List<int> current = _parseVersionTuple(currentRaw);
@@ -48,12 +50,23 @@ class OtaReleaseCheckResult extends Equatable {
         return false;
       }
     }
-    return false;
+    return !_isPreRelease(latestRaw) && _isPreRelease(currentRaw);
+  }
+
+  static bool _isPreRelease(String raw) {
+    final String withoutBuild =
+        raw.trim().replaceFirst(RegExp(r'^[vV]'), '').split('+').first;
+    return withoutBuild.contains('-');
   }
 
   static List<int> _parseVersionTuple(String raw) {
-    final String cleaned =
-        raw.trim().replaceFirst(RegExp(r'^[vV]'), '').split('+').first;
+    final String cleaned = raw
+        .trim()
+        .replaceFirst(RegExp(r'^[vV]'), '')
+        .split('+')
+        .first
+        .split('-')
+        .first;
     final List<String> parts = cleaned.split('.');
     return List<int>.generate(3, (int i) {
       if (i >= parts.length) {

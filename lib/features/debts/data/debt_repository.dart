@@ -271,7 +271,6 @@ class DebtRepository {
       );
 
       int remainingToAllocate = amount;
-      int newLateIncidents = 0;
       for (final Map<String, Object?> debtRow in targetDebts) {
         if (remainingToAllocate <= 0) {
           break;
@@ -301,23 +300,7 @@ class DebtRepository {
           'note': cleanNote,
         });
 
-        final String? dueStr = debtRow['due_date'] as String?;
-        if (debtType == 'RECEIVABLE' &&
-            nextStatus == 'PAID' &&
-            dueStr != null &&
-            dueStr.isNotEmpty &&
-            isoDate.compareTo(dueStr) > 0) {
-          newLateIncidents++;
-        }
-
         remainingToAllocate -= allocated;
-      }
-
-      if (newLateIncidents > 0) {
-        await txn.rawUpdate(
-          'UPDATE contacts SET late_count = late_count + ? WHERE id = ?',
-          <Object>[newLateIncidents, contactId],
-        );
       }
 
       await TransactionRepository.recalculateContactBalance(txn, contactId);

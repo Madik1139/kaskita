@@ -61,31 +61,22 @@ class DebtSettlementMethodOptions extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      l10n.recordTreatAsExpenseToggle,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      l10n.recordTreatAsExpenseSubtitle,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
+          SwitchListTile(
+            value: recordTreatAsExpense,
+            onChanged: onToggleTreatAsExpense,
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              l10n.recordTreatAsExpenseToggle,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
               ),
-              Switch(
-                value: recordTreatAsExpense,
-                onChanged: onToggleTreatAsExpense,
-              ),
-            ],
+            ),
+            subtitle: Text(
+              l10n.recordTreatAsExpenseSubtitle,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
           if (recordTreatAsExpense) ...<Widget>[
             const SizedBox(height: 4),

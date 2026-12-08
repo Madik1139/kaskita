@@ -76,35 +76,38 @@ class _DebtSmartAlertBannersState extends ConsumerState<DebtSmartAlertBanners> {
     final Color warningColor = AppColors.warning(context);
     final Color mutationColor = AppColors.mutation(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (showLendingCapWarning) ...<Widget>[
-          const SizedBox(height: 8),
-          TactileCard(
-            backgroundColor: warningColor.withValues(alpha: 0.1),
-            borderColor: warningColor,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              children: <Widget>[
-                Icon(LucideIcons.triangleAlert, size: 16, color: warningColor),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.errLendingCapExceededWarning(
-                      CurrencyFormatter.format(dirState.lendingCapLimit),
-                    ),
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: warningColor,
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (showLendingCapWarning) ...<Widget>[
+            const SizedBox(height: 8),
+            TactileCard(
+              backgroundColor: AppColors.warningBg(context),
+              borderColor: warningColor,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: <Widget>[
+                  Icon(LucideIcons.triangleAlert, size: 16, color: warningColor),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.errLendingCapExceededWarning(
+                        CurrencyFormatter.format(dirState.lendingCapLimit),
+                      ),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: warningColor,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
         if (hasOppositeBalance) ...<Widget>[
           const SizedBox(height: 8),
           TactileCard(
@@ -164,39 +167,25 @@ class _DebtSmartAlertBannersState extends ConsumerState<DebtSmartAlertBanners> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
-                InkWell(
-                  onTap: () => setState(() => _nonCashOnly = !_nonCashOnly),
-                  borderRadius: BorderRadius.circular(6),
-                  child: Row(
-                    children: <Widget>[
-                      SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: Checkbox(
-                          value: _nonCashOnly,
-                          onChanged: (bool? val) =>
-                              setState(() => _nonCashOnly = val ?? false),
-                          visualDensity: VisualDensity.compact,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          l10n.autoNettingNonCashToggle,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: 2),
+                CheckboxListTile(
+                  value: _nonCashOnly,
+                  onChanged: (bool? val) =>
+                      setState(() => _nonCashOnly = val ?? false),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(
+                    l10n.autoNettingNonCashToggle,
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
               ],
             ),
           ),
         ],
-      ],
+        ],
+      ),
     );
   }
 }

@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'core/constants/app_constants.dart';
@@ -8,6 +10,7 @@ import 'core/providers/app_preferences_provider.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/localization_helper.dart';
+import 'features/settings/data/backup_restore_service.dart';
 import 'features/settings/models/settings_models.dart';
 import 'features/settings/presentation/widgets/pin_lock_and_setup_views.dart';
 import 'features/settings/providers/settings_provider.dart';
@@ -22,10 +25,17 @@ class KasKitaApp extends ConsumerStatefulWidget {
 
 class _KasKitaAppState extends ConsumerState<KasKitaApp>
     with WidgetsBindingObserver {
+  static const MethodChannel _privacyChannel =
+      MethodChannel('id.kaskita.app/privacy');
+
+  bool _showPrivacyCurtain = false;
+  bool? _lastSecureFlag;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    unawaited(BackupRestoreService.cleanupStaleTempFiles());
   }
 
   @override
@@ -34,13 +44,37 @@ class _KasKitaAppState extends ConsumerState<KasKitaApp>
     super.dispose();
   }
 
+  void _syncAndroidSecureFlag(bool enabled) {
+    if (_lastSecureFlag == enabled) {
+      return;
+    }
+    _lastSecureFlag = enabled;
+    unawaited(
+      _privacyChannel
+          .invokeMethod<void>(
+            'setSecureFlag',
+            <String, Object>{'enabled': enabled},
+          )
+          .catchError((Object _) {}),
+    );
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) {
-      final bool lockEnabled =
-          ref.read(settingsProvider).valueOrNull?.appLockEnabled ?? false;
-      if (lockEnabled) {
+    final bool lockEnabled =
+        ref.read(settingsProvider).valueOrNull?.appLockEnabled ?? false;
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused) {
+      if (!_showPrivacyCurtain) {
+        setState(() => _showPrivacyCurtain = true);
+      }
+      if (state == AppLifecycleState.paused && lockEnabled) {
         ref.read(isAppLockedProvider.notifier).state = true;
+      }
+    } else if (state == AppLifecycleState.resumed) {
+      if (_showPrivacyCurtain) {
+        setState(() => _showPrivacyCurtain = false);
       }
     }
   }
@@ -48,7 +82,11 @@ class _KasKitaAppState extends ConsumerState<KasKitaApp>
   @override
   Widget build(BuildContext context) {
     // Mulai muat konfigurasi keamanan & preferensi sejak frame pertama (paralel dengan Localizations)
-    ref.watch(settingsProvider);
+    final AsyncValue<AppSecurityConfigModel> settingsAsync =
+        ref.watch(settingsProvider);
+    final bool lockEnabled = settingsAsync.valueOrNull?.appLockEnabled ?? false;
+    _syncAndroidSecureFlag(lockEnabled);
+
     final ThemeMode themeMode = ref.watch(themeModeProvider);
     final Locale currentLocale = ref.watch(appLocaleProvider);
 
@@ -61,9 +99,10 @@ class _KasKitaAppState extends ConsumerState<KasKitaApp>
       locale: currentLocale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      // Pasang overlay keamanan di MaterialApp.builder agar saat sesi terkunci ulang
-      // di tengah pemakaian, PinLockOverlay menutupi seluruh Navigator (pushed route & sheet).
+      // Pasang overlay keamanan & tirai privasi di MaterialApp.builder agar menutupi
+      // seluruh tumpukan Navigator (pushed route & modal bottom sheet).
       builder: (BuildContext context, Widget? child) => _AppSessionLockOverlay(
+        showPrivacyCurtain: _showPrivacyCurtain,
         child: child ?? const SizedBox.shrink(),
       ),
       home: const _AppSecurityGate(),
@@ -83,7 +122,11 @@ class _AppSecurityGate extends ConsumerWidget {
     return settingsAsync.when(
       loading: () => Scaffold(
         backgroundColor: AppColors.background(context),
-        body: const Center(child: CircularProgressIndicator()),
+        body: Center(
+          child: CircularProgressIndicator(
+            semanticsLabel: context.l10n.loadingDataSemantics,
+          ),
+        ),
       ),
       error: (Object error, StackTrace _) => _SecurityErrorFailClosedView(
         error: error,
@@ -98,18 +141,22 @@ class _AppSecurityGate extends ConsumerWidget {
 }
 
 class _AppSessionLockOverlay extends ConsumerWidget {
-  const _AppSessionLockOverlay({required this.child});
+  const _AppSessionLockOverlay({
+    required this.child,
+    required this.showPrivacyCurtain,
+  });
 
   final Widget child;
+  final bool showPrivacyCurtain;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppSecurityConfigModel? config =
         ref.watch(settingsProvider).valueOrNull;
     final bool isLocked = ref.watch(isAppLockedProvider);
-    final bool shouldOverlay = (config?.appLockEnabled ?? false) && isLocked;
+    final bool shouldOverlayLock = (config?.appLockEnabled ?? false) && isLocked;
 
-    if (!shouldOverlay) {
+    if (!shouldOverlayLock && !showPrivacyCurtain) {
       return child;
     }
 
@@ -120,8 +167,40 @@ class _AppSessionLockOverlay extends ConsumerWidget {
             child: child,
           ),
         ),
-        const Positioned.fill(child: PinLockOverlay()),
+        Positioned.fill(
+          child: shouldOverlayLock
+              ? const PinLockOverlay()
+              : const _PrivacyCurtainOverlay(),
+        ),
       ],
+    );
+  }
+}
+
+class _PrivacyCurtainOverlay extends StatelessWidget {
+  const _PrivacyCurtainOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background(context),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(
+              LucideIcons.shieldCheck,
+              size: 44,
+              color: AppColors.accent(context),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              AppConstants.appName,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

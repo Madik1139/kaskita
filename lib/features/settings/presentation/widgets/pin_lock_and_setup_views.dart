@@ -64,10 +64,10 @@ class _PinLockOverlayState extends ConsumerState<PinLockOverlay> {
       backgroundColor: AppColors.background(context),
       body: SafeArea(
         child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 340),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 340),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
@@ -99,18 +99,23 @@ class _PinLockOverlayState extends ConsumerState<PinLockOverlay> {
                   const SizedBox(height: 22),
                   PinDigitDots(length: _pin.length),
                   const SizedBox(height: 12),
-                  SizedBox(
-                    height: 20,
-                    child: _errorText != null
-                        ? Text(
-                            _errorText!,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.negative(context),
-                            ),
-                          )
-                        : null,
+                  Semantics(
+                    container: true,
+                    liveRegion: true,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 20),
+                      child: _errorText != null
+                          ? Text(
+                              _errorText!,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.negative(context),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   TactilePinKeypad(
@@ -209,7 +214,7 @@ class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final bool isConfirmStep = _firstPin != null;
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -217,9 +222,11 @@ class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                l10n.setupPinTitle,
-                style: Theme.of(context).textTheme.titleMedium,
+              Expanded(
+                child: Text(
+                  l10n.setupPinTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
               IconButton(
                 tooltip: l10n.close,
@@ -230,23 +237,29 @@ class _PinSetupSheetState extends ConsumerState<PinSetupSheet> {
           ),
           Text(
             isConfirmStep ? l10n.confirmPinSubtitle : l10n.enterPinSubtitle,
+            textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 18),
           PinDigitDots(length: _pin.length),
           const SizedBox(height: 10),
-          SizedBox(
-            height: 20,
-            child: _errorText != null
-                ? Text(
-                    _errorText!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.negative(context),
-                    ),
-                  )
-                : null,
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 20),
+              child: _errorText != null
+                  ? Text(
+                      _errorText!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.negative(context),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           ),
           const SizedBox(height: 12),
           TactilePinKeypad(
@@ -320,7 +333,7 @@ class _PinVerifySheetState extends ConsumerState<PinVerifySheet> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -328,9 +341,11 @@ class _PinVerifySheetState extends ConsumerState<PinVerifySheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                l10n.verifyCurrentPinTitle,
-                style: Theme.of(context).textTheme.titleMedium,
+              Expanded(
+                child: Text(
+                  l10n.verifyCurrentPinTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
               IconButton(
                 tooltip: l10n.close,
@@ -341,23 +356,29 @@ class _PinVerifySheetState extends ConsumerState<PinVerifySheet> {
           ),
           Text(
             l10n.verifyCurrentPinSubtitle,
+            textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 18),
           PinDigitDots(length: _pin.length),
           const SizedBox(height: 10),
-          SizedBox(
-            height: 20,
-            child: _errorText != null
-                ? Text(
-                    _errorText!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.negative(context),
-                    ),
-                  )
-                : null,
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 20),
+              child: _errorText != null
+                  ? Text(
+                      _errorText!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.negative(context),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           ),
           const SizedBox(height: 12),
           TactilePinKeypad(

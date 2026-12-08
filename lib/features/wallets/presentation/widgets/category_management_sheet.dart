@@ -66,8 +66,8 @@ class _CategoryManagementSheetState
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: Text('${l10n.delete} "${cat.name}"?'),
-        content: Text(l10n.deleteTransactionConfirmSubtitle),
+        title: Text(l10n.deleteCategoryConfirmTitle(cat.name)),
+        content: Text(l10n.deleteCategoryConfirmSubtitle),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),

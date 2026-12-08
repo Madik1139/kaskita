@@ -101,30 +101,38 @@ class DebtOverviewHeaderCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    InkWell(
-                      onTap: () => LendingCapSheet.show(
-                        context,
-                        initialLimit: state.lendingCapLimit,
-                      ),
-                      borderRadius: BorderRadius.circular(4),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 2,
+                    Semantics(
+                      button: true,
+                      label: l10n.editLendingCapTitle,
+                      child: InkWell(
+                        onTap: () => LendingCapSheet.show(
+                          context,
+                          initialLimit: state.lendingCapLimit,
                         ),
-                        child: Row(
-                          children: <Widget>[
-                            TabularCurrencyText(
-                              amount: state.lendingCapLimit,
-                              fontSize: 12,
+                        borderRadius: BorderRadius.circular(6),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 40),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 6,
                             ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              LucideIcons.pencil,
-                              size: 12,
-                              color: accentColor,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                TabularCurrencyText(
+                                  amount: state.lendingCapLimit,
+                                  fontSize: 12,
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  LucideIcons.pencil,
+                                  size: 13,
+                                  color: accentColor,
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
@@ -136,6 +144,9 @@ class DebtOverviewHeaderCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: state.lendingCapProgress,
                     minHeight: 7,
+                    semanticsLabel: l10n.lendingCapProgressSemantics(
+                      (state.lendingCapProgress * 100).round(),
+                    ),
                     backgroundColor: AppColors.surfaceSecondary(context),
                     color: state.isLendingCapExceeded
                         ? warningColor

@@ -163,9 +163,6 @@ class WalletRepository {
     if (!_validWalletTypes.contains(type)) {
       throw const AppException(AppErrorCode.walletRequired);
     }
-    if (currentBalance < 0) {
-      throw const AppException(AppErrorCode.amountMustBePositive);
-    }
     final Database db = await _dbHelper.database;
     final List<Map<String, Object?>> duplicate = await db.query(
       'wallets',

@@ -325,5 +325,22 @@
   "calcAddTooltip": "Add",
   "calcDecimalTooltip": "Decimal point",
   "calcEqualsTooltip": "Calculate result",
-  "sixMonthChartSemantics": "Last 6 months comparison chart: {details}"
+  "sixMonthChartSemantics": "Last 6 months comparison chart: {details}",
+  "quickChip10k": "+10k",
+  "quickChip20k": "+20k",
+  "quickChip50k": "+50k",
+  "quickChip100k": "+100k",
+  "invoiceShareCaption": "KasKita Debt Book Summary - {name} ({amount})",
+  "deleteCategoryConfirmTitle": "Delete Category \"{name}\"?",
+  "deleteCategoryConfirmSubtitle": "This category will be removed from the list. Existing transactions using it will remain preserved without changing wallet balances.",
+  "emptyCategoryExpensePeriodText": "No pure expense data in the selected period.",
+  "emptyCategoryIncomePeriodText": "No income data in the selected period.",
+  "deleteContactBlockedTitle": "Cannot Delete Contact",
+  "deleteContactBlockedSubtitle": "Contact \"{name}\" still has linked debt or receivable records. Settle or delete all related transactions first before deleting this contact.",
+  "mutationDetailTitle": "Mutation Details",
+  "deleteMutationActionBtn": "Delete This Transaction",
+  "lockedTransactionTooltip": "Transaction is locked because it already has installment history",
+  "loadingDataSemantics": "Loading data",
+  "lendingCapProgressSemantics": "Lending cap usage {percent}%",
+  "debtPaidProgressSemantics": "Repayment progress {percent}%"
 }

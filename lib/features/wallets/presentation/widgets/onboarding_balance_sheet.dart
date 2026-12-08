@@ -64,7 +64,7 @@ class _OnboardingBalanceSheetState
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,

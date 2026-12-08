@@ -151,6 +151,23 @@ class TransactionRepository {
         throw const AppException(AppErrorCode.contactRequired);
       }
 
+      final String? existingCreatedAt =
+          existingRows.first['created_at'] as String?;
+      final List<Map<String, Object?>> existingDebts = await txn.query(
+        'debts',
+        columns: <String>['id', 'created_at'],
+        where: 'source_transaction_id = ?',
+        whereArgs: <Object>[transactionId],
+        orderBy: 'id ASC',
+        limit: 1,
+      );
+      final int? existingDebtId = existingDebts.isNotEmpty
+          ? existingDebts.first['id'] as int?
+          : null;
+      final String? existingDebtCreatedAt = existingDebts.isNotEmpty
+          ? existingDebts.first['created_at'] as String?
+          : null;
+
       await TransactionRollbackHelper.rollbackAndDeleteInTxn(
         txn,
         transactionId,
@@ -168,6 +185,9 @@ class TransactionRepository {
       await TransactionRollbackHelper.writeTransactionAndDebtInTxn(
         txn,
         fixedTransactionId: transactionId,
+        fixedCreatedAt: existingCreatedAt,
+        fixedDebtId: existingDebtId,
+        fixedDebtCreatedAt: existingDebtCreatedAt,
         trxType: trxType,
         walletId: walletId,
         totalWalletAmount: totalWalletAmount,

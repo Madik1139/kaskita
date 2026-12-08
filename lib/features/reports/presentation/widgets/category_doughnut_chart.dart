@@ -42,7 +42,7 @@ class CategoryDoughnutChart extends StatelessWidget {
         ? '${activeItem.percentage.toStringAsFixed(1)}%'
         : '100%';
     final Color centerPercentColor = activeItem != null
-        ? CategoryIconMapper.parseHexColor(activeItem.colorHex)
+        ? CategoryIconMapper.resolveAdaptiveColor(context, activeItem.colorHex)
         : AppColors.textSecondary(context);
 
     return SizedBox(
@@ -80,7 +80,10 @@ class CategoryDoughnutChart extends StatelessWidget {
                     final CategoryBreakdownItem item = items[index];
                     final bool isSelected = index == selectedIndex;
                     final Color baseColor =
-                        CategoryIconMapper.parseHexColor(item.colorHex);
+                        CategoryIconMapper.resolveAdaptiveColor(
+                      context,
+                      item.colorHex,
+                    );
                     final Color displayColor = hasSelection && !isSelected
                         ? baseColor.withValues(alpha: 0.32)
                         : baseColor;

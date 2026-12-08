@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/debts/providers/debt_provider.dart';
+import '../../features/reports/providers/report_provider.dart';
+import '../../features/settings/providers/settings_provider.dart';
 import '../../features/transactions/providers/transaction_provider.dart';
 import '../../features/wallets/providers/category_provider.dart';
 import '../../features/wallets/providers/wallet_provider.dart';
 import '../data/ledger_overview_repository.dart';
 import '../database/database_helper.dart';
 import '../models/ledger_summary_model.dart';
+import 'app_preferences_provider.dart';
 
 final Provider<LedgerOverviewRepository> ledgerOverviewRepositoryProvider =
     Provider<LedgerOverviewRepository>(
@@ -42,13 +45,17 @@ class LedgerOverviewNotifier extends AsyncNotifier<LedgerOverviewState> {
       final LedgerOverviewRepository repo =
           ref.read(ledgerOverviewRepositoryProvider);
       await repo.seedDemoData();
+      ref.read(selectedWalletIdProvider.notifier).state = null;
       ref.invalidate(walletsProvider);
       ref.invalidate(categoriesProvider);
       ref.invalidate(transactionsProvider);
       ref.invalidate(debtsDirectoryProvider);
-      return repo.fetchOverview(
-        selectedWalletId: ref.read(selectedWalletIdProvider),
-      );
+      ref.invalidate(reportsProvider);
+      await ref.read(settingsProvider.notifier).refresh();
+      await ref.read(notificationReminderServiceProvider).syncIfEnabled(
+            languageCode: ref.read(appLocaleProvider).languageCode,
+          );
+      return repo.fetchOverview();
     });
   }
 

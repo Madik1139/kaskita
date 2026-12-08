@@ -41,7 +41,7 @@ class _CustomNumpadState extends State<CustomNumpad> {
   void initState() {
     super.initState();
     _calcState = CalculatorState.initial(
-      initialAmount: widget.amount,
+      initialAmount: widget.amount.abs(),
       maxAmount: widget.maxAmount,
     );
   }
@@ -69,27 +69,32 @@ class _CustomNumpadState extends State<CustomNumpad> {
   }
 
   void _appendDigits(String digits) {
-    final String currentStr = widget.amount == 0 ? '' : widget.amount.toString();
+    final bool isNegative = widget.amount < 0;
+    final int absAmount = widget.amount.abs();
+    final String currentStr = absAmount == 0 ? '' : absAmount.toString();
     final String nextStr = '$currentStr$digits';
     final int? parsed = int.tryParse(nextStr);
     if (parsed != null && parsed <= widget.maxAmount) {
-      _emitAmount(parsed);
+      _emitAmount(isNegative && parsed > 0 ? -parsed : parsed);
     }
   }
 
   void _backspace() {
-    if (widget.amount <= 9) {
+    final bool isNegative = widget.amount < 0;
+    final int absAmount = widget.amount.abs();
+    if (absAmount <= 9) {
       _emitAmount(0);
       return;
     }
-    final String currentStr = widget.amount.toString();
+    final String currentStr = absAmount.toString();
     final String nextStr = currentStr.substring(0, currentStr.length - 1);
-    _emitAmount(int.tryParse(nextStr) ?? 0);
+    final int parsed = int.tryParse(nextStr) ?? 0;
+    _emitAmount(isNegative && parsed > 0 ? -parsed : parsed);
   }
 
   void _addQuickAmount(int delta) {
     final int next = widget.amount + delta;
-    if (next <= widget.maxAmount) {
+    if (next.abs() <= widget.maxAmount) {
       _emitAmount(next);
     }
   }
@@ -160,22 +165,22 @@ class _CustomNumpadState extends State<CustomNumpad> {
                     child: Row(
                       children: <Widget>[
                         NumpadQuickChip(
-                          label: '+10rb',
+                          label: context.l10n.quickChip10k,
                           onTap: () => _addQuickAmount(10000),
                         ),
                         const SizedBox(width: 6),
                         NumpadQuickChip(
-                          label: '+20rb',
+                          label: context.l10n.quickChip20k,
                           onTap: () => _addQuickAmount(20000),
                         ),
                         const SizedBox(width: 6),
                         NumpadQuickChip(
-                          label: '+50rb',
+                          label: context.l10n.quickChip50k,
                           onTap: () => _addQuickAmount(50000),
                         ),
                         const SizedBox(width: 6),
                         NumpadQuickChip(
-                          label: '+100rb',
+                          label: context.l10n.quickChip100k,
                           onTap: () => _addQuickAmount(100000),
                         ),
                         const SizedBox(width: 6),
@@ -199,7 +204,7 @@ class _CustomNumpadState extends State<CustomNumpad> {
               ],
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
         ],
         // Grid 4 Kolom x 4 Baris
         Row(

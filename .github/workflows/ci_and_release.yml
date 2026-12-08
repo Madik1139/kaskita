@@ -129,6 +129,16 @@ jobs:
       - name: Install Dependencies
         run: flutter pub get
 
+      - name: Verify Version Consistency (pubspec.yaml vs AppConstants)
+        run: |
+          PUBSPEC_VER=$(grep -E '^version:' pubspec.yaml | head -n1 | sed -E 's/version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          CONST_VER=$(grep -E "appVersion\s*=" lib/core/constants/app_constants.dart | head -n1 | sed -E "s/.*'([0-9]+\.[0-9]+\.[0-9]+)'.*/\1/")
+          echo "pubspec.yaml=$PUBSPEC_VER, AppConstants=$CONST_VER"
+          if [ -z "$PUBSPEC_VER" ] || [ "$PUBSPEC_VER" != "$CONST_VER" ]; then
+            echo "::error::Version mismatch between pubspec.yaml ($PUBSPEC_VER) and AppConstants.appVersion ($CONST_VER)"
+            exit 1
+          fi
+
       - name: Run Static Analysis (Strict Mode)
         run: flutter analyze
 

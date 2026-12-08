@@ -10,6 +10,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/date_formatter.dart';
+import 'backup_db_validator.dart';
 
 /// Layanan Backup & Restore SQLite (`.json` / `.db`) serta Ekspor Laporan (`.csv`).
 class BackupRestoreService {
@@ -286,6 +287,16 @@ class BackupRestoreService {
     );
   }
 
+  /// Membersihkan file sementara backup/ekspor/struk yang sudah melewati [maxAge].
+  static Future<int> cleanupStaleTempFiles({
+    Duration maxAge = const Duration(minutes: 5),
+    Directory? directoryOverride,
+  }) =>
+      BackupDbValidator.cleanupStaleTempFiles(
+        maxAge: maxAge,
+        directoryOverride: directoryOverride,
+      );
+
   /// Memilih file cadangan `.json` atau `.db` lalu memulihkannya.
   /// Mengembalikan `false` jika pengguna membatalkan file picker.
   Future<bool> pickAndRestoreBackupFile() async {
@@ -296,31 +307,40 @@ class BackupRestoreService {
     if (pickedFile == null) {
       return false;
     }
-    final String? filePath = pickedFile.path;
-    if (filePath == null) {
+    try {
+      final String? filePath = pickedFile.path;
+      if (filePath == null) {
+        throw const AppException(AppErrorCode.backupRestoreFailed);
+      }
+      final File file = File(filePath);
+      if (!await file.exists()) {
+        throw const AppException(AppErrorCode.backupRestoreFailed);
+      }
+
+      if (filePath.toLowerCase().endsWith('.json')) {
+        final String raw = await file.readAsString();
+        await restoreFromJsonString(raw);
+        return true;
+      }
+
+      if (filePath.toLowerCase().endsWith('.db')) {
+        await restoreFromDbFile(file);
+        return true;
+      }
+
       throw const AppException(AppErrorCode.backupRestoreFailed);
+    } finally {
+      try {
+        await FilePicker.clearTemporaryFiles();
+      } catch (_) {
+        // Aman diabaikan pada platform yang tidak mendukung clearTemporaryFiles
+      }
     }
-    final File file = File(filePath);
-    if (!await file.exists()) {
-      throw const AppException(AppErrorCode.backupRestoreFailed);
-    }
-
-    if (filePath.toLowerCase().endsWith('.json')) {
-      final String raw = await file.readAsString();
-      await restoreFromJsonString(raw);
-      return true;
-    }
-
-    if (filePath.toLowerCase().endsWith('.db')) {
-      await restoreFromDbFile(file);
-      return true;
-    }
-
-    throw const AppException(AppErrorCode.backupRestoreFailed);
   }
 
-  /// Memulihkan database SQLite dari file `.db` secara aman:
-  /// validasi integritas + versi skema + 7 tabel, hapus sidecar WAL/SHM, & rollback `.bak`.
+  /// Memulihkan database SQLite dari file `.db` secara aman & atomik:
+  /// validasi integritas + versi skema + struktur kolom + foreign key + bebas trigger/view,
+  /// lalu tukar file memakai `rename()` atomik dengan rollback `.bak`.
   Future<void> restoreFromDbFile(File sourceFile) async {
     if (!await sourceFile.exists()) {
       throw const AppException(AppErrorCode.backupRestoreFailed);
@@ -328,45 +348,7 @@ class BackupRestoreService {
     final Database currentDb = await _dbHelper.database;
     final String targetPath = currentDb.path;
 
-    final Database testOpen = await databaseFactory.openDatabase(
-      sourceFile.path,
-      options: OpenDatabaseOptions(readOnly: true),
-    );
-    try {
-      final List<Map<String, Object?>> check =
-          await testOpen.rawQuery('PRAGMA integrity_check;');
-      final String integrity = check.isNotEmpty
-          ? ((check.first.values.first as String?)?.toLowerCase() ?? '')
-          : '';
-      if (integrity != 'ok') {
-        throw const AppException(AppErrorCode.backupRestoreFailed);
-      }
-
-      final List<Map<String, Object?>> verRows =
-          await testOpen.rawQuery('PRAGMA user_version;');
-      final int sourceVersion =
-          verRows.isNotEmpty ? ((verRows.first.values.first as int?) ?? 0) : 0;
-      if (sourceVersion < 1 || sourceVersion > AppConstants.dbVersion) {
-        throw const AppException(AppErrorCode.backupRestoreFailed);
-      }
-
-      final List<Map<String, Object?>> tables = await testOpen.rawQuery(
-        "SELECT name FROM sqlite_master WHERE type='table'",
-      );
-      final Set<String> names = tables
-          .map((Map<String, Object?> r) => (r['name'] as String?) ?? '')
-          .toSet();
-      if (!_orderedTables.every(names.contains)) {
-        throw const AppException(AppErrorCode.backupRestoreFailed);
-      }
-    } catch (e) {
-      if (e is AppException) {
-        rethrow;
-      }
-      throw const AppException(AppErrorCode.backupRestoreFailed);
-    } finally {
-      await testOpen.close();
-    }
+    await BackupDbValidator.validateDbFile(sourceFile);
 
     // Simpan kunci keamanan perangkat lokal sebelum DB ditutup agar tidak hilang/tertimpa
     final List<Map<String, Object?>> existingSettings =
@@ -379,11 +361,23 @@ class BackupRestoreService {
         .toList();
 
     final File targetFile = File(targetPath);
+    final File stagedFile = File('$targetPath.new');
     final File backupOld = File('$targetPath.bak');
+
     await currentDb.close();
+    bool movedOldToBackup = false;
     try {
+      if (await stagedFile.exists()) {
+        await stagedFile.delete();
+      }
+      if (await backupOld.exists()) {
+        await backupOld.delete();
+      }
+      await sourceFile.copy(stagedFile.path);
+
       if (await targetFile.exists()) {
-        await targetFile.copy(backupOld.path);
+        await targetFile.rename(backupOld.path);
+        movedOldToBackup = true;
       }
       for (final String suffix in <String>['-wal', '-shm', '-journal']) {
         final File sidecar = File('$targetPath$suffix');
@@ -391,7 +385,7 @@ class BackupRestoreService {
           await sidecar.delete();
         }
       }
-      await sourceFile.copy(targetPath);
+      await stagedFile.rename(targetPath);
 
       // Buka ulang DB hasil restore, bersihkan kunci keamanan bawaan backup,
       // dan kembalikan konfigurasi keamanan perangkat lokal.
@@ -427,13 +421,25 @@ class BackupRestoreService {
         await restoredDb.close();
       }
 
+      // Verifikasi pembukaan ulang melalui DatabaseHelper sebelum menghapus .bak
+      await _dbHelper.database;
+
       if (await backupOld.exists()) {
         await backupOld.delete();
       }
     } catch (_) {
-      if (await backupOld.exists()) {
-        await backupOld.copy(targetPath);
-        await backupOld.delete();
+      if (await stagedFile.exists()) {
+        try {
+          await stagedFile.delete();
+        } catch (_) {}
+      }
+      if (movedOldToBackup && await backupOld.exists()) {
+        if (await targetFile.exists()) {
+          try {
+            await targetFile.delete();
+          } catch (_) {}
+        }
+        await backupOld.rename(targetPath);
       }
       throw const AppException(AppErrorCode.backupRestoreFailed);
     }

@@ -75,36 +75,26 @@ class SplitExpenseSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Icon(
-                LucideIcons.users,
-                size: 17,
-                color: enabled ? accent : AppColors.textSecondary(context),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      l10n.splitExpenseToggleTitle,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                    Text(
-                      l10n.splitExpenseToggleSubtitle,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-              Switch(
-                value: enabled,
-                onChanged: onToggle,
-              ),
-            ],
+          SwitchListTile(
+            value: enabled,
+            onChanged: onToggle,
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            secondary: Icon(
+              LucideIcons.users,
+              size: 17,
+              color: enabled ? accent : AppColors.textSecondary(context),
+            ),
+            title: Text(
+              l10n.splitExpenseToggleTitle,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
+            subtitle: Text(
+              l10n.splitExpenseToggleSubtitle,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
           if (enabled) ...<Widget>[
             const Divider(height: 14),

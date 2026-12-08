@@ -1096,4 +1096,69 @@ class AppLocalizationsId extends AppLocalizations {
   String sixMonthChartSemantics(String details) {
     return 'Grafik perbandingan 6 bulan terakhir: $details';
   }
+
+  @override
+  String get quickChip10k => '+10rb';
+
+  @override
+  String get quickChip20k => '+20rb';
+
+  @override
+  String get quickChip50k => '+50rb';
+
+  @override
+  String get quickChip100k => '+100rb';
+
+  @override
+  String invoiceShareCaption(String name, String amount) {
+    return 'Ringkasan Buku Hutang KasKita - $name ($amount)';
+  }
+
+  @override
+  String deleteCategoryConfirmTitle(String name) {
+    return 'Hapus Kategori "$name"?';
+  }
+
+  @override
+  String get deleteCategoryConfirmSubtitle =>
+      'Kategori ini akan dihapus dari daftar. Transaksi lama yang pernah menggunakan kategori ini tetap tersimpan tanpa mengubah saldo dompet.';
+
+  @override
+  String get emptyCategoryExpensePeriodText =>
+      'Belum ada data pengeluaran konsumsi pada periode terpilih.';
+
+  @override
+  String get emptyCategoryIncomePeriodText =>
+      'Belum ada data pemasukan pada periode terpilih.';
+
+  @override
+  String get deleteContactBlockedTitle => 'Kontak Tidak Dapat Dihapus';
+
+  @override
+  String deleteContactBlockedSubtitle(String name) {
+    return 'Kontak "$name" masih memiliki catatan hutang atau piutang terkait. Selesaikan atau hapus seluruh transaksi terkait terlebih dahulu sebelum menghapus kontak ini.';
+  }
+
+  @override
+  String get mutationDetailTitle => 'Detail Mutasi';
+
+  @override
+  String get deleteMutationActionBtn => 'Hapus Transaksi Ini';
+
+  @override
+  String get lockedTransactionTooltip =>
+      'Transaksi terkunci karena sudah memiliki riwayat cicilan';
+
+  @override
+  String get loadingDataSemantics => 'Memuat data';
+
+  @override
+  String lendingCapProgressSemantics(int percent) {
+    return 'Penggunaan batas rem piutang $percent%';
+  }
+
+  @override
+  String debtPaidProgressSemantics(int percent) {
+    return 'Progres pelunasan $percent%';
+  }
 }

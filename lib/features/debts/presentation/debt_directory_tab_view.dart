@@ -71,11 +71,10 @@ class DebtDirectoryTabView extends ConsumerWidget {
                     icon: const Icon(LucideIcons.userPlus, size: 15),
                     label: Text(l10n.addContactBtn),
                     style: OutlinedButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: const Size(0, 44),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
+                        horizontal: 12,
+                        vertical: 8,
                       ),
                       side: BorderSide(color: AppColors.accent(context)),
                       foregroundColor: AppColors.accent(context),
