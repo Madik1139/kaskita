@@ -341,6 +341,13 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         expect(tester.takeException(), isNull);
         expect(find.byType(CalendarLedgerView), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(CalendarLedgerView),
+            matching: find.text('-25rb'),
+          ),
+          findsOneWidget,
+        );
         expect(find.text('Kopi Susu Gula Aren'), findsOneWidget);
 
         // 2b. Pilih tanggal 1 (tanpa transaksi) dan pastikan kotak sel memenuhi lebar kolom (tidak menyempit)
@@ -371,6 +378,20 @@ void main() {
         final Size selectedCellSize = tester.getSize(selectedCellContainer);
         expect(selectedCellSize.width, greaterThanOrEqualTo(36));
 
+        // 2c. Ketuk kembali tanggal 13 -> transaksi 13 Nov 2026 tampil lagi di bawah kalender
+        final Finder dayThirteenInCalendar = find.descendant(
+          of: find.byType(CalendarLedgerView),
+          matching: find.text('13'),
+        ).first;
+        await tester.tap(dayThirteenInCalendar);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(
+          container.read(selectedCalendarDayProvider),
+          DateTime(2026, 11, 13),
+        );
+        expect(find.text('Kopi Susu Gula Aren'), findsOneWidget);
+
         // 3. Tap Bulanan -> daftar bulan tampil tanpa exception
         await tester.tap(find.text('Bulanan'));
         await tester.pump();
@@ -379,6 +400,20 @@ void main() {
         expect(find.byType(MonthlyLedgerView), findsOneWidget);
         expect(find.text('Desember 2026'), findsOneWidget);
         expect(find.text('November 2026'), findsOneWidget);
+
+        // 3b. Tap Kalender langsung dari Bulanan -> transaksi pada sel kalender & bawah kalender tetap tampil
+        await tester.tap(find.text('Kalender'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+        expect(find.byType(CalendarLedgerView), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(CalendarLedgerView),
+            matching: find.text('-25rb'),
+          ),
+          findsOneWidget,
+        );
 
         // 4. Tap Harian kembali -> daftar harian tampil kembali tanpa exception
         await tester.tap(find.text('Harian'));
@@ -511,6 +546,16 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('Catat Transaksi'), findsOneWidget);
         expect(find.text('13 Nov 2026'), findsOneWidget);
+
+        // Pastikan tombol Tambah deskripsi langsung terlihat di viewport tanpa perlu scroll
+        final Finder addDescBtn =
+            find.byKey(const Key('add_description_toggle_btn'));
+        expect(addDescBtn, findsOneWidget);
+        final Rect descRect = tester.getRect(addDescBtn);
+        final Rect scrollRect = tester.getRect(
+          find.byType(SingleChildScrollView).first,
+        );
+        expect(descRect.bottom, lessThanOrEqualTo(scrollRect.bottom));
 
         // Tutup form kembali ke Beranda
         Navigator.of(tester.element(find.text('Catat Transaksi'))).pop();

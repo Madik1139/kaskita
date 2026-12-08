@@ -48,6 +48,9 @@ class LedgerOverviewNotifier extends AsyncNotifier<LedgerOverviewState> {
       ref.read(selectedWalletIdProvider.notifier).state = null;
       ref.invalidate(walletsProvider);
       ref.invalidate(categoriesProvider);
+      ref.invalidate(yearlyMonthlySummariesProvider);
+      ref.invalidate(transactionContactsProvider);
+      ref.invalidate(periodDataProvider);
       ref.invalidate(transactionsProvider);
       ref.invalidate(debtsDirectoryProvider);
       ref.invalidate(reportsProvider);
@@ -68,6 +71,9 @@ class LedgerOverviewNotifier extends AsyncNotifier<LedgerOverviewState> {
       ref.read(selectedWalletIdProvider.notifier).state = null;
       ref.invalidate(walletsProvider);
       ref.invalidate(categoriesProvider);
+      ref.invalidate(yearlyMonthlySummariesProvider);
+      ref.invalidate(transactionContactsProvider);
+      ref.invalidate(periodDataProvider);
       ref.invalidate(transactionsProvider);
       ref.invalidate(debtsDirectoryProvider);
       return repo.fetchOverview();

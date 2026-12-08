@@ -254,6 +254,7 @@ class TransactionDescriptionField extends StatefulWidget {
 
 class _TransactionDescriptionFieldState
     extends State<TransactionDescriptionField> {
+  final GlobalKey _fieldKey = GlobalKey();
   late bool _expanded;
 
   @override
@@ -266,9 +267,20 @@ class _TransactionDescriptionFieldState
   void _expandAndFocus() {
     setState(() => _expanded = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        widget.focusNode.requestFocus();
-      }
+      if (!mounted) return;
+      widget.focusNode.requestFocus();
+      Future<void>.delayed(const Duration(milliseconds: 220), () {
+        if (!mounted) return;
+        final BuildContext? fieldCtx = _fieldKey.currentContext;
+        if (fieldCtx != null && fieldCtx.mounted) {
+          Scrollable.ensureVisible(
+            fieldCtx,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            alignment: 0.2,
+          );
+        }
+      });
     });
   }
 
@@ -281,9 +293,9 @@ class _TransactionDescriptionFieldState
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final Color accent = AppColors.accent(context);
-    final Color secondaryText = AppColors.textSecondary(context);
 
     return AnimatedSize(
+      key: _fieldKey,
       duration: AppMotion.durationOf(context, AppMotion.medium),
       curve: AppMotion.enterCurve,
       alignment: Alignment.topCenter,
@@ -336,20 +348,28 @@ class _TransactionDescriptionFieldState
                 key: const Key('add_description_toggle_btn'),
                 onTap: _expandAndFocus,
                 borderRadius: BorderRadius.circular(8),
-                child: Padding(
+                child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 6,
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceSecondary(context),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: AppColors.border(context),
+                      width: 1,
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Icon(LucideIcons.plus, size: 14, color: accent),
-                      const SizedBox(width: 5),
+                      Icon(LucideIcons.alignLeft, size: 14, color: accent),
+                      const SizedBox(width: 6),
                       Text(
                         l10n.addDescriptionBtn,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: secondaryText,
+                              color: AppColors.textPrimary(context),
                               fontWeight: FontWeight.w600,
                             ),
                       ),

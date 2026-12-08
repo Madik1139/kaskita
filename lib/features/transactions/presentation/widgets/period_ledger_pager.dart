@@ -34,17 +34,17 @@ class _PeriodLedgerPagerState extends ConsumerState<PeriodLedgerPager> {
   static const int _baseYear = 2000;
   static const int _baseMonth = 1;
 
-  late final PageController _pageController;
-  late int _currentPage;
+  late final PageController _monthPageController;
+  late final PageController _yearPageController;
+  late int _currentMonthPage;
+  late int _currentYearPage;
   bool _isProgrammaticScroll = false;
 
-  int _pageFor(DateTime period, LedgerViewSubTab subTab) {
-    if (subTab == LedgerViewSubTab.monthly) {
-      return (period.year - _baseYear).clamp(0, 200);
-    }
-    return ((period.year - _baseYear) * 12 + (period.month - _baseMonth))
-        .clamp(0, 2400);
-  }
+  int _monthPageFor(DateTime period) =>
+      ((period.year - _baseYear) * 12 + (period.month - _baseMonth))
+          .clamp(0, 2400);
+
+  int _yearPageFor(DateTime period) => (period.year - _baseYear).clamp(0, 200);
 
   DateTime _periodForPage(
     int page,
@@ -61,31 +61,30 @@ class _PeriodLedgerPagerState extends ConsumerState<PeriodLedgerPager> {
   void initState() {
     super.initState();
     final DateTime initialPeriod = ref.read(selectedPeriodProvider);
-    final LedgerViewSubTab initialSubTab =
-        ref.read(selectedLedgerSubTabProvider);
-    _currentPage = _pageFor(initialPeriod, initialSubTab);
-    _pageController = PageController(initialPage: _currentPage);
+    _currentMonthPage = _monthPageFor(initialPeriod);
+    _currentYearPage = _yearPageFor(initialPeriod);
+    _monthPageController = PageController(initialPage: _currentMonthPage);
+    _yearPageController = PageController(initialPage: _currentYearPage);
   }
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _monthPageController.dispose();
+    _yearPageController.dispose();
     super.dispose();
   }
 
-  void _syncPageToPeriod(DateTime targetPeriod, LedgerViewSubTab subTab) {
-    final int targetPage = _pageFor(targetPeriod, subTab);
-    if (targetPage == _currentPage) {
+  void _animateOrJump(PageController controller, int targetPage) {
+    if (!controller.hasClients) {
       return;
     }
-    _currentPage = targetPage;
-    if (!_pageController.hasClients) {
+    final int visiblePage = controller.page?.round() ?? targetPage;
+    if (visiblePage == targetPage) {
       return;
     }
-    final int visiblePage = _pageController.page?.round() ?? targetPage;
     if ((targetPage - visiblePage).abs() <= 2) {
       _isProgrammaticScroll = true;
-      _pageController
+      controller
           .animateToPage(
             targetPage,
             duration: const Duration(milliseconds: 280),
@@ -97,20 +96,48 @@ class _PeriodLedgerPagerState extends ConsumerState<PeriodLedgerPager> {
         }
       });
     } else {
-      _pageController.jumpToPage(targetPage);
+      controller.jumpToPage(targetPage);
     }
   }
 
-  void _handlePageChanged(int page) {
-    if (_isProgrammaticScroll || page == _currentPage) {
+  void _syncPagesToPeriod(DateTime targetPeriod) {
+    final int targetMonthPage = _monthPageFor(targetPeriod);
+    final int targetYearPage = _yearPageFor(targetPeriod);
+
+    if (targetMonthPage != _currentMonthPage) {
+      _currentMonthPage = targetMonthPage;
+      _animateOrJump(_monthPageController, targetMonthPage);
+    }
+    if (targetYearPage != _currentYearPage) {
+      _currentYearPage = targetYearPage;
+      _animateOrJump(_yearPageController, targetYearPage);
+    }
+  }
+
+  void _handlePageChanged(int page, {required bool isMonthly}) {
+    if (_isProgrammaticScroll) {
       return;
     }
-    final LedgerViewSubTab subTab = ref.read(selectedLedgerSubTabProvider);
+    final int previousPage = isMonthly ? _currentYearPage : _currentMonthPage;
+    if (page == previousPage) {
+      return;
+    }
     final DateTime currentPeriod = ref.read(selectedPeriodProvider);
-    final int delta = page - _currentPage;
-    _currentPage = page;
+    final int delta = page - previousPage;
+    if (isMonthly) {
+      _currentYearPage = page;
+    } else {
+      _currentMonthPage = page;
+    }
 
-    final DateTime nextPeriod = _periodForPage(page, subTab, currentPeriod);
+    final DateTime nextPeriod = _periodForPage(
+      page,
+      isMonthly ? LedgerViewSubTab.monthly : LedgerViewSubTab.daily,
+      currentPeriod,
+    );
+    _currentMonthPage = _monthPageFor(nextPeriod);
+    _currentYearPage = _yearPageFor(nextPeriod);
+
     ref.read(periodSlideDirectionProvider.notifier).state = delta >= 0 ? 1 : -1;
     ref.read(selectedPeriodProvider.notifier).state = nextPeriod;
     ref.read(selectedCalendarDayProvider.notifier).state = nextPeriod;
@@ -122,57 +149,92 @@ class _PeriodLedgerPagerState extends ConsumerState<PeriodLedgerPager> {
         ref.watch(selectedLedgerSubTabProvider);
     final DateTime activePeriod = ref.watch(selectedPeriodProvider);
     final int? selectedWalletId = ref.watch(selectedWalletIdProvider);
+    final bool isMonthly = activeSubTab == LedgerViewSubTab.monthly;
 
     ref.listen<DateTime>(
       selectedPeriodProvider,
       (DateTime? previous, DateTime next) {
-        final LedgerViewSubTab subTab = ref.read(selectedLedgerSubTabProvider);
-        _syncPageToPeriod(next, subTab);
+        _syncPagesToPeriod(next);
       },
     );
 
     ref.listen<LedgerViewSubTab>(
       selectedLedgerSubTabProvider,
       (LedgerViewSubTab? previous, LedgerViewSubTab next) {
-        final bool wasMonthly = previous == LedgerViewSubTab.monthly;
-        final bool isMonthly = next == LedgerViewSubTab.monthly;
-        if (wasMonthly != isMonthly) {
-          final DateTime period = ref.read(selectedPeriodProvider);
-          final int targetPage = _pageFor(period, next);
-          _currentPage = targetPage;
-          if (_pageController.hasClients) {
-            _pageController.jumpToPage(targetPage);
+        final DateTime period = ref.read(selectedPeriodProvider);
+        final int targetMonth = _monthPageFor(period);
+        final int targetYear = _yearPageFor(period);
+        _currentMonthPage = targetMonth;
+        _currentYearPage = targetYear;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          if (next == LedgerViewSubTab.monthly) {
+            if (_yearPageController.hasClients &&
+                (_yearPageController.page?.round() ?? -1) != targetYear) {
+              _yearPageController.jumpToPage(targetYear);
+            }
+          } else {
+            if (_monthPageController.hasClients &&
+                (_monthPageController.page?.round() ?? -1) != targetMonth) {
+              _monthPageController.jumpToPage(targetMonth);
+            }
           }
-        }
+        });
       },
     );
 
     return Material(
+      key: const Key('period_swipe_area'),
       color: AppColors.surface(context),
-      child: PageView.builder(
-        key: const Key('period_swipe_area'),
-        controller: _pageController,
-        onPageChanged: _handlePageChanged,
-        physics: const PageScrollPhysics(),
-        itemBuilder: (BuildContext context, int page) {
-          final DateTime pagePeriod =
-              _periodForPage(page, activeSubTab, activePeriod);
-          return AnimatedSwitcher(
-            duration: AppMotion.durationOf(context, AppMotion.fast),
-            switchInCurve: AppMotion.enterCurve,
-            switchOutCurve: AppMotion.exitCurve,
-            child: KeyedSubtree(
-              key: ValueKey<LedgerViewSubTab>(activeSubTab),
-              child: _PeriodLedgerPageContent(
-                pagePeriod: pagePeriod,
-                activeSubTab: activeSubTab,
-                selectedWalletId: selectedWalletId,
-                onRetry: widget.onRetry,
-              ),
+      child: isMonthly
+          ? PageView.builder(
+              key: const ValueKey<String>('period_pager_yearly'),
+              controller: _yearPageController,
+              onPageChanged: (int page) =>
+                  _handlePageChanged(page, isMonthly: true),
+              physics: const PageScrollPhysics(),
+              itemBuilder: (BuildContext context, int page) {
+                final DateTime pagePeriod = _periodForPage(
+                  page,
+                  LedgerViewSubTab.monthly,
+                  activePeriod,
+                );
+                return _PeriodLedgerPageContent(
+                  pagePeriod: pagePeriod,
+                  activeSubTab: LedgerViewSubTab.monthly,
+                  selectedWalletId: selectedWalletId,
+                  onRetry: widget.onRetry,
+                );
+              },
+            )
+          : PageView.builder(
+              key: const ValueKey<String>('period_pager_monthly'),
+              controller: _monthPageController,
+              onPageChanged: (int page) =>
+                  _handlePageChanged(page, isMonthly: false),
+              physics: const PageScrollPhysics(),
+              itemBuilder: (BuildContext context, int page) {
+                final DateTime pagePeriod = _periodForPage(
+                  page,
+                  activeSubTab,
+                  activePeriod,
+                );
+                return AnimatedSwitcher(
+                  duration: AppMotion.durationOf(context, AppMotion.fast),
+                  switchInCurve: AppMotion.enterCurve,
+                  switchOutCurve: AppMotion.exitCurve,
+                  child: KeyedSubtree(
+                    key: ValueKey<LedgerViewSubTab>(activeSubTab),
+                    child: _PeriodLedgerPageContent(
+                      pagePeriod: pagePeriod,
+                      activeSubTab: activeSubTab,
+                      selectedWalletId: selectedWalletId,
+                      onRetry: widget.onRetry,
+                    ),
+                  ),
+                );
+              },
             ),
-          );
-        },
-      ),
     );
   }
 }

@@ -13,7 +13,7 @@
   paper: "a4",
   margin: (x: 2.0cm, y: 2.2cm),
   header: align(right)[
-    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.4.0)]
+    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.4.1)]
   ],
   footer: context [
     #line(length: 100%, stroke: 0.5pt + rgb("#E4E2DD"))
@@ -95,7 +95,7 @@
     fill: rgb("#0F5247"),
     inset: (x: 14pt, y: 6pt),
     radius: 4pt,
-    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.4.0]
+    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.4.1]
   )
   #v(0.4cm)
   #text(size: 26pt, weight: "bold", fill: rgb("#141518"))[KasKita]

@@ -70,14 +70,15 @@ class TransactionQueryRepository {
   }) async {
     final Database db = await _dbHelper.database;
     final String startIso = DateFormatter.toIsoDate(DateTime(year, month, 1));
-    final String endIso = DateFormatter.toIsoDate(DateTime(year, month + 1, 0));
+    final String endExclusiveIso =
+        DateFormatter.toIsoDate(DateTime(year, month + 1, 1));
 
     final String walletClause = selectedWalletId != null
         ? 'AND (t.wallet_id = ? OR t.target_wallet_id = ?)'
         : '';
     final List<Object> args = <Object>[
       startIso,
-      endIso,
+      endExclusiveIso,
       if (selectedWalletId != null) ...<Object>[
         selectedWalletId,
         selectedWalletId,
@@ -87,7 +88,7 @@ class TransactionQueryRepository {
     final List<Map<String, Object?>> rows = await db.rawQuery(
       '''
       $_joinedSelectSql
-      WHERE t.trx_date >= ? AND t.trx_date <= ? $walletClause
+      WHERE t.trx_date >= ? AND t.trx_date < ? $walletClause
       ORDER BY t.trx_date DESC, t.id DESC
       ''',
       args,
@@ -96,15 +97,33 @@ class TransactionQueryRepository {
     return rows.map(TransactionItemModel.fromJoinedMap).toList();
   }
 
+  static String _normalizeIsoDate(String rawDate) {
+    final String trimmed = rawDate.trim();
+    final DateTime? parsed = DateTime.tryParse(trimmed);
+    if (parsed != null) {
+      return DateFormatter.toIsoDate(parsed);
+    }
+    if (trimmed.length >= 10) {
+      final String prefix = trimmed.substring(0, 10);
+      final DateTime? prefixParsed = DateTime.tryParse(prefix);
+      if (prefixParsed != null) {
+        return DateFormatter.toIsoDate(prefixParsed);
+      }
+      return prefix;
+    }
+    return trimmed;
+  }
+
   static List<DailyTransactionGroupModel> groupTransactionsByDay(
     List<TransactionItemModel> transactions,
   ) {
     final Map<String, List<TransactionItemModel>> grouped =
         <String, List<TransactionItemModel>>{};
     for (final TransactionItemModel item in transactions) {
-      grouped.putIfAbsent(item.trxDate, () => <TransactionItemModel>[]).add(
-            item,
-          );
+      final String normalizedIso = _normalizeIsoDate(item.trxDate);
+      grouped
+          .putIfAbsent(normalizedIso, () => <TransactionItemModel>[])
+          .add(item);
     }
 
     final List<String> sortedDates = grouped.keys.toList()
@@ -121,8 +140,9 @@ class TransactionQueryRepository {
           pureExpense += item.pureConsumptionAmount;
         }
       }
+      final DateTime parsedRaw = DateTime.tryParse(isoDate) ?? DateTime.now();
       final DateTime parsedDate =
-          DateTime.tryParse(isoDate) ?? DateTime.now();
+          DateTime(parsedRaw.year, parsedRaw.month, parsedRaw.day);
       return DailyTransactionGroupModel(
         date: parsedDate,
         isoDate: isoDate,

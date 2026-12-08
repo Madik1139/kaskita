@@ -78,39 +78,27 @@ class TransactionSmartInputHelper {
                 l10n.receiptSourceSheetTitle,
                 style: Theme.of(ctx).textTheme.titleMedium,
               ),
-              const SizedBox(height: 10),
-              TactileCard(
-                padding: EdgeInsets.zero,
-                child: Column(
+              const SizedBox(height: 12),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    ListTile(
-                      key: const Key('receipt_source_camera_btn'),
-                      leading: Icon(
-                        LucideIcons.camera,
-                        size: 20,
-                        color: AppColors.accent(ctx),
+                    Expanded(
+                      child: _ReceiptSourceOptionCard(
+                        key: const Key('receipt_source_camera_btn'),
+                        icon: LucideIcons.camera,
+                        label: l10n.receiptSourceCamera,
+                        onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
                       ),
-                      title: Text(
-                        l10n.receiptSourceCamera,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      trailing: const Icon(LucideIcons.chevronRight, size: 16),
-                      onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
                     ),
-                    const Divider(),
-                    ListTile(
-                      key: const Key('receipt_source_gallery_btn'),
-                      leading: Icon(
-                        LucideIcons.image,
-                        size: 20,
-                        color: AppColors.accent(ctx),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _ReceiptSourceOptionCard(
+                        key: const Key('receipt_source_gallery_btn'),
+                        icon: LucideIcons.image,
+                        label: l10n.receiptSourceGallery,
+                        onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
                       ),
-                      title: Text(
-                        l10n.receiptSourceGallery,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      trailing: const Icon(LucideIcons.chevronRight, size: 16),
-                      onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
                     ),
                   ],
                 ),
@@ -172,5 +160,49 @@ class TransactionSmartInputHelper {
       (CategoryModel c) => c.id == detectedId && c.type == targetTrxType,
     );
     return exists ? detectedId : null;
+  }
+}
+
+class _ReceiptSourceOptionCard extends StatelessWidget {
+  const _ReceiptSourceOptionCard({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent = AppColors.accent(context);
+    return TactileCard(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, size: 24, color: accent),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -163,12 +163,6 @@ class DailyTransactionGroupCard extends ConsumerWidget {
                                       ],
                                     ),
                           ),
-                          const SizedBox(width: 5),
-                          Icon(
-                            LucideIcons.plus,
-                            size: 13,
-                            color: AppColors.accent(context),
-                          ),
                         ],
                       ),
                       const SizedBox(width: 8),

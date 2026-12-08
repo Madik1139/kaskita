@@ -122,7 +122,10 @@ class TransactionsPeriodState extends Equatable {
     final String iso =
         '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
     for (final DailyTransactionGroupModel g in dailyGroups) {
-      if (g.isoDate == iso) {
+      if (g.isoDate == iso ||
+          (g.date.year == date.year &&
+              g.date.month == date.month &&
+              g.date.day == date.day)) {
         return g;
       }
     }

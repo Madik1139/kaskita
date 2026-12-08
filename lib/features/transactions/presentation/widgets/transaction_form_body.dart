@@ -117,7 +117,7 @@ class TransactionFormBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -135,7 +135,7 @@ class TransactionFormBody extends StatelessWidget {
             onPickTrxDate: onPickTrxDate,
             onSelectQuickDate: onSelectQuickDate,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           TransactionContextSelectors(
             trxType: trxType,
             activePanel: activePanel,
@@ -166,7 +166,7 @@ class TransactionFormBody extends StatelessWidget {
                 .firstOrNull,
             onApplyAutoNetting: onApplyAutoNetting,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           TransactionNoteField(
             key: noteFieldKey,
             controller: noteController,

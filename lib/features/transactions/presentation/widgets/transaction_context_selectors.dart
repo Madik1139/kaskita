@@ -230,7 +230,7 @@ class _SelectorBoxField extends StatelessWidget {
           ? accent.withValues(alpha: 0.08)
           : AppColors.surface(context),
       borderColor: active ? accent : AppColors.border(context),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
         children: <Widget>[
           Icon(

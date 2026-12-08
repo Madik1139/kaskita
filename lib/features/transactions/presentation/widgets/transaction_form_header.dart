@@ -124,11 +124,11 @@ class TransactionFormHeader extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
         ],
         // Field Tanggal Terpisah
         TactileCard(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           child: Row(
             children: <Widget>[
               Expanded(
@@ -186,7 +186,7 @@ class TransactionFormHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         // Field Nominal Terpisah
         TactileCard(
           onTap: onFocusTotalAmount,
@@ -194,7 +194,7 @@ class TransactionFormHeader extends StatelessWidget {
           borderColor: isAmountFocused
               ? AppColors.accent(context)
               : AppColors.border(context),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[

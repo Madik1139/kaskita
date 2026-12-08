@@ -40,14 +40,20 @@ class CalendarLedgerView extends ConsumerWidget {
     final DateTime minCalendarDay = DateTime(2020, 1, 1);
     final DateTime maxCalendarDay = DateTime(2035, 12, 31);
     final DateTime firstDay = DateTime(activePeriod.year, activePeriod.month, 1);
+    final DateTime lastDayOfMonth =
+        DateTime(activePeriod.year, activePeriod.month + 1, 0);
+    final DateTime calendarFirstDay =
+        enableInternalSwipe ? minCalendarDay : firstDay;
+    final DateTime calendarLastDay =
+        enableInternalSwipe ? maxCalendarDay : lastDayOfMonth;
     final DateTime rawFocusedDay = (selectedDay.year == activePeriod.year &&
             selectedDay.month == activePeriod.month)
         ? selectedDay
         : firstDay;
-    final DateTime focusedDay = rawFocusedDay.isBefore(minCalendarDay)
-        ? minCalendarDay
-        : (rawFocusedDay.isAfter(maxCalendarDay)
-            ? maxCalendarDay
+    final DateTime focusedDay = rawFocusedDay.isBefore(calendarFirstDay)
+        ? calendarFirstDay
+        : (rawFocusedDay.isAfter(calendarLastDay)
+            ? calendarLastDay
             : rawFocusedDay);
 
     final DailyTransactionGroupModel? selectedGroup =
@@ -56,8 +62,11 @@ class CalendarLedgerView extends ConsumerWidget {
     final double textScale =
         MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
     final Widget calendarWidget = TableCalendar<TransactionItemModel>(
-      firstDay: minCalendarDay,
-      lastDay: maxCalendarDay,
+      key: ValueKey<String>(
+        'table_calendar_${activePeriod.year}_${activePeriod.month}',
+      ),
+      firstDay: calendarFirstDay,
+      lastDay: calendarLastDay,
       focusedDay: focusedDay,
       headerVisible: false,
       startingDayOfWeek: StartingDayOfWeek.monday,

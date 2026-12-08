@@ -12,6 +12,7 @@ import 'package:kaskita/features/transactions/data/transaction_repository.dart';
 import 'package:kaskita/features/transactions/models/transaction_model.dart';
 import 'package:kaskita/features/transactions/presentation/widgets/daily_transaction_group_card.dart';
 import 'package:kaskita/features/transactions/presentation/widgets/transaction_note_field.dart';
+import 'package:kaskita/features/transactions/providers/transaction_provider.dart';
 import 'package:kaskita/l10n/app_localizations.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -188,6 +189,41 @@ void main() {
       expect(items.first.note, 'Backup Lama v4');
       expect(items.first.hasDescription, isFalse);
     });
+
+    test(
+      'Normalisasi trx_date ber-timestamp pada groupTransactionsByDay & groupForDate kalender',
+      () {
+        final List<DailyTransactionGroupModel> groups =
+            TransactionQueryRepository.groupTransactionsByDay(
+          const <TransactionItemModel>[
+            TransactionItemModel(
+              id: 10,
+              trxType: 'EXPENSE',
+              totalWalletAmount: 35000,
+              pureConsumptionAmount: 35000,
+              note: 'Makan Siang',
+              trxDate: '2026-12-08T14:25:00',
+            ),
+          ],
+        );
+        expect(groups.length, 1);
+        expect(groups.first.isoDate, '2026-12-08');
+
+        final TransactionsPeriodState periodState = TransactionsPeriodState(
+          activePeriod: DateTime(2026, 12, 1),
+          monthTransactions: groups.first.items,
+          dailyGroups: groups,
+          yearlySummaries: const <MonthlySummaryModel>[],
+          contacts: const <ContactOptionModel>[],
+          monthTotalIncome: 0,
+          monthTotalPureExpense: 35000,
+        );
+        expect(
+          periodState.groupForDate(DateTime.utc(2026, 12, 8))?.items.first.note,
+          'Makan Siang',
+        );
+      },
+    );
   });
 
   group('UI Tests: Ikon Kategori, Deskripsi Terlipat, & AppMotion', () {
@@ -263,6 +299,7 @@ void main() {
         expect(find.byIcon(LucideIcons.utensils), findsOneWidget);
         expect(find.byIcon(LucideIcons.car), findsOneWidget);
         expect(find.byIcon(LucideIcons.alignLeft), findsOneWidget);
+        expect(find.byIcon(LucideIcons.plus), findsNothing);
         expect(find.text('Nasi Padang Komplit'), findsOneWidget);
         expect(find.text('Isi Pertamax'), findsOneWidget);
         expect(tester.takeException(), isNull);
