@@ -342,5 +342,16 @@
   "lockedTransactionTooltip": "Transaction is locked because it already has installment history",
   "loadingDataSemantics": "Loading data",
   "lendingCapProgressSemantics": "Lending cap usage {percent}%",
-  "debtPaidProgressSemantics": "Repayment progress {percent}%"
+  "debtPaidProgressSemantics": "Repayment progress {percent}%",
+  "errOtaRateLimited": "Update server rate limit reached. Please try again later.",
+  "errOtaNoReleaseFound": "No release updates are available yet.",
+  "emptyFilteredContactsTitle": "No Contacts Match This Filter",
+  "emptyFilteredContactsSubtitle": "Try another filter or record a new debt or receivable.",
+  "biometricFailedMsg": "Biometric authentication failed or was cancelled.",
+  "clearDueDateTooltip": "Clear due date",
+  "calendarMutationLegend": "Mutation / Transfer / Settlement",
+  "calendarMutationDotSemantics": "Has wallet mutation or settlement",
+  "notificationPermissionDeniedMsg": "Notification permission was denied. Enable notifications in device settings to receive due date reminders.",
+  "noteSuggestionsCountSemantics": "{count} note suggestions available",
+  "overdraftWalletLabel": "Wallet {name}"
 }

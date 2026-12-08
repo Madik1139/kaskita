@@ -62,8 +62,12 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
       ),
     );
     if (confirmed == true && context.mounted) {
-      if (payment.settlementMethod == 'CASH' &&
-          payment.paymentTrxType == 'RECEIVABLE_SETTLE') {
+      final bool isWalletBackedReceivable =
+          (payment.settlementMethod == 'CASH' ||
+              (payment.settlementMethod == 'AUTO_NETTING' &&
+                  payment.walletId != null)) &&
+          payment.paymentTrxType == 'RECEIVABLE_SETTLE';
+      if (isWalletBackedReceivable) {
         final List<WalletModel> wallets =
             ref.read(walletsProvider).valueOrNull?.wallets ??
                 const <WalletModel>[];
@@ -155,6 +159,9 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
               icon: LucideIcons.triangleAlert,
               title: l10n.errUnexpectedUiTitle,
               subtitle: AppException.resolveError(err, l10n),
+              actionLabel: l10n.tryAgainBtn,
+              onActionTap: () =>
+                  ref.invalidate(contactDetailProvider(widget.contactId)),
             ),
           ),
         ),
@@ -166,7 +173,10 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
                   ? l10n.contactStatusIOwe
                   : l10n.contactStatusSettled;
 
-          return ListView(
+          return RefreshIndicator(
+            onRefresh: () =>
+                ref.refresh(contactDetailProvider(widget.contactId).future),
+            child: ListView(
             padding: const EdgeInsets.all(16),
             children: <Widget>[
               TactileCard(
@@ -208,15 +218,19 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                     const SizedBox(height: 4),
-                    TabularCurrencyText(
-                      amount: contact.netBalance,
-                      fontSize: 28,
-                      showPlusSign: contact.netBalance > 0,
-                      semanticType: contact.netBalance > 0
-                          ? CurrencySemanticType.positive
-                          : contact.netBalance < 0
-                              ? CurrencySemanticType.negative
-                              : CurrencySemanticType.neutral,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: TabularCurrencyText(
+                        amount: contact.netBalance,
+                        fontSize: 28,
+                        showPlusSign: contact.netBalance > 0,
+                        semanticType: contact.netBalance > 0
+                            ? CurrencySemanticType.positive
+                            : contact.netBalance < 0
+                                ? CurrencySemanticType.negative
+                                : CurrencySemanticType.neutral,
+                      ),
                     ),
                     const SizedBox(height: 14),
                     Row(
@@ -231,7 +245,11 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
                                       activeDebts: detail.activeDebts,
                                     ),
                             icon: const Icon(LucideIcons.check, size: 16),
-                            label: Text(l10n.settleOrPayBtn),
+                            label: Text(
+                              l10n.settleOrPayBtn,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -242,7 +260,11 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
                               detail: detail,
                             ),
                             icon: const Icon(LucideIcons.receiptText, size: 16),
-                            label: Text(l10n.shareInvoiceBtn),
+                            label: Text(
+                              l10n.shareInvoiceBtn,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
                       ],
@@ -312,10 +334,14 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
                           dense: true,
                           title: Text(
                             detail.paymentHistory[i].note,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           subtitle: Text(
                             '${_formatIso(detail.paymentHistory[i].paymentDate, context.currentLanguageCode)} • ${_localizeMethod(detail.paymentHistory[i].settlementMethod, l10n)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -326,8 +352,7 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
                                 semanticType: CurrencySemanticType.mutation,
                               ),
                               IconButton(
-                                visualDensity: VisualDensity.compact,
-                                tooltip: l10n.delete,
+                                tooltip: l10n.cancelPaymentConfirmTitle,
                                 onPressed: () => _confirmCancelPayment(
                                   context,
                                   detail.paymentHistory[i],
@@ -346,6 +371,7 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
                   ),
                 ),
             ],
+          ),
           );
         },
       ),

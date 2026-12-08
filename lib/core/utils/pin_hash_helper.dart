@@ -1,50 +1,165 @@
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 
-/// Utilitas hashing PIN 6 digit dengan random salt & stretched SHA-256 murni Dart
-/// (tanpa dependensi eksternal) serta perbandingan constant-time.
+/// Utilitas hashing PIN 6 digit menggunakan PBKDF2-HMAC-SHA256 (`v2`) dengan
+/// random salt 128-bit, eksekusi isolate (`compute`), serta perbandingan constant-time.
+/// Tetap mendukung verifikasi hash `v1` dan plaintext lama untuk upgrade otomatis.
 class PinHashHelper {
   PinHashHelper._();
 
-  static const String _prefix = 'v1';
-  static const int _iterations = 4096;
+  static const String _v1Prefix = 'v1';
+  static const String _v2Prefix = 'v2';
+  static const int _v1Iterations = 4096;
+  static const int defaultPbkdf2Iterations = 100000;
   static final RegExp _pinRegex = RegExp(r'^\d{6}$');
 
   static bool isValidPinFormat(String pin) => _pinRegex.hasMatch(pin);
 
-  static bool isHashed(String stored) => stored.startsWith('$_prefix:');
+  static bool isHashed(String stored) =>
+      stored.startsWith('$_v2Prefix:') || stored.startsWith('$_v1Prefix:');
 
-  static String hashPin(String pin) {
+  static bool isLatestHash(String stored) => stored.startsWith('$_v2Prefix:');
+
+  /// Hashing sinkron PBKDF2-HMAC-SHA256 (`v2:<iter>:<saltHex>:<dkHex>`).
+  static String hashPin(
+    String pin, {
+    int iterations = defaultPbkdf2Iterations,
+  }) {
     final Random rng = Random.secure();
-    final List<int> saltBytes =
-        List<int>.generate(16, (_) => rng.nextInt(256));
-    final String saltHex = _bytesToHex(saltBytes);
-    final String digestHex = _stretch(pin, saltBytes);
-    return '$_prefix:$saltHex:$digestHex';
+    final Uint8List saltBytes = Uint8List.fromList(
+      List<int>.generate(16, (_) => rng.nextInt(256)),
+    );
+    return _hashPinWithSalt((pin: pin, salt: saltBytes, iterations: iterations));
   }
 
+  /// Hashing asinkron di background isolate (`compute`) agar tidak memblokir UI.
+  static Future<String> hashPinAsync(
+    String pin, {
+    int iterations = defaultPbkdf2Iterations,
+  }) {
+    final Random rng = Random.secure();
+    final Uint8List saltBytes = Uint8List.fromList(
+      List<int>.generate(16, (_) => rng.nextInt(256)),
+    );
+    return compute(
+      _hashPinWithSalt,
+      (pin: pin, salt: saltBytes, iterations: iterations),
+    );
+  }
+
+  /// Verifikasi sinkron (mendukung `v2` PBKDF2-HMAC-SHA256, `v1` legacy, dan plaintext lama).
   static bool verifyPin(String pin, String stored) {
+    return _verifyPinPayload((pin: pin, stored: stored));
+  }
+
+  /// Verifikasi asinkron di background isolate (`compute`).
+  static Future<bool> verifyPinAsync(String pin, String stored) {
+    return compute(_verifyPinPayload, (pin: pin, stored: stored));
+  }
+
+  static String _hashPinWithSalt(
+    ({String pin, Uint8List salt, int iterations}) args,
+  ) {
+    final Uint8List dk = _pbkdf2HmacSha256(
+      Uint8List.fromList(utf8.encode(args.pin)),
+      args.salt,
+      args.iterations,
+    );
+    return '$_v2Prefix:${args.iterations}:${_bytesToHex(args.salt)}:${_bytesToHex(dk)}';
+  }
+
+  static bool _verifyPinPayload(({String pin, String stored}) args) {
+    final String pin = args.pin;
+    final String stored = args.stored;
     if (!isHashed(stored)) {
       return _constantTimeEquals(pin, stored);
     }
     final List<String> parts = stored.split(':');
-    if (parts.length != 3 || parts[0] != _prefix) {
-      return false;
+    if (parts.length == 4 && parts[0] == _v2Prefix) {
+      final int? iterations = int.tryParse(parts[1]);
+      final List<int>? saltBytes = _hexToBytes(parts[2]);
+      if (iterations == null || iterations < 1000 || saltBytes == null) {
+        return false;
+      }
+      final Uint8List dk = _pbkdf2HmacSha256(
+        Uint8List.fromList(utf8.encode(pin)),
+        Uint8List.fromList(saltBytes),
+        iterations,
+      );
+      return _constantTimeEquals(_bytesToHex(dk), parts[3]);
     }
-    final List<int>? saltBytes = _hexToBytes(parts[1]);
-    if (saltBytes == null) {
-      return false;
+    if (parts.length == 3 && parts[0] == _v1Prefix) {
+      final List<int>? saltBytes = _hexToBytes(parts[1]);
+      if (saltBytes == null) {
+        return false;
+      }
+      final String expected = _stretchV1(pin, saltBytes);
+      return _constantTimeEquals(expected, parts[2]);
     }
-    final String expected = _stretch(pin, saltBytes);
-    return _constantTimeEquals(expected, parts[2]);
+    return false;
   }
 
-  static String _stretch(String pin, List<int> saltBytes) {
+  /// PBKDF2-HMAC-SHA256 (RFC 2898) untuk 1 blok output 32-byte (256-bit).
+  static Uint8List _pbkdf2HmacSha256(
+    Uint8List password,
+    Uint8List salt,
+    int iterations,
+  ) {
+    // Precompute key pads once for all iterations
+    final Uint8List keyBlock = Uint8List(64);
+    if (password.length > 64) {
+      final Uint8List hashedKey = _sha256(password);
+      keyBlock.setRange(0, hashedKey.length, hashedKey);
+    } else {
+      keyBlock.setRange(0, password.length, password);
+    }
+    final Uint8List ipad = Uint8List(64);
+    final Uint8List opad = Uint8List(64);
+    for (int i = 0; i < 64; i++) {
+      ipad[i] = keyBlock[i] ^ 0x36;
+      opad[i] = keyBlock[i] ^ 0x5c;
+    }
+
+    // U_1 = PRF(Password, Salt || INT_32_BE(1))
+    final Uint8List saltWithIndex = Uint8List(salt.length + 4);
+    saltWithIndex.setRange(0, salt.length, salt);
+    saltWithIndex[salt.length + 3] = 1;
+
+    Uint8List u = _hmacSha256WithPads(ipad, opad, saltWithIndex);
+    final Uint8List result = Uint8List.fromList(u);
+
+    for (int i = 1; i < iterations; i++) {
+      u = _hmacSha256WithPads(ipad, opad, u);
+      for (int j = 0; j < 32; j++) {
+        result[j] ^= u[j];
+      }
+    }
+    return result;
+  }
+
+  static Uint8List _hmacSha256WithPads(
+    Uint8List ipad,
+    Uint8List opad,
+    Uint8List message,
+  ) {
+    final Uint8List innerInput = Uint8List(64 + message.length);
+    innerInput.setRange(0, 64, ipad);
+    innerInput.setRange(64, 64 + message.length, message);
+    final Uint8List innerHash = _sha256(innerInput);
+
+    final Uint8List outerInput = Uint8List(96);
+    outerInput.setRange(0, 64, opad);
+    outerInput.setRange(64, 96, innerHash);
+    return _sha256(outerInput);
+  }
+
+  static String _stretchV1(String pin, List<int> saltBytes) {
     final List<int> pinBytes = utf8.encode(pin);
-    List<int> acc = _sha256(<int>[...saltBytes, ...pinBytes]);
-    for (int i = 1; i < _iterations; i++) {
-      acc = _sha256(<int>[...acc, ...saltBytes, ...pinBytes]);
+    Uint8List acc = _sha256(Uint8List.fromList(<int>[...saltBytes, ...pinBytes]));
+    for (int i = 1; i < _v1Iterations; i++) {
+      acc = _sha256(Uint8List.fromList(<int>[...acc, ...saltBytes, ...pinBytes]));
     }
     return _bytesToHex(acc);
   }
@@ -97,9 +212,10 @@ class PinHashHelper {
     0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
   ];
 
-  static int _rotr(int x, int n) => ((x & 0xffffffff) >>> n) | ((x << (32 - n)) & 0xffffffff);
+  static int _rotr(int x, int n) =>
+      ((x & 0xffffffff) >>> n) | ((x << (32 - n)) & 0xffffffff);
 
-  static List<int> _sha256(List<int> input) {
+  static Uint8List _sha256(Uint8List input) {
     final int bitLen = input.length * 8;
     final int padLen = ((56 - (input.length + 1) % 64) + 64) % 64;
     final Uint8List padded = Uint8List(input.length + 1 + padLen + 8);
@@ -125,8 +241,10 @@ class PinHashHelper {
         w[i] = data.getUint32(chunk + i * 4, Endian.big);
       }
       for (int i = 16; i < 64; i++) {
-        final int s0 = _rotr(w[i - 15], 7) ^ _rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
-        final int s1 = _rotr(w[i - 2], 17) ^ _rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        final int s0 =
+            _rotr(w[i - 15], 7) ^ _rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        final int s1 =
+            _rotr(w[i - 2], 17) ^ _rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
         w[i] = (w[i - 16] + s0 + w[i - 7] + s1) & 0xffffffff;
       }
 

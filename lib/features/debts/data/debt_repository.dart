@@ -38,7 +38,10 @@ class DebtRepository {
     return rows.map(ContactSummaryModel.fromJoinedMap).toList();
   }
 
-  Future<ContactDetailStateModel> getContactDetail(int contactId) async {
+  Future<ContactDetailStateModel> getContactDetail(
+    int contactId, {
+    int paymentLimit = 100,
+  }) async {
     final Database db = await _dbHelper.database;
     final List<Map<String, Object?>> contactRows = await db.rawQuery(
       '''
@@ -69,8 +72,9 @@ class DebtRepository {
       LEFT JOIN transactions t ON dp.payment_transaction_id = t.id
       WHERE d.contact_id = ?
       ORDER BY dp.payment_date DESC, dp.id DESC
+      LIMIT ?
       ''',
-      <Object>[contactId],
+      <Object>[contactId, paymentLimit],
     );
 
     return ContactDetailStateModel(
@@ -119,22 +123,24 @@ class DebtRepository {
       throw const AppException(AppErrorCode.contactRequired);
     }
     final Database db = await _dbHelper.database;
-    final List<Map<String, Object?>> dup = await db.query(
-      'contacts',
-      where: 'LOWER(name) = ?',
-      whereArgs: <Object>[trimmed.toLowerCase()],
-      limit: 1,
-    );
-    if (dup.isNotEmpty) {
-      throw const AppException(AppErrorCode.duplicateContactName);
-    }
+    final int id = await db.transaction((Transaction txn) async {
+      final List<Map<String, Object?>> dup = await txn.query(
+        'contacts',
+        where: 'LOWER(name) = ?',
+        whereArgs: <Object>[trimmed.toLowerCase()],
+        limit: 1,
+      );
+      if (dup.isNotEmpty) {
+        throw const AppException(AppErrorCode.duplicateContactName);
+      }
 
-    final int id = await db.insert('contacts', <String, Object?>{
-      'name': trimmed,
-      'phone_note': (phoneNote ?? '').trim(),
-      'net_balance': 0,
-      'trust_badge': 'GOOD',
-      'late_count': 0,
+      return txn.insert('contacts', <String, Object?>{
+        'name': trimmed,
+        'phone_note': (phoneNote ?? '').trim(),
+        'net_balance': 0,
+        'trust_badge': 'GOOD',
+        'late_count': 0,
+      });
     });
     final ContactDetailStateModel detail = await getContactDetail(id);
     return detail.contact;
@@ -151,29 +157,31 @@ class DebtRepository {
       throw const AppException(AppErrorCode.contactRequired);
     }
     final Database db = await _dbHelper.database;
-    final List<Map<String, Object?>> dup = await db.query(
-      'contacts',
-      where: 'LOWER(name) = ? AND id != ?',
-      whereArgs: <Object>[trimmed.toLowerCase(), id],
-      limit: 1,
-    );
-    if (dup.isNotEmpty) {
-      throw const AppException(AppErrorCode.duplicateContactName);
-    }
+    await db.transaction((Transaction txn) async {
+      final List<Map<String, Object?>> dup = await txn.query(
+        'contacts',
+        where: 'LOWER(name) = ? AND id != ?',
+        whereArgs: <Object>[trimmed.toLowerCase(), id],
+        limit: 1,
+      );
+      if (dup.isNotEmpty) {
+        throw const AppException(AppErrorCode.duplicateContactName);
+      }
 
-    final int updatedRows = await db.update(
-      'contacts',
-      <String, Object?>{
-        'name': trimmed,
-        'phone_note': (phoneNote ?? '').trim(),
-        'updated_at': DateTime.now().toIso8601String(),
-      },
-      where: 'id = ?',
-      whereArgs: <Object>[id],
-    );
-    if (updatedRows == 0) {
-      throw const AppException(AppErrorCode.contactRequired);
-    }
+      final int updatedRows = await txn.update(
+        'contacts',
+        <String, Object?>{
+          'name': trimmed,
+          'phone_note': (phoneNote ?? '').trim(),
+          'updated_at': DateTime.now().toIso8601String(),
+        },
+        where: 'id = ?',
+        whereArgs: <Object>[id],
+      );
+      if (updatedRows == 0) {
+        throw const AppException(AppErrorCode.contactRequired);
+      }
+    });
     final ContactDetailStateModel detail = await getContactDetail(id);
     return detail.contact;
   }

@@ -38,8 +38,6 @@ class CalendarLedgerView extends ConsumerWidget {
     final DateTime minCalendarDay = DateTime(2020, 1, 1);
     final DateTime maxCalendarDay = DateTime(2035, 12, 31);
     final DateTime firstDay = DateTime(activePeriod.year, activePeriod.month, 1);
-    final DateTime lastDay =
-        DateTime(activePeriod.year, activePeriod.month + 1, 0);
     final DateTime rawFocusedDay = (selectedDay.year == activePeriod.year &&
             selectedDay.month == activePeriod.month)
         ? selectedDay
@@ -152,12 +150,26 @@ class CalendarLedgerView extends ConsumerWidget {
         if (embedded)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-            child: calendarWidget,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                calendarWidget,
+                const SizedBox(height: 6),
+                _buildMutationLegend(context, l10n),
+              ],
+            ),
           )
         else
           TactileCard(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-            child: calendarWidget,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                calendarWidget,
+                const SizedBox(height: 6),
+                _buildMutationLegend(context, l10n),
+              ],
+            ),
           ),
         if (embedded) const Divider() else const SizedBox(height: 12),
         if (selectedGroup != null)
@@ -174,8 +186,35 @@ class CalendarLedgerView extends ConsumerWidget {
             subtitle: l10n.noTransactionsInPeriodSubtitle,
             framed: !embedded,
           ),
-        if (lastDay.day > 0) const SizedBox.shrink(),
       ],
+    );
+  }
+
+  Widget _buildMutationLegend(BuildContext context, AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: AppColors.mutation(context),
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              l10n.calendarMutationLegend,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontSize: 11,
+                  ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -260,13 +299,16 @@ class CalendarLedgerView extends ConsumerWidget {
               ),
             ),
           if (hasMutationOnly)
-            Container(
-              margin: const EdgeInsets.only(top: 3),
-              width: 5,
-              height: 5,
-              decoration: BoxDecoration(
-                color: AppColors.mutation(context),
-                shape: BoxShape.circle,
+            Semantics(
+              label: context.l10n.calendarMutationDotSemantics,
+              child: Container(
+                margin: const EdgeInsets.only(top: 3),
+                width: 5,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: AppColors.mutation(context),
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
         ],

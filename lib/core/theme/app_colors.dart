@@ -11,6 +11,7 @@ class AppColors {
   static const Color lightSurface = Color(0xFFFFFFFF); // Pure White
   static const Color lightSurfaceSecondary = Color(0xFFEFECE6); // Soft Stone
   static const Color lightBorder = Color(0xFFE4E2DD); // 1px Crisp Border
+  static const Color lightInputBorder = Color(0xFF8C8F96); // WCAG 1.4.11 >= 3.2:1
   static const Color lightTextPrimary = Color(0xFF141518); // Deep Ink
   static const Color lightTextSecondary = Color(0xFF686B73); // Slate Grey
   static const Color lightAccentPrimary = Color(0xFF0F5247); // Deep Forest Teal
@@ -30,6 +31,7 @@ class AppColors {
   static const Color darkSurface = Color(0xFF161920); // Elevated Slate
   static const Color darkSurfaceSecondary = Color(0xFF1F242D); // Muted Slate
   static const Color darkBorder = Color(0xFF282E3A); // 1px Dark Border
+  static const Color darkInputBorder = Color(0xFF6B7280); // WCAG 1.4.11 >= 3.8:1
   static const Color darkTextPrimary = Color(0xFFF3F4F6); // Crisp White
   static const Color darkTextSecondary = Color(0xFF9CA3AF); // Cool Grey
   static const Color darkAccentPrimary = Color(0xFF2DD4BF); // Mint Teal
@@ -59,6 +61,9 @@ class AppColors {
 
   static Color border(BuildContext context) =>
       isDark(context) ? darkBorder : lightBorder;
+
+  static Color inputBorder(BuildContext context) =>
+      isDark(context) ? darkInputBorder : lightInputBorder;
 
   static Color textPrimary(BuildContext context) =>
       isDark(context) ? darkTextPrimary : lightTextPrimary;

@@ -188,44 +188,41 @@ class TransactionFormHeader extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         // Field Nominal Terpisah
-        InkWell(
+        TactileCard(
           onTap: onFocusTotalAmount,
-          borderRadius: BorderRadius.circular(8),
-          child: TactileCard(
-            backgroundColor: AppColors.surfaceSecondary(context),
-            borderColor: isAmountFocused
-                ? AppColors.accent(context)
-                : AppColors.border(context),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text(
-                  l10n.transactionAmountLabel,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: isAmountFocused
-                            ? AppColors.accent(context)
-                            : AppColors.textSecondary(context),
-                      ),
-                ),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: TabularCurrencyText(
-                      amount: totalWalletAmount,
-                      fontSize: 28,
-                      semanticType: trxType == 'INCOME'
-                          ? CurrencySemanticType.positive
-                          : trxType == 'EXPENSE'
-                              ? CurrencySemanticType.negative
-                              : CurrencySemanticType.mutation,
+          backgroundColor: AppColors.surfaceSecondary(context),
+          borderColor: isAmountFocused
+              ? AppColors.accent(context)
+              : AppColors.border(context),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text(
+                l10n.transactionAmountLabel,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: isAmountFocused
+                          ? AppColors.accent(context)
+                          : AppColors.textSecondary(context),
                     ),
+              ),
+              const SizedBox(width: 12),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: TabularCurrencyText(
+                    amount: totalWalletAmount,
+                    fontSize: 28,
+                    semanticType: trxType == 'INCOME'
+                        ? CurrencySemanticType.positive
+                        : trxType == 'EXPENSE'
+                            ? CurrencySemanticType.negative
+                            : CurrencySemanticType.mutation,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ],

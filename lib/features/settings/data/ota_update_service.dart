@@ -8,9 +8,24 @@ import '../models/settings_models.dart';
 
 /// Layanan Cek Pembaruan Aplikasi Otomatis (OTA) via GitHub Releases API.
 class OtaUpdateService {
-  const OtaUpdateService();
+  const OtaUpdateService({
+    HttpClient Function()? httpClientFactory,
+    Future<String> Function()? versionProvider,
+    Future<bool> Function(Uri uri)? urlLauncher,
+  })  : _httpClientFactory = httpClientFactory,
+        _versionProvider = versionProvider,
+        _urlLauncher = urlLauncher;
+
+  final HttpClient Function()? _httpClientFactory;
+  final Future<String> Function()? _versionProvider;
+  final Future<bool> Function(Uri uri)? _urlLauncher;
+
+  static const int _maxResponseBytes = 1024 * 1024; // 1 MB cap
 
   Future<String> getInstalledVersion() async {
+    if (_versionProvider != null) {
+      return _versionProvider();
+    }
     try {
       final PackageInfo info = await PackageInfo.fromPlatform();
       if (info.version.isNotEmpty) {
@@ -22,25 +37,38 @@ class OtaUpdateService {
 
   Future<OtaReleaseCheckResult> checkLatestRelease() async {
     final String currentVersion = await getInstalledVersion();
-    final HttpClient client = HttpClient()
+    final HttpClient client = (_httpClientFactory?.call() ?? HttpClient())
       ..connectionTimeout = const Duration(seconds: 10);
 
     try {
       final HttpClientRequest request =
           await client.getUrl(Uri.parse(AppConstants.githubLatestReleaseApi));
-      request.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
+      request.headers
+          .set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
       request.headers.set(HttpHeaders.userAgentHeader, 'KasKita-App');
 
       final HttpClientResponse response =
           await request.close().timeout(const Duration(seconds: 15));
+      if (response.statusCode == HttpStatus.forbidden ||
+          response.statusCode == HttpStatus.tooManyRequests) {
+        throw const AppException(AppErrorCode.otaRateLimited);
+      }
+      if (response.statusCode == HttpStatus.notFound) {
+        throw const AppException(AppErrorCode.otaNoReleaseFound);
+      }
       if (response.statusCode != HttpStatus.ok) {
         throw const AppException(AppErrorCode.otaCheckFailed);
       }
 
-      final String rawBody = await response
-          .transform(utf8.decoder)
-          .join()
-          .timeout(const Duration(seconds: 15));
+      final List<int> bytes = <int>[];
+      await for (final List<int> chunk
+          in response.timeout(const Duration(seconds: 15))) {
+        if (bytes.length + chunk.length > _maxResponseBytes) {
+          throw const AppException(AppErrorCode.otaCheckFailed);
+        }
+        bytes.addAll(chunk);
+      }
+      final String rawBody = utf8.decode(bytes);
       final Map<String, dynamic> data =
           jsonDecode(rawBody) as Map<String, dynamic>;
 
@@ -83,17 +111,23 @@ class OtaUpdateService {
     }
   }
 
-  /// Memvalidasi bahwa URL rilis menggunakan HTTPS dan domain resmi GitHub.
+  /// Memvalidasi bahwa URL rilis menggunakan HTTPS dan berada pada path
+  /// repositori resmi KasKita atau host aset rilis GitHub yang tepercaya.
   static bool isTrustedReleaseUrl(String url) {
     final Uri? uri = Uri.tryParse(url.trim());
     if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
       return false;
     }
     final String host = uri.host.toLowerCase();
-    return host == 'github.com' ||
-        host == 'objects.githubusercontent.com' ||
-        host == 'release-assets.githubusercontent.com' ||
-        host.endsWith('.github.com');
+    if (host == 'github.com') {
+      final String expectedPrefix =
+          '/${AppConstants.githubRepoOwner.toLowerCase()}/${AppConstants.githubRepoName.toLowerCase()}/releases';
+      final String pathLower = uri.path.toLowerCase();
+      return pathLower == expectedPrefix ||
+          pathLower.startsWith('$expectedPrefix/');
+    }
+    return host == 'objects.githubusercontent.com' ||
+        host == 'release-assets.githubusercontent.com';
   }
 
   Future<void> openReleaseUrl(String url) async {
@@ -101,7 +135,11 @@ class OtaUpdateService {
       throw const AppException(AppErrorCode.otaCheckFailed);
     }
     final Uri uri = Uri.parse(url.trim());
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final bool launched = _urlLauncher != null
+        ? await _urlLauncher(uri)
+        : await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched) {
+      throw const AppException(AppErrorCode.otaCheckFailed);
+    }
   }
 }
-

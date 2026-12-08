@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
@@ -61,7 +62,11 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
       if (boundary == null) {
         return;
       }
-      image = await boundary.toImage(pixelRatio: 3.0);
+      final double rawHeight = boundary.size.height;
+      final double safePixelRatio = rawHeight > 0
+          ? (3800.0 / rawHeight).clamp(1.0, 3.0)
+          : 2.5;
+      image = await boundary.toImage(pixelRatio: safePixelRatio);
       final ByteData? byteData =
           await image.toByteData(format: ui.ImageByteFormat.png);
       if (byteData == null) {
@@ -110,9 +115,13 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Text(
-                l10n.shareInvoiceBtn,
-                style: Theme.of(context).textTheme.titleMedium,
+              Expanded(
+                child: Text(
+                  l10n.shareInvoiceBtn,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
               IconButton(
                 tooltip: l10n.close,
@@ -178,6 +187,7 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
       ),
       child: DefaultTextStyle(
         style: const TextStyle(
+          fontFamily: AppTheme.fontFamilyName,
           color: AppColors.lightTextPrimary,
           fontSize: 12,
           height: 1.4,
@@ -190,7 +200,7 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
               l10n.invoiceHeaderTitle,
               style: const TextStyle(
                 fontSize: 13,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
                 color: AppColors.lightAccentPrimary,
               ),
@@ -223,22 +233,28 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Text(
-                    l10n.invoiceRemainingTotal,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.lightTextSecondary,
+                  Flexible(
+                    child: Text(
+                      l10n.invoiceRemainingTotal,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.lightTextSecondary,
+                      ),
                     ),
                   ),
-                  Text(
-                    CurrencyFormatter.format(contact.netBalance.abs()),
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: contact.netBalance >= 0
-                          ? AppColors.lightPositive
-                          : AppColors.lightNegative,
+                  const SizedBox(width: 8),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      CurrencyFormatter.format(contact.netBalance.abs()),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: contact.netBalance >= 0
+                            ? AppColors.lightPositive
+                            : AppColors.lightNegative,
+                      ),
                     ),
                   ),
                 ],
@@ -342,6 +358,7 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
           key,
           style: const TextStyle(color: AppColors.lightTextSecondary),
         ),
+        const SizedBox(width: 12),
         Flexible(
           child: Text(
             value,

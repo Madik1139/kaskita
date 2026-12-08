@@ -149,10 +149,12 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
         context: context,
         builder: (BuildContext ctx) => AlertDialog(
           title: Text(l10n.updateAvailableTitle(result.latestVersion)),
-          content: Text(
-            result.releaseNotes.isNotEmpty
-                ? result.releaseNotes
-                : '${result.currentVersion} -> ${result.latestVersion}',
+          content: SingleChildScrollView(
+            child: Text(
+              result.releaseNotes.isNotEmpty
+                  ? result.releaseNotes
+                  : '${result.currentVersion} -> ${result.latestVersion}',
+            ),
           ),
           actions: <Widget>[
             TextButton(
@@ -160,11 +162,13 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
               child: Text(l10n.close),
             ),
             FilledButton.icon(
-              onPressed: () async {
+              onPressed: () {
                 Navigator.of(ctx).pop();
-                await ref.read(otaUpdateServiceProvider).openReleaseUrl(
-                      result.downloadUrl ?? result.releaseUrl,
-                    );
+                _runWithFeedback(() async {
+                  await ref.read(otaUpdateServiceProvider).openReleaseUrl(
+                        result.downloadUrl ?? result.releaseUrl,
+                      );
+                });
               },
               icon: const Icon(LucideIcons.download, size: 16),
               label: Text(l10n.downloadUpdateBtn),
@@ -207,8 +211,29 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
           ),
           const SizedBox(height: 8),
           settingsAsync.when(
-            loading: () => const SizedBox.shrink(),
-            error: (_, _) => const SizedBox.shrink(),
+            loading: () => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Center(
+                child: CircularProgressIndicator(
+                  semanticsLabel: l10n.loadingDataSemantics,
+                ),
+              ),
+            ),
+            error: (Object err, StackTrace _) => TactileCard(
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(AppException.resolveError(err, l10n)),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton(
+                    onPressed: () =>
+                        ref.read(settingsProvider.notifier).refresh(),
+                    child: Text(l10n.tryAgainBtn),
+                  ),
+                ],
+              ),
+            ),
             data: (AppSecurityConfigModel config) => TactileCard(
               padding: EdgeInsets.zero,
               child: Column(
@@ -236,13 +261,20 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                         await PinSetupSheet.show(context);
                         return;
                       }
-                      if (await PinVerifySheet.show(context) != true || !context.mounted) return;
-                      await ref.read(settingsProvider.notifier).disablePinLock();
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(l10n.pinDisabledMsg)),
-                        );
+                      if (await PinVerifySheet.show(context) != true ||
+                          !context.mounted) {
+                        return;
                       }
+                      await _runWithFeedback(() async {
+                        await ref
+                            .read(settingsProvider.notifier)
+                            .disablePinLock();
+                        if (mounted) {
+                          ScaffoldMessenger.of(this.context).showSnackBar(
+                            SnackBar(content: Text(l10n.pinDisabledMsg)),
+                          );
+                        }
+                      });
                     },
                   ),
                   if (config.appLockEnabled) ...<Widget>[
@@ -253,7 +285,8 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                       title: Text(l10n.changePinAction),
                       trailing: const Icon(LucideIcons.chevronRight, size: 16),
                       onTap: () async {
-                        if (await PinVerifySheet.show(context) == true && context.mounted) {
+                        if (await PinVerifySheet.show(context) == true &&
+                            context.mounted) {
                           await PinSetupSheet.show(context);
                         }
                       },
@@ -278,18 +311,25 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     value: config.dueRemindersEnabled,
-                    onChanged: (bool val) async {
+                    onChanged: (bool val) => _runWithFeedback(() async {
                       final int count = await ref
                           .read(settingsProvider.notifier)
                           .setAndSyncReminders(val, langCode);
-                      if (val && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
+                      if (val && mounted) {
+                        final bool granted = ref
+                            .read(notificationReminderServiceProvider)
+                            .isPermissionGranted;
+                        ScaffoldMessenger.of(this.context).showSnackBar(
                           SnackBar(
-                            content: Text(l10n.remindersScheduledMsg(count)),
+                            content: Text(
+                              granted
+                                  ? l10n.remindersScheduledMsg(count)
+                                  : l10n.notificationPermissionDeniedMsg,
+                            ),
                           ),
                         );
                       }
-                    },
+                    }),
                   ),
                 ],
               ),
@@ -334,7 +374,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                   onTap: () => _runWithFeedback(() async {
                     await ref
                         .read(backupRestoreServiceProvider)
-                        .exportAndShareCsvReport();
+                        .exportAndShareCsvReport(languageCode: langCode);
                   }),
                 ),
                 const Divider(),

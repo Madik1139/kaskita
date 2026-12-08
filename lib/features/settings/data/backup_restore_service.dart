@@ -125,22 +125,29 @@ class BackupRestoreService {
         // Masukkan kembali data sesuai urutan relasi induk -> anak
         // Gunakan ConflictAlgorithm.abort agar duplikasi ID terdeteksi & di-rollback.
         for (final String table in _orderedTables) {
+          final Set<String> allowedCols =
+              BackupDbValidator.allowedColumnsByTable[table] ??
+                  const <String>{};
           final List<dynamic> rows = rawTables[table] as List<dynamic>;
           for (final dynamic item in rows) {
-            if (item is Map<String, dynamic>) {
-              if (table == 'app_settings' &&
-                  _excludedSecuritySettingKeys
-                      .contains(item['setting_key'] as String?)) {
-                continue;
-              }
-              await txn.insert(
-                table,
-                item.map<String, Object?>(
-                  (String k, dynamic v) => MapEntry<String, Object?>(k, v),
-                ),
-                conflictAlgorithm: ConflictAlgorithm.abort,
-              );
+            if (item is! Map<String, dynamic>) {
+              throw const AppException(AppErrorCode.backupRestoreFailed);
             }
+            if (item.keys.any((String k) => !allowedCols.contains(k))) {
+              throw const AppException(AppErrorCode.backupRestoreFailed);
+            }
+            if (table == 'app_settings' &&
+                _excludedSecuritySettingKeys
+                    .contains(item['setting_key'] as String?)) {
+              continue;
+            }
+            await txn.insert(
+              table,
+              item.map<String, Object?>(
+                (String k, dynamic v) => MapEntry<String, Object?>(k, v),
+              ),
+              conflictAlgorithm: ConflictAlgorithm.abort,
+            );
           }
         }
 
@@ -157,17 +164,21 @@ class BackupRestoreService {
     }
   }
 
-  /// Membangun string laporan transaksi berformat `.csv`.
-  Future<String> buildTransactionsCsv() async {
+  /// Membangun string laporan transaksi berformat `.csv` dengan dukungan bahasa `id`/`en`.
+  Future<String> buildTransactionsCsv({String languageCode = 'id'}) async {
+    final bool isEn = languageCode.toLowerCase().startsWith('en');
+    final String nonCashLabel = isEn ? 'Non-Cash' : 'Non-Tunai';
+    final String debtBookLabel = isEn ? 'Debt Book' : 'Buku Hutang';
     final Database db = await _dbHelper.database;
-    final List<Map<String, Object?>> rows = await db.rawQuery('''
+    final List<Map<String, Object?>> rows = await db.rawQuery(
+      '''
       SELECT 
         t.id,
         t.trx_date,
         t.trx_type,
-        COALESCE(w.name, 'Non-Tunai') AS wallet_name,
+        COALESCE(w.name, ?) AS wallet_name,
         COALESCE(tw.name, '') AS target_wallet_name,
-        COALESCE(c.name, 'Buku Hutang') AS category_name,
+        COALESCE(c.name, ?) AS category_name,
         t.total_wallet_amount,
         t.pure_consumption_amount,
         COALESCE(t.note, '') AS note
@@ -176,31 +187,46 @@ class BackupRestoreService {
       LEFT JOIN wallets tw ON t.target_wallet_id = tw.id
       LEFT JOIN categories c ON t.category_id = c.id
       ORDER BY t.trx_date DESC, t.id DESC
-    ''');
+      ''',
+      <Object>[nonCashLabel, debtBookLabel],
+    );
 
     final List<List<dynamic>> csvRows = <List<dynamic>>[
-      <dynamic>[
-        'ID',
-        'Tanggal',
-        'Tipe Transaksi',
-        'Dompet Asal',
-        'Dompet Tujuan',
-        'Kategori',
-        'Keluar/Masuk Dompet (Rp)',
-        'Konsumsi/Pemasukan Murni (Rp)',
-        'Catatan',
-      ],
+      if (isEn)
+        <dynamic>[
+          'ID',
+          'Date',
+          'Transaction Type',
+          'Source Wallet',
+          'Target Wallet',
+          'Category',
+          'Wallet Cashflow (Rp)',
+          'Pure Consumption/Income (Rp)',
+          'Note',
+        ]
+      else
+        <dynamic>[
+          'ID',
+          'Tanggal',
+          'Tipe Transaksi',
+          'Dompet Asal',
+          'Dompet Tujuan',
+          'Kategori',
+          'Keluar/Masuk Dompet (Rp)',
+          'Konsumsi/Pemasukan Murni (Rp)',
+          'Catatan',
+        ],
       ...rows.map((Map<String, Object?> r) {
         return <dynamic>[
           r['id'],
-          r['trx_date'],
-          r['trx_type'],
-          _sanitizeCsvCell(r['wallet_name']),
-          _sanitizeCsvCell(r['target_wallet_name']),
-          _sanitizeCsvCell(r['category_name']),
+          sanitizeCsvCell(r['trx_date']),
+          sanitizeCsvCell(r['trx_type']),
+          sanitizeCsvCell(r['wallet_name']),
+          sanitizeCsvCell(r['target_wallet_name']),
+          sanitizeCsvCell(r['category_name']),
           r['total_wallet_amount'],
           r['pure_consumption_amount'],
-          _sanitizeCsvCell(r['note']),
+          sanitizeCsvCell(r['note']),
         ];
       }),
     ];
@@ -208,10 +234,16 @@ class BackupRestoreService {
     return csv.encode(csvRows);
   }
 
-  /// Mencegah CSV Formula Injection saat file dibuka di Excel / Google Sheets.
-  static String _sanitizeCsvCell(Object? value) {
+  /// Mencegah CSV Formula Injection (termasuk spasi/newline di awal sel)
+  /// saat file dibuka di Excel / Google Sheets.
+  static String sanitizeCsvCell(Object? value) {
     final String text = (value ?? '').toString();
-    if (text.isNotEmpty && RegExp(r'^[=+\-@\t\r]').hasMatch(text)) {
+    if (text.isEmpty) {
+      return text;
+    }
+    final String normalized = text.trimLeft();
+    if (RegExp(r'^[=+\-@\t\r\n]').hasMatch(text) ||
+        RegExp(r'^[=+\-@]').hasMatch(normalized)) {
       return "'$text";
     }
     return text;
@@ -272,17 +304,21 @@ class BackupRestoreService {
     }
   }
 
-  Future<void> exportAndShareCsvReport() async {
-    final String csvContent = await buildTransactionsCsv();
+  Future<void> exportAndShareCsvReport({String languageCode = 'id'}) async {
+    final String csvContent =
+        await buildTransactionsCsv(languageCode: languageCode);
     final Directory tempDir = await getTemporaryDirectory();
     final String dateTag = DateFormatter.toIsoDate(DateTime.now());
     final File outFile =
         File(p.join(tempDir.path, 'kaskita_transaksi_$dateTag.csv'));
     await outFile.writeAsString(csvContent, flush: true);
+    final String shareText = languageCode.toLowerCase().startsWith('en')
+        ? 'KasKita Transactions CSV Report ($dateTag)'
+        : 'KasKita Laporan Transaksi CSV ($dateTag)';
     await SharePlus.instance.share(
       ShareParams(
         files: <XFile>[XFile(outFile.path)],
-        text: 'KasKita Laporan Transaksi CSV ($dateTag)',
+        text: shareText,
       ),
     );
   }

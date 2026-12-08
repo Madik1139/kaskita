@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_helper.dart';
+import '../../reports/providers/report_provider.dart';
+import '../../transactions/providers/transaction_provider.dart';
 import '../data/category_repository.dart';
 import '../models/category_model.dart';
 
@@ -26,6 +28,12 @@ class CategoriesNotifier extends AsyncNotifier<List<CategoryModel>> {
     );
   }
 
+  Future<void> _syncAfterCategoryMutation() async {
+    await refresh();
+    await ref.read(transactionsProvider.notifier).refresh();
+    ref.invalidate(reportsProvider);
+  }
+
   Future<void> addCustomCategory({
     required String name,
     required String type,
@@ -38,12 +46,12 @@ class CategoriesNotifier extends AsyncNotifier<List<CategoryModel>> {
           iconName: iconName,
           colorHex: colorHex,
         );
-    await refresh();
+    await _syncAfterCategoryMutation();
   }
 
   Future<void> deleteCustomCategory(int id) async {
     await ref.read(categoryRepositoryProvider).deleteCustomCategory(id);
-    await refresh();
+    await _syncAfterCategoryMutation();
   }
 }
 

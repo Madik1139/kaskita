@@ -4,7 +4,7 @@ class AppConstants {
   static const String appName = 'KasKita';
   static const String appVersion = '1.2.0';
   static const String dbName = 'kaskita_ledger.db';
-  static const int dbVersion = 2;
+  static const int dbVersion = 3;
 
   // GitHub OTA Release Endpoint
   static const String githubRepoOwner = 'Madik1139';

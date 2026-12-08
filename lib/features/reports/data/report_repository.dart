@@ -31,64 +31,51 @@ class ReportRepository {
 
     final List<Map<String, Object?>> rows = await db.rawQuery(
       '''
-      SELECT 
-        t.trx_type,
-        t.total_wallet_amount,
-        t.pure_consumption_amount,
-        t.trx_date,
-        (
-          SELECT COALESCE(SUM(d.principal_amount), 0)
-          FROM debts d
-          WHERE d.source_transaction_id = t.id
-        ) AS debt_principal_amount
+      SELECT
+        substr(t.trx_date, 1, 7) AS ym,
+        COALESCE(SUM(CASE WHEN t.trx_type = 'EXPENSE' THEN t.pure_consumption_amount ELSE 0 END), 0) AS pure_exp,
+        COALESCE(SUM(
+          CASE
+            WHEN t.trx_type = 'EXPENSE' AND t.total_wallet_amount > t.pure_consumption_amount
+              THEN t.total_wallet_amount - t.pure_consumption_amount
+            WHEN t.trx_type = 'RECEIVABLE_OUT'
+              THEN CASE WHEN t.total_wallet_amount > 0 THEN t.total_wallet_amount ELSE COALESCE(d.debt_principal, 0) END
+            ELSE 0
+          END
+        ), 0) AS rec_lent,
+        COALESCE(SUM(CASE WHEN t.trx_type = 'INCOME' THEN t.pure_consumption_amount ELSE 0 END), 0) AS total_inc
       FROM transactions t
+      LEFT JOIN (
+        SELECT source_transaction_id, SUM(principal_amount) AS debt_principal
+        FROM debts
+        WHERE source_transaction_id IS NOT NULL
+        GROUP BY source_transaction_id
+      ) d ON d.source_transaction_id = t.id
       WHERE t.trx_date >= ? AND t.trx_date <= ?
+        AND t.trx_type IN ('EXPENSE', 'RECEIVABLE_OUT', 'INCOME')
+      GROUP BY ym
       ''',
       <Object>[startIso, endIso],
     );
 
-    final List<MonthlyComparisonPoint> points = <MonthlyComparisonPoint>[];
-    for (final DateTime m in months) {
+    final Map<String, Map<String, Object?>> byMonth =
+        <String, Map<String, Object?>>{
+      for (final Map<String, Object?> r in rows)
+        if (r['ym'] is String) r['ym']! as String: r,
+    };
+
+    return months.map((DateTime m) {
       final String prefix =
           '${m.year.toString().padLeft(4, '0')}-${m.month.toString().padLeft(2, '0')}';
-      int pureExp = 0;
-      int recLent = 0;
-      int income = 0;
-
-      for (final Map<String, Object?> r in rows) {
-        final String d = (r['trx_date'] as String?) ?? '';
-        if (!d.startsWith(prefix)) {
-          continue;
-        }
-        final String type = (r['trx_type'] as String?) ?? '';
-        final int walletAmt = (r['total_wallet_amount'] as int?) ?? 0;
-        final int pureAmt = (r['pure_consumption_amount'] as int?) ?? 0;
-        final int debtPrincipal = (r['debt_principal_amount'] as int?) ?? 0;
-
-        if (type == 'EXPENSE') {
-          pureExp += pureAmt;
-          if (walletAmt > pureAmt) {
-            recLent += walletAmt - pureAmt;
-          }
-        } else if (type == 'RECEIVABLE_OUT') {
-          recLent += walletAmt > 0 ? walletAmt : debtPrincipal;
-        } else if (type == 'INCOME') {
-          income += pureAmt;
-        }
-      }
-
-      points.add(
-        MonthlyComparisonPoint(
-          year: m.year,
-          month: m.month,
-          pureExpense: pureExp,
-          receivableLent: recLent,
-          totalIncome: income,
-        ),
+      final Map<String, Object?>? row = byMonth[prefix];
+      return MonthlyComparisonPoint(
+        year: m.year,
+        month: m.month,
+        pureExpense: (row?['pure_exp'] as int?) ?? 0,
+        receivableLent: (row?['rec_lent'] as int?) ?? 0,
+        totalIncome: (row?['total_inc'] as int?) ?? 0,
       );
-    }
-
-    return points;
+    }).toList();
   }
 
   /// Mengambil rincian persentase & nominal pengeluaran konsumsi murni per kategori (bulanan).

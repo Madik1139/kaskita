@@ -1116,7 +1116,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String deleteCategoryConfirmTitle(String name) {
-    return 'Hapus Kategori "$name"?';
+    return 'Hapus Kategori \"$name\"?';
   }
 
   @override
@@ -1136,7 +1136,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String deleteContactBlockedSubtitle(String name) {
-    return 'Kontak "$name" masih memiliki catatan hutang atau piutang terkait. Selesaikan atau hapus seluruh transaksi terkait terlebih dahulu sebelum menghapus kontak ini.';
+    return 'Kontak \"$name\" masih memiliki catatan hutang atau piutang terkait. Selesaikan atau hapus seluruh transaksi terkait terlebih dahulu sebelum menghapus kontak ini.';
   }
 
   @override
@@ -1160,5 +1160,48 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String debtPaidProgressSemantics(int percent) {
     return 'Progres pelunasan $percent%';
+  }
+
+  @override
+  String get errOtaRateLimited =>
+      'Batas permintaan ke server pembaruan tercapai. Coba lagi beberapa saat lagi.';
+
+  @override
+  String get errOtaNoReleaseFound =>
+      'Belum ada rilis pembaruan yang tersedia saat ini.';
+
+  @override
+  String get emptyFilteredContactsTitle => 'Tidak Ada Kontak pada Filter Ini';
+
+  @override
+  String get emptyFilteredContactsSubtitle =>
+      'Coba pilih filter lain atau tambahkan catatan hutang/piutang baru.';
+
+  @override
+  String get biometricFailedMsg =>
+      'Autentikasi biometrik gagal atau dibatalkan.';
+
+  @override
+  String get clearDueDateTooltip => 'Hapus tanggal jatuh tempo';
+
+  @override
+  String get calendarMutationLegend => 'Mutasi / Transfer / Pelunasan';
+
+  @override
+  String get calendarMutationDotSemantics =>
+      'Memiliki mutasi dompet atau pelunasan';
+
+  @override
+  String get notificationPermissionDeniedMsg =>
+      'Izin notifikasi ditolak. Aktifkan izin notifikasi di pengaturan perangkat agar pengingat jatuh tempo dapat muncul.';
+
+  @override
+  String noteSuggestionsCountSemantics(int count) {
+    return '$count rekomendasi catatan tersedia';
+  }
+
+  @override
+  String overdraftWalletLabel(String name) {
+    return 'Dompet $name';
   }
 }

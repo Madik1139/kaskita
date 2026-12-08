@@ -44,31 +44,33 @@ class CategoryRepository {
       throw const AppException(AppErrorCode.categoryRequired);
     }
     final Database db = await _dbHelper.database;
-    final List<Map<String, Object?>> duplicate = await db.query(
-      'categories',
-      columns: <String>['id'],
-      where: 'LOWER(name) = LOWER(?) AND type = ?',
-      whereArgs: <Object>[trimmed, type],
-      limit: 1,
-    );
-    if (duplicate.isNotEmpty) {
-      throw const AppException(AppErrorCode.duplicateCategoryName);
-    }
-    final int id = await db.insert('categories', <String, Object?>{
-      'name': trimmed,
-      'type': type,
-      'icon_name': iconName,
-      'color_hex': colorHex,
-      'is_default': 0,
-    });
+    return db.transaction((Transaction txn) async {
+      final List<Map<String, Object?>> duplicate = await txn.query(
+        'categories',
+        columns: <String>['id'],
+        where: 'LOWER(name) = LOWER(?) AND type = ?',
+        whereArgs: <Object>[trimmed, type],
+        limit: 1,
+      );
+      if (duplicate.isNotEmpty) {
+        throw const AppException(AppErrorCode.duplicateCategoryName);
+      }
+      final int id = await txn.insert('categories', <String, Object?>{
+        'name': trimmed,
+        'type': type,
+        'icon_name': iconName,
+        'color_hex': colorHex,
+        'is_default': 0,
+      });
 
-    final List<Map<String, Object?>> rows = await db.query(
-      'categories',
-      where: 'id = ?',
-      whereArgs: <Object>[id],
-      limit: 1,
-    );
-    return CategoryModel.fromMap(rows.first);
+      final List<Map<String, Object?>> rows = await txn.query(
+        'categories',
+        where: 'id = ?',
+        whereArgs: <Object>[id],
+        limit: 1,
+      );
+      return CategoryModel.fromMap(rows.first);
+    });
   }
 
   Future<void> deleteCustomCategory(int id) async {

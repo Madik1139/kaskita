@@ -581,5 +581,30 @@
         "type": "int"
       }
     }
+  },
+  "errOtaRateLimited": "Batas permintaan ke server pembaruan tercapai. Coba lagi beberapa saat lagi.",
+  "errOtaNoReleaseFound": "Belum ada rilis pembaruan yang tersedia saat ini.",
+  "emptyFilteredContactsTitle": "Tidak Ada Kontak pada Filter Ini",
+  "emptyFilteredContactsSubtitle": "Coba pilih filter lain atau tambahkan catatan hutang/piutang baru.",
+  "biometricFailedMsg": "Autentikasi biometrik gagal atau dibatalkan.",
+  "clearDueDateTooltip": "Hapus tanggal jatuh tempo",
+  "calendarMutationLegend": "Mutasi / Transfer / Pelunasan",
+  "calendarMutationDotSemantics": "Memiliki mutasi dompet atau pelunasan",
+  "notificationPermissionDeniedMsg": "Izin notifikasi ditolak. Aktifkan izin notifikasi di pengaturan perangkat agar pengingat jatuh tempo dapat muncul.",
+  "noteSuggestionsCountSemantics": "{count} rekomendasi catatan tersedia",
+  "@noteSuggestionsCountSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overdraftWalletLabel": "Dompet {name}",
+  "@overdraftWalletLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

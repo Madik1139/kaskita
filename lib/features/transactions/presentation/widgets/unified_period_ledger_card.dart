@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/empty_state_view.dart';
@@ -60,7 +61,7 @@ class StickyLedgerHeaderDelegate extends SliverPersistentHeaderDelegate {
           const PeriodSubTabBar(),
           const Divider(),
           Expanded(
-            child: _PeriodSwipeWrapper(
+            child: PeriodSwipeWrapper(
               swipeKey: const Key('sticky_summary_swipe_area'),
               child: _DirectionalPeriodSwitcher(
                 childBuilder: (Key contentKey) => Center(
@@ -89,35 +90,94 @@ class StickyLedgerHeaderDelegate extends SliverPersistentHeaderDelegate {
 }
 
 /// Konten daftar catatan full-bleed (tanpa card) yang menyatu tepat di bawah
-/// `StickyLedgerHeaderDelegate`, lengkap dengan gestur swipe horizontal ganti bulan.
+/// `StickyLedgerHeaderDelegate`. Merender daftar harian secara lazy via
+/// `SliverList.separated` agar tetap lancar pada ratusan transaksi.
 class FlatPeriodLedgerBody extends ConsumerWidget {
   const FlatPeriodLedgerBody({
-    required this.periodState,
+    required this.transactionsAsync,
+    required this.minBodyHeight,
+    required this.onRetry,
     super.key,
   });
 
-  final TransactionsPeriodState? periodState;
+  final AsyncValue<TransactionsPeriodState> transactionsAsync;
+  final double minBodyHeight;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
     final LedgerViewSubTab activeSubTab =
         ref.watch(selectedLedgerSubTabProvider);
+    final TransactionsPeriodState? periodState = transactionsAsync.valueOrNull;
 
-    return Material(
-      key: const Key('flat_period_ledger_body'),
-      color: AppColors.surface(context),
-      child: _PeriodSwipeWrapper(
-        swipeKey: const Key('period_swipe_area'),
-        child: _DirectionalPeriodSwitcher(
-          childBuilder: (Key contentKey) => Padding(
-            key: contentKey,
-            padding: const EdgeInsets.only(bottom: 88),
-            child: _buildLedgerBody(
-              context,
-              l10n: l10n,
-              activeSubTab: activeSubTab,
-              periodState: periodState,
+    if (transactionsAsync.hasError && periodState == null) {
+      return SliverToBoxAdapter(
+        child: Material(
+          key: const Key('flat_period_ledger_body'),
+          color: AppColors.surface(context),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: minBodyHeight),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 88),
+              child: EmptyStateView(
+                icon: LucideIcons.triangleAlert,
+                title: l10n.errUnexpectedUiTitle,
+                subtitle:
+                    AppException.resolveError(transactionsAsync.error!, l10n),
+                actionLabel: l10n.tryAgainBtn,
+                onActionTap: onRetry,
+                framed: false,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (periodState != null &&
+        activeSubTab == LedgerViewSubTab.daily &&
+        periodState.dailyGroups.isNotEmpty) {
+      final int groupCount = periodState.dailyGroups.length;
+      return DecoratedSliver(
+        key: const Key('flat_period_ledger_body'),
+        decoration: BoxDecoration(color: AppColors.surface(context)),
+        sliver: SliverPadding(
+          padding: const EdgeInsets.only(bottom: 88),
+          sliver: SliverList.separated(
+            itemCount: groupCount + 1,
+            separatorBuilder: (BuildContext context, int index) =>
+                const Divider(),
+            itemBuilder: (BuildContext context, int index) {
+              if (index == groupCount) {
+                return const SizedBox.shrink();
+              }
+              return DailyTransactionGroupCard(
+                group: periodState.dailyGroups[index],
+                embedded: true,
+              );
+            },
+          ),
+        ),
+      );
+    }
+
+    return SliverToBoxAdapter(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: minBodyHeight),
+        child: Material(
+          key: const Key('flat_period_ledger_body'),
+          color: AppColors.surface(context),
+          child: _DirectionalPeriodSwitcher(
+            childBuilder: (Key contentKey) => Padding(
+              key: contentKey,
+              padding: const EdgeInsets.only(bottom: 88),
+              child: _buildNonDailyBody(
+                context,
+                l10n: l10n,
+                activeSubTab: activeSubTab,
+                periodState: periodState,
+              ),
             ),
           ),
         ),
@@ -125,16 +185,20 @@ class FlatPeriodLedgerBody extends ConsumerWidget {
     );
   }
 
-  Widget _buildLedgerBody(
+  Widget _buildNonDailyBody(
     BuildContext context, {
     required AppLocalizations l10n,
     required LedgerViewSubTab activeSubTab,
     required TransactionsPeriodState? periodState,
   }) {
     if (periodState == null) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 56),
-        child: Center(child: CircularProgressIndicator()),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 56),
+        child: Center(
+          child: CircularProgressIndicator(
+            semanticsLabel: l10n.appTitle,
+          ),
+        ),
       );
     }
 
@@ -153,29 +217,13 @@ class FlatPeriodLedgerBody extends ConsumerWidget {
       );
     }
 
-    if (periodState.dailyGroups.isEmpty) {
-      return EmptyStateView(
-        icon: LucideIcons.receiptText,
-        title: l10n.noTransactionsInPeriodTitle,
-        subtitle: l10n.noTransactionsInPeriodSubtitle,
-        actionLabel: l10n.recordTransactionBtn,
-        onActionTap: () => TransactionFormSheet.show(context),
-        framed: false,
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        for (int i = 0; i < periodState.dailyGroups.length; i++) ...<Widget>[
-          if (i > 0) const Divider(),
-          DailyTransactionGroupCard(
-            group: periodState.dailyGroups[i],
-            embedded: true,
-          ),
-        ],
-        const Divider(),
-      ],
+    return EmptyStateView(
+      icon: LucideIcons.receiptText,
+      title: l10n.noTransactionsInPeriodTitle,
+      subtitle: l10n.noTransactionsInPeriodSubtitle,
+      actionLabel: l10n.recordTransactionBtn,
+      onActionTap: () => TransactionFormSheet.show(context),
+      framed: false,
     );
   }
 }
@@ -183,21 +231,21 @@ class FlatPeriodLedgerBody extends ConsumerWidget {
 /// Pembungkus gestur swipe horizontal dengan umpan balik *rubber-band* halus.
 /// Geser ke kiri (`dx < 0`) -> periode berikutnya (+1),
 /// Geser ke kanan (`dx > 0`) -> periode sebelumnya (-1).
-class _PeriodSwipeWrapper extends ConsumerStatefulWidget {
-  const _PeriodSwipeWrapper({
+class PeriodSwipeWrapper extends ConsumerStatefulWidget {
+  const PeriodSwipeWrapper({
     required this.child,
     this.swipeKey,
+    super.key,
   });
 
   final Widget child;
   final Key? swipeKey;
 
   @override
-  ConsumerState<_PeriodSwipeWrapper> createState() =>
-      _PeriodSwipeWrapperState();
+  ConsumerState<PeriodSwipeWrapper> createState() => _PeriodSwipeWrapperState();
 }
 
-class _PeriodSwipeWrapperState extends ConsumerState<_PeriodSwipeWrapper> {
+class _PeriodSwipeWrapperState extends ConsumerState<PeriodSwipeWrapper> {
   static const double _swipeDistanceThreshold = 56.0;
   static const double _swipeVelocityThreshold = 300.0;
   static const double _maxVisualDragOffset = 36.0;

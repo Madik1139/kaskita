@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_helper.dart';
@@ -71,6 +72,12 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
         ref.read(homeBalanceCardVisibleProvider.notifier).state =
             startup.homeBalanceCardVisible;
       }
+      unawaited(
+        ref
+            .read(notificationReminderServiceProvider)
+            .syncIfEnabled(languageCode: startup.locale.languageCode)
+            .catchError((_) => 0),
+      );
     }
 
     return startup.security;
@@ -94,6 +101,11 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
     _syncedInitialPreferences = true;
     ref.read(appLocaleProvider.notifier).state = locale;
     await ref.read(appSecurityServiceProvider).saveLocale(locale);
+    try {
+      await ref
+          .read(notificationReminderServiceProvider)
+          .syncIfEnabled(languageCode: locale.languageCode);
+    } catch (_) {}
   }
 
   Future<void> setHomeBalanceCardVisible(bool visible) async {
@@ -114,6 +126,11 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
     await ref.read(appSecurityServiceProvider).saveAppPin(pin);
     ref.read(isAppLockedProvider.notifier).state = false;
     await refresh();
+    try {
+      await ref.read(notificationReminderServiceProvider).syncIfEnabled(
+            languageCode: ref.read(appLocaleProvider).languageCode,
+          );
+    } catch (_) {}
   }
 
   Future<bool> verifyCurrentPin(String pin) =>
@@ -123,6 +140,11 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
     await ref.read(appSecurityServiceProvider).disableAppLock();
     ref.read(isAppLockedProvider.notifier).state = false;
     await refresh();
+    try {
+      await ref.read(notificationReminderServiceProvider).syncIfEnabled(
+            languageCode: ref.read(appLocaleProvider).languageCode,
+          );
+    } catch (_) {}
   }
 
   Future<bool> unlockWithPin(String pin) async {

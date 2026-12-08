@@ -156,10 +156,14 @@ class SplitExpenseSection extends StatelessWidget {
                             style: Theme.of(context).textTheme.labelSmall,
                           ),
                           const SizedBox(height: 2),
-                          TabularCurrencyText(
-                            amount: friendShareAmount,
-                            fontSize: 16,
-                            semanticType: CurrencySemanticType.positive,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: TabularCurrencyText(
+                              amount: friendShareAmount,
+                              fontSize: 16,
+                              semanticType: CurrencySemanticType.positive,
+                            ),
                           ),
                         ],
                       ),
@@ -167,10 +171,15 @@ class SplitExpenseSection extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                OutlinedButton.icon(
-                  onPressed: onSplitEqual5050,
-                  icon: const Icon(LucideIcons.divide, size: 15),
-                  label: Text(l10n.splitEqual5050),
+                Flexible(
+                  child: OutlinedButton.icon(
+                    onPressed: onSplitEqual5050,
+                    icon: const Icon(LucideIcons.divide, size: 15),
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(l10n.splitEqual5050),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -192,6 +201,9 @@ class SplitExpenseSection extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary(context),
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
                     ),
               ),
             ),

@@ -114,10 +114,12 @@ class DailyTransactionGroupCard extends ConsumerWidget {
                   children: <Widget>[
                     Text(
                       DateFormatter.dayNumber(group.date),
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
-                          ?.copyWith(fontSize: 20),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontSize: 20,
+                            fontFeatures: const <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
                     ),
                     const SizedBox(width: 6),
                     StatusBadge(
@@ -130,10 +132,15 @@ class DailyTransactionGroupCard extends ConsumerWidget {
                     const SizedBox(width: 6),
                     Text(
                       DateFormatter.monthYearDot(group.date),
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontFeatures: const <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
                     ),
                   ],
                 ),
+                const SizedBox(width: 8),
                 Flexible(
                   child: Align(
                     alignment: Alignment.centerRight,
@@ -251,8 +258,8 @@ class _TransactionItemRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(
           children: <Widget>[
-            SizedBox(
-              width: 96,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 72, maxWidth: 108),
               child: Text(
                 categoryLabel,
                 maxLines: 1,

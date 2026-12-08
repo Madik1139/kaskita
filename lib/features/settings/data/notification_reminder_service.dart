@@ -1,9 +1,11 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
+import '../../../core/constants/app_constants.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/utils/currency_formatter.dart';
 
@@ -15,17 +17,24 @@ class NotificationReminderService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
+  bool _tzInitialized = false;
+  bool _permissionGranted = true;
 
   static const String _channelId = 'kaskita_due_reminders';
   static const String _channelName = 'Pengingat Jatuh Tempo Hutang';
   static const String _keyDueReminderEnabled = 'due_reminders_enabled';
 
+  bool get isPermissionGranted => _permissionGranted;
+
   Future<void> initialize() async {
+    if (!_tzInitialized) {
+      tz_data.initializeTimeZones();
+      _tzInitialized = true;
+    }
+    await _configureLocalTimezone();
     if (_initialized) {
       return;
     }
-    tz_data.initializeTimeZones();
-    _configureLocalTimezone();
     try {
       if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
         const AndroidInitializationSettings androidSettings =
@@ -45,7 +54,11 @@ class NotificationReminderService {
         final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
             _plugin.resolvePlatformSpecificImplementation<
                 AndroidFlutterLocalNotificationsPlugin>();
-        await androidPlugin?.requestNotificationsPermission();
+        if (androidPlugin != null) {
+          final bool? granted =
+              await androidPlugin.requestNotificationsPermission();
+          _permissionGranted = granted ?? true;
+        }
       }
       _initialized = true;
     } catch (_) {
@@ -53,9 +66,21 @@ class NotificationReminderService {
     }
   }
 
-  /// Mengatur `tz.local` berdasarkan offset waktu perangkat agar penjadwalan
-  /// lokal tidak jatuh ke default UTC.
-  void _configureLocalTimezone() {
+  /// Mengatur `tz.local` memakai IANA timezone asli perangkat (`flutter_timezone`)
+  /// dengan fallback berbasis offset agar akurat terhadap DST maupun saat berpindah zona.
+  Future<void> _configureLocalTimezone() async {
+    try {
+      if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+        final TimezoneInfo tzInfo = await FlutterTimezone.getLocalTimezone();
+        if (tzInfo.identifier.isNotEmpty) {
+          tz.setLocalLocation(tz.getLocation(tzInfo.identifier));
+          return;
+        }
+      }
+    } catch (_) {
+      // Fallback ke pencocokan offset di bawah
+    }
+
     final Duration offset = DateTime.now().timeZoneOffset;
     if (offset.inHours == 7 && offset.inMinutes % 60 == 0) {
       tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
@@ -114,6 +139,16 @@ class NotificationReminderService {
     await initialize();
 
     final Database db = await _dbHelper.database;
+    final List<Map<String, Object?>> lockRows = await db.query(
+      'app_settings',
+      columns: <String>['setting_value'],
+      where: 'setting_key = ?',
+      whereArgs: <Object>[AppConstants.keyAppLockEnabled],
+      limit: 1,
+    );
+    final bool redactPii = lockRows.isNotEmpty &&
+        (lockRows.first['setting_value'] as String?) == '1';
+
     final List<Map<String, Object?>> rows = await db.rawQuery('''
       SELECT 
         d.id,
@@ -134,6 +169,11 @@ class NotificationReminderService {
         await _plugin.cancelAll();
       }
     } catch (_) {}
+
+    final bool isMobile = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+    if (isMobile && !_permissionGranted) {
+      return 0;
+    }
 
     final DateTime now = DateTime.now();
     int scheduledCount = 0;
@@ -171,54 +211,66 @@ class NotificationReminderService {
         final String title = isId
             ? 'Pengingat H-1 Jatuh Tempo'
             : 'Due Tomorrow Reminder';
-        final String body = debtType == 'RECEIVABLE'
+        final String body = redactPii
             ? (isId
-                ? 'Besok jatuh tempo piutang $contactName ($amountText).'
-                : 'Tomorrow $contactName owes you $amountText due.')
-            : (isId
-                ? 'Besok jatuh tempo hutang Anda ke $contactName ($amountText).'
-                : 'Tomorrow your payable to $contactName ($amountText) is due.');
-        await _scheduleAt(
+                ? 'Ada tagihan yang jatuh tempo besok. Buka KasKita untuk melihat detail.'
+                : 'You have a due item tomorrow. Open KasKita to view details.')
+            : (debtType == 'RECEIVABLE'
+                ? (isId
+                    ? 'Besok jatuh tempo piutang $contactName ($amountText).'
+                    : 'Tomorrow $contactName owes you $amountText due.')
+                : (isId
+                    ? 'Besok jatuh tempo hutang Anda ke $contactName ($amountText).'
+                    : 'Tomorrow your payable to $contactName ($amountText) is due.'));
+        final bool ok = await _scheduleAt(
           id: debtId * 10 + 1,
           when: hMinus1,
           title: title,
           body: body,
         );
-        scheduledCount++;
+        if (ok) {
+          scheduledCount++;
+        }
       }
 
       if (dayD.isAfter(now)) {
         final String title = isId
             ? 'Jatuh Tempo Hari Ini'
             : 'Due Today Reminder';
-        final String body = debtType == 'RECEIVABLE'
+        final String body = redactPii
             ? (isId
-                ? 'Hari ini jatuh tempo piutang $contactName ($amountText).'
-                : 'Today $contactName owes you $amountText due.')
-            : (isId
-                ? 'Hari ini jatuh tempo hutang Anda ke $contactName ($amountText).'
-                : 'Today your payable to $contactName ($amountText) is due.');
-        await _scheduleAt(
+                ? 'Ada tagihan yang jatuh tempo hari ini. Buka KasKita untuk melihat detail.'
+                : 'You have a due item today. Open KasKita to view details.')
+            : (debtType == 'RECEIVABLE'
+                ? (isId
+                    ? 'Hari ini jatuh tempo piutang $contactName ($amountText).'
+                    : 'Today $contactName owes you $amountText due.')
+                : (isId
+                    ? 'Hari ini jatuh tempo hutang Anda ke $contactName ($amountText).'
+                    : 'Today your payable to $contactName ($amountText) is due.'));
+        final bool ok = await _scheduleAt(
           id: debtId * 10 + 2,
           when: dayD,
           title: title,
           body: body,
         );
-        scheduledCount++;
+        if (ok) {
+          scheduledCount++;
+        }
       }
     }
 
     return scheduledCount;
   }
 
-  Future<void> _scheduleAt({
+  Future<bool> _scheduleAt({
     required int id,
     required DateTime when,
     required String title,
     required String body,
   }) async {
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) {
-      return;
+      return true;
     }
     try {
       final tz.TZDateTime tzWhen = tz.TZDateTime.from(when, tz.local);
@@ -233,12 +285,16 @@ class NotificationReminderService {
             _channelName,
             importance: Importance.high,
             priority: Priority.high,
+            visibility: NotificationVisibility.private,
           ),
           iOS: DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
-    } catch (_) {}
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 }
 

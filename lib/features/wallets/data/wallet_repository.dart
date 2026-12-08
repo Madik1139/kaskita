@@ -124,30 +124,32 @@ class WalletRepository {
       throw const AppException(AppErrorCode.amountMustBePositive);
     }
     final Database db = await _dbHelper.database;
-    final List<Map<String, Object?>> existing = await db.query(
-      'wallets',
-      where: 'LOWER(name) = LOWER(?) AND is_archived = 0',
-      whereArgs: <Object>[trimmed],
-    );
-    if (existing.isNotEmpty) {
-      throw const AppException(AppErrorCode.duplicateWalletName);
-    }
+    return db.transaction((Transaction txn) async {
+      final List<Map<String, Object?>> existing = await txn.query(
+        'wallets',
+        where: 'LOWER(name) = LOWER(?) AND is_archived = 0',
+        whereArgs: <Object>[trimmed],
+      );
+      if (existing.isNotEmpty) {
+        throw const AppException(AppErrorCode.duplicateWalletName);
+      }
 
-    final int id = await db.insert('wallets', <String, Object?>{
-      'name': trimmed,
-      'type': type,
-      'initial_balance': initialBalance,
-      'current_balance': initialBalance,
-      'is_archived': 0,
+      final int id = await txn.insert('wallets', <String, Object?>{
+        'name': trimmed,
+        'type': type,
+        'initial_balance': initialBalance,
+        'current_balance': initialBalance,
+        'is_archived': 0,
+      });
+
+      final List<Map<String, Object?>> created = await txn.query(
+        'wallets',
+        where: 'id = ?',
+        whereArgs: <Object>[id],
+        limit: 1,
+      );
+      return WalletModel.fromMap(created.first);
     });
-
-    final List<Map<String, Object?>> created = await db.query(
-      'wallets',
-      where: 'id = ?',
-      whereArgs: <Object>[id],
-      limit: 1,
-    );
-    return WalletModel.fromMap(created.first);
   }
 
   Future<void> updateWallet({
@@ -164,25 +166,30 @@ class WalletRepository {
       throw const AppException(AppErrorCode.walletRequired);
     }
     final Database db = await _dbHelper.database;
-    final List<Map<String, Object?>> duplicate = await db.query(
-      'wallets',
-      where: 'LOWER(name) = LOWER(?) AND id != ? AND is_archived = 0',
-      whereArgs: <Object>[trimmed, id],
-    );
-    if (duplicate.isNotEmpty) {
-      throw const AppException(AppErrorCode.duplicateWalletName);
-    }
+    await db.transaction((Transaction txn) async {
+      final List<Map<String, Object?>> duplicate = await txn.query(
+        'wallets',
+        where: 'LOWER(name) = LOWER(?) AND id != ? AND is_archived = 0',
+        whereArgs: <Object>[trimmed, id],
+      );
+      if (duplicate.isNotEmpty) {
+        throw const AppException(AppErrorCode.duplicateWalletName);
+      }
 
-    await db.update(
-      'wallets',
-      <String, Object?>{
-        'name': trimmed,
-        'type': type,
-        'current_balance': currentBalance,
-      },
-      where: 'id = ?',
-      whereArgs: <Object>[id],
-    );
+      final int updatedRows = await txn.update(
+        'wallets',
+        <String, Object?>{
+          'name': trimmed,
+          'type': type,
+          'current_balance': currentBalance,
+        },
+        where: 'id = ? AND is_archived = 0',
+        whereArgs: <Object>[id],
+      );
+      if (updatedRows == 0) {
+        throw const AppException(AppErrorCode.walletRequired);
+      }
+    });
   }
 
   Future<void> archiveWallet(int id) async {

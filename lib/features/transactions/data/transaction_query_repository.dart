@@ -31,23 +31,33 @@ class TransactionQueryRepository {
       d.principal_amount AS debt_principal,
       d.remaining_amount AS debt_remaining,
       d.due_date AS due_date,
-      (SELECT COUNT(*) FROM debt_payments dp WHERE dp.debt_id = d.id) AS installment_count,
-      (SELECT COUNT(*) FROM debt_payments dp2 WHERE dp2.payment_transaction_id = t.id) AS payment_count,
-      COALESCE((SELECT SUM(dp4.amount_paid) FROM debt_payments dp4 WHERE dp4.payment_transaction_id = t.id), 0) AS payment_amount_total,
-      (
-        SELECT ct2.name
-        FROM debt_payments dp3
-        INNER JOIN debts d3 ON dp3.debt_id = d3.id
-        INNER JOIN contacts ct2 ON d3.contact_id = ct2.id
-        WHERE dp3.payment_transaction_id = t.id
-        LIMIT 1
-      ) AS payment_contact_name
+      COALESCE(dp_debt.installment_count, 0) AS installment_count,
+      COALESCE(dp_pay.payment_count, 0) AS payment_count,
+      COALESCE(dp_pay.payment_amount_total, 0) AS payment_amount_total,
+      dp_pay.payment_contact_name AS payment_contact_name
     FROM transactions t
     LEFT JOIN wallets w ON t.wallet_id = w.id
     LEFT JOIN wallets tw ON t.target_wallet_id = tw.id
     LEFT JOIN categories c ON t.category_id = c.id
     LEFT JOIN debts d ON d.source_transaction_id = t.id
     LEFT JOIN contacts ct ON d.contact_id = ct.id
+    LEFT JOIN (
+      SELECT debt_id, COUNT(*) AS installment_count
+      FROM debt_payments
+      GROUP BY debt_id
+    ) dp_debt ON dp_debt.debt_id = d.id
+    LEFT JOIN (
+      SELECT
+        dp.payment_transaction_id,
+        COUNT(*) AS payment_count,
+        COALESCE(SUM(dp.amount_paid), 0) AS payment_amount_total,
+        MIN(ct2.name) AS payment_contact_name
+      FROM debt_payments dp
+      INNER JOIN debts d3 ON dp.debt_id = d3.id
+      INNER JOIN contacts ct2 ON d3.contact_id = ct2.id
+      WHERE dp.payment_transaction_id IS NOT NULL
+      GROUP BY dp.payment_transaction_id
+    ) dp_pay ON dp_pay.payment_transaction_id = t.id
   ''';
 
   Future<List<TransactionItemModel>> getTransactionsByMonth({
@@ -224,12 +234,16 @@ class TransactionQueryRepository {
     'pinjamkan ke teman',
     'pinjam dari teman',
     'pengeluaran + talangan',
+    'cash expense',
+    'cash income',
+    'wallet transfer',
+    'lent to friend',
+    'borrowed from friend',
+    'expense + split',
   ];
 
-  /// Mengambil rekomendasi teks catatan dari transaksi yang sudah tersimpan.
-  /// Memprioritaskan catatan pada [categoryId] terpilih (urut frekuensi lalu terbaru),
-  /// mengabaikan catatan default otomatis, dan fallback ke catatan pada [trxType]
-  /// yang sama atau seluruh transaksi jika kosong.
+  /// Mengambil rekomendasi teks catatan dari transaksi yang sudah tersimpan
+  /// dalam satu query terprioritas (kategori terpilih -> tipe sama -> lainnya).
   Future<List<String>> getNoteSuggestions({
     required String trxType,
     int? categoryId,
@@ -239,60 +253,38 @@ class TransactionQueryRepository {
     final String excludedPlaceholders =
         List<String>.filled(_ignoredDefaultNotes.length, '?').join(', ');
 
-    Future<List<String>> queryNotes(
-      String whereClause,
-      List<Object> args,
-    ) async {
-      final List<Map<String, Object?>> rows = await db.rawQuery(
-        '''
-        SELECT
-          TRIM(note) AS clean_note,
-          COUNT(*) AS usage_count,
-          MAX(id) AS latest_id
-        FROM transactions
-        WHERE note IS NOT NULL
-          AND TRIM(note) != ''
-          AND LOWER(TRIM(note)) NOT IN ($excludedPlaceholders)
-          $whereClause
-        GROUP BY LOWER(TRIM(note))
-        ORDER BY usage_count DESC, latest_id DESC
-        LIMIT ?
-        ''',
-        <Object>[..._ignoredDefaultNotes, ...args, limit],
-      );
-      return rows
-          .map((Map<String, Object?> r) => (r['clean_note'] as String?) ?? '')
-          .where((String s) => s.isNotEmpty)
-          .toList();
-    }
+    final List<Object> args = <Object>[
+      ?categoryId,
+      trxType,
+      ..._ignoredDefaultNotes,
+      limit,
+    ];
+    final String priorityExpr = categoryId != null
+        ? 'MIN(CASE WHEN category_id = ? THEN 1 WHEN trx_type = ? THEN 2 ELSE 3 END)'
+        : 'MIN(CASE WHEN trx_type = ? THEN 2 ELSE 3 END)';
 
-    final List<String> merged = <String>[];
-    final Set<String> seen = <String>{};
+    final List<Map<String, Object?>> rows = await db.rawQuery(
+      '''
+      SELECT
+        TRIM(note) AS clean_note,
+        $priorityExpr AS priority_rank,
+        COUNT(*) AS usage_count,
+        MAX(id) AS latest_id
+      FROM transactions
+      WHERE note IS NOT NULL
+        AND TRIM(note) != ''
+        AND LOWER(TRIM(note)) NOT IN ($excludedPlaceholders)
+      GROUP BY LOWER(TRIM(note))
+      ORDER BY priority_rank ASC, usage_count DESC, latest_id DESC
+      LIMIT ?
+      ''',
+      args,
+    );
 
-    void addAllUnique(List<String> items) {
-      for (final String item in items) {
-        if (merged.length >= limit) break;
-        if (seen.add(item.toLowerCase())) {
-          merged.add(item);
-        }
-      }
-    }
-
-    if (categoryId != null) {
-      addAllUnique(
-        await queryNotes('AND category_id = ?', <Object>[categoryId]),
-      );
-    }
-    if (merged.length < limit) {
-      addAllUnique(
-        await queryNotes('AND trx_type = ?', <Object>[trxType]),
-      );
-    }
-    if (merged.length < limit) {
-      addAllUnique(await queryNotes('', const <Object>[]));
-    }
-
-    return merged;
+    return rows
+        .map((Map<String, Object?> r) => (r['clean_note'] as String?) ?? '')
+        .where((String s) => s.isNotEmpty)
+        .toList();
   }
 }
 

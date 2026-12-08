@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -19,6 +19,9 @@ jobs:
   verify_and_build:
     name: Analyze, Test, Build APK & Typst PDF
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release_meta.outputs.tag }}
+      should_release: ${{ steps.release_meta.outputs.should_release }}
 
     steps:
       - name: Checkout Repository
@@ -187,12 +190,24 @@ jobs:
             kaskita-release.apk
             Panduan_Pengguna_KasKita.pdf
 
+  publish_release:
+    name: Publish GitHub Release
+    needs: verify_and_build
+    if: needs.verify_and_build.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Release Bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: kaskita-bundle
+
       - name: Publish to GitHub Releases (Auto on New pubspec.yaml Version or v* Tag)
-        if: steps.release_meta.outputs.should_release == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.release_meta.outputs.tag }}
-          name: KasKita ${{ steps.release_meta.outputs.tag }}
+          tag_name: ${{ needs.verify_and_build.outputs.tag }}
+          name: KasKita ${{ needs.verify_and_build.outputs.tag }}
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
           fail_on_unmatched_files: true

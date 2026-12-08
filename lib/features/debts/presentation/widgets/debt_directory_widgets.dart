@@ -47,11 +47,15 @@ class DebtOverviewHeaderCard extends StatelessWidget {
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         const SizedBox(height: 4),
-                        TabularCurrencyText(
-                          amount: state.totalReceivables,
-                          fontSize: 18,
-                          semanticType: CurrencySemanticType.positive,
-                          showPlusSign: state.totalReceivables > 0,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: TabularCurrencyText(
+                            amount: state.totalReceivables,
+                            fontSize: 18,
+                            semanticType: CurrencySemanticType.positive,
+                            showPlusSign: state.totalReceivables > 0,
+                          ),
                         ),
                       ],
                     ),
@@ -69,10 +73,14 @@ class DebtOverviewHeaderCard extends StatelessWidget {
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                         const SizedBox(height: 4),
-                        TabularCurrencyText(
-                          amount: -state.totalPayables,
-                          fontSize: 18,
-                          semanticType: CurrencySemanticType.negative,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: TabularCurrencyText(
+                            amount: -state.totalPayables,
+                            fontSize: 18,
+                            semanticType: CurrencySemanticType.negative,
+                          ),
                         ),
                       ],
                     ),

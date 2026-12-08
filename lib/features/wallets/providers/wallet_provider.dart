@@ -1,6 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_helper.dart';
+import '../../../core/providers/ledger_overview_provider.dart';
+import '../../reports/providers/report_provider.dart';
+import '../../transactions/providers/transaction_provider.dart';
 import '../data/wallet_repository.dart';
 import '../models/wallet_model.dart';
 
@@ -74,10 +77,17 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
     state = await AsyncValue.guard(() => _fetchState(selectedId));
   }
 
+  Future<void> _syncAfterWalletMutation() async {
+    await refresh();
+    await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
+    await ref.read(transactionsProvider.notifier).refresh();
+    ref.invalidate(reportsProvider);
+  }
+
   Future<void> completeOnboarding(int initialCashBalance) async {
     final WalletRepository repo = ref.read(walletRepositoryProvider);
     await repo.completeOnboarding(initialCashBalance: initialCashBalance);
-    await refresh();
+    await _syncAfterWalletMutation();
   }
 
   Future<void> createWallet({
@@ -91,7 +101,7 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
       type: type,
       initialBalance: initialBalance,
     );
-    await refresh();
+    await _syncAfterWalletMutation();
   }
 
   Future<void> updateWallet({
@@ -107,7 +117,7 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
       type: type,
       currentBalance: currentBalance,
     );
-    await refresh();
+    await _syncAfterWalletMutation();
   }
 
   Future<void> archiveWallet(int id) async {
@@ -116,7 +126,7 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
     if (ref.read(selectedWalletIdProvider) == id) {
       ref.read(selectedWalletIdProvider.notifier).state = null;
     }
-    await refresh();
+    await _syncAfterWalletMutation();
   }
 
   Future<void> transferBetweenWallets({
@@ -134,7 +144,7 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
       date: date,
       note: note,
     );
-    await refresh();
+    await _syncAfterWalletMutation();
   }
 }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/localization_helper.dart';
@@ -35,7 +36,7 @@ class PinDigitDots extends StatelessWidget {
               color: filled ? accent : AppColors.surfaceSecondary(context),
               shape: BoxShape.circle,
               border: Border.all(
-                color: filled ? accent : AppColors.border(context),
+                color: filled ? accent : AppColors.inputBorder(context),
                 width: 1.5,
               ),
             ),
@@ -68,60 +69,114 @@ class TactilePinKeypad extends StatelessWidget {
     ];
 
     final AppLocalizations l10n = context.l10n;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: rows.map((List<String> row) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: row.map((String key) {
-              if (key == 'BIO') {
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (FocusNode node, KeyEvent event) {
+        if (event is! KeyDownEvent) {
+          return KeyEventResult.ignored;
+        }
+        final LogicalKeyboardKey key = event.logicalKey;
+        if (key == LogicalKeyboardKey.backspace ||
+            key == LogicalKeyboardKey.delete) {
+          onBackspaceTap();
+          return KeyEventResult.handled;
+        }
+        final String? digit = _digitFromKey(key);
+        if (digit != null) {
+          onDigitTap(digit);
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: rows.map((List<String> row) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: row.map((String key) {
+                if (key == 'BIO') {
+                  return _PinKeyButton(
+                    onTap: onBiometricTap,
+                    semanticLabel: onBiometricTap != null
+                        ? l10n.biometricUnlockTooltip
+                        : null,
+                    child: Icon(
+                      LucideIcons.fingerprintPattern,
+                      size: 22,
+                      color: onBiometricTap != null
+                          ? AppColors.accent(context)
+                          : Colors.transparent,
+                    ),
+                  );
+                }
+                if (key == 'DEL') {
+                  return _PinKeyButton(
+                    onTap: onBackspaceTap,
+                    semanticLabel: l10n.backspaceTooltip,
+                    child: Icon(
+                      LucideIcons.delete,
+                      size: 20,
+                      color: AppColors.textPrimary(context),
+                    ),
+                  );
+                }
                 return _PinKeyButton(
-                  onTap: onBiometricTap,
-                  semanticLabel: onBiometricTap != null
-                      ? l10n.biometricUnlockTooltip
-                      : null,
-                  child: Icon(
-                    LucideIcons.fingerprintPattern,
-                    size: 22,
-                    color: onBiometricTap != null
-                        ? AppColors.accent(context)
-                        : Colors.transparent,
+                  onTap: () => onDigitTap(key),
+                  semanticLabel: key,
+                  child: Text(
+                    key,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary(context),
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
                   ),
                 );
-              }
-              if (key == 'DEL') {
-                return _PinKeyButton(
-                  onTap: onBackspaceTap,
-                  semanticLabel: l10n.backspaceTooltip,
-                  child: Icon(
-                    LucideIcons.delete,
-                    size: 20,
-                    color: AppColors.textPrimary(context),
-                  ),
-                );
-              }
-              return _PinKeyButton(
-                onTap: () => onDigitTap(key),
-                semanticLabel: key,
-                child: Text(
-                  key,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary(context),
-                    fontFeatures: const <FontFeature>[
-                      FontFeature.tabularFigures(),
-                    ],
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        );
-      }).toList(),
+              }).toList(),
+            ),
+          );
+        }).toList(),
+      ),
     );
+  }
+
+  static String? _digitFromKey(LogicalKeyboardKey key) {
+    if (key == LogicalKeyboardKey.digit0 || key == LogicalKeyboardKey.numpad0) {
+      return '0';
+    }
+    if (key == LogicalKeyboardKey.digit1 || key == LogicalKeyboardKey.numpad1) {
+      return '1';
+    }
+    if (key == LogicalKeyboardKey.digit2 || key == LogicalKeyboardKey.numpad2) {
+      return '2';
+    }
+    if (key == LogicalKeyboardKey.digit3 || key == LogicalKeyboardKey.numpad3) {
+      return '3';
+    }
+    if (key == LogicalKeyboardKey.digit4 || key == LogicalKeyboardKey.numpad4) {
+      return '4';
+    }
+    if (key == LogicalKeyboardKey.digit5 || key == LogicalKeyboardKey.numpad5) {
+      return '5';
+    }
+    if (key == LogicalKeyboardKey.digit6 || key == LogicalKeyboardKey.numpad6) {
+      return '6';
+    }
+    if (key == LogicalKeyboardKey.digit7 || key == LogicalKeyboardKey.numpad7) {
+      return '7';
+    }
+    if (key == LogicalKeyboardKey.digit8 || key == LogicalKeyboardKey.numpad8) {
+      return '8';
+    }
+    if (key == LogicalKeyboardKey.digit9 || key == LogicalKeyboardKey.numpad9) {
+      return '9';
+    }
+    return null;
   }
 }
 

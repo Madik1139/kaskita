@@ -19,6 +19,21 @@ class PinLockOverlay extends ConsumerStatefulWidget {
 class _PinLockOverlayState extends ConsumerState<PinLockOverlay> {
   String _pin = '';
   String? _errorText;
+  bool _canUseBiometrics = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkBiometricAvailability();
+  }
+
+  Future<void> _checkBiometricAvailability() async {
+    final bool available =
+        await ref.read(appSecurityServiceProvider).canCheckBiometrics();
+    if (mounted) {
+      setState(() => _canUseBiometrics = available);
+    }
+  }
 
   Future<void> _onDigitTap(String digit) async {
     if (_pin.length >= 6) {
@@ -53,8 +68,19 @@ class _PinLockOverlayState extends ConsumerState<PinLockOverlay> {
   }
 
   Future<void> _triggerBiometric() async {
-    final String reason = context.l10n.lockScreenSubtitle;
-    await ref.read(settingsProvider.notifier).unlockWithBiometrics(reason);
+    final AppLocalizations l10n = context.l10n;
+    try {
+      final bool ok = await ref
+          .read(settingsProvider.notifier)
+          .unlockWithBiometrics(l10n.lockScreenSubtitle);
+      if (!ok && mounted) {
+        setState(() => _errorText = l10n.biometricFailedMsg);
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _errorText = AppException.resolveError(error, l10n));
+      }
+    }
   }
 
   @override
@@ -121,7 +147,7 @@ class _PinLockOverlayState extends ConsumerState<PinLockOverlay> {
                   TactilePinKeypad(
                     onDigitTap: _onDigitTap,
                     onBackspaceTap: _onBackspace,
-                    onBiometricTap: _triggerBiometric,
+                    onBiometricTap: _canUseBiometrics ? _triggerBiometric : null,
                   ),
                 ],
               ),

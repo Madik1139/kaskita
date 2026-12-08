@@ -2092,7 +2092,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteCategoryConfirmTitle.
   ///
   /// In id, this message translates to:
-  /// **'Hapus Kategori "{name}"?'**
+  /// **'Hapus Kategori \"{name}\"?'**
   String deleteCategoryConfirmTitle(String name);
 
   /// No description provided for @deleteCategoryConfirmSubtitle.
@@ -2122,7 +2122,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteContactBlockedSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Kontak "{name}" masih memiliki catatan hutang atau piutang terkait. Selesaikan atau hapus seluruh transaksi terkait terlebih dahulu sebelum menghapus kontak ini.'**
+  /// **'Kontak \"{name}\" masih memiliki catatan hutang atau piutang terkait. Selesaikan atau hapus seluruh transaksi terkait terlebih dahulu sebelum menghapus kontak ini.'**
   String deleteContactBlockedSubtitle(String name);
 
   /// No description provided for @mutationDetailTitle.
@@ -2160,6 +2160,72 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Progres pelunasan {percent}%'**
   String debtPaidProgressSemantics(int percent);
+
+  /// No description provided for @errOtaRateLimited.
+  ///
+  /// In id, this message translates to:
+  /// **'Batas permintaan ke server pembaruan tercapai. Coba lagi beberapa saat lagi.'**
+  String get errOtaRateLimited;
+
+  /// No description provided for @errOtaNoReleaseFound.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada rilis pembaruan yang tersedia saat ini.'**
+  String get errOtaNoReleaseFound;
+
+  /// No description provided for @emptyFilteredContactsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak Ada Kontak pada Filter Ini'**
+  String get emptyFilteredContactsTitle;
+
+  /// No description provided for @emptyFilteredContactsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba pilih filter lain atau tambahkan catatan hutang/piutang baru.'**
+  String get emptyFilteredContactsSubtitle;
+
+  /// No description provided for @biometricFailedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Autentikasi biometrik gagal atau dibatalkan.'**
+  String get biometricFailedMsg;
+
+  /// No description provided for @clearDueDateTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus tanggal jatuh tempo'**
+  String get clearDueDateTooltip;
+
+  /// No description provided for @calendarMutationLegend.
+  ///
+  /// In id, this message translates to:
+  /// **'Mutasi / Transfer / Pelunasan'**
+  String get calendarMutationLegend;
+
+  /// No description provided for @calendarMutationDotSemantics.
+  ///
+  /// In id, this message translates to:
+  /// **'Memiliki mutasi dompet atau pelunasan'**
+  String get calendarMutationDotSemantics;
+
+  /// No description provided for @notificationPermissionDeniedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Izin notifikasi ditolak. Aktifkan izin notifikasi di pengaturan perangkat agar pengingat jatuh tempo dapat muncul.'**
+  String get notificationPermissionDeniedMsg;
+
+  /// No description provided for @noteSuggestionsCountSemantics.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} rekomendasi catatan tersedia'**
+  String noteSuggestionsCountSemantics(int count);
+
+  /// No description provided for @overdraftWalletLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet {name}'**
+  String overdraftWalletLabel(String name);
 }
 
 class _AppLocalizationsDelegate

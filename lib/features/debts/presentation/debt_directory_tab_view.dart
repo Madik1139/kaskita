@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/localization_helper.dart';
 import '../../../core/widgets/empty_state_view.dart';
 import '../../../core/widgets/tactile_card.dart';
+import '../../../core/widgets/tactile_filter_chip.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/debt_models.dart';
 import '../providers/debt_provider.dart';
@@ -36,7 +37,7 @@ class DebtDirectoryTabView extends ConsumerWidget {
             icon: LucideIcons.triangleAlert,
             title: l10n.errUnexpectedUiTitle,
             subtitle: AppException.resolveError(err, l10n),
-            actionLabel: l10n.reset,
+            actionLabel: l10n.tryAgainBtn,
             onActionTap: () =>
                 ref.read(debtsDirectoryProvider.notifier).refresh(),
           ),
@@ -128,8 +129,12 @@ class DebtDirectoryTabView extends ConsumerWidget {
               if (filtered.isEmpty)
                 EmptyStateView(
                   icon: LucideIcons.bookUser,
-                  title: l10n.emptyContactsTitle,
-                  subtitle: l10n.emptyContactsSubtitle,
+                  title: state.contacts.isEmpty
+                      ? l10n.emptyContactsTitle
+                      : l10n.emptyFilteredContactsTitle,
+                  subtitle: state.contacts.isEmpty
+                      ? l10n.emptyContactsSubtitle
+                      : l10n.emptyFilteredContactsSubtitle,
                   actionLabel: l10n.addContactBtn,
                   onActionTap: () => ContactFormSheet.show(context),
                 )
@@ -180,12 +185,10 @@ class DebtDirectoryTabView extends ConsumerWidget {
     required ContactFilterType filter,
     required ContactFilterType active,
   }) {
-    return ChoiceChip(
-      label: Text(label),
+    return TactileFilterChip(
+      label: label,
       selected: filter == active,
-      visualDensity: VisualDensity.compact,
-      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      onSelected: (_) =>
+      onTap: () =>
           ref.read(selectedContactFilterProvider.notifier).state = filter,
     );
   }

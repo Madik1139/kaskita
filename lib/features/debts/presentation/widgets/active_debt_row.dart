@@ -54,7 +54,11 @@ class ActiveDebtRow extends StatelessWidget {
                       CurrencyFormatter.format(item.principalAmount),
                       CurrencyFormatter.format(item.remainingAmount),
                     ),
-                    style: Theme.of(context).textTheme.bodySmall,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
                   ),
                   if (item.dueDate != null && item.dueDate!.isNotEmpty)
                     Text(
@@ -89,6 +93,7 @@ class ActiveDebtRow extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(width: 8),
             TabularCurrencyText(
               amount: isReceivable
                   ? item.remainingAmount

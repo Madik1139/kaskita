@@ -101,6 +101,8 @@ class _WalletGridPanel extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final Color accent = AppColors.accent(context);
 
+    final double textScale =
+        MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,11 +117,11 @@ class _WalletGridPanel extends StatelessWidget {
           child: GridView.builder(
             shrinkWrap: true,
             itemCount: wallets.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
-              childAspectRatio: 2.35,
+              mainAxisExtent: 64.0 * textScale,
             ),
             itemBuilder: (BuildContext ctx, int idx) {
               final WalletModel w = wallets[idx];
@@ -129,62 +131,72 @@ class _WalletGridPanel extends StatelessWidget {
                 'EWALLET' => LucideIcons.smartphone,
                 _ => LucideIcons.wallet,
               };
-              return InkWell(
-                onTap: () => onSelectWallet(w.id),
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? accent.withValues(alpha: 0.12)
-                        : AppColors.surfaceSecondary(ctx),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: selected ? accent : AppColors.border(ctx),
-                      width: selected ? 1.5 : 1,
+              return Semantics(
+                button: true,
+                selected: selected,
+                child: InkWell(
+                  onTap: () => onSelectWallet(w.id),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
                     ),
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      Icon(
-                        icon,
-                        size: 17,
-                        color: selected ? accent : AppColors.textSecondary(ctx),
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? accent.withValues(alpha: 0.12)
+                          : AppColors.surfaceSecondary(ctx),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: selected ? accent : AppColors.border(ctx),
+                        width: selected ? 1.5 : 1,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              LocalizationHelper.localizeWalletName(
-                                w.name,
-                                l10n,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: selected
-                                    ? accent
-                                    : AppColors.textPrimary(ctx),
-                              ),
-                            ),
-                            Text(
-                              CurrencyFormatter.format(w.currentBalance),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(ctx).textTheme.bodySmall,
-                            ),
-                          ],
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Icon(
+                          icon,
+                          size: 17,
+                          color:
+                              selected ? accent : AppColors.textSecondary(ctx),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                LocalizationHelper.localizeWalletName(
+                                  w.name,
+                                  l10n,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: selected
+                                      ? accent
+                                      : AppColors.textPrimary(ctx),
+                                ),
+                              ),
+                              Text(
+                                CurrencyFormatter.format(w.currentBalance),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style:
+                                    Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                                          fontFeatures: const <FontFeature>[
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -214,6 +226,8 @@ class _CategoryGridPanel extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final Color accent = AppColors.accent(context);
 
+    final double textScale =
+        MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 2.0);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -228,61 +242,66 @@ class _CategoryGridPanel extends StatelessWidget {
           child: GridView.builder(
             shrinkWrap: true,
             itemCount: categories.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
-              childAspectRatio: 1.45,
+              mainAxisExtent: 74.0 * textScale,
             ),
             itemBuilder: (BuildContext ctx, int idx) {
               final CategoryModel cat = categories[idx];
               final bool selected = cat.id == selectedCategoryId;
-              return InkWell(
-                onTap: () => onSelectCategory(cat.id),
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? accent.withValues(alpha: 0.12)
-                        : AppColors.surfaceSecondary(ctx),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: selected ? accent : AppColors.border(ctx),
-                      width: selected ? 1.5 : 1,
+              return Semantics(
+                button: true,
+                selected: selected,
+                child: InkWell(
+                  onTap: () => onSelectCategory(cat.id),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 6,
                     ),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Icon(
-                        CategoryIconMapper.getIcon(cat.iconName),
-                        size: 18,
-                        color: selected ? accent : AppColors.textSecondary(ctx),
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? accent.withValues(alpha: 0.12)
+                          : AppColors.surfaceSecondary(ctx),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: selected ? accent : AppColors.border(ctx),
+                        width: selected ? 1.5 : 1,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        LocalizationHelper.localizeCategoryName(
-                          cat.name,
-                          l10n,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Icon(
+                          CategoryIconMapper.getIcon(cat.iconName),
+                          size: 18,
+                          color:
+                              selected ? accent : AppColors.textSecondary(ctx),
                         ),
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          height: 1.15,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w600,
-                          color: selected
-                              ? accent
-                              : AppColors.textPrimary(ctx),
+                        const SizedBox(height: 4),
+                        Text(
+                          LocalizationHelper.localizeCategoryName(
+                            cat.name,
+                            l10n,
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            height: 1.15,
+                            fontWeight:
+                                selected ? FontWeight.w700 : FontWeight.w600,
+                            color: selected
+                                ? accent
+                                : AppColors.textPrimary(ctx),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               );

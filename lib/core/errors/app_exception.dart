@@ -31,6 +31,8 @@ enum AppErrorCode {
   pinLockedTooManyAttempts,
   backupRestoreFailed,
   otaCheckFailed,
+  otaRateLimited,
+  otaNoReleaseFound,
 }
 
 /// Exception kustom KasKita yang membawa `AppErrorCode` agar dapat diterjemahkan
@@ -101,6 +103,10 @@ class AppException implements Exception {
         return l10n.errBackupRestoreFailed;
       case AppErrorCode.otaCheckFailed:
         return l10n.errOtaCheckFailed;
+      case AppErrorCode.otaRateLimited:
+        return l10n.errOtaRateLimited;
+      case AppErrorCode.otaNoReleaseFound:
+        return l10n.errOtaNoReleaseFound;
     }
   }
 

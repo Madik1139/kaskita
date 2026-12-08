@@ -52,10 +52,11 @@ class MonthlyComparisonChartCard extends StatelessWidget {
                 ),
           ),
           const SizedBox(height: 8),
-          Row(
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
             children: <Widget>[
               _LegendDot(color: pureColor, label: l10n.legendPureExpense),
-              const SizedBox(width: 14),
               _LegendDot(color: recColor, label: l10n.legendReceivablesOut),
             ],
           ),
@@ -81,6 +82,10 @@ class MonthlyComparisonChartCard extends StatelessWidget {
                   enabled: true,
                   touchTooltipData: BarTouchTooltipData(
                     getTooltipColor: (_) => AppColors.surface(context),
+                    tooltipBorder: BorderSide(
+                      color: AppColors.border(context),
+                      width: 1,
+                    ),
                     getTooltipItem: (
                       BarChartGroupData group,
                       int groupIndex,
@@ -96,6 +101,9 @@ class MonthlyComparisonChartCard extends StatelessWidget {
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary(context),
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
                         ),
                       );
                     },

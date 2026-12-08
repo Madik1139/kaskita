@@ -38,6 +38,7 @@ class FoundationWorkspaceScreen extends ConsumerStatefulWidget {
 class _FoundationWorkspaceScreenState
     extends ConsumerState<FoundationWorkspaceScreen> {
   int _selectedTabIndex = 0;
+  final Set<int> _mountedTabs = <int>{0};
   bool _onboardingDialogOpened = false;
 
   Future<void> _refreshAllProviders() async {
@@ -75,84 +76,110 @@ class _FoundationWorkspaceScreenState
       },
     );
 
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 12,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.asset(
-                'assets/icons/app_icon_1024.png',
-                width: 30,
-                height: 30,
-                fit: BoxFit.cover,
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: Scaffold(
+        appBar: AppBar(
+          titleSpacing: 12,
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  'assets/icons/app_icon_1024.png',
+                  width: 30,
+                  height: 30,
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                l10n.appTitle,
-                overflow: TextOverflow.ellipsis,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  l10n.appTitle,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
+          actions: _selectedTabIndex == 0
+              ? const <Widget>[HomeAppBarActions()]
+              : null,
         ),
-        actions: _selectedTabIndex == 0
-            ? const <Widget>[HomeAppBarActions()]
-            : null,
-      ),
-      body: IndexedStack(
-        index: _selectedTabIndex,
-        children: <Widget>[
-          _buildHomeTab(context, overviewAsync, transactionsAsync, l10n),
-          const DebtDirectoryTabView(),
-          const ReportsTabView(),
-          const SettingsTabView(),
-        ],
-      ),
-      floatingActionButton: _selectedTabIndex >= 2
-          ? null
-          : FloatingActionButton.extended(
-        onPressed: () => TransactionFormSheet.show(context),
-        backgroundColor: AppColors.accent(context),
-        foregroundColor:
-            AppColors.isDark(context) ? AppColors.darkBackground : Colors.white,
-        icon: const Icon(LucideIcons.plus, size: 20),
-        label: Text(
-          l10n.quickRecord,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-      ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: AppColors.border(context), width: 1),
+        body: FocusTraversalOrder(
+          order: const NumericFocusOrder(1),
+          child: IndexedStack(
+            index: _selectedTabIndex,
+            children: <Widget>[
+              _buildHomeTab(context, overviewAsync, transactionsAsync, l10n),
+              if (_mountedTabs.contains(1))
+                const DebtDirectoryTabView()
+              else
+                const SizedBox.shrink(),
+              if (_mountedTabs.contains(2))
+                const ReportsTabView()
+              else
+                const SizedBox.shrink(),
+              if (_mountedTabs.contains(3))
+                const SettingsTabView()
+              else
+                const SizedBox.shrink(),
+            ],
           ),
         ),
-        child: NavigationBar(
-          selectedIndex: _selectedTabIndex,
-          onDestinationSelected: (int index) =>
-              setState(() => _selectedTabIndex = index),
-          destinations: <NavigationDestination>[
-            NavigationDestination(
-              icon: const Icon(LucideIcons.wallet),
-              label: l10n.navHome,
+        floatingActionButton: _selectedTabIndex >= 2
+            ? null
+            : FocusTraversalOrder(
+                order: const NumericFocusOrder(2),
+                child: FloatingActionButton.extended(
+                  tooltip: l10n.quickRecord,
+                  onPressed: () => TransactionFormSheet.show(context),
+                  backgroundColor: AppColors.accent(context),
+                  foregroundColor: AppColors.isDark(context)
+                      ? AppColors.darkBackground
+                      : Colors.white,
+                  icon: const Icon(LucideIcons.plus, size: 20),
+                  label: Text(
+                    l10n.quickRecord,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+        bottomNavigationBar: FocusTraversalOrder(
+          order: const NumericFocusOrder(3),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: AppColors.border(context), width: 1),
+              ),
             ),
-            NavigationDestination(
-              icon: const Icon(LucideIcons.bookUser),
-              label: l10n.navDebtBook,
+            child: NavigationBar(
+              selectedIndex: _selectedTabIndex,
+              onDestinationSelected: (int index) => setState(() {
+                _selectedTabIndex = index;
+                _mountedTabs.add(index);
+              }),
+              destinations: <NavigationDestination>[
+                NavigationDestination(
+                  icon: const Icon(LucideIcons.wallet),
+                  label: l10n.navHome,
+                ),
+                NavigationDestination(
+                  icon: const Icon(LucideIcons.bookUser),
+                  label: l10n.navDebtBook,
+                ),
+                NavigationDestination(
+                  icon: const Icon(LucideIcons.chartColumn),
+                  label: l10n.navReports,
+                ),
+                NavigationDestination(
+                  icon: const Icon(LucideIcons.settings),
+                  label: l10n.navSettings,
+                ),
+              ],
             ),
-            NavigationDestination(
-              icon: const Icon(LucideIcons.chartColumn),
-              label: l10n.navReports,
-            ),
-            NavigationDestination(
-              icon: const Icon(LucideIcons.settings),
-              label: l10n.navSettings,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -178,7 +205,7 @@ class _FoundationWorkspaceScreenState
             icon: LucideIcons.triangleAlert,
             title: l10n.errUnexpectedUiTitle,
             subtitle: AppException.resolveError(err, l10n),
-            actionLabel: l10n.reset,
+            actionLabel: l10n.tryAgainBtn,
             onActionTap: _refreshAllProviders,
           ),
         ),
@@ -215,41 +242,43 @@ class _FoundationWorkspaceScreenState
                   (constraints.maxHeight - stickyHeight)
                       .clamp(0.0, double.infinity);
 
-              return CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: <Widget>[
-                  SliverToBoxAdapter(
-                    child: AnimatedSize(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment.topCenter,
-                      child: isBalanceCardVisible
-                          ? Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: UnifiedLedgerSummaryCard(
-                                overview: overview,
-                                flat: true,
-                              ),
-                            )
-                          : const SizedBox.shrink(),
+              return PeriodSwipeWrapper(
+                swipeKey: const Key('period_swipe_area'),
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: <Widget>[
+                    SliverToBoxAdapter(
+                      child: AnimatedSize(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        alignment: Alignment.topCenter,
+                        child: isBalanceCardVisible
+                            ? Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: UnifiedLedgerSummaryCard(
+                                  overview: overview,
+                                  flat: true,
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                     ),
-                  ),
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: StickyLedgerHeaderDelegate(
-                      totalIncome: headerIncome,
-                      totalPureExpense: headerPureExpense,
-                      showTopBorder: isBalanceCardVisible,
-                      height: stickyHeight,
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: StickyLedgerHeaderDelegate(
+                        totalIncome: headerIncome,
+                        totalPureExpense: headerPureExpense,
+                        showTopBorder: isBalanceCardVisible,
+                        height: stickyHeight,
+                      ),
                     ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: minBodyHeight),
-                      child: FlatPeriodLedgerBody(periodState: periodState),
+                    FlatPeriodLedgerBody(
+                      transactionsAsync: transactionsAsync,
+                      minBodyHeight: minBodyHeight,
+                      onRetry: _refreshAllProviders,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               );
             },
           ),

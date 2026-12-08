@@ -68,6 +68,75 @@ class BackupDbValidator {
     },
   };
 
+  /// Allowlist seluruh kolom sah (wajib + opsional) per tabel untuk validasi
+  /// restore `.json` agar kolom asing atau injeksi tidak pernah diteruskan ke SQLite.
+  static const Map<String, Set<String>> allowedColumnsByTable =
+      <String, Set<String>>{
+    'wallets': <String>{
+      'id',
+      'name',
+      'type',
+      'initial_balance',
+      'current_balance',
+      'is_archived',
+      'created_at',
+    },
+    'categories': <String>{
+      'id',
+      'name',
+      'type',
+      'icon_name',
+      'color_hex',
+      'is_default',
+    },
+    'contacts': <String>{
+      'id',
+      'name',
+      'phone_note',
+      'net_balance',
+      'trust_badge',
+      'late_count',
+      'updated_at',
+    },
+    'transactions': <String>{
+      'id',
+      'wallet_id',
+      'target_wallet_id',
+      'category_id',
+      'trx_type',
+      'total_wallet_amount',
+      'pure_consumption_amount',
+      'note',
+      'trx_date',
+      'created_at',
+    },
+    'debts': <String>{
+      'id',
+      'contact_id',
+      'source_transaction_id',
+      'debt_type',
+      'principal_amount',
+      'remaining_amount',
+      'status',
+      'due_date',
+      'note',
+      'created_at',
+    },
+    'debt_payments': <String>{
+      'id',
+      'debt_id',
+      'payment_transaction_id',
+      'settlement_method',
+      'amount_paid',
+      'payment_date',
+      'note',
+    },
+    'app_settings': <String>{
+      'setting_key',
+      'setting_value',
+    },
+  };
+
   static const List<String> _tempFilePrefixes = <String>[
     'kaskita_backup_',
     'kaskita_transaksi_',

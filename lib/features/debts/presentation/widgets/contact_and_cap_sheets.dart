@@ -283,6 +283,7 @@ class LendingCapSheet extends ConsumerStatefulWidget {
 
 class _LendingCapSheetState extends ConsumerState<LendingCapSheet> {
   late int _limitAmount;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -291,6 +292,10 @@ class _LendingCapSheetState extends ConsumerState<LendingCapSheet> {
   }
 
   Future<void> _saveLimit() async {
+    if (_isSaving) {
+      return;
+    }
+    setState(() => _isSaving = true);
     final AppLocalizations l10n = context.l10n;
     try {
       await ref
@@ -304,6 +309,10 @@ class _LendingCapSheetState extends ConsumerState<LendingCapSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppException.resolveError(error, l10n))),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
       }
     }
   }
@@ -350,9 +359,13 @@ class _LendingCapSheetState extends ConsumerState<LendingCapSheet> {
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
                 const SizedBox(height: 4),
-                TabularCurrencyText(
-                  amount: _limitAmount,
-                  fontSize: 28,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: TabularCurrencyText(
+                    amount: _limitAmount,
+                    fontSize: 28,
+                  ),
                 ),
               ],
             ),

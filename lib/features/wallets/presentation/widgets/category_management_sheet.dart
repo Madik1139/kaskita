@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/errors/app_exception.dart';
-import '../../../../core/providers/ledger_overview_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/category_icon_mapper.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../transactions/providers/transaction_provider.dart';
 import '../../models/category_model.dart';
 import '../../providers/category_provider.dart';
 
@@ -51,7 +49,6 @@ class _CategoryManagementSheetState
             colorHex: _selectedType == 'EXPENSE' ? '#0F5247' : '#0D7A5F',
           );
       _nameController.clear();
-      await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -87,9 +84,15 @@ class _CategoryManagementSheetState
     if (confirmed != true || !mounted) {
       return;
     }
-    await ref.read(categoriesProvider.notifier).deleteCustomCategory(cat.id);
-    await ref.read(transactionsProvider.notifier).refresh();
-    await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
+    try {
+      await ref.read(categoriesProvider.notifier).deleteCustomCategory(cat.id);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppException.resolveError(error, l10n))),
+        );
+      }
+    }
   }
 
   @override

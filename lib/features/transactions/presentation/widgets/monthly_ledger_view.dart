@@ -100,7 +100,7 @@ class _MonthRowItem extends StatelessWidget {
     return Column(
       children: <Widget>[
         InkWell(
-          onTap: onToggleExpand,
+          onTap: summary.weeks.isEmpty ? null : onToggleExpand,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
@@ -110,11 +110,13 @@ class _MonthRowItem extends StatelessWidget {
                   child: Row(
                     children: <Widget>[
                       Icon(
-                        expanded
+                        (expanded && summary.weeks.isNotEmpty)
                             ? LucideIcons.chevronDown
                             : LucideIcons.chevronRight,
                         size: 15,
-                        color: AppColors.textSecondary(context),
+                        color: summary.weeks.isEmpty
+                            ? AppColors.border(context)
+                            : AppColors.textSecondary(context),
                       ),
                       const SizedBox(width: 6),
                       Flexible(
@@ -137,11 +139,15 @@ class _MonthRowItem extends StatelessWidget {
                   flex: 2,
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: TabularCurrencyText(
-                      amount: summary.totalIncome,
-                      fontSize: 12,
-                      semanticType: CurrencySemanticType.positive,
-                      showPlusSign: summary.totalIncome > 0,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: TabularCurrencyText(
+                        amount: summary.totalIncome,
+                        fontSize: 12,
+                        semanticType: CurrencySemanticType.positive,
+                        showPlusSign: summary.totalIncome > 0,
+                      ),
                     ),
                   ),
                 ),
@@ -150,16 +156,19 @@ class _MonthRowItem extends StatelessWidget {
                   flex: 2,
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: TabularCurrencyText(
-                      amount: -summary.totalPureExpense,
-                      fontSize: 12,
-                      semanticType: CurrencySemanticType.negative,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: TabularCurrencyText(
+                        amount: -summary.totalPureExpense,
+                        fontSize: 12,
+                        semanticType: CurrencySemanticType.negative,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 4),
                 IconButton(
-                  visualDensity: VisualDensity.compact,
                   tooltip: l10n.subTabDaily,
                   onPressed: onOpenMonthDaily,
                   icon: Icon(
@@ -175,7 +184,7 @@ class _MonthRowItem extends StatelessWidget {
         if (expanded && summary.weeks.isNotEmpty)
           Container(
             color: AppColors.surfaceSecondary(context),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Column(
               children: summary.weeks.map((WeeklyBreakdownModel w) {
                 return Padding(
@@ -190,6 +199,8 @@ class _MonthRowItem extends StatelessWidget {
                             w.startDay.toString().padLeft(2, '0'),
                             w.endDay.toString().padLeft(2, '0'),
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ),
@@ -197,11 +208,15 @@ class _MonthRowItem extends StatelessWidget {
                         flex: 2,
                         child: Align(
                           alignment: Alignment.centerRight,
-                          child: TabularCurrencyText(
-                            amount: w.totalIncome,
-                            fontSize: 11,
-                            semanticType: CurrencySemanticType.positive,
-                            showPlusSign: w.totalIncome > 0,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: TabularCurrencyText(
+                              amount: w.totalIncome,
+                              fontSize: 11,
+                              semanticType: CurrencySemanticType.positive,
+                              showPlusSign: w.totalIncome > 0,
+                            ),
                           ),
                         ),
                       ),
@@ -210,13 +225,18 @@ class _MonthRowItem extends StatelessWidget {
                         flex: 2,
                         child: Align(
                           alignment: Alignment.centerRight,
-                          child: TabularCurrencyText(
-                            amount: -w.totalPureExpense,
-                            fontSize: 11,
-                            semanticType: CurrencySemanticType.negative,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: TabularCurrencyText(
+                              amount: -w.totalPureExpense,
+                              fontSize: 11,
+                              semanticType: CurrencySemanticType.negative,
+                            ),
                           ),
                         ),
                       ),
+                      const SizedBox(width: 52),
                     ],
                   ),
                 );

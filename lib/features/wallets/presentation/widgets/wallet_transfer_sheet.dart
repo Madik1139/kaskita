@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/errors/app_exception.dart';
-import '../../../../core/providers/ledger_overview_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
@@ -12,7 +11,6 @@ import '../../../../core/widgets/overdraft_confirm_dialog.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../transactions/providers/transaction_provider.dart';
 import '../../models/wallet_model.dart';
 import '../../providers/wallet_provider.dart';
 import 'wallet_form_sheet.dart';
@@ -130,8 +128,6 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
             date: _transferDate,
             note: _noteController.text,
           );
-      await ref.read(transactionsProvider.notifier).refresh();
-      await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
       if (mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
@@ -206,35 +202,24 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: _WalletDropdownField(
-                    label: l10n.sourceWalletLabel,
-                    wallets: wallets,
-                    selectedId: _sourceWalletId,
-                    onChanged: (int? val) =>
-                        setState(() => _sourceWalletId = val),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: IconButton(
-                    tooltip: l10n.swapWalletsTooltip,
-                    onPressed: _swapWallets,
-                    icon: const Icon(LucideIcons.arrowLeftRight, size: 18),
-                  ),
-                ),
-                Expanded(
-                  child: _WalletDropdownField(
-                    label: l10n.targetWalletLabel,
-                    wallets: wallets,
-                    selectedId: _targetWalletId,
-                    onChanged: (int? val) =>
-                        setState(() => _targetWalletId = val),
-                  ),
-                ),
-              ],
+            _WalletDropdownField(
+              label: l10n.sourceWalletLabel,
+              wallets: wallets,
+              selectedId: _sourceWalletId,
+              onChanged: (int? val) => setState(() => _sourceWalletId = val),
+            ),
+            Center(
+              child: IconButton(
+                tooltip: l10n.swapWalletsTooltip,
+                onPressed: _swapWallets,
+                icon: const Icon(LucideIcons.arrowUpDown, size: 18),
+              ),
+            ),
+            _WalletDropdownField(
+              label: l10n.targetWalletLabel,
+              wallets: wallets,
+              selectedId: _targetWalletId,
+              onChanged: (int? val) => setState(() => _targetWalletId = val),
             ),
             const SizedBox(height: 10),
             Row(
@@ -276,22 +261,28 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                   const SizedBox(height: 4),
-                  TabularCurrencyText(
-                    amount: _amount,
-                    fontSize: 28,
-                    semanticType: CurrencySemanticType.mutation,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: TabularCurrencyText(
+                      amount: _amount,
+                      fontSize: 28,
+                      semanticType: CurrencySemanticType.mutation,
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            CustomNumpad(
-              amount: _amount,
-              onAmountChanged: (int nextValue) =>
-                  setState(() => _amount = nextValue),
-              submitLabel: l10n.transferAction,
-              onSubmit: _submitTransfer,
-            ),
+            if (MediaQuery.viewInsetsOf(context).bottom == 0) ...<Widget>[
+              const SizedBox(height: 12),
+              CustomNumpad(
+                amount: _amount,
+                onAmountChanged: (int nextValue) =>
+                    setState(() => _amount = nextValue),
+                submitLabel: l10n.transferAction,
+                onSubmit: _submitTransfer,
+              ),
+            ],
           ],
         ),
       ),
@@ -342,7 +333,11 @@ class _WalletDropdownField extends StatelessWidget {
             '$displayName (${CurrencyFormatter.format(wallet.currentBalance)})',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+            ),
           ),
         );
       }).toList(),

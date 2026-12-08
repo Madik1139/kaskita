@@ -324,8 +324,8 @@ void main() {
         expect(beforeSwap[0].initialValue, 1);
         expect(beforeSwap[1].initialValue, 2);
 
-        // Tekan tombol Swap (ikon arrowLeftRight di dalam IconButton)
-        await tester.tap(find.widgetWithIcon(IconButton, LucideIcons.arrowLeftRight));
+        // Tekan tombol Swap (ikon arrowUpDown di dalam IconButton)
+        await tester.tap(find.widgetWithIcon(IconButton, LucideIcons.arrowUpDown));
         await tester.pumpAndSettle();
 
         final List<DropdownButtonFormField<int>> afterSwap = tester

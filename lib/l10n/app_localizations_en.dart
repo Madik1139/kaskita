@@ -1112,7 +1112,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteCategoryConfirmTitle(String name) {
-    return 'Delete Category "$name"?';
+    return 'Delete Category \"$name\"?';
   }
 
   @override
@@ -1132,7 +1132,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteContactBlockedSubtitle(String name) {
-    return 'Contact "$name" still has linked debt or receivable records. Settle or delete all related transactions first before deleting this contact.';
+    return 'Contact \"$name\" still has linked debt or receivable records. Settle or delete all related transactions first before deleting this contact.';
   }
 
   @override
@@ -1156,5 +1156,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String debtPaidProgressSemantics(int percent) {
     return 'Repayment progress $percent%';
+  }
+
+  @override
+  String get errOtaRateLimited =>
+      'Update server rate limit reached. Please try again later.';
+
+  @override
+  String get errOtaNoReleaseFound => 'No release updates are available yet.';
+
+  @override
+  String get emptyFilteredContactsTitle => 'No Contacts Match This Filter';
+
+  @override
+  String get emptyFilteredContactsSubtitle =>
+      'Try another filter or record a new debt or receivable.';
+
+  @override
+  String get biometricFailedMsg =>
+      'Biometric authentication failed or was cancelled.';
+
+  @override
+  String get clearDueDateTooltip => 'Clear due date';
+
+  @override
+  String get calendarMutationLegend => 'Mutation / Transfer / Settlement';
+
+  @override
+  String get calendarMutationDotSemantics =>
+      'Has wallet mutation or settlement';
+
+  @override
+  String get notificationPermissionDeniedMsg =>
+      'Notification permission was denied. Enable notifications in device settings to receive due date reminders.';
+
+  @override
+  String noteSuggestionsCountSemantics(int count) {
+    return '$count note suggestions available';
+  }
+
+  @override
+  String overdraftWalletLabel(String name) {
+    return 'Wallet $name';
   }
 }

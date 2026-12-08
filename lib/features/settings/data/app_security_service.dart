@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -16,17 +17,26 @@ class AppSecurityService {
     this._dbHelper, {
     FlutterSecureStorage? secureStorage,
     LocalAuthentication? localAuth,
+    bool? allowSqliteFallbackForTest,
   })  : _secureStorage = secureStorage ?? const FlutterSecureStorage(),
-        _localAuth = localAuth ?? LocalAuthentication();
+        _localAuth = localAuth ?? LocalAuthentication(),
+        _allowSqliteFallback = allowSqliteFallbackForTest ??
+            Platform.environment.containsKey('FLUTTER_TEST');
 
   final DatabaseHelper _dbHelper;
   final FlutterSecureStorage _secureStorage;
   final LocalAuthentication _localAuth;
+  final bool _allowSqliteFallback;
+
+  final Stopwatch _monotonicLockoutWatch = Stopwatch();
+  int _monotonicLockoutDurationMs = 0;
 
   static const String _keyDueReminderEnabled = 'due_reminders_enabled';
   static const String _keyFallbackPin = 'fallback_app_pin';
   static const String _keyFailedAttempts = 'pin_failed_attempts';
   static const String _keyLockoutUntilMs = 'pin_lockout_until';
+  static const String _secureKeyFailedAttempts = 'kaskita_pin_failed_attempts';
+  static const String _secureKeyLockoutUntilMs = 'kaskita_pin_lockout_until';
   static const int _maxFailedAttemptsBeforeLock = 5;
 
   /// Memuat Tema, Bahasa, visibilitas kartu saldo, dan Konfigurasi Keamanan dalam 1 kali query SQLite
@@ -121,46 +131,70 @@ class AppSecurityService {
     if (!PinHashHelper.isValidPinFormat(pin)) {
       throw const AppException(AppErrorCode.pinInvalid);
     }
-    final String hashed = PinHashHelper.hashPin(pin);
+    final String hashed = await PinHashHelper.hashPinAsync(pin);
     await _writePinHash(hashed);
     await _resetFailedAttempts();
     await _setSetting(AppConstants.keyAppLockEnabled, '1');
   }
 
-  Future<bool> verifyPin(String pin) async {
+  Future<bool> _isLockedOut() async {
+    if (_monotonicLockoutWatch.isRunning &&
+        _monotonicLockoutWatch.elapsedMilliseconds <
+            _monotonicLockoutDurationMs) {
+      return true;
+    }
     final int nowMs = DateTime.now().millisecondsSinceEpoch;
-    final int lockoutUntil =
-        int.tryParse((await _getSetting(_keyLockoutUntilMs)) ?? '') ?? 0;
+    final int lockoutUntil = await _readLockoutUntilMs();
     if (lockoutUntil > nowMs) {
+      final int remaining = lockoutUntil - nowMs;
+      _monotonicLockoutDurationMs = remaining;
+      _monotonicLockoutWatch
+        ..reset()
+        ..start();
+      return true;
+    }
+    return false;
+  }
+
+  Future<bool> verifyPin(String pin) async {
+    if (await _isLockedOut()) {
       throw const AppException(AppErrorCode.pinLockedTooManyAttempts);
     }
+    final int nowMs = DateTime.now().millisecondsSinceEpoch;
 
     String? savedPin;
     try {
       savedPin = await _secureStorage.read(key: AppConstants.secureKeyAppPin);
     } catch (_) {
-      savedPin = await _getSetting(_keyFallbackPin);
+      if (_allowSqliteFallback) {
+        savedPin = await _getSetting(_keyFallbackPin);
+      } else {
+        throw const AppException(AppErrorCode.databaseOperation);
+      }
     }
 
-    if (savedPin == null || !PinHashHelper.verifyPin(pin, savedPin)) {
-      final int attempts =
-          (int.tryParse((await _getSetting(_keyFailedAttempts)) ?? '') ?? 0) +
-              1;
-      await _setSetting(_keyFailedAttempts, attempts.toString());
+    if (savedPin == null || !await PinHashHelper.verifyPinAsync(pin, savedPin)) {
+      final int attempts = (await _readFailedAttempts()) + 1;
+      await _writeFailedAttempts(attempts);
       if (attempts >= _maxFailedAttemptsBeforeLock) {
         final int exponent = math.min(attempts - _maxFailedAttemptsBeforeLock, 5);
         final int cooldownSeconds = math.min(30 * (1 << exponent), 900);
-        final int nextLockUntil = nowMs + (cooldownSeconds * 1000);
-        await _setSetting(_keyLockoutUntilMs, nextLockUntil.toString());
+        final int cooldownMs = cooldownSeconds * 1000;
+        final int nextLockUntil = nowMs + cooldownMs;
+        await _writeLockoutUntilMs(nextLockUntil);
+        _monotonicLockoutDurationMs = cooldownMs;
+        _monotonicLockoutWatch
+          ..reset()
+          ..start();
         throw const AppException(AppErrorCode.pinLockedTooManyAttempts);
       }
       throw const AppException(AppErrorCode.pinInvalid);
     }
 
     await _resetFailedAttempts();
-    if (!PinHashHelper.isHashed(savedPin)) {
-      // Upgrade otomatis dari format plaintext lama ke salted hash
-      await _writePinHash(PinHashHelper.hashPin(pin));
+    if (!PinHashHelper.isLatestHash(savedPin)) {
+      // Upgrade otomatis dari plaintext / v1 ke PBKDF2-HMAC-SHA256 v2
+      await _writePinHash(await PinHashHelper.hashPinAsync(pin));
     }
     return true;
   }
@@ -186,12 +220,69 @@ class AppSecurityService {
       );
       await _deleteSetting(_keyFallbackPin);
     } catch (_) {
-      // Fallback hash (bukan plaintext) untuk lingkungan test/desktop tanpa keystore OS
+      if (!_allowSqliteFallback) {
+        throw const AppException(AppErrorCode.databaseOperation);
+      }
+      // Fallback hash (bukan plaintext) khusus untuk lingkungan test tanpa keystore OS
       await _setSetting(_keyFallbackPin, hashed);
     }
   }
 
+  Future<int> _readFailedAttempts() async {
+    try {
+      final String? raw =
+          await _secureStorage.read(key: _secureKeyFailedAttempts);
+      if (raw != null) {
+        return int.tryParse(raw) ?? 0;
+      }
+    } catch (_) {}
+    return int.tryParse((await _getSetting(_keyFailedAttempts)) ?? '') ?? 0;
+  }
+
+  Future<void> _writeFailedAttempts(int count) async {
+    try {
+      await _secureStorage.write(
+        key: _secureKeyFailedAttempts,
+        value: count.toString(),
+      );
+      await _deleteSetting(_keyFailedAttempts);
+    } catch (_) {
+      await _setSetting(_keyFailedAttempts, count.toString());
+    }
+  }
+
+  Future<int> _readLockoutUntilMs() async {
+    try {
+      final String? raw =
+          await _secureStorage.read(key: _secureKeyLockoutUntilMs);
+      if (raw != null) {
+        return int.tryParse(raw) ?? 0;
+      }
+    } catch (_) {}
+    return int.tryParse((await _getSetting(_keyLockoutUntilMs)) ?? '') ?? 0;
+  }
+
+  Future<void> _writeLockoutUntilMs(int timestampMs) async {
+    try {
+      await _secureStorage.write(
+        key: _secureKeyLockoutUntilMs,
+        value: timestampMs.toString(),
+      );
+      await _deleteSetting(_keyLockoutUntilMs);
+    } catch (_) {
+      await _setSetting(_keyLockoutUntilMs, timestampMs.toString());
+    }
+  }
+
   Future<void> _resetFailedAttempts() async {
+    _monotonicLockoutWatch
+      ..stop()
+      ..reset();
+    _monotonicLockoutDurationMs = 0;
+    try {
+      await _secureStorage.delete(key: _secureKeyFailedAttempts);
+      await _secureStorage.delete(key: _secureKeyLockoutUntilMs);
+    } catch (_) {}
     await _deleteSetting(_keyFailedAttempts);
     await _deleteSetting(_keyLockoutUntilMs);
   }
@@ -220,11 +311,18 @@ class AppSecurityService {
   }
 
   Future<bool> authenticateWithBiometrics({required String reason}) async {
+    if (await _isLockedOut()) {
+      throw const AppException(AppErrorCode.pinLockedTooManyAttempts);
+    }
     try {
-      return await _localAuth.authenticate(
+      final bool ok = await _localAuth.authenticate(
         localizedReason: reason,
         biometricOnly: false,
       );
+      if (ok) {
+        await _resetFailedAttempts();
+      }
+      return ok;
     } catch (_) {
       return false;
     }

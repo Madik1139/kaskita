@@ -28,6 +28,7 @@ class TransactionContextSelectors extends StatelessWidget {
     required this.contactNameController,
     required this.dueDate,
     required this.onPickDueDate,
+    this.onClearDueDate,
     this.fallbackWalletName,
     super.key,
   });
@@ -46,6 +47,7 @@ class TransactionContextSelectors extends StatelessWidget {
   final TextEditingController contactNameController;
   final DateTime? dueDate;
   final VoidCallback onPickDueDate;
+  final VoidCallback? onClearDueDate;
   final String? fallbackWalletName;
 
   @override
@@ -111,25 +113,46 @@ class TransactionContextSelectors extends StatelessWidget {
         if (isDebtMode) ...<Widget>[
           const SizedBox(height: 8),
           if (contacts.isNotEmpty) ...<Widget>[
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: contacts.map((ContactOptionModel c) {
-                final bool selected = selectedContactId == c.id;
-                return ChoiceChip(
-                  label: Text(c.name),
-                  selected: selected,
-                  visualDensity: VisualDensity.compact,
-                  onSelected: (bool val) {
-                    onSelectContact(val ? c.id : null);
-                    if (val) {
-                      contactNameController.text = c.name;
-                    } else {
-                      contactNameController.clear();
-                    }
-                  },
-                );
-              }).toList(),
+            DropdownButtonFormField<int>(
+              key: ValueKey<int?>(selectedContactId),
+              initialValue: contacts
+                      .any((ContactOptionModel c) => c.id == selectedContactId)
+                  ? selectedContactId
+                  : null,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: l10n.selectContactLabel,
+                isDense: true,
+                prefixIcon: const Icon(LucideIcons.user, size: 16),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                border: const OutlineInputBorder(),
+              ),
+              items: contacts
+                  .map(
+                    (ContactOptionModel c) => DropdownMenuItem<int>(
+                      value: c.id,
+                      child: Text(
+                        c.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (int? val) {
+                onSelectContact(val);
+                final ContactOptionModel? picked = contacts
+                    .where((ContactOptionModel c) => c.id == val)
+                    .firstOrNull;
+                if (picked != null) {
+                  contactNameController.text = picked.name;
+                } else {
+                  contactNameController.clear();
+                }
+              },
             ),
             const SizedBox(height: 8),
           ],
@@ -154,15 +177,27 @@ class TransactionContextSelectors extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              ActionChip(
-                avatar: const Icon(LucideIcons.calendarClock, size: 14),
-                label: Text(
-                  dueDate != null
-                      ? DateFormatter.mediumDate(dueDate!, localeCode: langCode)
-                      : l10n.dueDateLabel,
+              if (dueDate != null && onClearDueDate != null)
+                InputChip(
+                  avatar: const Icon(LucideIcons.calendarClock, size: 14),
+                  label: Text(
+                    DateFormatter.mediumDate(dueDate!, localeCode: langCode),
+                  ),
+                  deleteButtonTooltipMessage: l10n.clearDueDateTooltip,
+                  onPressed: onPickDueDate,
+                  onDeleted: onClearDueDate,
+                )
+              else
+                ActionChip(
+                  avatar: const Icon(LucideIcons.calendarClock, size: 14),
+                  label: Text(
+                    dueDate != null
+                        ? DateFormatter.mediumDate(dueDate!,
+                            localeCode: langCode)
+                        : l10n.dueDateLabel,
+                  ),
+                  onPressed: onPickDueDate,
                 ),
-                onPressed: onPickDueDate,
-              ),
             ],
           ),
         ],
@@ -189,56 +224,53 @@ class _SelectorBoxField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color accent = AppColors.accent(context);
-    return InkWell(
+    return TactileCard(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: TactileCard(
-        backgroundColor: active
-            ? accent.withValues(alpha: 0.08)
-            : AppColors.surface(context),
-        borderColor: active ? accent : AppColors.border(context),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          children: <Widget>[
-            Icon(
-              icon,
-              size: 17,
-              color: active ? accent : AppColors.textSecondary(context),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    label.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: active ? accent : null,
-                        ),
+      backgroundColor: active
+          ? accent.withValues(alpha: 0.08)
+          : AppColors.surface(context),
+      borderColor: active ? accent : AppColors.border(context),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: <Widget>[
+          Icon(
+            icon,
+            size: 17,
+            color: active ? accent : AppColors.textSecondary(context),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  label.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: active ? accent : null,
+                      ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: active ? accent : AppColors.textPrimary(context),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: active ? accent : AppColors.textPrimary(context),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-            Icon(
-              LucideIcons.chevronDown,
-              size: 15,
-              color: active ? accent : AppColors.textSecondary(context),
-            ),
-          ],
-        ),
+          ),
+          Icon(
+            LucideIcons.chevronDown,
+            size: 15,
+            color: active ? accent : AppColors.textSecondary(context),
+          ),
+        ],
       ),
     );
   }

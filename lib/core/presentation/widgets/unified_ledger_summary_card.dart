@@ -97,9 +97,13 @@ class UnifiedLedgerSummaryCard extends ConsumerWidget {
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                     const SizedBox(height: 4),
-                    TabularCurrencyText(
-                      amount: overview.walletBalance,
-                      fontSize: 28,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: TabularCurrencyText(
+                        amount: overview.walletBalance,
+                        fontSize: 28,
+                      ),
                     ),
                   ],
                 ),
@@ -142,12 +146,16 @@ class UnifiedLedgerSummaryCard extends ConsumerWidget {
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 4),
-                      TabularCurrencyText(
-                        amount: overview.safeToSpend,
-                        fontSize: 15,
-                        semanticType: overview.safeToSpend >= 0
-                            ? CurrencySemanticType.positive
-                            : CurrencySemanticType.negative,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: TabularCurrencyText(
+                          amount: overview.safeToSpend,
+                          fontSize: 15,
+                          semanticType: overview.safeToSpend >= 0
+                              ? CurrencySemanticType.positive
+                              : CurrencySemanticType.negative,
+                        ),
                       ),
                     ],
                   ),
@@ -165,9 +173,13 @@ class UnifiedLedgerSummaryCard extends ConsumerWidget {
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 4),
-                      TabularCurrencyText(
-                        amount: overview.netWorth,
-                        fontSize: 15,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: TabularCurrencyText(
+                          amount: overview.netWorth,
+                          fontSize: 15,
+                        ),
                       ),
                     ],
                   ),

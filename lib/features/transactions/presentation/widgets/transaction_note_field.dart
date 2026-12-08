@@ -153,11 +153,18 @@ class _NoteSuggestionsDropdown extends StatelessWidget {
               children: <Widget>[
                 Icon(LucideIcons.history, size: 13, color: secondaryText),
                 const SizedBox(width: 6),
-                Text(
-                  title.toUpperCase(),
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: secondaryText,
-                      ),
+                Expanded(
+                  child: Semantics(
+                    liveRegion: true,
+                    label: context.l10n
+                        .noteSuggestionsCountSemantics(suggestions.length),
+                    child: Text(
+                      title.toUpperCase(),
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: secondaryText,
+                          ),
+                    ),
+                  ),
                 ),
               ],
             ),

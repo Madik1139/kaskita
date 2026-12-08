@@ -132,6 +132,26 @@ class TransactionsPeriodState extends Equatable {
       ];
 }
 
+typedef YearlySummaryQuery = ({int year, int? walletId});
+
+final FutureProviderFamily<List<MonthlySummaryModel>, YearlySummaryQuery>
+    yearlyMonthlySummariesProvider =
+    FutureProvider.family<List<MonthlySummaryModel>, YearlySummaryQuery>(
+  (Ref ref, YearlySummaryQuery query) {
+    return ref
+        .read(transactionQueryRepositoryProvider)
+        .getYearlyMonthlySummaries(
+          year: query.year,
+          selectedWalletId: query.walletId,
+        );
+  },
+);
+
+final FutureProvider<List<ContactOptionModel>> transactionContactsProvider =
+    FutureProvider<List<ContactOptionModel>>(
+  (Ref ref) => ref.read(transactionRepositoryProvider).getContacts(),
+);
+
 final AsyncNotifierProvider<TransactionsNotifier, TransactionsPeriodState>
     transactionsProvider =
     AsyncNotifierProvider<TransactionsNotifier, TransactionsPeriodState>(
@@ -143,13 +163,27 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
   Future<TransactionsPeriodState> build() async {
     final DateTime period = ref.watch(selectedPeriodProvider);
     final int? selectedWalletId = ref.watch(selectedWalletIdProvider);
-    return _fetchPeriodState(period, selectedWalletId);
+    final List<MonthlySummaryModel> yearlySummaries = await ref.watch(
+      yearlyMonthlySummariesProvider(
+        (year: period.year, walletId: selectedWalletId),
+      ).future,
+    );
+    final List<ContactOptionModel> contacts =
+        await ref.watch(transactionContactsProvider.future);
+    return _fetchPeriodState(
+      period,
+      selectedWalletId,
+      yearlySummaries: yearlySummaries,
+      contacts: contacts,
+    );
   }
 
   Future<TransactionsPeriodState> _fetchPeriodState(
     DateTime period,
-    int? selectedWalletId,
-  ) async {
+    int? selectedWalletId, {
+    List<MonthlySummaryModel>? yearlySummaries,
+    List<ContactOptionModel>? contacts,
+  }) async {
     final TransactionQueryRepository queryRepo =
         ref.read(transactionQueryRepositoryProvider);
     final TransactionRepository trxRepo =
@@ -163,12 +197,13 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
     );
     final List<DailyTransactionGroupModel> dailyGroups =
         TransactionQueryRepository.groupTransactionsByDay(monthItems);
-    final List<MonthlySummaryModel> yearlySummaries =
+    final List<MonthlySummaryModel> resolvedYearlySummaries = yearlySummaries ??
         await queryRepo.getYearlyMonthlySummaries(
-      year: period.year,
-      selectedWalletId: selectedWalletId,
-    );
-    final List<ContactOptionModel> contacts = await trxRepo.getContacts();
+          year: period.year,
+          selectedWalletId: selectedWalletId,
+        );
+    final List<ContactOptionModel> resolvedContacts =
+        contacts ?? await trxRepo.getContacts();
 
     int totalIncome = 0;
     int totalPureExpense = 0;
@@ -184,8 +219,8 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
       activePeriod: period,
       monthTransactions: monthItems,
       dailyGroups: dailyGroups,
-      yearlySummaries: yearlySummaries,
-      contacts: contacts,
+      yearlySummaries: resolvedYearlySummaries,
+      contacts: resolvedContacts,
       monthTotalIncome: totalIncome,
       monthTotalPureExpense: totalPureExpense,
     );
@@ -194,6 +229,8 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
   Future<void> refresh() async {
     final DateTime period = ref.read(selectedPeriodProvider);
     final int? walletId = ref.read(selectedWalletIdProvider);
+    ref.invalidate(yearlyMonthlySummariesProvider);
+    ref.invalidate(transactionContactsProvider);
     state = await AsyncValue.guard(() => _fetchPeriodState(period, walletId));
   }
 

@@ -18,6 +18,7 @@ import '../../../wallets/providers/wallet_provider.dart';
 import '../../models/debt_models.dart';
 import '../../providers/debt_provider.dart';
 import 'debt_settlement_options.dart';
+import 'debt_settlement_selectors.dart';
 
 /// Modal Bottom Sheet untuk Pelunasan / Cicilan (Otomatis FIFO, Pilih Tagihan Spesifik,
 /// Tunai Dompet, maupun Lunas via Barang/Traktiran).
@@ -234,100 +235,28 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
               ],
             ),
             const SizedBox(height: 6),
-            if (hasBothDebtTypes) ...<Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: ChoiceChip(
-                      label: Text(l10n.modeReceivable),
-                      selected: _debtType == 'RECEIVABLE',
-                      visualDensity: VisualDensity.compact,
-                      onSelected: (_) => setState(() {
-                        _debtType = 'RECEIVABLE';
-                        _specificDebtId = null;
-                        _recordTreatAsExpense = true;
-                        _amount = _maxRemainingForCurrentScope();
-                      }),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ChoiceChip(
-                      label: Text(l10n.modePayable),
-                      selected: _debtType == 'PAYABLE',
-                      visualDensity: VisualDensity.compact,
-                      onSelected: (_) => setState(() {
-                        _debtType = 'PAYABLE';
-                        _specificDebtId = null;
-                        _recordTreatAsExpense = false;
-                        _amount = _maxRemainingForCurrentScope();
-                      }),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-            ],
-            // Pilihan Metode: Tunai vs Barang/Traktiran
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: ChoiceChip(
-                    avatar: const Icon(LucideIcons.wallet, size: 14),
-                    label: Text(l10n.settlementMethodCash),
-                    selected: _settlementMethod == 'CASH',
-                    onSelected: (_) =>
-                        setState(() => _settlementMethod = 'CASH'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ChoiceChip(
-                    avatar: const Icon(LucideIcons.utensils, size: 14),
-                    label: Text(l10n.settlementMethodItemTreat),
-                    selected: _settlementMethod == 'ITEM_TREAT',
-                    onSelected: (_) =>
-                        setState(() => _settlementMethod = 'ITEM_TREAT'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            // Pilihan Alokasi: Otomatis FIFO vs Pilih Tagihan Spesifik
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: <Widget>[
-                  ChoiceChip(
-                    label: Text(l10n.allocationModeFifo),
-                    selected: _specificDebtId == null,
-                    visualDensity: VisualDensity.compact,
-                    onSelected: (_) {
-                      setState(() {
-                        _specificDebtId = null;
-                        _amount = _maxRemainingForCurrentScope();
-                      });
-                    },
-                  ),
-                  const SizedBox(width: 6),
-                  for (final DebtItemModel d in matchingDebts) ...<Widget>[
-                    ChoiceChip(
-                      label: Text(
-                        '${d.note} (${CurrencyFormatter.format(d.remainingAmount)})',
-                      ),
-                      selected: _specificDebtId == d.id,
-                      visualDensity: VisualDensity.compact,
-                      onSelected: (_) {
-                        setState(() {
-                          _specificDebtId = d.id;
-                          _amount = d.remainingAmount;
-                        });
-                      },
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                ],
-              ),
+            DebtSettlementSelectors(
+              hasBothDebtTypes: hasBothDebtTypes,
+              debtType: _debtType,
+              settlementMethod: _settlementMethod,
+              specificDebtId: _specificDebtId,
+              matchingDebts: matchingDebts,
+              onSelectDebtType: (String nextType) => setState(() {
+                _debtType = nextType;
+                _specificDebtId = null;
+                _recordTreatAsExpense = nextType == 'RECEIVABLE';
+                _amount = _maxRemainingForCurrentScope();
+              }),
+              onSelectMethod: (String method) =>
+                  setState(() => _settlementMethod = method),
+              onSelectFifo: () => setState(() {
+                _specificDebtId = null;
+                _amount = _maxRemainingForCurrentScope();
+              }),
+              onSelectSpecificDebt: (DebtItemModel d) => setState(() {
+                _specificDebtId = d.id;
+                _amount = d.remainingAmount;
+              }),
             ),
             const SizedBox(height: 8),
             DebtSettlementMethodOptions(
@@ -402,13 +331,15 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
-            CustomNumpad(
-              amount: _amount,
-              onAmountChanged: (int val) => setState(() => _amount = val),
-              submitLabel: l10n.settleOrPayBtn,
-              onSubmit: () => _submitSettlement(wallets, expenseCategories),
-            ),
+            if (MediaQuery.viewInsetsOf(context).bottom == 0) ...<Widget>[
+              const SizedBox(height: 10),
+              CustomNumpad(
+                amount: _amount,
+                onAmountChanged: (int val) => setState(() => _amount = val),
+                submitLabel: l10n.settleOrPayBtn,
+                onSubmit: () => _submitSettlement(wallets, expenseCategories),
+              ),
+            ],
           ],
         ),
       ),

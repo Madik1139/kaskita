@@ -23,9 +23,7 @@ class ReportsTabView extends ConsumerWidget {
         ref.watch(reportsProvider);
 
     return RefreshIndicator(
-      onRefresh: () async {
-        ref.invalidate(reportsProvider);
-      },
+      onRefresh: () => ref.refresh(reportsProvider.future),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: <Widget>[
@@ -35,13 +33,19 @@ class ReportsTabView extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           reportsAsync.when(
-            loading: () => const TactileCard(
-              child: Center(child: CircularProgressIndicator()),
+            loading: () => TactileCard(
+              child: Center(
+                child: CircularProgressIndicator(
+                  semanticsLabel: l10n.loadingDataSemantics,
+                ),
+              ),
             ),
             error: (Object err, StackTrace _) => EmptyStateView(
               icon: LucideIcons.triangleAlert,
               title: l10n.errUnexpectedUiTitle,
               subtitle: AppException.resolveError(err, l10n),
+              actionLabel: l10n.tryAgainBtn,
+              onActionTap: () => ref.invalidate(reportsProvider),
             ),
             data: (ReportSummaryState report) => Column(
               children: <Widget>[

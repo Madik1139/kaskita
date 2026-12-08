@@ -20,6 +20,8 @@ class AppTheme {
     final Color surfaceSec =
         isDark ? AppColors.darkSurfaceSecondary : AppColors.lightSurfaceSecondary;
     final Color border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final Color inputBorder =
+        isDark ? AppColors.darkInputBorder : AppColors.lightInputBorder;
     final Color textPri =
         isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final Color textSec =
@@ -149,22 +151,35 @@ class AppTheme {
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: border, width: 1),
+          borderSide: BorderSide(color: inputBorder, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: border, width: 1),
+          borderSide: BorderSide(color: inputBorder, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: accent, width: 1.5),
         ),
       ),
+      chipTheme: ChipThemeData(
+        backgroundColor: surfaceSec,
+        selectedColor: accent.withValues(alpha: isDark ? 0.22 : 0.14),
+        side: BorderSide(color: inputBorder, width: 1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        labelStyle: TextStyle(
+          fontFamily: fontFamilyName,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: textPri,
+        ),
+      ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        height: 68,
         indicatorColor: accent.withValues(alpha: isDark ? 0.22 : 0.14),
         indicatorShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),

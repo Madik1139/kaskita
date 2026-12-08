@@ -94,72 +94,83 @@ Future<bool> showOverdraftConfirmDialog(
             ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              l10n.overdraftConfirmSubtitle,
-              style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary(ctx),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                l10n.overdraftConfirmSubtitle,
+                style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary(ctx),
+                    ),
+              ),
+              const SizedBox(height: 12),
+              ...impacts.map(
+                (OverdraftWalletImpact impact) => Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: secondarySurface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: borderColor),
                   ),
-            ),
-            const SizedBox(height: 12),
-            ...impacts.map(
-              (OverdraftWalletImpact impact) => Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: secondarySurface,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: borderColor),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Text(
-                      impact.walletName,
-                      style: Theme.of(ctx).textTheme.labelLarge,
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        Text(
-                          l10n.overdraftCurrentBalanceLabel,
-                          style: Theme.of(ctx).textTheme.bodySmall,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Text(
+                        LocalizationHelper.localizeWalletName(
+                          impact.walletName,
+                          l10n,
                         ),
-                        TabularCurrencyText(
-                          amount: impact.currentBalance,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          semanticType: impact.currentBalance < 0
-                              ? CurrencySemanticType.negative
-                              : CurrencySemanticType.neutral,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        Text(
-                          l10n.overdraftProjectedBalanceLabel,
-                          style: Theme.of(ctx).textTheme.bodySmall,
-                        ),
-                        TabularCurrencyText(
-                          amount: impact.projectedBalance,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          semanticType: CurrencySemanticType.negative,
-                        ),
-                      ],
-                    ),
-                  ],
+                        style: Theme.of(ctx).textTheme.labelLarge,
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              l10n.overdraftCurrentBalanceLabel,
+                              style: Theme.of(ctx).textTheme.bodySmall,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          TabularCurrencyText(
+                            amount: impact.currentBalance,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            semanticType: impact.currentBalance < 0
+                                ? CurrencySemanticType.negative
+                                : CurrencySemanticType.neutral,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              l10n.overdraftProjectedBalanceLabel,
+                              style: Theme.of(ctx).textTheme.bodySmall,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          TabularCurrencyText(
+                            amount: impact.projectedBalance,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            semanticType: CurrencySemanticType.negative,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: <Widget>[
           TextButton(

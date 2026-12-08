@@ -4,7 +4,6 @@ import '../../../../core/utils/localization_helper.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../debts/models/debt_models.dart';
 import '../../../debts/presentation/widgets/contact_and_cap_sheets.dart';
-import '../../../debts/presentation/widgets/debt_smart_alert_banners.dart';
 import '../../../wallets/models/category_model.dart';
 import '../../../wallets/models/wallet_model.dart';
 import '../../../wallets/presentation/widgets/wallet_transfer_sheet.dart';
@@ -12,12 +11,10 @@ import '../../../wallets/providers/category_provider.dart';
 import '../../../wallets/providers/wallet_provider.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/transaction_provider.dart';
-import 'split_expense_section.dart';
 import 'transaction_bottom_panels.dart';
-import 'transaction_context_selectors.dart';
 import 'transaction_form_actions.dart';
+import 'transaction_form_body.dart';
 import 'transaction_form_header.dart';
-import 'transaction_note_field.dart';
 
 /// Halaman Penuh Input Transaksi Satu Pintu & Detail/Ubah Transaksi:
 /// - Panel bawah kontekstual (Numpad <-> Grid Dompet <-> Grid Kategori)
@@ -101,6 +98,9 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   }
 
   void _focusNoteField() {
+    if (MediaQuery.accessibleNavigationOf(context)) {
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _noteFocusNode.requestFocus();
@@ -183,6 +183,48 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     onSave();
   }
 
+  void _selectMode(String mode, bool isEditing) {
+    setState(() {
+      if (_trxType != mode && (mode == 'EXPENSE' || mode == 'INCOME')) {
+        _hasPickedCategory = isEditing;
+        _categoryId = null;
+      }
+      _trxType = mode;
+      _editingFriendShare = false;
+      if ((mode == 'RECEIVABLE_OUT' || mode == 'DEBT_IN') &&
+          _activePanel == TransactionInputPanel.category) {
+        _activePanel = TransactionInputPanel.numpad;
+      }
+    });
+  }
+
+  void _toggleSplit(bool val) {
+    setState(() {
+      _isSplitTalangan = val;
+      if (val && _friendShareAmount == 0) {
+        _friendShareAutoHalf = true;
+        _friendShareAmount = _totalWalletAmount ~/ 2;
+      } else if (!val) {
+        _editingFriendShare = false;
+        _friendShareAutoHalf = false;
+      }
+    });
+  }
+
+  void _onAmountChanged(int nextValue) {
+    setState(() {
+      if (_editingFriendShare) {
+        _friendShareAutoHalf = false;
+        _friendShareAmount = nextValue;
+      } else {
+        _totalWalletAmount = nextValue;
+        if (_isSplitTalangan && _friendShareAutoHalf) {
+          _friendShareAmount = nextValue ~/ 2;
+        }
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -244,171 +286,69 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
         readyToSave: readyToSave,
         onSaveOrNext: onSaveOrNext,
         onDelete: isEditing
-            ? () => _guardSubmit(
-                  () => TransactionFormActions.deleteTransaction(
-                    context: context,
-                    ref: ref,
-                    l10n: l10n,
-                    item: widget.editingItem!,
-                  ),
-                )
+            ? () => _guardSubmit(() => TransactionFormActions.deleteTransaction(
+                  context: context, ref: ref, l10n: l10n, item: widget.editingItem!,
+                ))
             : null,
       ),
       body: SafeArea(
         child: Column(
           children: <Widget>[
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    TransactionFormHeader(
-                      isEditing: isEditing,
-                      trxType: _trxType,
-                      totalWalletAmount: _totalWalletAmount,
-                      trxDate: _trxDate,
-                      isAmountFocused:
-                          _activePanel == TransactionInputPanel.numpad &&
-                              !_editingFriendShare,
-                      onSelectMode: (String mode) {
-                        setState(() {
-                          if (_trxType != mode &&
-                              (mode == 'EXPENSE' || mode == 'INCOME')) {
-                            _hasPickedCategory = isEditing;
-                            _categoryId = null;
-                          }
-                          _trxType = mode;
-                          _editingFriendShare = false;
-                          if ((mode == 'RECEIVABLE_OUT' ||
-                                  mode == 'DEBT_IN') &&
-                              _activePanel == TransactionInputPanel.category) {
-                            _activePanel = TransactionInputPanel.numpad;
-                          }
-                        });
-                      },
-                      onOpenTransfer: () {
-                        Navigator.of(context).pop();
-                        WalletTransferSheet.show(
-                          context,
-                          wallets: wallets,
-                          initialSourceWalletId: effectiveWalletId,
-                        );
-                      },
-                      onFocusTotalAmount: () =>
-                          _openInputPanel(TransactionInputPanel.numpad),
-                      onPickTrxDate: () => _pickDate(isDueDate: false),
-                      onSelectQuickDate: (DateTime date) =>
-                          setState(() => _trxDate = date),
-                    ),
-                    const SizedBox(height: 8),
-                    TransactionContextSelectors(
-                      trxType: _trxType,
-                      activePanel: _activePanel,
-                      wallets: wallets,
-                      selectedWalletId: effectiveWalletId,
-                      onTapWalletField: () =>
-                          _openInputPanel(TransactionInputPanel.wallet),
-                      modeCategories: modeCategories,
-                      selectedCategoryId: effectiveCategoryId,
-                      onTapCategoryField: () =>
-                          _openInputPanel(TransactionInputPanel.category),
-                      contacts: contacts,
-                      selectedContactId: _contactId,
-                      onSelectContact: (int? id) =>
-                          setState(() => _contactId = id),
-                      contactNameController: _contactNameController,
-                      dueDate: _dueDate,
-                      onPickDueDate: () => _pickDate(isDueDate: true),
-                      fallbackWalletName: widget.editingItem?.walletName,
-                    ),
-                    DebtSmartAlertBanners(
-                      trxType: _trxType,
-                      isSplitTalangan: _isSplitTalangan,
-                      totalWalletAmount: _totalWalletAmount,
-                      friendShareAmount: _friendShareAmount,
-                      isEditing: isEditing,
-                      existingReceivableAmount: existingReceivable,
-                      selectedContact: contacts
-                          .where((ContactOptionModel c) => c.id == _contactId)
-                          .firstOrNull,
-                      onApplyAutoNetting: ({required bool nonCashOnly}) =>
-                          _guardSubmit(
-                        () => TransactionFormActions.applyAutoNetting(
-                          context: context,
-                          ref: ref,
-                          l10n: l10n,
-                          wallets: wallets,
-                          explicitWalletId: _walletId,
-                          contactId: _contactId,
-                          trxType: _trxType,
-                          amount: _totalWalletAmount,
-                          trxDate: _trxDate,
-                          note: _noteController.text,
-                          dueDate: _dueDate,
-                          nonCashOnly: nonCashOnly,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    TransactionNoteField(
-                      key: _noteFieldKey,
-                      controller: _noteController,
-                      focusNode: _noteFocusNode,
-                      suggestions: noteSuggestions,
-                      onSelectSuggestion: (_) {
-                        _noteFocusNode.unfocus();
-                        setState(
-                          () => _activePanel = TransactionInputPanel.numpad,
-                        );
-                      },
-                      onSubmitted: () {
-                        _noteFocusNode.unfocus();
-                        setState(
-                          () => _activePanel = TransactionInputPanel.numpad,
-                        );
-                      },
-                    ),
-                    if (_trxType == 'EXPENSE') ...<Widget>[
-                      const SizedBox(height: 10),
-                      SplitExpenseSection(
-                        enabled: _isSplitTalangan,
-                        onToggle: (bool val) => setState(() {
-                          _isSplitTalangan = val;
-                          if (val && _friendShareAmount == 0) {
-                            _friendShareAutoHalf = true;
-                            _friendShareAmount = _totalWalletAmount ~/ 2;
-                          } else if (!val) {
-                            _editingFriendShare = false;
-                            _friendShareAutoHalf = false;
-                          }
-                        }),
-                        totalWalletAmount: _totalWalletAmount,
-                        friendShareAmount: _friendShareAmount,
-                        editingFriendShare: _editingFriendShare,
-                        onSelectFriendShareInput: (bool val) {
-                          FocusScope.of(context).unfocus();
-                          setState(() {
-                            _editingFriendShare = val;
-                            _activePanel = TransactionInputPanel.numpad;
-                          });
-                        },
-                        onSplitEqual5050: () => setState(() {
-                          _friendShareAutoHalf = true;
-                          _friendShareAmount = _totalWalletAmount ~/ 2;
-                        }),
-                        contacts: contacts,
-                        selectedContactId: _contactId,
-                        onSelectContactId: (int? id) =>
-                            setState(() => _contactId = id),
-                        contactNameController: _contactNameController,
-                        onAddContact: _addNewContact,
-                        dueDate: _dueDate,
-                        onPickDueDate: () => _pickDate(isDueDate: true),
-                      ),
-                    ],
-                  ],
+              child: TransactionFormBody(
+                l10n: l10n, isEditing: isEditing, trxType: _trxType,
+                totalWalletAmount: _totalWalletAmount, trxDate: _trxDate,
+                activePanel: _activePanel, editingFriendShare: _editingFriendShare,
+                wallets: wallets, effectiveWalletId: effectiveWalletId,
+                modeCategories: modeCategories, effectiveCategoryId: effectiveCategoryId,
+                contacts: contacts, selectedContactId: _contactId,
+                contactNameController: _contactNameController, dueDate: _dueDate,
+                fallbackWalletName: widget.editingItem?.walletName,
+                isSplitTalangan: _isSplitTalangan, friendShareAmount: _friendShareAmount,
+                existingReceivableAmount: existingReceivable,
+                noteFieldKey: _noteFieldKey, noteController: _noteController,
+                noteFocusNode: _noteFocusNode, noteSuggestions: noteSuggestions,
+                onSelectMode: (String mode) => _selectMode(mode, isEditing),
+                onOpenTransfer: () {
+                  Navigator.of(context).pop();
+                  WalletTransferSheet.show(
+                    context, wallets: wallets, initialSourceWalletId: effectiveWalletId,
+                  );
+                },
+                onFocusTotalAmount: () => _openInputPanel(TransactionInputPanel.numpad),
+                onPickTrxDate: () => _pickDate(isDueDate: false),
+                onSelectQuickDate: (DateTime d) => setState(() => _trxDate = d),
+                onTapWalletField: () => _openInputPanel(TransactionInputPanel.wallet),
+                onTapCategoryField: () => _openInputPanel(TransactionInputPanel.category),
+                onSelectContact: (int? id) => setState(() => _contactId = id),
+                onPickDueDate: () => _pickDate(isDueDate: true),
+                onClearDueDate: () => setState(() => _dueDate = null),
+                onApplyAutoNetting: ({required bool nonCashOnly}) => _guardSubmit(
+                  () => TransactionFormActions.applyAutoNetting(
+                    context: context, ref: ref, l10n: l10n, wallets: wallets,
+                    explicitWalletId: _walletId, contactId: _contactId,
+                    trxType: _trxType, amount: _totalWalletAmount,
+                    trxDate: _trxDate, note: _noteController.text,
+                    dueDate: _dueDate, nonCashOnly: nonCashOnly,
+                  ),
                 ),
+                onCloseNoteToNumpad: () {
+                  _noteFocusNode.unfocus();
+                  setState(() => _activePanel = TransactionInputPanel.numpad);
+                },
+                onToggleSplit: _toggleSplit,
+                onSelectFriendShareInput: (bool val) {
+                  FocusScope.of(context).unfocus();
+                  setState(() {
+                    _editingFriendShare = val;
+                    _activePanel = TransactionInputPanel.numpad;
+                  });
+                },
+                onSplitEqual5050: () => setState(() {
+                  _friendShareAutoHalf = true;
+                  _friendShareAmount = _totalWalletAmount ~/ 2;
+                }),
+                onAddContact: _addNewContact,
               ),
             ),
             if (!isKeyboardOpen)
@@ -418,17 +358,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                 amount: _editingFriendShare
                     ? _friendShareAmount
                     : _totalWalletAmount,
-                onAmountChanged: (int nextValue) => setState(() {
-                  if (_editingFriendShare) {
-                    _friendShareAutoHalf = false;
-                    _friendShareAmount = nextValue;
-                  } else {
-                    _totalWalletAmount = nextValue;
-                    if (_isSplitTalangan && _friendShareAutoHalf) {
-                      _friendShareAmount = nextValue ~/ 2;
-                    }
-                  }
-                }),
+                onAmountChanged: _onAmountChanged,
                 numpadSubmitLabel: _editingFriendShare
                     ? l10n.doneStepBtn
                     : (readyToSave ? l10n.save : l10n.nextStepBtn),

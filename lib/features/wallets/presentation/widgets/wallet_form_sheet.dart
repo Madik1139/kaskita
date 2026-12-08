@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/errors/app_exception.dart';
-import '../../../../core/providers/ledger_overview_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/custom_numpad.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
 import '../../../../core/widgets/tactile_card.dart';
+import '../../../../core/widgets/tactile_filter_chip.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../transactions/providers/transaction_provider.dart';
 import '../../models/wallet_model.dart';
 import '../../providers/wallet_provider.dart';
 
@@ -91,8 +90,6 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
               currentBalance: _balance,
             );
       }
-      await ref.read(transactionsProvider.notifier).refresh();
-      await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
       if (mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
@@ -145,8 +142,6 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
     setState(() => _isSubmitting = true);
     try {
       await ref.read(walletsProvider.notifier).archiveWallet(editing.id);
-      await ref.read(transactionsProvider.notifier).refresh();
-      await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
       if (mounted) {
         Navigator.of(context).pop();
       }
@@ -253,25 +248,34 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
             const SizedBox(height: 10),
             Row(
               children: <Widget>[
-                _WalletTypeChip(
-                  label: l10n.walletTypeCash,
-                  icon: LucideIcons.wallet,
-                  selected: _selectedType == 'CASH',
-                  onTap: () => setState(() => _selectedType = 'CASH'),
+                Expanded(
+                  child: TactileFilterChip(
+                    label: l10n.walletTypeCash,
+                    icon: LucideIcons.wallet,
+                    selected: _selectedType == 'CASH',
+                    expand: true,
+                    onTap: () => setState(() => _selectedType = 'CASH'),
+                  ),
                 ),
                 const SizedBox(width: 8),
-                _WalletTypeChip(
-                  label: l10n.walletTypeBank,
-                  icon: LucideIcons.landmark,
-                  selected: _selectedType == 'BANK',
-                  onTap: () => setState(() => _selectedType = 'BANK'),
+                Expanded(
+                  child: TactileFilterChip(
+                    label: l10n.walletTypeBank,
+                    icon: LucideIcons.landmark,
+                    selected: _selectedType == 'BANK',
+                    expand: true,
+                    onTap: () => setState(() => _selectedType = 'BANK'),
+                  ),
                 ),
                 const SizedBox(width: 8),
-                _WalletTypeChip(
-                  label: l10n.walletTypeEwallet,
-                  icon: LucideIcons.smartphone,
-                  selected: _selectedType == 'EWALLET',
-                  onTap: () => setState(() => _selectedType = 'EWALLET'),
+                Expanded(
+                  child: TactileFilterChip(
+                    label: l10n.walletTypeEwallet,
+                    icon: LucideIcons.smartphone,
+                    selected: _selectedType == 'EWALLET',
+                    expand: true,
+                    onTap: () => setState(() => _selectedType = 'EWALLET'),
+                  ),
                 ),
               ],
             ),
@@ -289,93 +293,31 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                   const SizedBox(height: 4),
-                  TabularCurrencyText(
-                    amount: _balance,
-                    fontSize: 28,
-                    semanticType: _balance < 0
-                        ? CurrencySemanticType.negative
-                        : CurrencySemanticType.positive,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            CustomNumpad(
-              amount: _balance,
-              onAmountChanged: (int nextValue) =>
-                  setState(() => _balance = nextValue),
-              submitLabel: l10n.save,
-              onSubmit: _saveWallet,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _WalletTypeChip extends StatelessWidget {
-  const _WalletTypeChip({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color accent = AppColors.accent(context);
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: label,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
-              decoration: BoxDecoration(
-                color: selected
-                    ? accent.withValues(alpha: 0.14)
-                    : AppColors.surfaceSecondary(context),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: selected ? accent : AppColors.border(context),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Icon(
-                    icon,
-                    size: 15,
-                    color: selected ? accent : AppColors.textSecondary(context),
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                        color: selected ? accent : AppColors.textPrimary(context),
-                      ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: TabularCurrencyText(
+                      amount: _balance,
+                      fontSize: 28,
+                      semanticType: _balance < 0
+                          ? CurrencySemanticType.negative
+                          : CurrencySemanticType.positive,
                     ),
                   ),
                 ],
               ),
             ),
-          ),
+            if (MediaQuery.viewInsetsOf(context).bottom == 0) ...<Widget>[
+              const SizedBox(height: 12),
+              CustomNumpad(
+                amount: _balance,
+                onAmountChanged: (int nextValue) =>
+                    setState(() => _balance = nextValue),
+                submitLabel: l10n.save,
+                onSubmit: _saveWallet,
+              ),
+            ],
+          ],
         ),
       ),
     );
