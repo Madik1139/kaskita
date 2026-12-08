@@ -1,6 +1,6 @@
 # Spesifikasi Teknis & Arsitektur (Technical Design Document)
 **Nama Produk:** KasKita – Pencatat Keuangan & Buku Hutang Mandiri (Offline-First)  
-**Versi Dokumen:** 1.0  
+**Versi Dokumen:** 1.3 (v1.3.0)  
 **Framework & Bahasa:** Flutter 3.41+ (Dart 3.11+)  
 
 ---
@@ -13,14 +13,14 @@ Aplikasi dibangun menggunakan pendekatan ringan, cepat, dan 100% *offline-first*
 | :--- | :--- | :--- |
 | **State Management** | `flutter_riverpod` | Reaktif, *compile-safe*, mudah mengelola *async state* database lokal tanpa *boilerplate* berlebih. |
 | **Database Lokal & Test** | `sqflite`, `path`, `sqflite_common_ffi` (`dev_dependencies`) | Eksekusi langsung DDL SQLite sesuai ERD (<100ms), kontrol penuh atas `db.transaction`, serta *unit test* SQLite instan di Windows via FFI. |
-| **Model & Kriptografi** | `equatable`, `crypto` | Perbandingan *value equality* bersih pada Model/State serta KDF PBKDF2-HMAC-SHA256 untuk hashing PIN. |
+| **Model & Lokalisasi** | `equatable`, `flutter_localizations`, `intl` | Perbandingan *value equality* bersih pada Model/State, dukungan 2 bahasa (`id`/`en`), serta pemformatan Rupiah (`Rp150.000`) dan tanggal. |
 | **Ikon & Tipografi** | `lucide_icons_flutter` + Font Bundled *Plus Jakarta Sans* | Ikon *outline* tajam ala Linear/Wise (**Anti-AI-Slop**) dan font offline **Plus Jakarta Sans** dengan angka *tabular* tanpa ketergantungan jaringan. |
 | **Kalender Bulanan** | `table_calendar` | Standar industri untuk membuat sub-tab **Kalender** ala *Money Manager* dengan ringkasan angka harian di tiap sel tanggal. |
-| **Format Mata Uang & Tanggal** | `intl` | Pemformatan Rupiah (`Rp150.000`) dan lokalisasi tanggal Indonesia/Inggris (`13 Nov 2026`). |
 | **Visualisasi Grafik** | `fl_chart` | Grafik batang perbandingan 6 bulan & *doughnut chart* rincian kategori pengeluaran/pemasukan yang ringan. |
+| **Input Suara & Scan Struk** | `speech_to_text`, `image_picker`, `google_mlkit_text_recognition` | Dikte transaksi via suara, ambil/pilih gambar struk, dan ekstraksi teks OCR lokal di perangkat (dengan dukungan opsional Asisten AI BYOK Gemini & fallback offline otomatis). |
 | **Notifikasi Lokal** | `flutter_local_notifications`, `timezone`, `flutter_timezone` | Penjadwalan pengingat jatuh tempo hutang/piutang pada H-1 dan Hari-H pukul 09.00 sesuai zona waktu IANA perangkat. |
-| **Keamanan PIN & Biometrik** | `local_auth`, `flutter_secure_storage` | Mengunci aplikasi dengan Biometrik (*Fingerprint/Face Unlock*) dan menyimpan hash PIN 6 digit secara terenkripsi di Keystore/Keychain. |
-| **Struk Gambar & Ekspor** | `RepaintBoundary` (bawaan Flutter), `share_plus`, `path_provider`, `file_picker`, `csv` | Mengubah widget *Clean Invoice Receipt* menjadi PNG beresolusi tinggi untuk dibagikan ke WhatsApp, serta *Backup/Restore* `.db`/`.json` dan ekspor `.csv`. |
+| **Keamanan PIN & Biometrik** | `local_auth`, `flutter_secure_storage` | Mengunci aplikasi dengan Biometrik (*Fingerprint/Face Unlock*) serta menyimpan hash PIN dan kunci API opsional secara terenkripsi di Keystore/Keychain. |
+| **Struk Gambar & Ekspor** | `RepaintBoundary` (bawaan Flutter), `share_plus`, `path_provider`, `file_picker`, `csv`, `archive` | Mengubah widget *Clean Invoice Receipt* menjadi PNG beresolusi tinggi untuk dibagikan ke WhatsApp, *Backup/Restore* `.db`/`.json`/`.zip` (beserta foto struk), dan ekspor `.csv`. |
 | **In-App Update / OTA** | `package_info_plus`, `url_launcher` | Mengecek rilis versi terbaru dari GitHub Releases JSON API dan membuka tautan unduhan rilis resmi tanpa menghapus data SQLite lokal. |
 
 ---
@@ -33,18 +33,24 @@ Struktur direktori di dalam `lib/` dirancang modular agar setiap fitur terisolas
 lib/
 ├── main.dart
 ├── app.dart
+├── l10n/                   # File ARB & hasil generate lokalisasi (id & en)
 ├── core/
 │   ├── constants/          # Konstanta kategori default, kunci pengaturan
-│   ├── database/           # DatabaseHelper (SQLite init, migration, seeding)
+│   ├── data/               # Service & repository lintas fitur (notifikasi, backup, AI/OCR)
+│   ├── database/           # DatabaseHelper (SQLite init, migration v1-v4, seeding)
+│   ├── errors/             # AppException & AppErrorCode terlokalisasi
+│   ├── models/             # Model bersama lintas fitur
+│   ├── presentation/       # AppShell, navigasi utama, lock/privacy screen
+│   ├── providers/          # Provider global (tema, bahasa, kunci aplikasi, pengaturan)
 │   ├── theme/              # Design tokens, warna Light/Dark, tipografi tabular
 │   ├── utils/              # Currency formatter, date helper, image receipt renderer
-│   └── widgets/            # Komponen UI bersama (CustomNumpad, TactileCard, StatusBadge)
+│   └── widgets/            # Komponen UI bersama (CustomNumpad, TactileCard, StatusBadge, dll.)
 └── features/
     ├── wallets/            # Model, Repository, Provider & UI manajemen dompet + Transfer
-    ├── transactions/       # Input Satu Pintu (+), Split Expense (Talangan), Riwayat Kas
+    ├── transactions/       # Form Layar Penuh (+), Suara/OCR, Talangan, Riwayat Kas
     ├── debts/              # Buku Hutang, Kontak, FIFO Cicilan, Auto-Netting, Settle Item, Struk
-    ├── reports/            # Grafik bulanan, Rincian Kategori
-    └── settings/           # Rem Piutang (Lending Cap), PIN/Biometrik, Backup/Restore, Tema
+    ├── reports/            # Grafik batang 6 bulan, Grafik donat rincian kategori
+    └── settings/           # Rem Piutang, PIN/Biometrik, AI BYOK, Backup/Restore (.zip/.json/.db)
 ```
 
 ---

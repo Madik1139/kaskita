@@ -116,7 +116,7 @@ Menyimpan histori pembayaran bertahap maupun pelunasan penuh atas suatu item di 
 
 ---
 
-## 3. Simulasi Alur Data pada 5 Skenario Utama
+## 3. Simulasi Alur Data pada 6 Skenario Utama
 
 Berikut adalah cara tabel-tabel di atas bekerja sama menangani skenario nyata di dalam aplikasi:
 
@@ -288,14 +288,17 @@ INSERT INTO app_settings (setting_key, setting_value) VALUES
     ('lending_cap_limit', '1000000'),
     ('onboarding_prompt_shown', '0'),
     ('theme_mode', 'system'),
-    ('app_lock_enabled', '0'),
-    ('app_lock_pin', '');
+    ('app_locale', 'id'),
+    ('app_lock_enabled', '0');
+-- Catatan: Hash PIN dan API key opsional disimpan terenkripsi di flutter_secure_storage, bukan di SQLite.
 
--- Indexes untuk menjaga performa query lokal di bawah 100ms (v2)
+-- Indexes untuk menjaga performa query lokal di bawah 100ms (v1-v3)
 CREATE INDEX idx_transactions_date ON transactions(trx_date DESC);
 CREATE INDEX idx_transactions_type ON transactions(trx_type);
 CREATE INDEX idx_transactions_wallet ON transactions(wallet_id, target_wallet_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_target_wallet ON transactions(target_wallet_id);
+CREATE INDEX IF NOT EXISTS idx_transactions_category ON transactions(category_id);
+CREATE INDEX IF NOT EXISTS idx_transactions_type_date ON transactions(trx_type, trx_date);
 CREATE INDEX idx_debts_contact_status ON debts(contact_id, status);
 CREATE INDEX IF NOT EXISTS idx_debts_source_trx ON debts(source_transaction_id);
 CREATE INDEX idx_debts_due_date ON debts(due_date) WHERE status != 'PAID';

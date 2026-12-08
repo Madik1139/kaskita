@@ -65,7 +65,7 @@ Dokumen ini berisi aturan inti (*always-on rules*) yang **wajib** dipatuhi oleh 
 ---
 
 ## 5. Pemeliharaan Dokumentasi, Versioning, & `.agents`
-* **Update `README.md` & Versioning:** Setiap menyelesaikan fitur utama atau rilis versi, perbarui bagian *Changelog / Status Fitur* dan nomor versi di `@[README.md](README.md)`.
+* **Update `README.md` & Versioning:** Setiap menyelesaikan fitur utama atau rilis versi, perbarui tabel *Riwayat Versi (Changelog)* dan nomor versi di `@[README.md](README.md)`.
 * **Update User Manual Typst (`docs/user_manual.typ`):** Setiap ada penambahan atau perubahan fitur yang terlihat oleh pengguna (*user-facing*), perbarui `@[docs/user_manual.typ](docs/user_manual.typ)`.
 * **Evolusi `.agents`:** Jika ditemukan pola teknis berulang, solusi *troubleshooting* krusial, atau perubahan arsitektur penting, perbarui aturan di `.agents/` atau tambahkan/perbarui *skill* di `.agents/skills/` (hindari membuat skill baru untuk perubahan sepele agar konteks tetap ramping).
 * **Wajib Git Commit di Setiap Akhir Fase:** Setiap kali satu fase pengerjaan selesai diuji (`flutter analyze` & `flutter test` lulus) dan dokumentasi diperbarui, **wajib melakukan `git commit` (dan `git push`)** sebelum melangkah ke fase berikutnya agar riwayat versi bersih dan mudah di-*rollback*.

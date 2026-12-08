@@ -23,23 +23,13 @@
 
 ---
 
-## Struktur Dokumentasi & Konfigurasi Agent
+## Dokumentasi
 
-### Dokumentasi Proyek (`docs/`)
 * [PRD – Spesifikasi Kebutuhan Produk](docs/prd_aplikasi_pencatat_keuangan_dan_hutang.md)
 * [ERD & Skema Database SQLite](docs/erd_dan_skema_database_sqlite.md)
 * [Spesifikasi Teknis & Arsitektur](docs/spesifikasi_teknis_dan_arsitektur.md)
 * [Panduan Desain UI/UX (Tactile Financial Ledger)](docs/panduan_desain_ui_ux.md)
-* [Rencana Fase Pengerjaan (Roadmap MVP)](docs/rencana_fase_pengerjaan.md)
 * [Buku Panduan Pengguna (Typst User Manual)](docs/user_manual.typ)
-
-### Aturan & Skills Agent (`AGENTS.md` & `.agents/`)
-* [AGENTS.md](AGENTS.md) – Aturan inti *always-on* (Clean Architecture, cek komponen reusable sebelum buat baru, *zero-regression*, sinkronisasi dokumen).
-* [.agents/rules/architecture_and_ui_rules.md](.agents/rules/architecture_and_ui_rules.md) – Aturan detail pemisahan layer dan katalog komponen reusable.
-* [.agents/skills/feature-development/SKILL.md](.agents/skills/feature-development/SKILL.md) – Workflow standar pembuatan fitur & komponen.
-* [.agents/skills/bugfix-and-troubleshooting/SKILL.md](.agents/skills/bugfix-and-troubleshooting/SKILL.md) – Workflow *troubleshooting* dan pencegahan regresi lintas fitur (`flutter test`).
-* [.agents/skills/sqlite-schema-migration/SKILL.md](.agents/skills/sqlite-schema-migration/SKILL.md) – Workflow migrasi tabel SQLite (`onUpgrade`) tanpa kehilangan data pengguna & kompatibilitas *Backup/Restore*.
-* [.agents/skills/release-and-docs-sync/SKILL.md](.agents/skills/release-and-docs-sync/SKILL.md) – Workflow pembaruan versi, `README.md`, User Manual Typst, dan standar *Conventional Commits*.
 
 ---
 
@@ -58,23 +48,6 @@ flutter run
 # 4. (Opsional) Kompilasi User Manual Typst menjadi PDF
 typst compile docs/user_manual.typ docs/user_manual.pdf
 ```
-
----
-
-## Status Fitur MVP
-
-- [x] Perancangan PRD, ERD SQLite, Spesifikasi Arsitektur, & Design System
-- [x] Konfigurasi Workspace `.agents` (Rules & Skills) dan User Manual Typst (beserta gambar layout aplikasi)
-- [x] Lapisan Inti (`core/`): Tema Light/Dark, DatabaseHelper SQLite (`DemoDataSeeder`), CI/CD GitHub Actions, & Komponen Reusable (`TactileCard`, `CustomNumpad`, `TabularCurrencyText`, `StatusBadge`, `EmptyStateView`)
-- [x] Fitur Dompet (`wallets/`): Onboarding Saldo Awal, Multi-Dompet, Kategori Kustom, & Transfer Antar Dompet
-- [x] Fitur Transaksi (`transactions/`): Form Catatan Layar Penuh (`+`) dengan Pilihan Grid Dompet & Kategori, Pemisahan Tanggal, Talangan Teman (*Split Expense*), Rollback Edit/Hapus, & Riwayat Kas Harian/Kalender/Bulanan
-- [x] Fitur Buku Hutang (`debts/`): Kontak (Tambah/Edit/Hapus), Cicilan FIFO, *Auto-Netting* Berbasis Dompet, Lunas via Traktiran, Rem Piutang, & *Clean Invoice Receipt*
-- [x] Fitur Laporan & Pengaturan (`reports/` & `settings/`): Navigasi 4 Tab Terpisah (Laporan & Pengaturan), Grafik Bulanan, Notifikasi Jatuh Tempo, Preferensi Bahasa & Tema, Manajemen Dompet & Kategori, Reset Data, PIN/Biometrik, & Backup/Restore (`.db`/`.json`/`.csv`)
-- [x] Pembaruan `v1.1.0`: Form transaksi layar penuh, tab Pengaturan khusus, Edit/Hapus kontak, penajaman tab navigasi aktif, serta Uji Regresi & E2E (`flutter test`)
-- [x] Pembaruan `v1.1.1`: Audit menyeluruh keamanan PIN & privasi, keandalan backup/restore lokal, proteksi saldo dompet & kontak, pengingat jatuh tempo otomatis, bilah progres cicilan, serta optimasi performa daftar transaksi
-- [x] Pembaruan `v1.2.0`: Kalkulator terintegrasi pada numpad, rekomendasi catatan otomatis, dukungan saldo minus dengan konfirmasi, pembaruan tampilan Beranda & opsi sembunyikan kartu saldo, grafik donat kategori pengeluaran, serta penyempurnaan tata letak Buku Hutang & pilih kontak talangan
-- [x] Pembaruan `v1.2.1`: Penguatan keamanan kunci PIN dan tirai privasi saat berpindah aplikasi, konfirmasi aman untuk aksi berisiko, peningkatan aksesibilitas dan kontras Dark Mode, perbaikan akurasi saldo serta urutan pelunasan hutang, penyempurnaan bahasa Indonesia/Inggris, dan peningkatan kecepatan muat data
-- [x] Pembaruan `v1.3.0`: Catat transaksi lewat suara, scan struk dan gambar otomatis dengan pilihan simpan foto struk (default nonaktif agar hemat memori), pintasan cepat suara & kamera di Beranda, dukungan Asisten AI opsional (BYOK Gemini dengan fallback offline otomatis), serta cadangan lengkap `.zip` beserta foto struk
 
 ---
 

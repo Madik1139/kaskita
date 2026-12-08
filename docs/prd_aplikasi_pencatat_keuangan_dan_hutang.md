@@ -1,6 +1,6 @@
 # Product Requirements Document (PRD)
-**Nama Produk:** Aplikasi Pencatat Keuangan & Buku Hutang Mandiri (Offline-First)  
-**Versi Dokumen:** 1.0 (MVP)  
+**Nama Produk:** KasKita – Aplikasi Pencatat Keuangan & Buku Hutang Mandiri (Offline-First)  
+**Versi Dokumen:** 1.3 (v1.3.0)  
 **Platform Target:** Mobile (Android & iOS)  
 **Arsitektur Penyimpanan:** 100% Lokal / *Standalone* (SQLite)
 
@@ -84,12 +84,17 @@ Di dalam form **Pengeluaran**, terdapat *toggle* **"Ada titipan / talangan teman
 * **Pengeluaran (6 Kategori Tetap + Kustom):** Makan & Minum, Transport & BBM, Belanja Harian, Tagihan & Kuota, Hiburan & Nongkrong, Lainnya.
 * **Pemasukan (4 Kategori Tetap + Kustom):** Gaji / Upah, Hasil Usaha, Bonus / Pemberian, Lainnya.
 
+### F6. Input Cepat & Cerdas (Kalkulator, Suara, Scan Struk, & AI BYOK)
+* **Kalkulator & Rekomendasi Otomatis:** Numpad terintegrasi mendukung operasi hitung langsung (`+`, `-`, `×`, `÷`), rekomendasi catatan berdasarkan riwayat, serta dialog konfirmasi bila transaksi membuat saldo dompet menjadi minus (*overdraft*).
+* **Catat via Suara & Scan Struk/Gambar:** Pengguna dapat mendikte transaksi atau memindai struk/foto dari kamera maupun galeri untuk mengisi nominal, kategori, catatan, hingga talangan teman secara otomatis. Foto struk dapat dipilih untuk disimpan secara lokal (nonaktif secara default agar hemat memori).
+* **Asisten AI Opsional (BYOK Gemini):** Pengguna dapat memasukkan kunci API Gemini pribadi secara opsional untuk memahami kalimat kompleks atau struk buram, dengan peralihan (*fallback*) otomatis ke parser offline saat tidak ada koneksi internet.
+
 ---
 
 ## 5. Struktur Navigasi & Antarmuka (4 Tab Utama)
 
 ### Tab 1: Beranda (Kas Harian)
-* **Header:** Kartu utama menampilkan *Saldo Dompet Aktif* ($S_{\text{dompet}}$), *Dana Aman Siap Pakai* ($D_{\text{aman}}$), *Kekayaan Bersih* ($W_{\text{bersih}}$), filter pemilihan dompet (Semua / Tunai / Bank), tombol sembunyikan/tampilkan saldo, dan pintasan `⇄ Transfer`.
+* **Header:** Kartu utama menampilkan *Saldo Dompet Aktif* ($S_{\text{dompet}}$), *Dana Aman Siap Pakai* ($D_{\text{aman}}$), *Kekayaan Bersih* ($W_{\text{bersih}}$), filter pemilihan dompet (Semua / Tunai / Bank), tombol sembunyikan/tampilkan saldo, pintasan cepat suara & kamera, serta pintasan `⇄ Transfer`.
 * **Sub-Header:** Navigasi periode (`Harian` / `Kalender` / `Bulanan`) beserta ringkasan total Pemasukan vs Pengeluaran Murni bulan berjalan.
 * **Body:** Daftar kronologis transaksi harian dengan kode warna jelas (Merah: Pengeluaran, Hijau: Pemasukan, Biru: Mutasi Hutang/Piutang).
 
@@ -102,9 +107,9 @@ Di dalam form **Pengeluaran**, terdapat *toggle* **"Ada titipan / talangan teman
 * **Visualisasi:** Diagram batang perbandingan 6 bulan Pengeluaran Murni vs Uang Tertahan di Teman, serta grafik donat (*doughnut chart*) rincian pengeluaran/pemasukan per kategori dengan filter periode.
 
 ### Tab 4: Pengaturan
-* **Preferensi & Manajemen:** Pengaturan Bahasa (`id`/`en`), Tema (*Sistem/Terang/Gelap*), Kelola Dompet, Kelola Kategori, dan Reset Data (`Rp 0`).
-* **Keamanan & Pengingat:** Kunci Aplikasi (PIN 6 digit & Biometrik) serta pengingat jatuh tempo otomatis (H-1 & Hari-H pukul 09.00).
-* **Data & Pembaruan:** Fitur *Backup & Restore* database lokal (`.json` / `.db`), ekspor laporan transaksi ke `.csv`, serta Cek Pembaruan Aplikasi OTA via GitHub Releases.
+* **Preferensi & Manajemen:** Pengaturan Bahasa (`id`/`en`), Tema (*Sistem/Terang/Gelap*), Kelola Dompet, Kelola Kategori, Asisten AI (BYOK Gemini), dan Reset Data (`Rp 0`).
+* **Keamanan & Pengingat:** Kunci Aplikasi (PIN 6 digit & Biometrik) beserta tirai privasi otomatis saat berpindah aplikasi, serta pengingat jatuh tempo otomatis (H-1 & Hari-H pukul 09.00).
+* **Data & Pembaruan:** Fitur *Backup & Restore* database lokal (`.json` / `.db`) maupun paket lengkap `.zip` beserta foto struk, ekspor laporan transaksi ke `.csv`, serta Cek Pembaruan Aplikasi OTA via GitHub Releases.
 
 ---
 

@@ -54,21 +54,22 @@ Menggunakan kombinasi **Plus Jakarta Sans** untuk teks UI dan dukungan `tabularF
 
 ## 4. Spesifikasi Interaksi Utama
 
-### 4.1. Input Satu Pintu (`+`) dengan *Custom Integrated Numpad* (< 5 Detik)
-Menekan tombol `+` membuka *Modal Bottom Sheet* berkecepatan tinggi tanpa memicu keyboard bawaan OS (sehingga tidak ada jeda animasi *layout shift*):
+### 4.1. Input Satu Pintu (`+`) Layar Penuh dengan *Custom Integrated Numpad* (< 5 Detik)
+Menekan tombol `+` membuka **Form Transaksi Layar Penuh** berkecepatan tinggi dengan numpad terintegrasi (tanpa jeda animasi *layout shift* keyboard OS untuk input nominal):
 
-1. **Segmented Mode Switcher (Bagian Atas):**
-   * 4 Tab utama + 1 ikon Transfer: `Pengeluaran` | `Pemasukan` | `Piutang` | `Hutang` | `⇄ Transfer`.
+1. **Segmented Mode Switcher & Pintasan Pintar (Bagian Atas):**
+   * 4 Tab utama + 1 mode Transfer: `Pengeluaran` | `Pemasukan` | `Piutang` | `Hutang` | `⇄ Transfer`.
+   * Dilengkapi tombol pintas **Dikte Suara** dan **Scan Struk / Gambar** untuk pengisian otomatis (serta opsi simpan foto struk yang nonaktif secara default).
 2. **Layar Nominal Besar + Chip Cepat:**
    * Menampilkan angka yang sedang diketik (`Rp 0`) dengan ukuran `32sp`.
    * Di bawah nominal terdapat **Quick Nominal Chips**: `+10rb`, `+20rb`, `+50rb`, `+100rb`, dan `Reset`.
-3. **Pemilih Kontekstual Satu Baris (Horizontal Scroll):**
-   * Pilih **Dompet** (misal: `[Dompet Tunai ▾]`) dan **Kategori** (atau **Kontak Teman** jika mode Piutang/Hutang).
+3. **Pemilih Grid Dompet, Kategori/Kontak, Tanggal, & Catatan:**
+   * Pemilih grid ringkas untuk **Dompet** dan **Kategori** (atau **Kontak Teman** jika mode Piutang/Hutang), kolom tanggal terpisah, serta kolom catatan dengan rekomendasi otomatis.
 4. **Toggle "Sekalian Talangi Teman" (Khusus Mode Pengeluaran):**
    * Saat diaktifkan, muncul baris input kontak teman + tombol **`Bagi Rata (50:50)`** atau input porsi manual.
    * Menampilkan ringkasan *real-time*: *"Keluar Dompet: Rp60.000 -> Konsumsi Kamu: Rp30.000 | Piutang Riko: Rp30.000"*.
-5. **Custom Numpad Grid (`4x4`):**
-   * Tombol angka `0–9`, `000`, `⌫ (Hapus)`, dan tombol **`Simpan`** berukuran besar di sudut kanan bawah.
+5. **Custom Numpad Grid (`4x4`) + Mode Kalkulator:**
+   * Tombol angka `0–9`, `000`, `⌫ (Hapus)`, mode kalkulator bawaan (`+`, `-`, `×`, `÷`), dan tombol **`Simpan`** berukuran besar di sudut kanan bawah.
 
 ---
 
@@ -76,7 +77,7 @@ Menekan tombol `+` membuka *Modal Bottom Sheet* berkecepatan tinggi tanpa memicu
 Tab 1 (Beranda) menggabungkan **Kartu Indikator KasKita** dengan pola navigasi waktu & pengelompokan tanggal/bulan ala **Money Manager (Realbyte)**:
 
 1. **Kartu Buku Kas Terpadu (*Unified Ledger Card*):**
-   * **Baris Atas:** Filter pill dompet (`Semua Dompet`, `Dompet Tunai`, `BCA`, dst.) + Tombol pintas `⇄ Transfer`.
+   * **Baris Atas:** Filter pill dompet (`Semua Dompet`, `Dompet Tunai`, `BCA`, dst.), tombol sembunyikan/tampilkan kartu saldo, pintasan cepat suara & kamera, serta tombol pintas `⇄ Transfer`.
    * **Baris Tengah:** **Saldo Dompet Aktif ($S_{\text{dompet}}$)** berukuran besar.
    * **Baris Bawah (2 Kolom Garis `1px`):** **Dana Aman Siap Pakai ($D_{\text{aman}}$)** | **Kekayaan Bersih ($W_{\text{bersih}}$)**.
 
