@@ -13,3 +13,6 @@
 # Keep AndroidX Security / EncryptedSharedPreferences / Tink
 -keep class com.google.crypto.tink.** { *; }
 -dontwarn com.google.crypto.tink.**
+
+# Optional Play Core deferred components referenced by Flutter engine (unused)
+-dontwarn com.google.android.play.core.**
