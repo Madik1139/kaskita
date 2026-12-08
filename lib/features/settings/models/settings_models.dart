@@ -19,6 +19,32 @@ class AppSecurityConfigModel extends Equatable {
       ];
 }
 
+/// Konfigurasi Asisten AI BYOK (Bring Your Own Key) dengan API key terenkripsi.
+class AiConfigModel extends Equatable {
+  const AiConfigModel({
+    required this.enabled,
+    required this.hasApiKey,
+    required this.maskedApiKey,
+    required this.model,
+  });
+
+  final bool enabled;
+  final bool hasApiKey;
+  final String maskedApiKey;
+  final String model;
+
+  /// Mode AI aktif hanya jika pengguna menyalakan toggle DAN memiliki API key tersimpan.
+  bool get isActive => enabled && hasApiKey;
+
+  @override
+  List<Object?> get props => <Object?>[
+        enabled,
+        hasApiKey,
+        maskedApiKey,
+        model,
+      ];
+}
+
 class OtaReleaseCheckResult extends Equatable {
   const OtaReleaseCheckResult({
     required this.currentVersion,

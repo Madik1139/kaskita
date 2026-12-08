@@ -9,6 +9,7 @@ class TransactionItemModel extends Equatable {
     required this.pureConsumptionAmount,
     required this.note,
     required this.trxDate,
+    this.receiptImagePath,
     this.walletId,
     this.walletName,
     this.targetWalletId,
@@ -47,6 +48,7 @@ class TransactionItemModel extends Equatable {
       totalWalletAmount: (map['total_wallet_amount'] as int?) ?? 0,
       pureConsumptionAmount: (map['pure_consumption_amount'] as int?) ?? 0,
       note: (map['note'] as String?) ?? '',
+      receiptImagePath: map['receipt_image_path'] as String?,
       trxDate: (map['trx_date'] as String?) ?? '',
       contactId: map['contact_id'] as int?,
       contactName: resolvedContactName,
@@ -74,6 +76,7 @@ class TransactionItemModel extends Equatable {
   final int totalWalletAmount;
   final int pureConsumptionAmount;
   final String note;
+  final String? receiptImagePath;
   final String trxDate;
   final int? contactId;
   final String? contactName;
@@ -97,6 +100,10 @@ class TransactionItemModel extends Equatable {
     return linkedDebtPrincipal;
   }
 
+  /// Apakah transaksi memiliki lampiran foto struk yang tersimpan lokal.
+  bool get hasReceiptImage =>
+      receiptImagePath != null && receiptImagePath!.trim().isNotEmpty;
+
   /// Apakah transaksi berupa pengeluaran sekaligus menalangi teman (Split Expense).
   bool get isSplitTalangan =>
       trxType == 'EXPENSE' &&
@@ -117,6 +124,7 @@ class TransactionItemModel extends Equatable {
         totalWalletAmount,
         pureConsumptionAmount,
         note,
+        receiptImagePath,
         trxDate,
         contactId,
         contactName,

@@ -116,6 +116,7 @@ class DatabaseHelper {
           total_wallet_amount INTEGER NOT NULL DEFAULT 0 CHECK (total_wallet_amount >= 0),
           pure_consumption_amount INTEGER NOT NULL DEFAULT 0 CHECK (pure_consumption_amount >= 0),
           note TEXT,
+          receipt_image_path TEXT,
           trx_date TEXT NOT NULL,
           created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
           FOREIGN KEY (wallet_id) REFERENCES wallets(id) ON DELETE SET NULL,
@@ -256,6 +257,22 @@ class DatabaseHelper {
     }
     if (oldVersion < 3) {
       await _createV3Indexes(db);
+    }
+    if (oldVersion < 4) {
+      await _addReceiptColumnIfMissing(db);
+    }
+  }
+
+  static Future<void> _addReceiptColumnIfMissing(DatabaseExecutor db) async {
+    final List<Map<String, Object?>> cols =
+        await db.rawQuery('PRAGMA table_info(transactions);');
+    final bool hasColumn = cols.any(
+      (Map<String, Object?> col) => col['name'] == 'receipt_image_path',
+    );
+    if (!hasColumn) {
+      await db.execute(
+        'ALTER TABLE transactions ADD COLUMN receipt_image_path TEXT;',
+      );
     }
   }
 

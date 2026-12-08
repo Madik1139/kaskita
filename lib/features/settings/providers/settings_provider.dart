@@ -17,7 +17,10 @@ import '../models/settings_models.dart';
 
 final Provider<BackupRestoreService> backupRestoreServiceProvider =
     Provider<BackupRestoreService>(
-  (Ref ref) => BackupRestoreService(DatabaseHelper.instance),
+  (Ref ref) => BackupRestoreService(
+    DatabaseHelper.instance,
+    receiptStorage: ref.read(receiptStorageServiceProvider),
+  ),
 );
 
 final Provider<AppSecurityService> appSecurityServiceProvider =
@@ -216,6 +219,7 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
     final bool currentBalanceVisible = ref.read(homeBalanceCardVisibleProvider);
     await ref.read(notificationReminderServiceProvider).cancelAllReminders();
     await ref.read(ledgerOverviewProvider.notifier).resetAllData();
+    await ref.read(receiptStorageServiceProvider).clearAllReceipts();
     await ref.read(appSecurityServiceProvider).clearStoredPin();
     await ref.read(appSecurityServiceProvider).saveThemeMode(currentTheme);
     await ref.read(appSecurityServiceProvider).saveLocale(currentLocale);

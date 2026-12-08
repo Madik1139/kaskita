@@ -10,6 +10,10 @@
     <!-- Izin Internet (Hanya digunakan saat pengguna mengecek Update OTA ke GitHub Releases) -->
     <uses-permission android:name="android.permission.INTERNET"/>
 
+    <!-- Izin Mikrofon & Kamera untuk Catat Transaksi via Suara dan Scan Struk -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+
     <application
         android:label="KasKita"
         android:name="${applicationName}"
@@ -61,6 +65,9 @@
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 </manifest>

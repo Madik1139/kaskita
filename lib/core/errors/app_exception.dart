@@ -33,6 +33,13 @@ enum AppErrorCode {
   otaCheckFailed,
   otaRateLimited,
   otaNoReleaseFound,
+  voiceInputUnavailable,
+  voicePermissionDenied,
+  receiptScanFailed,
+  cameraPermissionDenied,
+  aiApiKeyInvalid,
+  aiRateLimited,
+  aiRequestFailed,
 }
 
 /// Exception kustom KasKita yang membawa `AppErrorCode` agar dapat diterjemahkan
@@ -107,6 +114,20 @@ class AppException implements Exception {
         return l10n.errOtaRateLimited;
       case AppErrorCode.otaNoReleaseFound:
         return l10n.errOtaNoReleaseFound;
+      case AppErrorCode.voiceInputUnavailable:
+        return l10n.errVoiceInputUnavailable;
+      case AppErrorCode.voicePermissionDenied:
+        return l10n.errVoicePermissionDenied;
+      case AppErrorCode.receiptScanFailed:
+        return l10n.errReceiptScanFailed;
+      case AppErrorCode.cameraPermissionDenied:
+        return l10n.errCameraPermissionDenied;
+      case AppErrorCode.aiApiKeyInvalid:
+        return l10n.errAiApiKeyInvalid;
+      case AppErrorCode.aiRateLimited:
+        return l10n.errAiRateLimited;
+      case AppErrorCode.aiRequestFailed:
+        return l10n.errAiRequestFailed;
     }
   }
 

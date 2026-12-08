@@ -31,7 +31,7 @@ class TransactionRollbackHelper {
     return 0;
   }
 
-  static Future<void> rollbackAndDeleteInTxn(
+  static Future<String?> rollbackAndDeleteInTxn(
     Transaction txn,
     int transactionId,
   ) async {
@@ -42,10 +42,11 @@ class TransactionRollbackHelper {
       limit: 1,
     );
     if (trxRows.isEmpty) {
-      return;
+      return null;
     }
 
     final Map<String, Object?> trx = trxRows.first;
+    final String? deletedReceiptPath = trx['receipt_image_path'] as String?;
     final String trxType = (trx['trx_type'] as String?) ?? 'EXPENSE';
     final int? walletId = trx['wallet_id'] as int?;
     final int? targetWalletId = trx['target_wallet_id'] as int?;
@@ -131,6 +132,7 @@ class TransactionRollbackHelper {
     for (final int cId in affectedContactIds) {
       await recalculateContactBalance(txn, cId);
     }
+    return deletedReceiptPath;
   }
 
   static Future<int> getWalletBalance(
@@ -317,6 +319,7 @@ class TransactionRollbackHelper {
     required DateTime trxDate,
     int? categoryId,
     String? note,
+    String? receiptImagePath,
     required bool isSplitTalangan,
     required int friendShareAmount,
     int? contactId,
@@ -353,6 +356,7 @@ class TransactionRollbackHelper {
       'total_wallet_amount': totalWalletAmount,
       'pure_consumption_amount': pureConsumption,
       'note': cleanNote,
+      'receipt_image_path': receiptImagePath,
       'trx_date': DateFormatter.toIsoDate(trxDate),
       'created_at': ?fixedCreatedAt,
     };

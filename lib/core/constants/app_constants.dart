@@ -2,9 +2,9 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'KasKita';
-  static const String appVersion = '1.2.1';
+  static const String appVersion = '1.3.0';
   static const String dbName = 'kaskita_ledger.db';
-  static const int dbVersion = 3;
+  static const int dbVersion = 4;
 
   // GitHub OTA Release Endpoint
   static const String githubRepoOwner = 'Madik1139';
@@ -21,7 +21,19 @@ class AppConstants {
   static const String keyAppLocale = 'app_locale';
   static const String keyAppLockEnabled = 'app_lock_enabled';
   static const String keyHomeBalanceCardVisible = 'home_balance_card_visible';
+  static const String keyAiAssistantEnabled = 'ai_assistant_enabled';
+  static const String keyAiGeminiModel = 'ai_gemini_model';
   static const String secureKeyAppPin = 'kaskita_secure_app_pin';
+  static const String secureKeyGeminiApiKey = 'kaskita_secure_gemini_api_key';
+
+  static const String defaultGeminiModel = 'gemini-2.5-flash';
+  static const List<String> supportedGeminiModels = <String>[
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-2.5-pro',
+  ];
+  static const String googleAiStudioApiKeyUrl =
+      'https://aistudio.google.com/apikey';
 
   // Default Lending Cap (Rp 1.000.000)
   static const int defaultLendingCap = 1000000;

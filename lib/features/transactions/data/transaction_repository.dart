@@ -2,14 +2,19 @@ import 'package:sqflite/sqflite.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/errors/app_exception.dart';
 import '../models/transaction_model.dart';
+import 'receipt_storage_service.dart';
 import 'transaction_rollback_helper.dart';
 
 /// Repository SQLite untuk pencatatan transaksi cepat (< 5 detik),
 /// Talangan Teman (Split Expense), dan Rollback Edit/Hapus.
 class TransactionRepository {
-  const TransactionRepository(this._dbHelper);
+  const TransactionRepository(
+    this._dbHelper, {
+    this.receiptStorage = const ReceiptStorageService(),
+  });
 
   final DatabaseHelper _dbHelper;
+  final ReceiptStorageService receiptStorage;
 
   Future<List<ContactOptionModel>> getContacts() async {
     final Database db = await _dbHelper.database;
@@ -42,6 +47,7 @@ class TransactionRepository {
     required DateTime trxDate,
     int? categoryId,
     String? note,
+    String? receiptImagePath,
     bool isSplitTalangan = false,
     int friendShareAmount = 0,
     int? contactId,
@@ -83,6 +89,9 @@ class TransactionRepository {
         trxDate: trxDate,
         categoryId: categoryId,
         note: note,
+        receiptImagePath: ReceiptStorageService.sanitizeFileName(
+          receiptImagePath,
+        ),
         isSplitTalangan: isSplitTalangan,
         friendShareAmount: friendShareAmount,
         contactId: contactId,
@@ -96,12 +105,15 @@ class TransactionRepository {
   /// Ditolak jika transaksi talangan/hutang sudah memiliki cicilan masuk.
   Future<void> deleteTransaction(int transactionId) async {
     final Database db = await _dbHelper.database;
-    await db.transaction((Transaction txn) async {
-      await TransactionRollbackHelper.rollbackAndDeleteInTxn(
+    final String? deletedReceipt = await db.transaction<String?>(
+      (Transaction txn) => TransactionRollbackHelper.rollbackAndDeleteInTxn(
         txn,
         transactionId,
-      );
-    });
+      ),
+    );
+    if (deletedReceipt != null && deletedReceipt.isNotEmpty) {
+      await receiptStorage.deleteReceiptImage(deletedReceipt);
+    }
   }
 
   static const Set<String> _editableTrxTypes = <String>{
@@ -120,6 +132,8 @@ class TransactionRepository {
     required DateTime trxDate,
     int? categoryId,
     String? note,
+    String? receiptImagePath,
+    bool keepExistingReceipt = true,
     bool isSplitTalangan = false,
     int friendShareAmount = 0,
     int? contactId,
@@ -131,6 +145,7 @@ class TransactionRepository {
     }
 
     final Database db = await _dbHelper.database;
+    String? receiptToDeleteAfterCommit;
     await db.transaction((Transaction txn) async {
       final List<Map<String, Object?>> existingRows = await txn.query(
         'transactions',
@@ -141,6 +156,12 @@ class TransactionRepository {
       if (existingRows.isEmpty) {
         return;
       }
+      final String? existingReceiptPath =
+          existingRows.first['receipt_image_path'] as String?;
+      final String? nextReceiptPath = keepExistingReceipt
+          ? (ReceiptStorageService.sanitizeFileName(receiptImagePath) ??
+              existingReceiptPath)
+          : ReceiptStorageService.sanitizeFileName(receiptImagePath);
       final String trxType =
           (existingRows.first['trx_type'] as String?) ?? 'EXPENSE';
       if (!_editableTrxTypes.contains(trxType)) {
@@ -207,13 +228,23 @@ class TransactionRepository {
         trxDate: trxDate,
         categoryId: categoryId,
         note: note,
+        receiptImagePath: nextReceiptPath,
         isSplitTalangan: effectiveSplit,
         friendShareAmount: friendShareAmount,
         contactId: contactId,
         newContactName: newContactName,
         dueDate: dueDate,
       );
+
+      if (existingReceiptPath != null &&
+          existingReceiptPath.isNotEmpty &&
+          existingReceiptPath != nextReceiptPath) {
+        receiptToDeleteAfterCommit = existingReceiptPath;
+      }
     });
+    if (receiptToDeleteAfterCommit != null) {
+      await receiptStorage.deleteReceiptImage(receiptToDeleteAfterCommit);
+    }
   }
 
   static Future<void> recalculateContactBalance(

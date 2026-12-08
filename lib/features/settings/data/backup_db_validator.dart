@@ -107,6 +107,7 @@ class BackupDbValidator {
       'total_wallet_amount',
       'pure_consumption_amount',
       'note',
+      'receipt_image_path',
       'trx_date',
       'created_at',
     },

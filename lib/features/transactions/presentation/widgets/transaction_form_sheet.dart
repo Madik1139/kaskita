@@ -9,32 +9,40 @@ import '../../../wallets/models/wallet_model.dart';
 import '../../../wallets/presentation/widgets/wallet_transfer_sheet.dart';
 import '../../../wallets/providers/category_provider.dart';
 import '../../../wallets/providers/wallet_provider.dart';
+import '../../models/smart_input_result.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/transaction_provider.dart';
 import 'transaction_bottom_panels.dart';
 import 'transaction_form_actions.dart';
 import 'transaction_form_body.dart';
 import 'transaction_form_header.dart';
+import 'transaction_smart_input_helper.dart';
 
 /// Halaman Penuh Input Transaksi Satu Pintu & Detail/Ubah Transaksi:
 /// - Panel bawah kontekstual (Numpad <-> Grid Dompet <-> Grid Kategori)
-/// - Field Tanggal, Nominal, Dompet, dan Kategori terpisah rapi tanpa geser horizontal
+/// - Input cepat via Suara (Speech-to-Text) & Scan Struk (OCR on-device)
 class TransactionFormSheet extends ConsumerStatefulWidget {
   const TransactionFormSheet({
     this.editingItem,
+    this.initialQuickInput,
     super.key,
   });
 
   final TransactionItemModel? editingItem;
+  final TransactionQuickInputAction? initialQuickInput;
 
   static Future<void> show(
     BuildContext context, {
     TransactionItemModel? editingItem,
+    TransactionQuickInputAction? initialQuickInput,
   }) =>
       Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
           fullscreenDialog: true,
-          builder: (_) => TransactionFormSheet(editingItem: editingItem),
+          builder: (_) => TransactionFormSheet(
+            editingItem: editingItem,
+            initialQuickInput: initialQuickInput,
+          ),
         ),
       );
 
@@ -61,6 +69,8 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   bool _friendShareAutoHalf = false;
   late bool _hasPickedWallet;
   late bool _hasPickedCategory;
+  String? _pendingReceiptTempPath;
+  bool _removeExistingReceipt = false;
   bool _isSubmitting = false;
   TransactionInputPanel _activePanel = TransactionInputPanel.numpad;
 
@@ -87,6 +97,79 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
         : 0;
     _hasPickedWallet = item != null;
     _hasPickedCategory = item != null;
+    if (widget.initialQuickInput != null && item == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _triggerSmartInput(widget.initialQuickInput!);
+      });
+    }
+  }
+
+  Future<void> _triggerSmartInput(
+    TransactionQuickInputAction action, {
+    bool initialSavePhoto = false,
+  }) async {
+    final List<WalletModel> wallets =
+        ref.read(walletsProvider).valueOrNull?.wallets ?? <WalletModel>[];
+    final List<CategoryModel> categories =
+        ref.read(categoriesProvider).valueOrNull ?? <CategoryModel>[];
+    final List<ContactOptionModel> contacts =
+        ref.read(transactionsProvider).valueOrNull?.contacts ??
+            <ContactOptionModel>[];
+    final SmartInputResult? result = await TransactionSmartInputHelper.runAction(
+      context: context, ref: ref, action: action,
+      wallets: wallets, categories: categories, contacts: contacts,
+      initialSavePhoto: initialSavePhoto,
+    );
+    if (result == null || !mounted) return;
+    final bool isEditing = widget.editingItem != null;
+    setState(() {
+      if (!isEditing && result.trxType != null) _trxType = result.trxType!;
+      if (result.matchedWalletId != null &&
+          wallets.any((WalletModel w) => w.id == result.matchedWalletId)) {
+        _walletId = result.matchedWalletId;
+      }
+      if (result.amount != null && result.amount! > 0) {
+        _totalWalletAmount = result.amount!;
+        if (_isSplitTalangan && _friendShareAutoHalf) {
+          _friendShareAmount = result.amount! ~/ 2;
+        }
+      }
+      if (result.note != null && result.note!.trim().isNotEmpty) {
+        _noteController.text = result.note!.trim();
+      }
+      if (result.trxDate != null) _trxDate = result.trxDate!;
+      final int? validCat = TransactionSmartInputHelper.resolveValidCategoryId(
+        result: result, targetTrxType: _trxType, categories: categories,
+      );
+      if (validCat != null) {
+        _categoryId = validCat;
+        _hasPickedCategory = true;
+      }
+      if (_trxType == 'EXPENSE' &&
+          result.isSplitTalangan &&
+          result.friendShareAmount > 0) {
+        _isSplitTalangan = true;
+        _friendShareAutoHalf = false;
+        _friendShareAmount = result.friendShareAmount;
+        if (result.matchedContactId != null) {
+          _contactId = result.matchedContactId;
+        }
+        if (result.matchedContactName != null) {
+          _contactNameController.text = result.matchedContactName!;
+        }
+      } else if ((_trxType == 'RECEIVABLE_OUT' || _trxType == 'DEBT_IN') &&
+          (result.matchedContactId != null ||
+              (result.matchedContactName?.isNotEmpty ?? false))) {
+        _contactId = result.matchedContactId;
+        _contactNameController.text = result.matchedContactName ?? '';
+      }
+      _hasPickedWallet = true;
+      if (result.savePhoto && result.tempImagePath != null) {
+        _pendingReceiptTempPath = result.tempImagePath;
+        _removeExistingReceipt = false;
+      }
+      _activePanel = TransactionInputPanel.numpad;
+    });
   }
 
   @override
@@ -270,6 +353,8 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
             note: _noteController.text, isSplitTalangan: _isSplitTalangan,
             friendShareAmount: _friendShareAmount, contactId: _contactId,
             newContactName: _contactNameController.text, dueDate: _dueDate,
+            pendingReceiptTempPath: _pendingReceiptTempPath,
+            removeExistingReceipt: _removeExistingReceipt,
           ),
         );
 
@@ -308,6 +393,21 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                 existingReceivableAmount: existingReceivable,
                 noteFieldKey: _noteFieldKey, noteController: _noteController,
                 noteFocusNode: _noteFocusNode, noteSuggestions: noteSuggestions,
+                existingReceiptFileName: widget.editingItem?.receiptImagePath,
+                pendingReceiptTempPath: _pendingReceiptTempPath,
+                removeExistingReceipt: _removeExistingReceipt,
+                onTapVoiceInput: () =>
+                    _triggerSmartInput(TransactionQuickInputAction.voice),
+                onTapReceiptScan: () =>
+                    _triggerSmartInput(TransactionQuickInputAction.receipt),
+                onRemoveReceiptPhoto: () => setState(() {
+                  _pendingReceiptTempPath = null;
+                  _removeExistingReceipt = true;
+                }),
+                onReplaceReceiptPhoto: () => _triggerSmartInput(
+                  TransactionQuickInputAction.receipt,
+                  initialSavePhoto: true,
+                ),
                 onSelectMode: (String mode) => _selectMode(mode, isEditing),
                 onOpenTransfer: () {
                   Navigator.of(context).pop();

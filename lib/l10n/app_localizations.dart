@@ -2058,6 +2058,372 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count} rekomendasi catatan tersedia'**
   String noteSuggestionsCountSemantics(int count);
+
+  /// No description provided for @voiceRecordTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat dengan suara'**
+  String get voiceRecordTooltip;
+
+  /// No description provided for @receiptScanTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Scan struk atau gambar'**
+  String get receiptScanTooltip;
+
+  /// No description provided for @voiceInputBtnLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Suara'**
+  String get voiceInputBtnLabel;
+
+  /// No description provided for @receiptScanBtnLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Scan Struk'**
+  String get receiptScanBtnLabel;
+
+  /// No description provided for @voiceInputSheetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat dengan Suara'**
+  String get voiceInputSheetTitle;
+
+  /// No description provided for @voiceListeningStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Sedang mendengarkan... ucapkan transaksi Anda'**
+  String get voiceListeningStatus;
+
+  /// No description provided for @voiceIdleStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk mikrofon lalu ucapkan transaksi Anda'**
+  String get voiceIdleStatus;
+
+  /// No description provided for @voiceExampleHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh: \"Makan nasi padang 35 ribu\" atau \"Gaji 5 juta\"'**
+  String get voiceExampleHint;
+
+  /// No description provided for @voiceTranscriptPlaceholder.
+  ///
+  /// In id, this message translates to:
+  /// **'Transkrip suara akan muncul di sini...'**
+  String get voiceTranscriptPlaceholder;
+
+  /// No description provided for @voiceParsedPreviewTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil Deteksi Otomatis'**
+  String get voiceParsedPreviewTitle;
+
+  /// No description provided for @voiceRetryBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Ulangi'**
+  String get voiceRetryBtn;
+
+  /// No description provided for @voiceStopBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai Bicara'**
+  String get voiceStopBtn;
+
+  /// No description provided for @voiceStartBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai Bicara'**
+  String get voiceStartBtn;
+
+  /// No description provided for @applyToFormBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Terapkan ke Form'**
+  String get applyToFormBtn;
+
+  /// No description provided for @receiptSourceSheetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Sumber Gambar'**
+  String get receiptSourceSheetTitle;
+
+  /// No description provided for @receiptSourceCamera.
+  ///
+  /// In id, this message translates to:
+  /// **'Ambil Foto dari Kamera'**
+  String get receiptSourceCamera;
+
+  /// No description provided for @receiptSourceGallery.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Gambar dari Galeri'**
+  String get receiptSourceGallery;
+
+  /// No description provided for @receiptScanPreviewTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hasil Scan Struk'**
+  String get receiptScanPreviewTitle;
+
+  /// No description provided for @receiptScanningStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Membaca teks & nominal struk...'**
+  String get receiptScanningStatus;
+
+  /// No description provided for @receiptNoAmountDetected.
+  ///
+  /// In id, this message translates to:
+  /// **'Nominal tidak terbaca otomatis. Anda tetap bisa mengisi manual di form.'**
+  String get receiptNoAmountDetected;
+
+  /// No description provided for @saveReceiptPhotoToggleTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan foto struk di transaksi'**
+  String get saveReceiptPhotoToggleTitle;
+
+  /// No description provided for @saveReceiptPhotoToggleSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Default nonaktif untuk hemat memori. Aktifkan jika ingin menyimpan bukti foto.'**
+  String get saveReceiptPhotoToggleSubtitle;
+
+  /// No description provided for @receiptRawTextToggle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat teks hasil bacaan (OCR)'**
+  String get receiptRawTextToggle;
+
+  /// No description provided for @receiptAttachmentSectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto Struk Tersimpan'**
+  String get receiptAttachmentSectionTitle;
+
+  /// No description provided for @receiptAttachmentSavedHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersimpan lokal di perangkat'**
+  String get receiptAttachmentSavedHint;
+
+  /// No description provided for @receiptAttachmentViewTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat foto struk'**
+  String get receiptAttachmentViewTooltip;
+
+  /// No description provided for @receiptAttachmentRemoveTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus foto struk'**
+  String get receiptAttachmentRemoveTooltip;
+
+  /// No description provided for @receiptAttachmentReplaceBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti / Scan Ulang'**
+  String get receiptAttachmentReplaceBtn;
+
+  /// No description provided for @receiptAttachmentAttachBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Foto Struk'**
+  String get receiptAttachmentAttachBtn;
+
+  /// No description provided for @receiptHasPhotoTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Memiliki foto struk tersimpan'**
+  String get receiptHasPhotoTooltip;
+
+  /// No description provided for @receiptViewerTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Foto Struk Transaksi'**
+  String get receiptViewerTitle;
+
+  /// No description provided for @receiptImageMissingMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'File foto struk tidak ditemukan di perangkat.'**
+  String get receiptImageMissingMsg;
+
+  /// No description provided for @exportBackupZipBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangkan Lengkap + Foto (.zip)'**
+  String get exportBackupZipBtn;
+
+  /// No description provided for @exportBackupZipSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Mencadangkan seluruh data & foto struk tersimpan'**
+  String get exportBackupZipSubtitle;
+
+  /// No description provided for @errVoiceInputUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Layanan pengenalan suara tidak tersedia di perangkat ini.'**
+  String get errVoiceInputUnavailable;
+
+  /// No description provided for @errVoicePermissionDenied.
+  ///
+  /// In id, this message translates to:
+  /// **'Izin mikrofon ditolak. Aktifkan izin mikrofon di pengaturan perangkat untuk menggunakan input suara.'**
+  String get errVoicePermissionDenied;
+
+  /// No description provided for @errReceiptScanFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memproses gambar struk. Coba ambil foto ulang dengan pencahayaan lebih jelas.'**
+  String get errReceiptScanFailed;
+
+  /// No description provided for @errCameraPermissionDenied.
+  ///
+  /// In id, this message translates to:
+  /// **'Izin kamera ditolak. Aktifkan izin kamera di pengaturan perangkat untuk memotret struk.'**
+  String get errCameraPermissionDenied;
+
+  /// No description provided for @errAiApiKeyInvalid.
+  ///
+  /// In id, this message translates to:
+  /// **'Gemini API Key tidak valid atau ditolak. Periksa kembali key Anda di Pengaturan.'**
+  String get errAiApiKeyInvalid;
+
+  /// No description provided for @errAiRateLimited.
+  ///
+  /// In id, this message translates to:
+  /// **'Kuota permintaan Gemini API tercapai. Menggunakan deteksi lokal sementara.'**
+  String get errAiRateLimited;
+
+  /// No description provided for @errAiRequestFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal menghubungi layanan Gemini AI. Menggunakan hasil deteksi lokal (offline).'**
+  String get errAiRequestFailed;
+
+  /// No description provided for @aiSectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'ASISTEN AI PINTAR (OPSIONAL • BYOK)'**
+  String get aiSectionTitle;
+
+  /// No description provided for @aiAssistantToggleTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan AI (Gemini BYOK)'**
+  String get aiAssistantToggleTitle;
+
+  /// No description provided for @aiAssistantToggleSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Memahami kalimat kompleks, talangan, & struk buram. Otomatis fallback ke lokal saat offline.'**
+  String get aiAssistantToggleSubtitle;
+
+  /// No description provided for @aiApiKeyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Gemini API Key'**
+  String get aiApiKeyTitle;
+
+  /// No description provided for @aiApiKeyNotConfigured.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum diatur • Ketuk untuk menambahkan'**
+  String get aiApiKeyNotConfigured;
+
+  /// No description provided for @aiModelLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Model Gemini'**
+  String get aiModelLabel;
+
+  /// No description provided for @aiSetupSheetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur Gemini API Key (BYOK)'**
+  String get aiSetupSheetTitle;
+
+  /// No description provided for @aiApiKeyInputLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Gemini API Key'**
+  String get aiApiKeyInputLabel;
+
+  /// No description provided for @aiApiKeyInputHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempel API Key (AIza...)'**
+  String get aiApiKeyInputHint;
+
+  /// No description provided for @aiGetFreeKeyBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Dapatkan API Key Gratis di Google AI Studio'**
+  String get aiGetFreeKeyBtn;
+
+  /// No description provided for @aiPrivacyNote.
+  ///
+  /// In id, this message translates to:
+  /// **'API Key disimpan terenkripsi di perangkat (tidak ikut file backup). Saat aktif, transkrip suara/foto struk dikirim ke Google Gemini API untuk dianalisis.'**
+  String get aiPrivacyNote;
+
+  /// No description provided for @aiTestAndSaveBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Uji & Simpan Key'**
+  String get aiTestAndSaveBtn;
+
+  /// No description provided for @aiDeleteKeyBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Key'**
+  String get aiDeleteKeyBtn;
+
+  /// No description provided for @aiKeySavedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Gemini API Key berhasil diverifikasi dan disimpan.'**
+  String get aiKeySavedMsg;
+
+  /// No description provided for @aiKeyDeletedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Gemini API Key berhasil dihapus.'**
+  String get aiKeyDeletedMsg;
+
+  /// No description provided for @aiStatusBadgeActive.
+  ///
+  /// In id, this message translates to:
+  /// **'AI Gemini'**
+  String get aiStatusBadgeActive;
+
+  /// No description provided for @aiStatusBadgeOffline.
+  ///
+  /// In id, this message translates to:
+  /// **'Offline Lokal'**
+  String get aiStatusBadgeOffline;
+
+  /// No description provided for @aiAnalyzingStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Menganalisis dengan Gemini AI...'**
+  String get aiAnalyzingStatus;
+
+  /// No description provided for @aiRefineWithAiBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Analisis AI'**
+  String get aiRefineWithAiBtn;
+
+  /// No description provided for @aiFallbackOfflineNotice.
+  ///
+  /// In id, this message translates to:
+  /// **'Mode AI tidak terjangkau — menggunakan hasil deteksi lokal.'**
+  String get aiFallbackOfflineNotice;
 }
 
 class _AppLocalizationsDelegate

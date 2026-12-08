@@ -6,6 +6,7 @@ import '../../../core/providers/ledger_overview_provider.dart';
 import '../../debts/providers/debt_provider.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../../wallets/providers/wallet_provider.dart';
+import '../data/receipt_storage_service.dart';
 import '../data/transaction_query_repository.dart';
 import '../data/transaction_repository.dart';
 import '../models/transaction_model.dart';
@@ -16,9 +17,17 @@ enum LedgerViewSubTab {
   monthly,
 }
 
+final Provider<ReceiptStorageService> receiptStorageServiceProvider =
+    Provider<ReceiptStorageService>(
+  (Ref ref) => const ReceiptStorageService(),
+);
+
 final Provider<TransactionRepository> transactionRepositoryProvider =
     Provider<TransactionRepository>(
-  (Ref ref) => TransactionRepository(DatabaseHelper.instance),
+  (Ref ref) => TransactionRepository(
+    DatabaseHelper.instance,
+    receiptStorage: ref.read(receiptStorageServiceProvider),
+  ),
 );
 
 final Provider<TransactionQueryRepository> transactionQueryRepositoryProvider =
@@ -253,6 +262,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
     required DateTime trxDate,
     int? categoryId,
     String? note,
+    String? receiptImagePath,
     bool isSplitTalangan = false,
     int friendShareAmount = 0,
     int? contactId,
@@ -266,6 +276,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
           trxDate: trxDate,
           categoryId: categoryId,
           note: note,
+          receiptImagePath: receiptImagePath,
           isSplitTalangan: isSplitTalangan,
           friendShareAmount: friendShareAmount,
           contactId: contactId,
@@ -282,6 +293,8 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
     required DateTime trxDate,
     int? categoryId,
     String? note,
+    String? receiptImagePath,
+    bool keepExistingReceipt = true,
     bool isSplitTalangan = false,
     int friendShareAmount = 0,
     int? contactId,
@@ -295,6 +308,8 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
           trxDate: trxDate,
           categoryId: categoryId,
           note: note,
+          receiptImagePath: receiptImagePath,
+          keepExistingReceipt: keepExistingReceipt,
           isSplitTalangan: isSplitTalangan,
           friendShareAmount: friendShareAmount,
           contactId: contactId,

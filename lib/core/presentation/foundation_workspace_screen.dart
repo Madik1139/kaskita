@@ -7,6 +7,7 @@ import '../../features/reports/presentation/reports_tab_view.dart';
 import '../../features/reports/providers/report_provider.dart';
 import '../../features/settings/presentation/settings_tab_view.dart';
 import '../../features/settings/providers/settings_provider.dart';
+import '../../features/transactions/models/smart_input_result.dart';
 import '../../features/transactions/models/transaction_model.dart';
 import '../../features/transactions/presentation/widgets/transaction_form_sheet.dart';
 import '../../features/transactions/presentation/widgets/unified_period_ledger_card.dart';
@@ -132,19 +133,7 @@ class _FoundationWorkspaceScreenState
             ? null
             : FocusTraversalOrder(
                 order: const NumericFocusOrder(2),
-                child: FloatingActionButton.extended(
-                  tooltip: l10n.quickRecord,
-                  onPressed: () => TransactionFormSheet.show(context),
-                  backgroundColor: AppColors.accent(context),
-                  foregroundColor: AppColors.isDark(context)
-                      ? AppColors.darkBackground
-                      : Colors.white,
-                  icon: const Icon(LucideIcons.plus, size: 20),
-                  label: Text(
-                    l10n.quickRecord,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
+                child: _buildFloatingActions(context, l10n),
               ),
         bottomNavigationBar: FocusTraversalOrder(
           order: const NumericFocusOrder(3),
@@ -182,6 +171,51 @@ class _FoundationWorkspaceScreenState
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildFloatingActions(BuildContext context, AppLocalizations l10n) {
+    final Widget primaryFab = FloatingActionButton.extended(
+      heroTag: 'primary_quick_record_fab',
+      tooltip: l10n.quickRecord,
+      onPressed: () => TransactionFormSheet.show(context),
+      backgroundColor: AppColors.accent(context),
+      foregroundColor:
+          AppColors.isDark(context) ? AppColors.darkBackground : Colors.white,
+      icon: const Icon(LucideIcons.plus, size: 20),
+      label: Text(
+        l10n.quickRecord,
+        style: const TextStyle(fontWeight: FontWeight.w700),
+      ),
+    );
+    if (_selectedTabIndex != 0) {
+      return primaryFab;
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        _HomeQuickShortcutButton(
+          key: const Key('home_quick_voice_btn'),
+          icon: LucideIcons.mic,
+          tooltip: l10n.voiceRecordTooltip,
+          onTap: () => TransactionFormSheet.show(
+            context,
+            initialQuickInput: TransactionQuickInputAction.voice,
+          ),
+        ),
+        const SizedBox(width: 8),
+        _HomeQuickShortcutButton(
+          key: const Key('home_quick_receipt_btn'),
+          icon: LucideIcons.scanLine,
+          tooltip: l10n.receiptScanTooltip,
+          onTap: () => TransactionFormSheet.show(
+            context,
+            initialQuickInput: TransactionQuickInputAction.receipt,
+          ),
+        ),
+        const SizedBox(width: 8),
+        primaryFab,
+      ],
     );
   }
 
@@ -284,6 +318,50 @@ class _FoundationWorkspaceScreenState
           ),
         );
       },
+    );
+  }
+}
+
+class _HomeQuickShortcutButton extends StatelessWidget {
+  const _HomeQuickShortcutButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: Material(
+          color: AppColors.surface(context),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: AppColors.border(context), width: 1),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Icon(
+                icon,
+                size: 20,
+                color: AppColors.accent(context),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

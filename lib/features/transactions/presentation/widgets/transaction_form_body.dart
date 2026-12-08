@@ -4,6 +4,7 @@ import '../../../debts/presentation/widgets/debt_smart_alert_banners.dart';
 import '../../../wallets/models/category_model.dart';
 import '../../../wallets/models/wallet_model.dart';
 import '../../models/transaction_model.dart';
+import 'receipt_attachment_section.dart';
 import 'split_expense_section.dart';
 import 'transaction_bottom_panels.dart';
 import 'transaction_context_selectors.dart';
@@ -36,6 +37,13 @@ class TransactionFormBody extends StatelessWidget {
     required this.noteController,
     required this.noteFocusNode,
     required this.noteSuggestions,
+    required this.existingReceiptFileName,
+    required this.pendingReceiptTempPath,
+    required this.removeExistingReceipt,
+    required this.onTapVoiceInput,
+    required this.onTapReceiptScan,
+    required this.onRemoveReceiptPhoto,
+    required this.onReplaceReceiptPhoto,
     required this.onSelectMode,
     required this.onOpenTransfer,
     required this.onFocusTotalAmount,
@@ -78,6 +86,13 @@ class TransactionFormBody extends StatelessWidget {
   final TextEditingController noteController;
   final FocusNode noteFocusNode;
   final List<String> noteSuggestions;
+  final String? existingReceiptFileName;
+  final String? pendingReceiptTempPath;
+  final bool removeExistingReceipt;
+  final VoidCallback onTapVoiceInput;
+  final VoidCallback onTapReceiptScan;
+  final VoidCallback onRemoveReceiptPhoto;
+  final VoidCallback onReplaceReceiptPhoto;
   final ValueChanged<String> onSelectMode;
   final VoidCallback onOpenTransfer;
   final VoidCallback onFocusTotalAmount;
@@ -156,6 +171,25 @@ class TransactionFormBody extends StatelessWidget {
             onSelectSuggestion: (_) => onCloseNoteToNumpad(),
             onSubmitted: onCloseNoteToNumpad,
           ),
+          const SizedBox(height: 8),
+          SmartInputActionBar(
+            onTapVoice: onTapVoiceInput,
+            onTapReceiptScan: onTapReceiptScan,
+          ),
+          if ((pendingReceiptTempPath != null &&
+                  pendingReceiptTempPath!.isNotEmpty) ||
+              (!removeExistingReceipt &&
+                  existingReceiptFileName != null &&
+                  existingReceiptFileName!.isNotEmpty)) ...<Widget>[
+            const SizedBox(height: 8),
+            ReceiptAttachmentSection(
+              existingReceiptFileName: existingReceiptFileName,
+              pendingTempImagePath: pendingReceiptTempPath,
+              removeExistingReceipt: removeExistingReceipt,
+              onRemovePhoto: onRemoveReceiptPhoto,
+              onReplacePhoto: onReplaceReceiptPhoto,
+            ),
+          ],
           if (trxType == 'EXPENSE') ...<Widget>[
             const SizedBox(height: 10),
             SplitExpenseSection(

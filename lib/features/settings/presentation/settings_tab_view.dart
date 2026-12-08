@@ -9,7 +9,9 @@ import '../../../core/utils/localization_helper.dart';
 import '../../../core/widgets/tactile_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/settings_models.dart';
+import '../providers/ai_config_provider.dart';
 import '../providers/settings_provider.dart';
+import 'widgets/ai_settings_card.dart';
 import 'widgets/pin_lock_and_setup_views.dart';
 import 'widgets/settings_preferences_cards.dart';
 
@@ -187,7 +189,10 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
         ref.watch(settingsProvider);
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(settingsProvider.notifier).refresh(),
+      onRefresh: () async {
+        await ref.read(settingsProvider.notifier).refresh();
+        await ref.read(aiConfigProvider.notifier).refresh();
+      },
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: <Widget>[
@@ -198,6 +203,10 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
           _buildSectionHeader(context, l10n.ledgerManagementSectionTitle),
           const SizedBox(height: 8),
           const LedgerManagementSettingsCard(),
+          const SizedBox(height: 18),
+          _buildSectionHeader(context, l10n.aiSectionTitle),
+          const SizedBox(height: 8),
+          const AiSettingsCard(),
           const SizedBox(height: 18),
           _buildSectionHeader(context, l10n.securitySectionTitle),
           const SizedBox(height: 8),
@@ -333,6 +342,28 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
             padding: EdgeInsets.zero,
             child: Column(
               children: <Widget>[
+                ListTile(
+                  leading: Icon(
+                    LucideIcons.archive,
+                    size: 19,
+                    color: AppColors.accent(context),
+                  ),
+                  title: Text(
+                    l10n.exportBackupZipBtn,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    l10n.exportBackupZipSubtitle,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  trailing: const Icon(LucideIcons.share2, size: 16),
+                  onTap: () => _runWithFeedback(() async {
+                    await ref
+                        .read(backupRestoreServiceProvider)
+                        .exportAndShareZipBackup();
+                  }),
+                ),
+                const Divider(),
                 ListTile(
                   leading: const Icon(LucideIcons.fileJson, size: 19),
                   title: Text(l10n.exportBackupJsonBtn),

@@ -16,3 +16,9 @@
 
 # Optional Play Core deferred components referenced by Flutter engine (unused)
 -dontwarn com.google.android.play.core.**
+
+# Google ML Kit Text Recognition (only Latin script is used; suppress unused script warnings)
+-dontwarn com.google.mlkit.vision.text.chinese.**
+-dontwarn com.google.mlkit.vision.text.devanagari.**
+-dontwarn com.google.mlkit.vision.text.japanese.**
+-dontwarn com.google.mlkit.vision.text.korean.**

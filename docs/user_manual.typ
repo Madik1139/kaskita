@@ -13,7 +13,7 @@
   paper: "a4",
   margin: (x: 2.0cm, y: 2.2cm),
   header: align(right)[
-    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.2.1)]
+    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.3.0)]
   ],
   footer: context [
     #line(length: 100%, stroke: 0.5pt + rgb("#E4E2DD"))
@@ -95,7 +95,7 @@
     fill: rgb("#0F5247"),
     inset: (x: 14pt, y: 6pt),
     radius: 4pt,
-    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.2.1]
+    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.3.0]
   )
   #v(0.4cm)
   #text(size: 26pt, weight: "bold", fill: rgb("#141518"))[KasKita]
@@ -481,9 +481,16 @@ Aplikasi KasKita memiliki **4 Tab Navigasi Utama**: *Beranda*, *Buku Hutang*, *L
 == Tab 4 (Pengaturan)
 1. *Preferensi Aplikasi (Bahasa & Tema):* Pilih bahasa antarmuka (*Bahasa Indonesia* / *English*) serta mode tampilan (*Ikuti Sistem*, *Terang*, atau *Gelap*).
 2. *Manajemen Dompet, Kategori, & Reset Data:* Buka *Kelola Dompet* atau *Kelola Kategori* untuk menambah, mengedit, maupun mengarsipkan dompet (pastikan saldo dompet Rp 0 sebelum diarsipkan) serta mengelola kategori kustom dengan konfirmasi aman. Tersedia pula menu *Reset Data (Rp 0)* dengan konfirmasi aman jika ingin memulai pembukuan baru dari awal.
-3. *Kunci Aplikasi (PIN 6 Digit & Biometrik) + Tirai Privasi + Pengingat Jatuh Tempo:* Lindungi privasi catatan kas Anda dengan PIN 6 digit (pengaturan 2 langkah dengan konfirmasi, verifikasi PIN saat ini untuk mengubah/mematikan kunci, penguncian otomatis serta tirai privasi saat aplikasi ditinggalkan atau berpindah layar) dan sidik jari/wajah. Pengingat otomatis *H-1* & *Hari-H pukul 09:00* akan tersinkronisasi secara otomatis sesuai zona waktu perangkat setiap kali tagihan dicatat atau dilunasi.
-4. *Backup & Restore Lokal (`.json` / `.db`) & Ekspor `.csv`:* Cadangkan seluruh database ke penyimpanan perangkat, ekspor laporan transaksi `.csv` untuk Excel/Google Sheets, atau pulihkan data kapan saja dengan dialog konfirmasi aman tanpa kehilangan kunci aplikasi Anda.
-5. *Cek Pembaruan Otomatis (OTA via GitHub Releases):* Ketuk menu *Cek Pembaruan Aplikasi* untuk memeriksa rilis terbaru KasKita dan mengunduhnya secara langsung tanpa menghapus data keuangan Anda.
+3. *Asisten AI Pintar (Opsional • BYOK):* Anda dapat menambahkan *Gemini API Key* milik sendiri (tersedia paket gratis dari Google AI Studio) untuk meningkatkan kecerdasan bacaan suara dan foto struk (termasuk memahami talangan teman, pilihan dompet, nota tulisan tangan, atau struk buram). API Key disimpan terenkripsi di perangkat dan tidak pernah ikut di file cadangan. Jika perangkat sedang *offline*, aplikasi otomatis kembali ke deteksi lokal.
+4. *Kunci Aplikasi (PIN 6 Digit & Biometrik) + Tirai Privasi + Pengingat Jatuh Tempo:* Lindungi privasi catatan kas Anda dengan PIN 6 digit (pengaturan 2 langkah dengan konfirmasi, verifikasi PIN saat ini untuk mengubah/mematikan kunci, penguncian otomatis serta tirai privasi saat aplikasi ditinggalkan atau berpindah layar) dan sidik jari/wajah. Pengingat otomatis *H-1* & *Hari-H pukul 09:00* akan tersinkronisasi secara otomatis sesuai zona waktu perangkat setiap kali tagihan dicatat atau dilunasi.
+5. *Backup & Restore Lengkap + Foto (`.zip` / `.json` / `.db`) & Ekspor `.csv`:* Gunakan *Cadangkan Lengkap + Foto (`.zip`)* agar seluruh data buku kas beserta foto struk yang Anda simpan dapat dipulihkan kembali secara utuh. Format `.json`, `.db`, dan ekspor laporan `.csv` tetap tersedia dan saling kompatibel.
+6. *Cek Pembaruan Otomatis (OTA via GitHub Releases):* Ketuk menu *Cek Pembaruan Aplikasi* untuk memeriksa rilis terbaru KasKita dan mengunduhnya secara langsung tanpa menghapus data keuangan Anda.
+
+== Catat Cepat via Suara & Scan Struk / Gambar (v1.3.0)
+Selain mengetik manual, Anda kini dapat mencatat transaksi langsung menggunakan *Suara* atau *Kamera/Galeri* melalui tombol pintasan di sudut kanan bawah Beranda (di samping `+ Catat`) maupun dari tombol *Suara* & *Scan Struk* di dalam Form Transaksi:
+1. *Catat dengan Suara:* Ketuk ikon mikrofon, lalu ucapkan transaksi secara alami (contoh: _"Makan nasi padang 35 ribu"_ atau _"Pinjamkan Budi 100 ribu kemarin"_). Sistem akan mendeteksi otomatis nominal, jenis transaksi, kategori, kontak, tanggal, dan catatan. Periksa pratinjau lalu ketuk *Terapkan ke Form*.
+2. *Scan Struk / Gambar:* Ketuk ikon pemindai struk, pilih *Kamera* atau *Galeri*. Aplikasi akan membaca nominal total, nama toko, tanggal, dan kategori secara otomatis.
+3. *Pilihan Simpan Foto Struk (Default Nonaktif):* Pada layar pratinjau hasil scan, sakelar *"Simpan foto struk di transaksi"* dalam posisi *nonaktif secara default* agar memori HP tetap hemat. Aktifkan sakelar tersebut jika Anda ingin menyimpan bukti fotonya agar bisa dilihat kembali di detail transaksi dan dicadangkan dalam file `.zip`.
 
 #v(6pt)
 #block(
@@ -494,28 +501,28 @@ Aplikasi KasKita memiliki **4 Tab Navigasi Utama**: *Beranda*, *Buku Hutang*, *L
   inset: 10pt,
   [
     #block(fill: rgb("#141518"), width: 100%, inset: 5pt, radius: 3pt)[
-      #text(fill: white, weight: "bold", size: 8pt)[Preview Tab 3 (Laporan) & Tab 4 (Pengaturan) • v1.2.1]
+      #text(fill: white, weight: "bold", size: 8pt)[Preview Input Suara, Scan Struk, & Tab Pengaturan • v1.3.0]
     ]
     #v(6pt)
     #grid(
       columns: (1fr, 1fr),
       gutter: 8pt,
       block(fill: white, stroke: 0.8pt + rgb("#E4E2DD"), inset: 6pt, radius: 4pt, width: 100%)[
-        #text(size: 8pt, weight: "bold")[Tab 3: Grafik 6 Bulan & Kategori]\
-        #text(size: 7pt, fill: rgb("#C83349"))[■ Konsumsi Murni: Rp 1.450.000]\
-        #text(size: 7pt, fill: rgb("#0D7A5F"))[■ Uang di Teman: Rp 350.000]\
-        #v(3pt)
-        #line(length: 100%, stroke: 0.5pt + rgb("#E4E2DD"))
-        #v(3pt)
-        #text(size: 7pt)[• Makan & Minum (62% • Rp 900.000)]\
-        #text(size: 7pt)[• Transportasi (38% • Rp 550.000)]
+        #text(size: 8pt, weight: "bold")[Input Suara & Scan Struk (Hybrid)]\
+        #text(size: 7pt, fill: rgb("#0D7A5F"))[Badge: AI Gemini / Offline Lokal]\
+        #v(2pt)
+        #text(size: 7pt)[• Suara: _"Makan bakso 35rb"_ -> Rp 35.000]\
+        #text(size: 7pt)[• Struk: Indomaret -> Total Rp 43.000]\
+        #text(size: 7pt, fill: rgb("#686B73"))[• Simpan foto struk: [OFF (Default)]]\
+        #v(2pt)
+        #text(size: 7pt, fill: rgb("#0F5247"))[[Terapkan ke Form]]
       ],
       block(fill: white, stroke: 0.8pt + rgb("#E4E2DD"), inset: 6pt, radius: 4pt, width: 100%)[
         #text(size: 8pt, weight: "bold")[Tab 4: Pengaturan Aplikasi]\
         #text(size: 7pt)[• Bahasa & Tema: *ID • Sistem/Terang/Gelap*]\
-        #text(size: 7pt)[• Kelola: *Dompet • Kategori • Reset Data*]\
+        #text(size: 7pt)[• Asisten AI (BYOK): *Gemini API Key*]\
         #text(size: 7pt)[• Kunci Aplikasi (PIN/Biometrik) & Pengingat]\
-        #text(size: 7pt, fill: rgb("#0F5247"))[[Backup JSON] [Backup DB] [Ekspor CSV]]\
+        #text(size: 7pt, fill: rgb("#0F5247"))[[Backup ZIP + Foto] [JSON/DB] [CSV]]\
         #text(size: 7pt, fill: rgb("#1D4ED8"))[[Pulihkan Cadangan] [Cek Update OTA]]
       ],
     )

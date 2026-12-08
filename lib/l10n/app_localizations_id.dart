@@ -1107,4 +1107,205 @@ class AppLocalizationsId extends AppLocalizations {
   String noteSuggestionsCountSemantics(int count) {
     return '$count rekomendasi catatan tersedia';
   }
+
+  @override
+  String get voiceRecordTooltip => 'Catat dengan suara';
+
+  @override
+  String get receiptScanTooltip => 'Scan struk atau gambar';
+
+  @override
+  String get voiceInputBtnLabel => 'Suara';
+
+  @override
+  String get receiptScanBtnLabel => 'Scan Struk';
+
+  @override
+  String get voiceInputSheetTitle => 'Catat dengan Suara';
+
+  @override
+  String get voiceListeningStatus =>
+      'Sedang mendengarkan... ucapkan transaksi Anda';
+
+  @override
+  String get voiceIdleStatus => 'Ketuk mikrofon lalu ucapkan transaksi Anda';
+
+  @override
+  String get voiceExampleHint =>
+      'Contoh: \"Makan nasi padang 35 ribu\" atau \"Gaji 5 juta\"';
+
+  @override
+  String get voiceTranscriptPlaceholder =>
+      'Transkrip suara akan muncul di sini...';
+
+  @override
+  String get voiceParsedPreviewTitle => 'Hasil Deteksi Otomatis';
+
+  @override
+  String get voiceRetryBtn => 'Ulangi';
+
+  @override
+  String get voiceStopBtn => 'Selesai Bicara';
+
+  @override
+  String get voiceStartBtn => 'Mulai Bicara';
+
+  @override
+  String get applyToFormBtn => 'Terapkan ke Form';
+
+  @override
+  String get receiptSourceSheetTitle => 'Pilih Sumber Gambar';
+
+  @override
+  String get receiptSourceCamera => 'Ambil Foto dari Kamera';
+
+  @override
+  String get receiptSourceGallery => 'Pilih Gambar dari Galeri';
+
+  @override
+  String get receiptScanPreviewTitle => 'Hasil Scan Struk';
+
+  @override
+  String get receiptScanningStatus => 'Membaca teks & nominal struk...';
+
+  @override
+  String get receiptNoAmountDetected =>
+      'Nominal tidak terbaca otomatis. Anda tetap bisa mengisi manual di form.';
+
+  @override
+  String get saveReceiptPhotoToggleTitle => 'Simpan foto struk di transaksi';
+
+  @override
+  String get saveReceiptPhotoToggleSubtitle =>
+      'Default nonaktif untuk hemat memori. Aktifkan jika ingin menyimpan bukti foto.';
+
+  @override
+  String get receiptRawTextToggle => 'Lihat teks hasil bacaan (OCR)';
+
+  @override
+  String get receiptAttachmentSectionTitle => 'Foto Struk Tersimpan';
+
+  @override
+  String get receiptAttachmentSavedHint => 'Tersimpan lokal di perangkat';
+
+  @override
+  String get receiptAttachmentViewTooltip => 'Lihat foto struk';
+
+  @override
+  String get receiptAttachmentRemoveTooltip => 'Hapus foto struk';
+
+  @override
+  String get receiptAttachmentReplaceBtn => 'Ganti / Scan Ulang';
+
+  @override
+  String get receiptAttachmentAttachBtn => 'Tambah Foto Struk';
+
+  @override
+  String get receiptHasPhotoTooltip => 'Memiliki foto struk tersimpan';
+
+  @override
+  String get receiptViewerTitle => 'Foto Struk Transaksi';
+
+  @override
+  String get receiptImageMissingMsg =>
+      'File foto struk tidak ditemukan di perangkat.';
+
+  @override
+  String get exportBackupZipBtn => 'Cadangkan Lengkap + Foto (.zip)';
+
+  @override
+  String get exportBackupZipSubtitle =>
+      'Mencadangkan seluruh data & foto struk tersimpan';
+
+  @override
+  String get errVoiceInputUnavailable =>
+      'Layanan pengenalan suara tidak tersedia di perangkat ini.';
+
+  @override
+  String get errVoicePermissionDenied =>
+      'Izin mikrofon ditolak. Aktifkan izin mikrofon di pengaturan perangkat untuk menggunakan input suara.';
+
+  @override
+  String get errReceiptScanFailed =>
+      'Gagal memproses gambar struk. Coba ambil foto ulang dengan pencahayaan lebih jelas.';
+
+  @override
+  String get errCameraPermissionDenied =>
+      'Izin kamera ditolak. Aktifkan izin kamera di pengaturan perangkat untuk memotret struk.';
+
+  @override
+  String get errAiApiKeyInvalid =>
+      'Gemini API Key tidak valid atau ditolak. Periksa kembali key Anda di Pengaturan.';
+
+  @override
+  String get errAiRateLimited =>
+      'Kuota permintaan Gemini API tercapai. Menggunakan deteksi lokal sementara.';
+
+  @override
+  String get errAiRequestFailed =>
+      'Gagal menghubungi layanan Gemini AI. Menggunakan hasil deteksi lokal (offline).';
+
+  @override
+  String get aiSectionTitle => 'ASISTEN AI PINTAR (OPSIONAL • BYOK)';
+
+  @override
+  String get aiAssistantToggleTitle => 'Aktifkan AI (Gemini BYOK)';
+
+  @override
+  String get aiAssistantToggleSubtitle =>
+      'Memahami kalimat kompleks, talangan, & struk buram. Otomatis fallback ke lokal saat offline.';
+
+  @override
+  String get aiApiKeyTitle => 'Gemini API Key';
+
+  @override
+  String get aiApiKeyNotConfigured => 'Belum diatur • Ketuk untuk menambahkan';
+
+  @override
+  String get aiModelLabel => 'Model Gemini';
+
+  @override
+  String get aiSetupSheetTitle => 'Atur Gemini API Key (BYOK)';
+
+  @override
+  String get aiApiKeyInputLabel => 'Gemini API Key';
+
+  @override
+  String get aiApiKeyInputHint => 'Tempel API Key (AIza...)';
+
+  @override
+  String get aiGetFreeKeyBtn => 'Dapatkan API Key Gratis di Google AI Studio';
+
+  @override
+  String get aiPrivacyNote =>
+      'API Key disimpan terenkripsi di perangkat (tidak ikut file backup). Saat aktif, transkrip suara/foto struk dikirim ke Google Gemini API untuk dianalisis.';
+
+  @override
+  String get aiTestAndSaveBtn => 'Uji & Simpan Key';
+
+  @override
+  String get aiDeleteKeyBtn => 'Hapus Key';
+
+  @override
+  String get aiKeySavedMsg =>
+      'Gemini API Key berhasil diverifikasi dan disimpan.';
+
+  @override
+  String get aiKeyDeletedMsg => 'Gemini API Key berhasil dihapus.';
+
+  @override
+  String get aiStatusBadgeActive => 'AI Gemini';
+
+  @override
+  String get aiStatusBadgeOffline => 'Offline Lokal';
+
+  @override
+  String get aiAnalyzingStatus => 'Menganalisis dengan Gemini AI...';
+
+  @override
+  String get aiRefineWithAiBtn => 'Analisis AI';
+
+  @override
+  String get aiFallbackOfflineNotice =>
+      'Mode AI tidak terjangkau — menggunakan hasil deteksi lokal.';
 }

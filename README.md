@@ -1,6 +1,6 @@
 # KasKita – Aplikasi Pencatat Keuangan & Buku Hutang Mandiri (Offline-First)
 
-**Versi Saat Ini:** `1.2.1+11` (Rilis Pemeliharaan & Audit v1.2.1)  
+**Versi Saat Ini:** `1.3.0+12` (Rilis Input Suara, Scan Struk, & AI BYOK v1.3.0)  
 **Platform:** Android & iOS (Flutter)  
 **Penyimpanan:** 100% Lokal / *Standalone* (`SQLite`)
 
@@ -74,6 +74,7 @@ typst compile docs/user_manual.typ docs/user_manual.pdf
 - [x] Pembaruan `v1.1.1`: Audit menyeluruh keamanan PIN & privasi, keandalan backup/restore lokal, proteksi saldo dompet & kontak, pengingat jatuh tempo otomatis, bilah progres cicilan, serta optimasi performa daftar transaksi
 - [x] Pembaruan `v1.2.0`: Kalkulator terintegrasi pada numpad, rekomendasi catatan otomatis, dukungan saldo minus dengan konfirmasi, pembaruan tampilan Beranda & opsi sembunyikan kartu saldo, grafik donat kategori pengeluaran, serta penyempurnaan tata letak Buku Hutang & pilih kontak talangan
 - [x] Pembaruan `v1.2.1`: Penguatan keamanan kunci PIN dan tirai privasi saat berpindah aplikasi, konfirmasi aman untuk aksi berisiko, peningkatan aksesibilitas dan kontras Dark Mode, perbaikan akurasi saldo serta urutan pelunasan hutang, penyempurnaan bahasa Indonesia/Inggris, dan peningkatan kecepatan muat data
+- [x] Pembaruan `v1.3.0`: Catat transaksi lewat suara, scan struk dan gambar otomatis dengan pilihan simpan foto struk (default nonaktif agar hemat memori), pintasan cepat suara & kamera di Beranda, dukungan Asisten AI opsional (BYOK Gemini dengan fallback offline otomatis), serta cadangan lengkap `.zip` beserta foto struk
 
 ---
 
@@ -81,6 +82,7 @@ typst compile docs/user_manual.typ docs/user_manual.pdf
 
 | Versi | Tanggal | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| **`1.3.0+12`** | 08 Des 2026 | **Catat via Suara, Scan Struk, & Asisten AI (BYOK):** Tambah transaksi lebih cepat dengan dikte suara dan pemindai struk/gambar otomatis langsung dari pintasan Beranda maupun Form Transaksi, pilihan simpan foto struk pada transaksi (nonaktif secara default agar hemat ruang penyimpanan), dukungan Asisten AI opsional (BYOK Gemini) untuk memahami kalimat kompleks, talangan teman, dan struk buram dengan peralihan otomatis ke mode offline saat tanpa internet, serta opsi cadangan dan pemulihan paket lengkap (`.zip`) yang menyertakan foto struk tersimpan. |
 | **`1.2.1+11`** | 08 Des 2026 | **Penguatan Keamanan, Aksesibilitas, Akurasi, & Performa:** Peningkatan keamanan kunci PIN beserta tirai privasi otomatis saat berpindah aplikasi, dialog konfirmasi sebelum menghapus transaksi, mengarsipkan dompet, atau memulihkan cadangan, perbaikan kontras warna Dark Mode serta dukungan pembaca layar dan ukuran teks besar, penjagaan akurasi saldo dan urutan cicilan hutang, penyempurnaan tampilan kalender dan konsistensi bahasa Indonesia/Inggris, serta optimasi kecepatan muat transaksi dan laporan. |
 | **`1.2.0+10`** | 07 Des 2026 | **Peningkatan Pengalaman Catat, Beranda, & Laporan:** Kalkulator bawaan langsung di tombol angka, rekomendasi catatan transaksi otomatis, dukungan transaksi hingga saldo minus dengan dialog konfirmasi, tampilan Beranda baru yang lebih ringkas beserta tombol sembunyikan/tampilkan kartu saldo dan pintasan kembali ke bulan ini, grafik donat rincian pengeluaran per kategori di Laporan, serta penyempurnaan daftar kontak pada Buku Hutang dan pilihan kontak saat talangan teman. |
 | **`1.1.1+9`** | 07 Des 2026 | **Peningkatan Keamanan, Akurasi, & Performa:** Keamanan PIN 2 langkah dengan penguncian otomatis saat aplikasi ditinggalkan, peningkatan keandalan cadangkan/pulihkan data lokal, proteksi penghapusan kontak dan pengarsipan dompet agar saldo selalu akurat, perbaikan tukar dompet saat transfer, sinkronisasi otomatis pengingat jatuh tempo, bilah progres cicilan pada Buku Hutang, serta peningkatan kecepatan muat daftar transaksi. |

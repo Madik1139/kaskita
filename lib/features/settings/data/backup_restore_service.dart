@@ -10,13 +10,19 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../transactions/data/receipt_storage_service.dart';
 import 'backup_db_validator.dart';
+import 'backup_zip_helper.dart';
 
-/// Layanan Backup & Restore SQLite (`.json` / `.db`) serta Ekspor Laporan (`.csv`).
+/// Layanan Backup & Restore SQLite (`.zip` / `.json` / `.db`) serta Ekspor Laporan (`.csv`).
 class BackupRestoreService {
-  const BackupRestoreService(this._dbHelper);
+  const BackupRestoreService(
+    this._dbHelper, {
+    this.receiptStorage = const ReceiptStorageService(),
+  });
 
   final DatabaseHelper _dbHelper;
+  final ReceiptStorageService receiptStorage;
 
   static const List<String> _orderedTables = <String>[
     'wallets',
@@ -249,6 +255,61 @@ class BackupRestoreService {
     return text;
   }
 
+  /// Membangun paket cadangan `.zip` berisi `backup.json` + seluruh foto struk tersimpan.
+  Future<List<int>> buildZipBackupBytes() async {
+    final String jsonBackup = await buildJsonBackupString();
+    final Database db = await _dbHelper.database;
+    final List<Map<String, Object?>> rows = await db.rawQuery(
+      "SELECT receipt_image_path FROM transactions WHERE receipt_image_path IS NOT NULL AND receipt_image_path != ''",
+    );
+    final Set<String> referenced = <String>{};
+    for (final Map<String, Object?> row in rows) {
+      final String? safeName = ReceiptStorageService.sanitizeFileName(
+        row['receipt_image_path'] as String?,
+      );
+      if (safeName != null) {
+        referenced.add(safeName);
+      }
+    }
+    return BackupZipHelper.buildZipBytes(
+      jsonBackup: jsonBackup,
+      receiptStorage: receiptStorage,
+      referencedReceiptFileNames: referenced,
+    );
+  }
+
+  /// Memulihkan database dan foto struk dari byte arsip `.zip` secara aman.
+  Future<void> restoreFromZipBytes(List<int> zipBytes) async {
+    final ({
+      String jsonBackup,
+      Map<String, List<int>> receiptBytesByName,
+    }) extracted = BackupZipHelper.extractZipBytes(zipBytes);
+
+    // Pulihkan SQLite terlebih dahulu secara atomik sebelum menyentuh folder media.
+    await restoreFromJsonString(extracted.jsonBackup);
+
+    await receiptStorage.clearAllReceipts();
+    for (final MapEntry<String, List<int>> entry
+        in extracted.receiptBytesByName.entries) {
+      await receiptStorage.writeRestoredReceiptBytes(entry.key, entry.value);
+    }
+  }
+
+  Future<void> exportAndShareZipBackup() async {
+    final List<int> zipBytes = await buildZipBackupBytes();
+    final Directory tempDir = await getTemporaryDirectory();
+    final String dateTag = DateFormatter.toIsoDate(DateTime.now());
+    final File outFile =
+        File(p.join(tempDir.path, 'kaskita_backup_$dateTag.zip'));
+    await outFile.writeAsBytes(zipBytes, flush: true);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: <XFile>[XFile(outFile.path)],
+        text: 'KasKita Full Backup + Receipts ($dateTag)',
+      ),
+    );
+  }
+
   Future<void> exportAndShareJsonBackup() async {
     final String content = await buildJsonBackupString();
     final Directory tempDir = await getTemporaryDirectory();
@@ -333,12 +394,12 @@ class BackupRestoreService {
         directoryOverride: directoryOverride,
       );
 
-  /// Memilih file cadangan `.json` atau `.db` lalu memulihkannya.
+  /// Memilih file cadangan `.zip`, `.json`, atau `.db` lalu memulihkannya.
   /// Mengembalikan `false` jika pengguna membatalkan file picker.
   Future<bool> pickAndRestoreBackupFile() async {
     final PlatformFile? pickedFile = await FilePicker.pickFile(
       type: FileType.custom,
-      allowedExtensions: <String>['json', 'db'],
+      allowedExtensions: <String>['zip', 'json', 'db'],
     );
     if (pickedFile == null) {
       return false;
@@ -351,6 +412,12 @@ class BackupRestoreService {
       final File file = File(filePath);
       if (!await file.exists()) {
         throw const AppException(AppErrorCode.backupRestoreFailed);
+      }
+
+      if (filePath.toLowerCase().endsWith('.zip')) {
+        final List<int> bytes = await file.readAsBytes();
+        await restoreFromZipBytes(bytes);
+        return true;
       }
 
       if (filePath.toLowerCase().endsWith('.json')) {

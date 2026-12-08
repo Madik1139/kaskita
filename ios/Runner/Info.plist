@@ -28,6 +28,14 @@
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
 	<string>KasKita uses Face ID to unlock your financial ledger securely.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>KasKita uses the microphone to dictate transactions by voice.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>KasKita uses speech recognition to turn your voice into transaction entries.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>KasKita uses the camera to scan receipts and optionally attach receipt photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>KasKita accesses your photo library to scan receipts and optionally attach receipt photos.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

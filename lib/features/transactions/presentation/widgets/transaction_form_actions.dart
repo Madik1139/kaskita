@@ -204,6 +204,8 @@ class TransactionFormActions {
     required int? contactId,
     required String newContactName,
     required DateTime? dueDate,
+    String? pendingReceiptTempPath,
+    bool removeExistingReceipt = false,
   }) async {
     final int? walletId =
         resolveEffectiveWalletId(explicitWalletId, ref, wallets);
@@ -246,35 +248,54 @@ class TransactionFormActions {
       l10n: l10n,
       successMessage: l10n.transactionSavedMsg,
       action: () async {
-        final bool isSplit = trxType == 'EXPENSE' && isSplitTalangan;
-        if (editingItem == null) {
-          await ref.read(transactionsProvider.notifier).recordTransaction(
-                trxType: trxType,
-                walletId: walletId,
-                totalWalletAmount: totalWalletAmount,
-                trxDate: trxDate,
-                categoryId: effectiveCatId,
-                note: note,
-                isSplitTalangan: isSplit,
-                friendShareAmount: friendShareAmount,
-                contactId: contactId,
-                newContactName: newContactName,
-                dueDate: dueDate,
-              );
-        } else {
-          await ref.read(transactionsProvider.notifier).updateTransaction(
-                transactionId: editingItem.id,
-                walletId: walletId,
-                totalWalletAmount: totalWalletAmount,
-                trxDate: trxDate,
-                categoryId: effectiveCatId,
-                note: note,
-                isSplitTalangan: isSplit,
-                friendShareAmount: friendShareAmount,
-                contactId: contactId,
-                newContactName: newContactName,
-                dueDate: dueDate,
-              );
+        String? persistedReceiptName;
+        if (pendingReceiptTempPath != null &&
+            pendingReceiptTempPath.isNotEmpty) {
+          persistedReceiptName = await ref
+              .read(receiptStorageServiceProvider)
+              .persistReceiptImage(pendingReceiptTempPath);
+        }
+        try {
+          final bool isSplit = trxType == 'EXPENSE' && isSplitTalangan;
+          if (editingItem == null) {
+            await ref.read(transactionsProvider.notifier).recordTransaction(
+                  trxType: trxType,
+                  walletId: walletId,
+                  totalWalletAmount: totalWalletAmount,
+                  trxDate: trxDate,
+                  categoryId: effectiveCatId,
+                  note: note,
+                  receiptImagePath: persistedReceiptName,
+                  isSplitTalangan: isSplit,
+                  friendShareAmount: friendShareAmount,
+                  contactId: contactId,
+                  newContactName: newContactName,
+                  dueDate: dueDate,
+                );
+          } else {
+            await ref.read(transactionsProvider.notifier).updateTransaction(
+                  transactionId: editingItem.id,
+                  walletId: walletId,
+                  totalWalletAmount: totalWalletAmount,
+                  trxDate: trxDate,
+                  categoryId: effectiveCatId,
+                  note: note,
+                  receiptImagePath: persistedReceiptName,
+                  keepExistingReceipt: !removeExistingReceipt,
+                  isSplitTalangan: isSplit,
+                  friendShareAmount: friendShareAmount,
+                  contactId: contactId,
+                  newContactName: newContactName,
+                  dueDate: dueDate,
+                );
+          }
+        } catch (_) {
+          if (persistedReceiptName != null) {
+            await ref
+                .read(receiptStorageServiceProvider)
+                .deleteReceiptImage(persistedReceiptName);
+          }
+          rethrow;
         }
       },
     );

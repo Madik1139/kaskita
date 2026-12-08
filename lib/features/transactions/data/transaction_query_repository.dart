@@ -20,6 +20,7 @@ class TransactionQueryRepository {
       t.total_wallet_amount,
       t.pure_consumption_amount,
       t.note,
+      t.receipt_image_path,
       t.trx_date,
       w.name AS wallet_name,
       tw.name AS target_wallet_name,

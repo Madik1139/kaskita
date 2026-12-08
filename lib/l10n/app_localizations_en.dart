@@ -1102,4 +1102,204 @@ class AppLocalizationsEn extends AppLocalizations {
   String noteSuggestionsCountSemantics(int count) {
     return '$count note suggestions available';
   }
+
+  @override
+  String get voiceRecordTooltip => 'Record by voice';
+
+  @override
+  String get receiptScanTooltip => 'Scan receipt or image';
+
+  @override
+  String get voiceInputBtnLabel => 'Voice';
+
+  @override
+  String get receiptScanBtnLabel => 'Scan Receipt';
+
+  @override
+  String get voiceInputSheetTitle => 'Voice Transaction Input';
+
+  @override
+  String get voiceListeningStatus => 'Listening... speak your transaction';
+
+  @override
+  String get voiceIdleStatus => 'Tap the microphone and speak your transaction';
+
+  @override
+  String get voiceExampleHint =>
+      'Example: \"Lunch nasi padang 35k\" or \"Salary 5 million\"';
+
+  @override
+  String get voiceTranscriptPlaceholder =>
+      'Your spoken transcript will appear here...';
+
+  @override
+  String get voiceParsedPreviewTitle => 'Auto-Detected Fields';
+
+  @override
+  String get voiceRetryBtn => 'Retry';
+
+  @override
+  String get voiceStopBtn => 'Stop Listening';
+
+  @override
+  String get voiceStartBtn => 'Start Speaking';
+
+  @override
+  String get applyToFormBtn => 'Apply to Form';
+
+  @override
+  String get receiptSourceSheetTitle => 'Choose Image Source';
+
+  @override
+  String get receiptSourceCamera => 'Take Photo with Camera';
+
+  @override
+  String get receiptSourceGallery => 'Choose Image from Gallery';
+
+  @override
+  String get receiptScanPreviewTitle => 'Receipt Scan Result';
+
+  @override
+  String get receiptScanningStatus => 'Reading receipt text & total...';
+
+  @override
+  String get receiptNoAmountDetected =>
+      'Could not detect the total automatically. You can still enter it manually in the form.';
+
+  @override
+  String get saveReceiptPhotoToggleTitle =>
+      'Save receipt photo with transaction';
+
+  @override
+  String get saveReceiptPhotoToggleSubtitle =>
+      'Off by default to save storage. Turn on to keep a photo copy.';
+
+  @override
+  String get receiptRawTextToggle => 'View raw OCR text';
+
+  @override
+  String get receiptAttachmentSectionTitle => 'Saved Receipt Photo';
+
+  @override
+  String get receiptAttachmentSavedHint => 'Stored locally on this device';
+
+  @override
+  String get receiptAttachmentViewTooltip => 'View receipt photo';
+
+  @override
+  String get receiptAttachmentRemoveTooltip => 'Remove receipt photo';
+
+  @override
+  String get receiptAttachmentReplaceBtn => 'Replace / Rescan';
+
+  @override
+  String get receiptAttachmentAttachBtn => 'Attach Receipt Photo';
+
+  @override
+  String get receiptHasPhotoTooltip => 'Has saved receipt photo';
+
+  @override
+  String get receiptViewerTitle => 'Transaction Receipt Photo';
+
+  @override
+  String get receiptImageMissingMsg =>
+      'Receipt photo file was not found on this device.';
+
+  @override
+  String get exportBackupZipBtn => 'Full Backup + Photos (.zip)';
+
+  @override
+  String get exportBackupZipSubtitle =>
+      'Backs up all ledger data and saved receipt photos';
+
+  @override
+  String get errVoiceInputUnavailable =>
+      'Speech recognition is not available on this device.';
+
+  @override
+  String get errVoicePermissionDenied =>
+      'Microphone permission was denied. Enable microphone access in device settings to use voice input.';
+
+  @override
+  String get errReceiptScanFailed =>
+      'Failed to process the receipt image. Please try again with clearer lighting.';
+
+  @override
+  String get errCameraPermissionDenied =>
+      'Camera permission was denied. Enable camera access in device settings to scan receipts.';
+
+  @override
+  String get errAiApiKeyInvalid =>
+      'Gemini API Key is invalid or rejected. Please check your key in Settings.';
+
+  @override
+  String get errAiRateLimited =>
+      'Gemini API quota reached. Using local detection for now.';
+
+  @override
+  String get errAiRequestFailed =>
+      'Could not reach Gemini AI. Using local offline detection instead.';
+
+  @override
+  String get aiSectionTitle => 'SMART AI ASSISTANT (OPTIONAL • BYOK)';
+
+  @override
+  String get aiAssistantToggleTitle => 'Enable AI (Gemini BYOK)';
+
+  @override
+  String get aiAssistantToggleSubtitle =>
+      'Understands complex sentences, split expenses, & blurry receipts. Auto-falls back offline.';
+
+  @override
+  String get aiApiKeyTitle => 'Gemini API Key';
+
+  @override
+  String get aiApiKeyNotConfigured => 'Not configured • Tap to add';
+
+  @override
+  String get aiModelLabel => 'Gemini Model';
+
+  @override
+  String get aiSetupSheetTitle => 'Configure Gemini API Key (BYOK)';
+
+  @override
+  String get aiApiKeyInputLabel => 'Gemini API Key';
+
+  @override
+  String get aiApiKeyInputHint => 'Paste API Key (AIza...)';
+
+  @override
+  String get aiGetFreeKeyBtn => 'Get a Free API Key at Google AI Studio';
+
+  @override
+  String get aiPrivacyNote =>
+      'Your API Key is stored encrypted on-device (excluded from backups). When enabled, voice transcripts or receipt photos are sent to Google Gemini API for parsing.';
+
+  @override
+  String get aiTestAndSaveBtn => 'Verify & Save Key';
+
+  @override
+  String get aiDeleteKeyBtn => 'Remove Key';
+
+  @override
+  String get aiKeySavedMsg => 'Gemini API Key verified and saved.';
+
+  @override
+  String get aiKeyDeletedMsg => 'Gemini API Key removed.';
+
+  @override
+  String get aiStatusBadgeActive => 'Gemini AI';
+
+  @override
+  String get aiStatusBadgeOffline => 'Local Offline';
+
+  @override
+  String get aiAnalyzingStatus => 'Analyzing with Gemini AI...';
+
+  @override
+  String get aiRefineWithAiBtn => 'Refine with AI';
+
+  @override
+  String get aiFallbackOfflineNotice =>
+      'AI unavailable — using local offline detection.';
 }

@@ -290,6 +290,20 @@ class _TransactionItemRow extends StatelessWidget {
                                   ),
                         ),
                       ),
+                      if (item.hasReceiptImage) ...<Widget>[
+                        const SizedBox(width: 4),
+                        Tooltip(
+                          message: l10n.receiptHasPhotoTooltip,
+                          child: Semantics(
+                            label: l10n.receiptHasPhotoTooltip,
+                            child: Icon(
+                              LucideIcons.image,
+                              size: 12,
+                              color: AppColors.accent(context),
+                            ),
+                          ),
+                        ),
+                      ],
                       if (item.hasInstallments) ...<Widget>[
                         const SizedBox(width: 4),
                         Tooltip(
