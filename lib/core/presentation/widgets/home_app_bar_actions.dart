@@ -33,6 +33,8 @@ class HomeAppBarActions extends ConsumerWidget {
         ? activePeriod.year.toString()
         : DateFormatter.shortMonthYear(activePeriod, localeCode: langCode);
 
+    final BorderRadius pillRadius = BorderRadius.circular(8);
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -53,90 +55,107 @@ class HomeAppBarActions extends ConsumerWidget {
           ),
         ),
         const SizedBox(width: 2),
-        Container(
-          margin: const EdgeInsets.only(right: 10),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceSecondary(context),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: isCurrentPeriod
-                  ? AppColors.inputBorder(context)
-                  : accent,
-              width: 1,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              _CompactNavIconButton(
-                key: const Key('home_prev_period_btn'),
-                tooltip: l10n.previousPeriodTooltip,
-                icon: LucideIcons.chevronLeft,
-                onPressed: () => shiftSelectedPeriod(ref, -1),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 4, 10, 4),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: pillRadius,
+            child: Ink(
+              key: const Key('home_period_filter_pill'),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceSecondary(context),
+                borderRadius: pillRadius,
+                border: Border.all(
+                  color: isCurrentPeriod
+                      ? AppColors.inputBorder(context)
+                      : accent,
+                  width: 1,
+                ),
               ),
-              Tooltip(
-                message: l10n.jumpToCurrentPeriodTooltip,
-                excludeFromSemantics: true,
-                child: Semantics(
-                  button: true,
-                  label: '$periodLabel, ${l10n.jumpToCurrentPeriodTooltip}',
-                  child: InkWell(
-                    key: const Key('home_period_label_btn'),
-                    borderRadius: BorderRadius.circular(6),
-                    onTap: () => jumpToCurrentPeriod(ref),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 44),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 8,
-                        ),
-                        child: Center(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              if (!isCurrentPeriod) ...<Widget>[
-                                Container(
-                                  width: 6,
-                                  height: 6,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: accent,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                              ],
-                              Text(
-                                periodLabel,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: isCurrentPeriod
-                                          ? AppColors.textPrimary(context)
-                                          : accent,
-                                      fontFeatures: const <FontFeature>[
-                                        FontFeature.tabularFigures(),
-                                      ],
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  _CompactNavIconButton(
+                    key: const Key('home_prev_period_btn'),
+                    tooltip: l10n.previousPeriodTooltip,
+                    icon: LucideIcons.chevronLeft,
+                    borderRadius: const BorderRadius.horizontal(
+                      left: Radius.circular(7),
+                    ),
+                    onPressed: () => shiftSelectedPeriod(ref, -1),
+                  ),
+                  Tooltip(
+                    message: l10n.jumpToCurrentPeriodTooltip,
+                    excludeFromSemantics: true,
+                    child: Semantics(
+                      button: true,
+                      label: '$periodLabel, ${l10n.jumpToCurrentPeriodTooltip}',
+                      child: InkWell(
+                        key: const Key('home_period_label_btn'),
+                        borderRadius: BorderRadius.circular(6),
+                        onTap: () => jumpToCurrentPeriod(ref),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 40),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 4,
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  if (!isCurrentPeriod) ...<Widget>[
+                                    Container(
+                                      width: 6,
+                                      height: 6,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: accent,
+                                      ),
                                     ),
+                                    const SizedBox(width: 4),
+                                  ],
+                                  Text(
+                                    periodLabel,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: isCurrentPeriod
+                                              ? AppColors.textPrimary(context)
+                                              : accent,
+                                          fontFeatures: const <FontFeature>[
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                  _CompactNavIconButton(
+                    key: const Key('home_next_period_btn'),
+                    tooltip: l10n.nextPeriodTooltip,
+                    icon: LucideIcons.chevronRight,
+                    borderRadius: const BorderRadius.horizontal(
+                      right: Radius.circular(7),
+                    ),
+                    onPressed: () => shiftSelectedPeriod(ref, 1),
+                  ),
+                ],
               ),
-              _CompactNavIconButton(
-                key: const Key('home_next_period_btn'),
-                tooltip: l10n.nextPeriodTooltip,
-                icon: LucideIcons.chevronRight,
-                onPressed: () => shiftSelectedPeriod(ref, 1),
-              ),
-            ],
+            ),
           ),
         ),
       ],
@@ -148,12 +167,14 @@ class _CompactNavIconButton extends StatelessWidget {
   const _CompactNavIconButton({
     required this.tooltip,
     required this.icon,
+    required this.borderRadius,
     required this.onPressed,
     super.key,
   });
 
   final String tooltip;
   final IconData icon;
+  final BorderRadius borderRadius;
   final VoidCallback onPressed;
 
   @override
@@ -166,10 +187,12 @@ class _CompactNavIconButton extends StatelessWidget {
         label: tooltip,
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: borderRadius,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
             child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
               child: Icon(
                 icon,
                 size: 16,

@@ -8,8 +8,10 @@ import 'package:kaskita/core/presentation/widgets/home_app_bar_actions.dart';
 import 'package:kaskita/core/presentation/widgets/unified_ledger_summary_card.dart';
 import 'package:kaskita/core/providers/app_preferences_provider.dart';
 import 'package:kaskita/core/providers/ledger_overview_provider.dart';
+import 'package:kaskita/core/theme/app_theme.dart';
 import 'package:kaskita/core/utils/date_formatter.dart';
 import 'package:kaskita/core/widgets/tactile_card.dart';
+import 'package:kaskita/l10n/app_localizations.dart';
 import 'package:kaskita/features/settings/data/app_security_service.dart';
 import 'package:kaskita/features/transactions/data/transaction_repository.dart';
 import 'package:kaskita/features/transactions/presentation/widgets/calendar_ledger_view.dart';
@@ -589,6 +591,53 @@ void main() {
 
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump(const Duration(seconds: 11));
+      },
+    );
+
+    testWidgets(
+      'Filter bulan di header AppBar tidak terpotong di bagian bawah pada skala teks 1.0x dan 2.0x',
+      (WidgetTester tester) async {
+        for (final double scale in <double>[1.0, 2.0]) {
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: <Override>[
+                selectedPeriodProvider.overrideWith(
+                  (Ref ref) => DateTime(2026, 12, 1),
+                ),
+              ],
+              child: MaterialApp(
+                locale: const Locale('id'),
+                supportedLocales: AppLocalizations.supportedLocales,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                theme: AppTheme.darkTheme,
+                builder: (BuildContext context, Widget? child) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    textScaler: TextScaler.linear(scale),
+                  ),
+                  child: child!,
+                ),
+                home: Scaffold(
+                  appBar: AppBar(
+                    title: const Text('KasKita'),
+                    actions: const <Widget>[HomeAppBarActions()],
+                  ),
+                  body: const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(tester.takeException(), isNull);
+          final Rect appBarRect = tester.getRect(find.byType(AppBar));
+          final Rect pillRect = tester.getRect(
+            find.byKey(const Key('home_period_filter_pill')),
+          );
+
+          // Pill harus memiliki jarak aman atas & bawah (tidak menabrak border bawah AppBar 1px)
+          expect(pillRect.top, greaterThanOrEqualTo(appBarRect.top + 4.0));
+          expect(pillRect.bottom, lessThanOrEqualTo(appBarRect.bottom - 4.0));
+        }
       },
     );
   });
