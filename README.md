@@ -1,6 +1,6 @@
 # KasKita – Aplikasi Pencatat Keuangan & Buku Hutang Mandiri (Offline-First)
 
-**Versi Saat Ini:** `1.3.1+13` (Perbaikan Pembaruan Aplikasi OTA v1.3.1)  
+**Versi Saat Ini:** `1.3.2+14` (Perbaikan Gemini API Key & Akurasi Scan Struk v1.3.2)  
 **Platform:** Android & iOS (Flutter)  
 **Penyimpanan:** 100% Lokal / *Standalone* (`SQLite`)
 
@@ -55,6 +55,7 @@ typst compile docs/user_manual.typ docs/user_manual.pdf
 
 | Versi | Tanggal | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| **`1.3.2+14`** | 08 Des 2026 | **Perbaikan Gemini API Key & Akurasi Scan Struk:** Mendukung format baru kunci API Google AI Studio agar dapat langsung terhubung dan diverifikasi dengan lancar, serta meningkatkan akurasi pembacaan nominal akhir dan nama toko pada pemindai struk belanja agar tidak tertukar dengan harga sebelum diskon maupun alamat kantor pusat. |
 | **`1.3.1+13`** | 08 Des 2026 | **Perbaikan Pembaruan Aplikasi:** Memperbaiki tombol *Unduh / Buka Rilis* pada dialog cek pembaruan agar tautan unduhan aplikasi langsung terbuka dengan lancar, serta merapikan indikator proses pemeriksaan pembaruan. |
 | **`1.3.0+12`** | 08 Des 2026 | **Catat via Suara, Scan Struk, & Asisten AI (BYOK):** Tambah transaksi lebih cepat dengan dikte suara dan pemindai struk/gambar otomatis langsung dari pintasan Beranda maupun Form Transaksi, pilihan simpan foto struk pada transaksi (nonaktif secara default agar hemat ruang penyimpanan), dukungan Asisten AI opsional (BYOK Gemini) untuk memahami kalimat kompleks, talangan teman, dan struk buram dengan peralihan otomatis ke mode offline saat tanpa internet, serta opsi cadangan dan pemulihan paket lengkap (`.zip`) yang menyertakan foto struk tersimpan. |
 | **`1.2.1+11`** | 08 Des 2026 | **Penguatan Keamanan, Aksesibilitas, Akurasi, & Performa:** Peningkatan keamanan kunci PIN beserta tirai privasi otomatis saat berpindah aplikasi, dialog konfirmasi sebelum menghapus transaksi, mengarsipkan dompet, atau memulihkan cadangan, perbaikan kontras warna Dark Mode serta dukungan pembaca layar dan ukuran teks besar, penjagaan akurasi saldo dan urutan cicilan hutang, penyempurnaan tampilan kalender dan konsistensi bahasa Indonesia/Inggris, serta optimasi kecepatan muat transaksi dan laporan. |

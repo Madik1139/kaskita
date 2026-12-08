@@ -116,5 +116,88 @@ QRIS Rp 45.500
       expect(result.note, isNull);
       expect(result.savePhoto, isFalse);
     });
+
+    test('ignores HARGA JUAL, DPP, VOUCHER, and Gedung Menara on Indomaret receipt', () {
+      const String ocrText = '''
+PT INDOMARCO PRISMATAMA
+GEDUNG MENARA
+INDOMARET BOULEVARD
+PANTAI INDAH KAPUK
+JAKARTA UTARA
+BOJONG KONENG ATAS 32
+JL. BOJONG KONENG NO. 32 KEL. CIBEUNYING
+KEC. CIMENYAN, KAB. BANDUNG, 40191
+NABATI RCHSE WFR 100 1 9500 9,500
+VOUCHER : (1,600)
+RJC CND RCH SMOTH130 1 31800 31,800
+VOUCHER : (13,300)
+TOTAL BELANJA : 26,400
+NON TUNAI : 26,400
+ANDA HEMAT : 14,900
+: DPP= 34,107 PPN= 4,093
+HARGA JUAL : 37,207
+QR LIVIN-TRXID:T2A02612081221210101
+NO:***************AAAB,PURCHASE:26,400
+''';
+
+      final SmartInputResult result = ReceiptOcrParser.parse(
+        ocrText,
+        categories: categories,
+      );
+
+      expect(result.amount, 26400);
+      expect(result.note, 'Indomaret');
+      expect(result.matchedCategoryId, 3);
+    });
+
+    test('reconstructs two-column ML Kit boxes even with slight tilt', () {
+      const List<OcrLineBox> boxes = <OcrLineBox>[
+        OcrLineBox(text: 'PT INDOMARCO PRISMATAMA', left: 20, top: 10, right: 260, bottom: 30),
+        OcrLineBox(text: 'GEDUNG MENARA', left: 20, top: 34, right: 180, bottom: 52),
+        OcrLineBox(text: 'TOTAL BELANJA :', left: 110, top: 300, right: 240, bottom: 324),
+        OcrLineBox(text: 'NON TUNAI :', left: 130, top: 336, right: 240, bottom: 360),
+        OcrLineBox(text: 'ANDA HEMAT :', left: 120, top: 372, right: 240, bottom: 396),
+        // Kolom kanan terpisah blok & sedikit miring ke atas 6px
+        OcrLineBox(text: '26,400', left: 290, top: 294, right: 360, bottom: 318),
+        OcrLineBox(text: '26,400', left: 290, top: 330, right: 360, bottom: 354),
+        OcrLineBox(text: '14,900', left: 290, top: 366, right: 360, bottom: 390),
+        OcrLineBox(text: 'HARGA JUAL : 37,207', left: 20, top: 430, right: 220, bottom: 454),
+      ];
+
+      final String reconstructed = ReceiptOcrParser.reconstructVisualLines(boxes);
+      expect(reconstructed, contains('TOTAL BELANJA : 26,400'));
+      expect(reconstructed, contains('NON TUNAI : 26,400'));
+
+      final SmartInputResult result = ReceiptOcrParser.parse(
+        reconstructed,
+        categories: categories,
+      );
+      expect(result.amount, 26400);
+      expect(result.note, 'Indomaret');
+    });
+
+    test('still picks PURCHASE 26,400 over HARGA JUAL 37,207 if columns stay split', () {
+      const String splitBlockOcr = '''
+PT INDOMARCO PRISMATAMA
+GEDUNG MENARA
+TOTAL BELANJA :
+NON TUNAI :
+ANDA HEMAT :
+26,400
+26,400
+14,900
+: DPP= 34,107 PPN= 4,093
+HARGA JUAL : 37,207
+NO:***************AAAB,PURCHASE:26,400
+''';
+
+      final SmartInputResult result = ReceiptOcrParser.parse(
+        splitBlockOcr,
+        categories: categories,
+      );
+
+      expect(result.amount, 26400);
+      expect(result.note, 'Indomaret');
+    });
   });
 }

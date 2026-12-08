@@ -36,11 +36,12 @@ class AiConfigService {
   }
 
   /// Validasi dasar format Gemini API Key sebelum dikirim/disimpan.
+  /// Mendukung format lama (`AIza...`) maupun format baru Google AI Studio (`AQ....`).
   static bool isPlausibleApiKey(String rawKey) {
     final String trimmed = rawKey.trim();
     return trimmed.length >= 20 &&
         !RegExp(r'\s').hasMatch(trimmed) &&
-        RegExp(r'^[A-Za-z0-9_\-]+$').hasMatch(trimmed);
+        RegExp(r'^[A-Za-z0-9_.\-]+$').hasMatch(trimmed);
   }
 
   Future<AiConfigModel> loadConfig() async {

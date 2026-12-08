@@ -78,10 +78,20 @@ void main() {
       );
     });
 
-    test('validates plausible Gemini API key format', () {
+    test('validates plausible Gemini API key format including AQ. keys', () {
       expect(
         AiConfigService.isPlausibleApiKey('AIzaSyDummyKey1234567890ABCD'),
         isTrue,
+      );
+      expect(
+        AiConfigService.isPlausibleApiKey(
+          'AQ.Ab8RN6JuKOnr03SVXAX2W2aZUFk1234567890',
+        ),
+        isTrue,
+      );
+      expect(
+        AiConfigService.maskApiKey('AQ.Ab8RN6JuKOnr03SVXAX2W2aZUFkiKlg'),
+        'AQ.A••••••••iKlg',
       );
       expect(AiConfigService.isPlausibleApiKey('too-short'), isFalse);
       expect(

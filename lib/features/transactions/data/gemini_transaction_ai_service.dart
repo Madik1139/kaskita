@@ -30,28 +30,38 @@ class GeminiTransactionAiService {
   };
 
   /// Memverifikasi apakah API Key & model yang dimasukkan pengguna sah.
+  /// Menggunakan endpoint metadata model (`GET /v1beta/models/{model}`) agar
+  /// cepat, bebas konsumsi token, dan aman untuk model thinking (`gemini-2.5-*`).
   Future<void> verifyApiKey({
     required String apiKey,
     String model = AppConstants.defaultGeminiModel,
   }) async {
-    final Map<String, Object?> body = <String, Object?>{
-      'contents': <Object?>[
-        <String, Object?>{
-          'parts': <Object?>[
-            <String, Object?>{'text': 'Reply with OK'},
-          ],
-        },
-      ],
-      'generationConfig': <String, Object?>{
-        'maxOutputTokens': 8,
-        'temperature': 0,
-      },
-    };
-    await _postGenerateContent(
-      apiKey: apiKey,
-      model: model,
-      requestBody: body,
+    final String safeModel =
+        AppConstants.supportedGeminiModels.contains(model)
+            ? model
+            : AppConstants.defaultGeminiModel;
+    final Uri uri = Uri.parse(
+      'https://generativelanguage.googleapis.com/v1beta/models/$safeModel',
     );
+    final HttpClient client = (_httpClientFactory?.call() ?? HttpClient())
+      ..connectionTimeout = const Duration(seconds: 15);
+
+    try {
+      final HttpClientRequest request = await client.getUrl(uri);
+      request.headers.set('x-goog-api-key', apiKey.trim());
+
+      final HttpClientResponse response =
+          await request.close().timeout(const Duration(seconds: 20));
+      await _throwIfErrorStatus(response);
+      // Drain body agar koneksi ditutup bersih.
+      await _readBoundedBody(response);
+    } on AppException {
+      rethrow;
+    } catch (_) {
+      throw const AppException(AppErrorCode.aiRequestFailed);
+    } finally {
+      client.close(force: true);
+    }
   }
 
   /// Menganalisis transkrip suara menggunakan Gemini dengan konteks dompet,
@@ -197,25 +207,7 @@ class GeminiTransactionAiService {
       final HttpClientResponse response =
           await request.close().timeout(const Duration(seconds: 25));
 
-      if (response.statusCode == HttpStatus.unauthorized ||
-          response.statusCode == HttpStatus.forbidden ||
-          response.statusCode == HttpStatus.badRequest) {
-        final String errBody = await _readBoundedBody(response);
-        final String lower = errBody.toLowerCase();
-        if (lower.contains('api_key') ||
-            lower.contains('api key') ||
-            response.statusCode == HttpStatus.unauthorized ||
-            response.statusCode == HttpStatus.forbidden) {
-          throw const AppException(AppErrorCode.aiApiKeyInvalid);
-        }
-        throw const AppException(AppErrorCode.aiRequestFailed);
-      }
-      if (response.statusCode == HttpStatus.tooManyRequests) {
-        throw const AppException(AppErrorCode.aiRateLimited);
-      }
-      if (response.statusCode != HttpStatus.ok) {
-        throw const AppException(AppErrorCode.aiRequestFailed);
-      }
+      await _throwIfErrorStatus(response);
 
       final String rawBody = await _readBoundedBody(response);
       final Map<String, dynamic> decoded =
@@ -242,6 +234,29 @@ class GeminiTransactionAiService {
       throw const AppException(AppErrorCode.aiRequestFailed);
     } finally {
       client.close(force: true);
+    }
+  }
+
+  Future<void> _throwIfErrorStatus(HttpClientResponse response) async {
+    if (response.statusCode == HttpStatus.unauthorized ||
+        response.statusCode == HttpStatus.forbidden ||
+        response.statusCode == HttpStatus.badRequest) {
+      final String errBody = await _readBoundedBody(response);
+      final String lower = errBody.toLowerCase();
+      if (lower.contains('api_key') ||
+          lower.contains('api key') ||
+          lower.contains('invalid argument') ||
+          response.statusCode == HttpStatus.unauthorized ||
+          response.statusCode == HttpStatus.forbidden) {
+        throw const AppException(AppErrorCode.aiApiKeyInvalid);
+      }
+      throw const AppException(AppErrorCode.aiRequestFailed);
+    }
+    if (response.statusCode == HttpStatus.tooManyRequests) {
+      throw const AppException(AppErrorCode.aiRateLimited);
+    }
+    if (response.statusCode != HttpStatus.ok) {
+      throw const AppException(AppErrorCode.aiRequestFailed);
     }
   }
 
@@ -292,7 +307,11 @@ class GeminiTransactionAiService {
         contacts.map((ContactOptionModel c) => c.name).join(', ');
 
     final String sourceInstruction = isReceiptImage
-        ? 'Extract transaction details from this receipt, invoice, handwritten note, or payment screenshot.'
+        ? 'Extract transaction details from this receipt, invoice, handwritten note, or payment screenshot. '
+            'CRITICAL: For "amount", always extract the FINAL net amount actually paid after discounts/vouchers '
+            '(e.g. "TOTAL BELANJA", "GRAND TOTAL", "NON TUNAI", "QRIS", "PURCHASE"). '
+            'NEVER use "HARGA JUAL", "DPP", "SUBTOTAL" before discount, "ANDA HEMAT", or "KEMBALI". '
+            'For "note", use the real store/merchant brand name (e.g. "Indomaret", "Alfamart"), NOT corporate office address lines like "Gedung Menara".'
         : 'Extract transaction details from this spoken user transcript: "${transcript ?? ''}"';
 
     return '''

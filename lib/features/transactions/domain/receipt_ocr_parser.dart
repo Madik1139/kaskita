@@ -2,10 +2,108 @@ import '../../wallets/models/category_model.dart';
 import '../models/smart_input_result.dart';
 import 'smart_category_matcher.dart';
 
+/// Fragmen baris teks hasil OCR beserta koordinat kotak pembatasnya
+/// untuk merekonstruksi urutan baris visual pada struk multi-kolom.
+class OcrLineBox {
+  const OcrLineBox({
+    required this.text,
+    required this.left,
+    required this.top,
+    required this.right,
+    required this.bottom,
+  });
+
+  final String text;
+  final double left;
+  final double top;
+  final double right;
+  final double bottom;
+
+  double get centerY => (top + bottom) / 2;
+
+  double get height {
+    final double h = (bottom - top).abs();
+    return h < 1 ? 1 : h;
+  }
+}
+
 /// Parser murni (tanpa dependensi UI/plugin) untuk mengekstrak nominal total,
 /// nama toko/merchant, tanggal, dan kategori dari teks OCR struk belanja.
 class ReceiptOcrParser {
   const ReceiptOcrParser._();
+
+  /// Merekonstruksi teks OCR berbasis posisi koordinat (`boundingBox`) sehingga
+  /// label kolom kiri (misal `TOTAL BELANJA :`) dan angka kolom kanan (`26,400`)
+  /// yang sejajar horizontal kembali berada pada baris yang sama.
+  static String reconstructVisualLines(List<OcrLineBox> rawBoxes) {
+    final List<OcrLineBox> boxes = rawBoxes
+        .where((OcrLineBox b) => b.text.trim().isNotEmpty)
+        .toList()
+      ..sort((OcrLineBox a, OcrLineBox b) {
+        final int yCmp = a.centerY.compareTo(b.centerY);
+        return yCmp != 0 ? yCmp : a.left.compareTo(b.left);
+      });
+
+    if (boxes.isEmpty) {
+      return '';
+    }
+
+    final List<List<OcrLineBox>> rows = <List<OcrLineBox>>[];
+    for (final OcrLineBox box in boxes) {
+      int bestRowIdx = -1;
+      double bestDeltaY = double.infinity;
+
+      final int startIdx = rows.length > 4 ? rows.length - 4 : 0;
+      for (int i = rows.length - 1; i >= startIdx; i--) {
+        final List<OcrLineBox> row = rows[i];
+        final bool overlapsHorizontally = row.any(
+          (OcrLineBox other) =>
+              box.left < other.right - 2 && box.right > other.left + 2,
+        );
+        if (overlapsHorizontally) {
+          continue;
+        }
+        final double rowCenterY = row.fold<double>(
+              0,
+              (double sum, OcrLineBox b) => sum + b.centerY,
+            ) /
+            row.length;
+        final double rowHeight = row.fold<double>(
+              0,
+              (double sum, OcrLineBox b) => sum + b.height,
+            ) /
+            row.length;
+        final double refHeight =
+            box.height > rowHeight ? box.height : rowHeight;
+        final double deltaY = (box.centerY - rowCenterY).abs();
+        if (deltaY <= refHeight * 0.72 && deltaY < bestDeltaY) {
+          bestDeltaY = deltaY;
+          bestRowIdx = i;
+        }
+      }
+
+      if (bestRowIdx >= 0) {
+        rows[bestRowIdx].add(box);
+      } else {
+        rows.add(<OcrLineBox>[box]);
+      }
+    }
+
+    rows.sort((List<OcrLineBox> a, List<OcrLineBox> b) {
+      final double ay =
+          a.fold<double>(0, (double s, OcrLineBox x) => s + x.centerY) /
+              a.length;
+      final double by =
+          b.fold<double>(0, (double s, OcrLineBox x) => s + x.centerY) /
+              b.length;
+      return ay.compareTo(by);
+    });
+
+    return rows.map((List<OcrLineBox> row) {
+      row.sort((OcrLineBox a, OcrLineBox b) => a.left.compareTo(b.left));
+      return row.map((OcrLineBox b) => b.text.trim()).join(' ');
+    }).join('\n');
+  }
 
   static const Map<String, int> _monthLookup = <String, int>{
     'jan': 1,
@@ -48,7 +146,12 @@ class ReceiptOcrParser {
   };
 
   static final RegExp _ignoredTotalKeywords = RegExp(
-    r'\b(?:sub\s*-?\s*total|subtotal|kembali(?:an)?|change|diskon|discount|hemat|potongan|promo|voucher|ppn|tax|pajak|service|qty|item|items|pcs|point|poin|member)\b',
+    r'\b(?:sub\s*-?\s*total|subtotal|kembali(?:an)?|change|diskon|discount|hemat|potongan|promo|voucher|harga\s*jual|dpp|ppn|tax|pajak|service|rounding|pembulatan|qty|item|items|pcs|point|poin|member)\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _specificTotalKeywords = RegExp(
+    r'\b(?:grand\s*total|total\s*bayar|total\s*belanja|total\s*tagihan|jumlah\s*bayar|total\s*pembayaran|net\s*total|amount\s*due|total\s*due)\b',
     caseSensitive: false,
   );
 
@@ -57,10 +160,29 @@ class ReceiptOcrParser {
     caseSensitive: false,
   );
 
-  static final RegExp _paymentLineKeywords = RegExp(
-    r'\b(?:qris|debit|kredit|credit|gopay|ovo|dana|shopeepay|transfer|tunai|cash|bayar|nominal|paid)\b',
+  static final RegExp _exactPaymentLineKeywords = RegExp(
+    r'\b(?:non\s*tunai|qris|debit|kredit|credit|gopay|ovo|dana|shopeepay|transfer|purchase|e-?wallet|virtual\s*account|edc|nominal|paid|dibayar)\b',
     caseSensitive: false,
   );
+
+  static final RegExp _cashPaymentLineKeywords = RegExp(
+    r'\b(?:tunai|cash|bayar)\b',
+    caseSensitive: false,
+  );
+
+  static const List<MapEntry<String, String>> _knownMerchantPatterns =
+      <MapEntry<String, String>>[
+    MapEntry<String, String>(r'\b(?:indomaret|indomarco)\b', 'Indomaret'),
+    MapEntry<String, String>(
+      r'\b(?:alfamart|sumber\s+alfaria)\b',
+      'Alfamart',
+    ),
+    MapEntry<String, String>(r'\b(?:alfamidi|midi\s+utama)\b', 'Alfamidi'),
+    MapEntry<String, String>(r'\b(?:superindo|super\s+indo)\b', 'Superindo'),
+    MapEntry<String, String>(r'\blawson\b', 'Lawson'),
+    MapEntry<String, String>(r'\bfamily\s*mart\b', 'FamilyMart'),
+    MapEntry<String, String>(r'\bcircle\s*k\b', 'Circle K'),
+  ];
 
   static SmartInputResult parse(
     String rawOcrText, {
@@ -105,48 +227,66 @@ class ReceiptOcrParser {
   }
 
   static int? _extractTotalAmount(List<String> lines) {
-    int? bestHighPriority;
-    int? bestPaymentLine;
+    int? bestSpecificTotal;
+    int? bestGenericTotal;
+    int? bestExactPayment;
+    int? bestCashPayment;
     int? largestFallback;
 
     for (int i = 0; i < lines.length; i++) {
       final String line = lines[i];
       final bool hasIgnored = _ignoredTotalKeywords.hasMatch(line);
 
-      // Priority 1: Baris GRAND TOTAL / TOTAL BAYAR / TOTAL
+      // Priority 1: Baris GRAND TOTAL / TOTAL BELANJA / TOTAL BAYAR / TOTAL
       if (!hasIgnored && _highPriorityTotalKeywords.hasMatch(line)) {
+        final bool isSpecific = _specificTotalKeywords.hasMatch(line);
+        int? candidate;
         final List<int> amountsOnLine = _extractAmountsFromLine(line);
         if (amountsOnLine.isNotEmpty) {
-          final int candidate = amountsOnLine.last;
-          if (bestHighPriority == null || candidate >= bestHighPriority) {
-            bestHighPriority = candidate;
+          candidate = amountsOnLine.last;
+        } else if (i + 1 < lines.length &&
+            !_ignoredTotalKeywords.hasMatch(lines[i + 1]) &&
+            !_highPriorityTotalKeywords.hasMatch(lines[i + 1]) &&
+            !_exactPaymentLineKeywords.hasMatch(lines[i + 1]) &&
+            !_cashPaymentLineKeywords.hasMatch(lines[i + 1])) {
+          // Terkadang label "TOTAL" ada di satu baris dan angkanya di baris tepat di bawahnya
+          final List<int> nextAmounts = _extractAmountsFromLine(lines[i + 1]);
+          if (nextAmounts.isNotEmpty) {
+            candidate = nextAmounts.last;
+          }
+        }
+        if (candidate != null) {
+          if (isSpecific) {
+            bestSpecificTotal = candidate;
+          } else if (bestGenericTotal == null ||
+              candidate >= bestGenericTotal) {
+            bestGenericTotal = candidate;
           }
           continue;
         }
-        // Terkadang label "TOTAL" ada di satu baris dan angkanya di baris tepat di bawahnya
-        if (i + 1 < lines.length && !_ignoredTotalKeywords.hasMatch(lines[i + 1])) {
-          final List<int> nextAmounts = _extractAmountsFromLine(lines[i + 1]);
-          if (nextAmounts.isNotEmpty) {
-            final int candidate = nextAmounts.last;
-            if (bestHighPriority == null || candidate >= bestHighPriority) {
-              bestHighPriority = candidate;
-            }
-          }
-        }
       }
 
-      // Priority 2: Baris metode pembayaran (QRIS, Debit, Tunai, Nominal)
-      if (!hasIgnored && _paymentLineKeywords.hasMatch(line)) {
+      // Priority 2a: Baris pembayaran pas non-tunai (NON TUNAI, QRIS, Debit, PURCHASE)
+      if (!hasIgnored && _exactPaymentLineKeywords.hasMatch(line)) {
         final List<int> payAmounts = _extractAmountsFromLine(line);
         if (payAmounts.isNotEmpty) {
-          final int candidate = payAmounts.last;
-          if (bestPaymentLine == null || candidate > bestPaymentLine) {
-            bestPaymentLine = candidate;
+          bestExactPayment = payAmounts.last;
+          continue;
+        }
+      }
+
+      // Priority 2b: Baris pembayaran tunai / cash (bisa lebih besar dari total bila ada kembalian)
+      if (!hasIgnored && _cashPaymentLineKeywords.hasMatch(line)) {
+        final List<int> cashAmounts = _extractAmountsFromLine(line);
+        if (cashAmounts.isNotEmpty) {
+          final int candidate = cashAmounts.last;
+          if (bestCashPayment == null || candidate > bestCashPayment) {
+            bestCashPayment = candidate;
           }
         }
       }
 
-      // Priority 3: Nominal terbesar yang valid (bukan baris kembalian/diskon/telepon)
+      // Priority 3: Nominal terbesar yang valid (bukan baris kembalian/diskon/harga jual/dpp)
       if (!hasIgnored && !_looksLikeMetadataLine(line)) {
         for (final int val in _extractAmountsFromLine(line)) {
           if (largestFallback == null || val > largestFallback) {
@@ -156,15 +296,21 @@ class ReceiptOcrParser {
       }
     }
 
-    return bestHighPriority ?? bestPaymentLine ?? largestFallback;
+    return bestSpecificTotal ??
+        bestGenericTotal ??
+        bestExactPayment ??
+        bestCashPayment ??
+        largestFallback;
   }
 
   static List<int> _extractAmountsFromLine(String line) {
     final List<int> results = <int>[];
-    // Hapus format tanggal/waktu agar angka tahun/jam tidak dianggap nominal
+    // Hapus format tanggal/waktu serta angka negatif/dalam kurung (potongan voucher/diskon)
     final String sanitized = line
         .replaceAll(RegExp(r'\b\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4}\b'), ' ')
-        .replaceAll(RegExp(r'\b\d{1,2}:\d{2}(?::\d{2})?\b'), ' ');
+        .replaceAll(RegExp(r'\b\d{1,2}:\d{2}(?::\d{2})?\b'), ' ')
+        .replaceAll(RegExp(r'\(\s*-?\s*\d[\d.,]*\s*\)'), ' ')
+        .replaceAll(RegExp(r'(?:^|\s)-\s*\d[\d.,]*\b'), ' ');
 
     // Pola 1: Nominal dengan pemisah ribuan (contoh: Rp 45.000, 125,000, 45.000,00)
     final RegExp groupedPattern = RegExp(
@@ -197,7 +343,8 @@ class ReceiptOcrParser {
     // Pola 3: Angka polos 4-8 digit pada baris yang memang berlabel total/bayar
     if (results.isEmpty &&
         (_highPriorityTotalKeywords.hasMatch(line) ||
-            _paymentLineKeywords.hasMatch(line))) {
+            _exactPaymentLineKeywords.hasMatch(line) ||
+            _cashPaymentLineKeywords.hasMatch(line))) {
       final RegExp plainDigits = RegExp(r'\b(\d{4,8})\b');
       for (final RegExpMatch match in plainDigits.allMatches(sanitized)) {
         final int? val = int.tryParse(match.group(1) ?? '');
@@ -211,7 +358,8 @@ class ReceiptOcrParser {
   }
 
   static String? _extractMerchantName(List<String> lines) {
-    final int scanLimit = lines.length < 6 ? lines.length : 6;
+    final int scanLimit = lines.length < 8 ? lines.length : 8;
+    String? fallbackCandidate;
     for (int i = 0; i < scanLimit; i++) {
       final String line = lines[i];
       if (line.length < 3 || line.length > 48) {
@@ -229,17 +377,35 @@ class ReceiptOcrParser {
           _ignoredTotalKeywords.hasMatch(line)) {
         continue;
       }
-      return _formatMerchantTitle(line);
+      fallbackCandidate ??= _formatMerchantTitle(line);
+      // Jika baris header menyebut brand retail dikenal (misal "INDOMARET SUDIRMAN 12"),
+      // langsung gunakan baris tersebut.
+      for (final MapEntry<String, String> brand in _knownMerchantPatterns) {
+        if (RegExp(brand.key, caseSensitive: false).hasMatch(line)) {
+          return _formatMerchantTitle(line);
+        }
+      }
     }
-    return null;
+
+    // Cek apakah keseluruhan struk menyebut brand retail populer (misal saat header
+    // berisi alamat kantor pusat seperti "PT INDOMARCO PRISMATAMA / GEDUNG MENARA").
+    final String joined = lines.join('\n');
+    for (final MapEntry<String, String> brand in _knownMerchantPatterns) {
+      if (RegExp(brand.key, caseSensitive: false).hasMatch(joined)) {
+        return brand.value;
+      }
+    }
+
+    return fallbackCandidate;
   }
 
   static bool _looksLikeMetadataLine(String line) {
     final String lower = line.toLowerCase();
     return RegExp(
-          r'^(?:jl\.?|jalan|telp\.?|tlp\.?|phone|hp|wa|npwp|no\.|nota|struk|receipt|invoice|kasir|cashier|tgl\.?|tanggal|date|terima kasih|thank you|selamat datang|welcome|pt\.?|cv\.?|cabang|branch)(?:\s|$|:)',
+          r'^(?:jl\.?|jalan|telp\.?|tlp\.?|phone|hp|wa|npwp|no\.|nota|struk|receipt|invoice|kasir|cashier|tgl\.?|tanggal|date|terima kasih|thank you|selamat datang|welcome|pt\.?|cv\.?|cabang|branch|gedung|menara|tower|boulevard|pantai\s+indah|komplek|komp\.?|ruko|kav\.?|blok|lt\.?|lantai|kec\.?|kecamatan|kel\.?|kelurahan|kab\.?|kabupaten|kota|prov\.?|jakarta|bandung|surabaya|medan|semarang|yogyakarta|depok|tangerang|bekasi|bogor)(?:\s|$|:|,)',
           caseSensitive: false,
         ).hasMatch(lower) ||
+        RegExp(r'\bboulevard\b', caseSensitive: false).hasMatch(lower) ||
         RegExp(r'\b\d{10,}\b').hasMatch(line) ||
         RegExp(r'^[\d\s/\-.:=*#]+$').hasMatch(line);
   }
