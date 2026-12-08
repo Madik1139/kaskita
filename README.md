@@ -1,6 +1,6 @@
 # KasKita – Aplikasi Pencatat Keuangan & Buku Hutang Mandiri (Offline-First)
 
-**Versi Saat Ini:** `1.4.2+17` (Penyempurnaan Pengalaman Catat, Aksesibilitas, & Tampilan v1.4.2)  
+**Versi Saat Ini:** `1.4.3+18` (Perbaikan Tampilan Filter Bulan di Header v1.4.3)  
 **Platform:** Android & iOS (Flutter)  
 **Penyimpanan:** 100% Lokal / *Standalone* (`SQLite`)
 
@@ -55,6 +55,7 @@ typst compile docs/user_manual.typ docs/user_manual.pdf
 
 | Versi | Tanggal | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| **`1.4.3+18`** | 08 Des 2026 | **Perbaikan Tampilan Filter Bulan di Header:** Merapikan ukuran dan posisi tombol filter bulan di pojok kanan atas Beranda agar garis tepi bawahnya tampil utuh, tidak terpotong, dan tetap nyaman disentuh termasuk pada ukuran teks besar. |
 | **`1.4.2+17`** | 08 Des 2026 | **Penyempurnaan Pengalaman Catat, Aksesibilitas, & Tampilan:** Mempercepat penyimpanan transaksi tanpa langkah berulang saat melewati pilihan dompet atau kategori, menjaga posisi daftar saat berpindah tab, menampilkan tombol simpan dengan jelas saat mengetik, memperbaiki tampilan pesan kesalahan serta alur transfer, scan struk, suara, dan pengaturan AI, menyempurnakan grafik laporan, struk tagihan, serta pemisahan tombol reset data di Pengaturan, sekaligus meningkatkan keterbacaan warna, dukungan ukuran teks besar, dan getar halus pada tombol angka. |
 | **`1.4.1+16`** | 08 Des 2026 | **Perbaikan Kalender, Navigasi Periode, & Tampilan Form:** Memperbaiki tampilan transaksi pada kalender dan perpindahan antar-bulan maupun antar-tahun agar selalu akurat dan bebas lompatan halaman, memastikan daftar transaksi ikut segar otomatis setelah pemulihan atau reset data, merapikan tata letak form catat transaksi beserta tombol **Tambah deskripsi** yang otomatis menggulir saat mengetik, serta mengubah pilihan sumber gambar scan struk (**Kamera** & **Galeri**) menjadi grid dua kolom kiri–kanan. |
 | **`1.4.0+15`** | 08 Des 2026 | **Animasi Halus, Ikon Kategori, & Deskripsi Opsional:** Transisi mulus dan responsif di seluruh aplikasi saat berpindah tab, membuka halaman dan form transaksi, memunculkan dialog konfirmasi, bottom sheet, maupun mengganti panel input; daftar catatan kini menampilkan ikon kategori berwarna dengan posisi catatan yang lebih rapi dan sejajar ke kanan; serta penambahan isian **Deskripsi** opsional model terlipat (*Tambah deskripsi*) untuk mencatat rincian tambahan transaksi tanpa memperlambat pencatatan cepat dan ikut tersimpan pada ekspor CSV maupun cadangan data. |
