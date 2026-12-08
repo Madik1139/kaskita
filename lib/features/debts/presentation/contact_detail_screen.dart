@@ -273,9 +273,12 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
-                l10n.activeDebtsSectionTitle,
-                style: Theme.of(context).textTheme.labelSmall,
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.activeDebtsSectionTitle,
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
               ),
               const SizedBox(height: 8),
               if (detail.activeDebts.isEmpty)
@@ -309,9 +312,12 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
                   ),
                 ),
               const SizedBox(height: 16),
-              Text(
-                l10n.paymentHistorySectionTitle,
-                style: Theme.of(context).textTheme.labelSmall,
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.paymentHistorySectionTitle,
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
               ),
               const SizedBox(height: 8),
               if (detail.paymentHistory.isEmpty)

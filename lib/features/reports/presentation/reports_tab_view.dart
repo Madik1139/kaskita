@@ -27,9 +27,12 @@ class ReportsTabView extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: <Widget>[
-          Text(
-            l10n.reportSectionTitle,
-            style: Theme.of(context).textTheme.labelSmall,
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.reportSectionTitle,
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
           ),
           const SizedBox(height: 8),
           reportsAsync.when(

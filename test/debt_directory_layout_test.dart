@@ -8,6 +8,7 @@ import 'package:kaskita/features/debts/presentation/debt_directory_tab_view.dart
 import 'package:kaskita/features/debts/providers/debt_provider.dart';
 import 'package:kaskita/l10n/app_localizations.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:kaskita/core/constants/app_constants.dart';
 
 class _FakeDebtsDirectoryNotifier extends DebtsDirectoryNotifier {
   _FakeDebtsDirectoryNotifier(this._state);
@@ -33,7 +34,7 @@ void main() {
       db = await databaseFactoryFfi.openDatabase(
         inMemoryDatabasePath,
         options: OpenDatabaseOptions(
-          version: 1,
+          version: AppConstants.dbVersion,
           onConfigure: (Database d) async {
             await d.execute('PRAGMA foreign_keys = ON;');
           },

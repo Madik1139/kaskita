@@ -13,10 +13,23 @@ class TransactionRepository {
 
   Future<List<ContactOptionModel>> getContacts() async {
     final Database db = await _dbHelper.database;
-    final List<Map<String, Object?>> rows = await db.query(
-      'contacts',
-      orderBy: 'name COLLATE NOCASE ASC',
-    );
+    final List<Map<String, Object?>> rows = await db.rawQuery('''
+      SELECT
+        c.id,
+        c.name,
+        c.net_balance,
+        c.trust_badge,
+        c.late_count,
+        (SELECT MIN(d.due_date)
+         FROM debts d
+         WHERE d.contact_id = c.id
+           AND d.status != 'PAID'
+           AND d.debt_type = 'RECEIVABLE'
+           AND d.due_date IS NOT NULL
+           AND d.due_date != '') AS earliest_due_date
+      FROM contacts c
+      ORDER BY c.name COLLATE NOCASE ASC
+    ''');
     return rows.map(ContactOptionModel.fromMap).toList();
   }
 
@@ -171,7 +184,6 @@ class TransactionRepository {
       await TransactionRollbackHelper.rollbackAndDeleteInTxn(
         txn,
         transactionId,
-        allowTemporaryNegative: true,
       );
 
       final int pureConsumption =

@@ -86,21 +86,25 @@ Di dalam form **Pengeluaran**, terdapat *toggle* **"Ada titipan / talangan teman
 
 ---
 
-## 5. Struktur Navigasi & Antarmuka (3 Tab Utama)
+## 5. Struktur Navigasi & Antarmuka (4 Tab Utama)
 
 ### Tab 1: Beranda (Kas Harian)
-* **Header:** Kartu utama menampilkan *Saldo Dompet Aktif* ($S_{\text{dompet}}$), *Dana Aman Siap Pakai* ($D_{\text{aman}}$), dan filter pemilihan dompet (Semua / Tunai / Bank).
-* **Sub-Header:** Ringkasan total Pemasukan vs Pengeluaran Murni bulan berjalan.
+* **Header:** Kartu utama menampilkan *Saldo Dompet Aktif* ($S_{\text{dompet}}$), *Dana Aman Siap Pakai* ($D_{\text{aman}}$), *Kekayaan Bersih* ($W_{\text{bersih}}$), filter pemilihan dompet (Semua / Tunai / Bank), tombol sembunyikan/tampilkan saldo, dan pintasan `⇄ Transfer`.
+* **Sub-Header:** Navigasi periode (`Harian` / `Kalender` / `Bulanan`) beserta ringkasan total Pemasukan vs Pengeluaran Murni bulan berjalan.
 * **Body:** Daftar kronologis transaksi harian dengan kode warna jelas (Merah: Pengeluaran, Hijau: Pemasukan, Biru: Mutasi Hutang/Piutang).
 
 ### Tab 2: Buku Hutang
 * **Header:** Total Piutang di Teman ($P_{\text{aktif}}$) vs Total Hutang Saya ($H_{\text{aktif}}$), serta status indikator *Rem Piutang*.
 * **Filter Cepat:** *Semua*, *Mereka Hutang*, *Saya Hutang*, *Jatuh Tempo*.
-* **Body:** Daftar kartu kontak dengan nilai saldo bersih ($B_{\text{kontak}}$). Jika diklik, membuka halaman detail kontak yang berisi riwayat pinjam-meminjam dan tombol **Bayar / Cicil**.
+* **Body:** Daftar kartu kontak dengan nilai saldo bersih ($B_{\text{kontak}}$) dan bilah progres cicilan. Jika diklik, membuka halaman detail kontak yang berisi riwayat pinjam-meminjam, tombol **Bayar / Cicil**, dan **Struk Tagihan PNG**.
 
-### Tab 3: Ringkasan & Pengaturan Data
-* **Visualisasi:** Diagram batang sederhana perbandingan Pengeluaran Murni vs Uang Tertahan di Teman per bulan, serta rincian persentase kategori pengeluaran.
-* **Manajemen Data Lokal:** Fitur *Backup & Restore* database ke file lokal (`.json` / `.db`) dan ekspor laporan ke `.csv`.
+### Tab 3: Laporan
+* **Visualisasi:** Diagram batang perbandingan 6 bulan Pengeluaran Murni vs Uang Tertahan di Teman, serta grafik donat (*doughnut chart*) rincian pengeluaran/pemasukan per kategori dengan filter periode.
+
+### Tab 4: Pengaturan
+* **Preferensi & Manajemen:** Pengaturan Bahasa (`id`/`en`), Tema (*Sistem/Terang/Gelap*), Kelola Dompet, Kelola Kategori, dan Reset Data (`Rp 0`).
+* **Keamanan & Pengingat:** Kunci Aplikasi (PIN 6 digit & Biometrik) serta pengingat jatuh tempo otomatis (H-1 & Hari-H pukul 09.00).
+* **Data & Pembaruan:** Fitur *Backup & Restore* database lokal (`.json` / `.db`), ekspor laporan transaksi ke `.csv`, serta Cek Pembaruan Aplikasi OTA via GitHub Releases.
 
 ---
 

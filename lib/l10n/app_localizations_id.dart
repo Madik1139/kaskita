@@ -33,15 +33,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get close => 'Tutup';
 
   @override
-  String get switchThemeTooltip => 'Ganti Tema Terang / Gelap';
-
-  @override
-  String get switchLanguageTooltip => 'Ganti Bahasa (ID / EN)';
-
-  @override
-  String get phaseBadge => 'v1.1.0';
-
-  @override
   String get navHome => 'Beranda';
 
   @override
@@ -58,9 +49,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get addWallet => '+ Dompet';
-
-  @override
-  String get manageCategories => 'Kategori';
 
   @override
   String get transferAction => 'Transfer';
@@ -82,9 +70,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Masukkan jumlah uang tunai yang Anda pegang saat ini, atau lewati untuk mulai dari Rp 0.';
 
   @override
-  String get saveInitialBalance => 'Simpan Saldo Awal';
-
-  @override
   String get addWalletTitle => 'Tambah Dompet Baru';
 
   @override
@@ -95,9 +80,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get walletNameHint => 'Contoh: BCA, Mandiri, GoPay';
-
-  @override
-  String get walletTypeLabel => 'Tipe Dompet';
 
   @override
   String get initialBalanceLabel => 'SALDO AWAL DOMPET';
@@ -144,16 +126,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get addCategoryBtn => 'Tambah';
 
   @override
-  String activeWalletsCount(int count) {
-    return '$count Dompet Aktif';
-  }
-
-  @override
-  String categoriesAndContactsCount(int categories, int contacts) {
-    return '$categories Kategori • $contacts Kontak';
-  }
-
-  @override
   String get activeWalletBalanceLabel => 'SALDO DOMPET AKTIF';
 
   @override
@@ -168,12 +140,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get netWorthLabel => 'Kekayaan Bersih';
 
   @override
-  String get resetDataToZero => 'Reset Data (Rp0)';
-
-  @override
-  String get emptyTransactionsTitle => 'Belum Ada Catatan Transaksi';
-
-  @override
   String get emptyTransactionsSubtitle =>
       'Ketuk tombol Catat Cepat di kanan bawah atau Transfer untuk mulai mencatat arus kas Anda.';
 
@@ -182,9 +148,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get quickRecord => 'Catat Cepat';
-
-  @override
-  String get quickInputTitle => 'Input Transaksi Satu Pintu (< 5 Detik)';
 
   @override
   String get transactionAmountLabel => 'NOMINAL TRANSAKSI';
@@ -207,21 +170,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get nonCashLabel => 'Non-Tunai';
-
-  @override
-  String get tabDebtPlaceholderTitle => 'Modul Buku Hutang (Fase 4)';
-
-  @override
-  String get tabDebtPlaceholderSubtitle =>
-      'Akan menampilkan direktori kontak, Saldo Bersih, Cicilan FIFO, Auto-Netting, Lunas Traktiran, dan Struk Gambar.';
-
-  @override
-  String get tabSummaryPlaceholderTitle =>
-      'Modul Laporan & Pengaturan (Fase 5)';
-
-  @override
-  String get tabSummaryPlaceholderSubtitle =>
-      'Akan menampilkan Grafik Bulanan, Rem Piutang, Kunci PIN/Biometrik, Backup/Restore Lokal, dan Update OTA.';
 
   @override
   String get badgeUnpaid => 'BELUM LUNAS';
@@ -270,9 +218,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get catBonusGift => 'Bonus / Pemberian';
-
-  @override
-  String get catOtherIncome => 'Lainnya';
 
   @override
   String get errUnexpectedUiTitle => 'Terjadi kendala tampilan';
@@ -384,9 +329,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get dueDateLabel => 'Jatuh Tempo';
 
   @override
-  String get noDueDate => 'Tanpa Jatuh Tempo';
-
-  @override
   String get transactionDateLabel => 'Tanggal';
 
   @override
@@ -449,9 +391,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get summaryNetDifferenceLabel => 'Selisih Bersih';
-
-  @override
-  String get weeklyBreakdownLabel => 'Rincian Mingguan';
 
   @override
   String weekRangeLabel(int week, String startDay, String endDay) {
@@ -595,9 +534,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get allocationModeFifo => 'Otomatis FIFO (Terlama Dulu)';
 
   @override
-  String get allocationModeSpecific => 'Pilih Tagihan Spesifik';
-
-  @override
   String get recordTreatAsExpenseToggle =>
       'Catat sebagai konsumsi pengeluaran harian?';
 
@@ -682,13 +618,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get legendReceivablesOut => 'Tertahan di Teman (Piutang)';
 
   @override
-  String get categoryBreakdownTitle => 'Rincian Pengeluaran per Kategori';
-
-  @override
-  String get emptyReportChartText =>
-      'Belum ada data pengeluaran konsumsi pada bulan terpilih.';
-
-  @override
   String get securitySectionTitle => 'KEAMANAN & PENGINGAT JATUH TEMPO';
 
   @override
@@ -722,17 +651,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Masukkan PIN 6 digit atau gunakan Sidik Jari / Wajah untuk membuka.';
 
   @override
-  String get unlockWithBiometricBtn => 'Buka dengan Biometrik';
-
-  @override
   String get dueReminderToggleTitle => 'Pengingat Otomatis Jatuh Tempo (09.00)';
 
   @override
   String get dueReminderToggleSubtitle =>
       'Jadwalkan notifikasi lokal H-1 dan Hari-H tagihan aktif.';
-
-  @override
-  String get rescheduleRemindersBtn => 'Sinkronkan Pengingat Sekarang';
 
   @override
   String remindersScheduledMsg(int count) {
@@ -753,10 +676,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get exportCsvBtn => 'Ekspor Laporan (.CSV)';
-
-  @override
-  String get backupExportedMsg =>
-      'File cadangan berhasil dibuat dan siap disimpan/dibagikan.';
 
   @override
   String get backupRestoredMsg =>
@@ -880,11 +799,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String deleteContactActiveDebtsWarning(int count) {
-    return 'Perhatian: $count tagihan hutang/piutang aktif terkait kontak ini juga akan ikut terhapus.';
-  }
-
-  @override
   String get contactDeletedMsg => 'Kontak berhasil dihapus.';
 
   @override
@@ -908,12 +822,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settlementNoteHint => 'Catatan pelunasan (opsional)';
-
-  @override
-  String get paymentDateLabel => 'Tanggal Bayar';
-
-  @override
-  String get transferDateLabel => 'Tanggal Transfer';
 
   @override
   String get reportPeriodDaily => 'Harian';
@@ -1198,10 +1106,5 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String noteSuggestionsCountSemantics(int count) {
     return '$count rekomendasi catatan tersedia';
-  }
-
-  @override
-  String overdraftWalletLabel(String name) {
-    return 'Dompet $name';
   }
 }

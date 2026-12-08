@@ -329,7 +329,7 @@ class CalculatorEngine {
     if (!total.isFinite) {
       return const _EvaluationResult(error: CalculatorError.exceedsMax);
     }
-    if (total < -0.5) {
+    if (total < -1e-9) {
       return const _EvaluationResult(error: CalculatorError.negativeResult);
     }
 

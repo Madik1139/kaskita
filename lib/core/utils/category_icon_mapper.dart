@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../theme/app_colors.dart';
 
 /// Memetakan nama ikon di SQLite (`icon_name`) ke ikon Lucide (`LucideIcons`)
 /// agar tidak menggunakan emoji pada sistem UI.
@@ -48,7 +49,7 @@ class CategoryIconMapper {
         return Color(val);
       }
     }
-    return const Color(0xFF0F5247);
+    return AppColors.lightAccentPrimary;
   }
 
   /// Menghasilkan warna kategori yang adaptif terhadap Light/Dark Mode

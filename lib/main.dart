@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
 import 'core/errors/app_exception.dart';
+import 'core/errors/error_diagnostic_log.dart';
+import 'core/theme/app_colors.dart';
 import 'l10n/app_localizations.dart';
 
 void main() {
@@ -11,12 +13,22 @@ void main() {
 
   // Global Error Boundary agar tidak pernah menampilkan Red Screen of Death di produksi
   FlutterError.onError = (FlutterErrorDetails details) {
+    ErrorDiagnosticLog.instance.record(
+      source: 'FlutterError',
+      error: details.exception,
+      stackTrace: details.stack,
+    );
     if (kDebugMode) {
       FlutterError.presentError(details);
     }
   };
 
   PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    ErrorDiagnosticLog.instance.record(
+      source: 'PlatformDispatcher',
+      error: error,
+      stackTrace: stack,
+    );
     return true;
   };
 
@@ -30,15 +42,15 @@ void main() {
         AppException.resolveError(details.exception, l10n);
 
     final Color bgColor =
-        isDark ? const Color(0xFF0E1014) : const Color(0xFFF7F6F2);
+        isDark ? AppColors.darkBackground : AppColors.lightBackground;
     final Color surfaceColor =
-        isDark ? const Color(0xFF161920) : Colors.white;
+        isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final Color borderColor =
-        isDark ? const Color(0xFF282E3A) : const Color(0xFFE4E2DD);
+        isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final Color titleColor =
-        isDark ? const Color(0xFFF3F4F6) : const Color(0xFF141518);
+        isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final Color subtitleColor =
-        isDark ? const Color(0xFF9CA3AF) : const Color(0xFF686B73);
+        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
 
     return Material(
       color: bgColor,

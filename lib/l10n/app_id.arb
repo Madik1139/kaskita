@@ -8,28 +8,22 @@
   "edit": "Ubah",
   "skip": "Lewati",
   "close": "Tutup",
-  "switchThemeTooltip": "Ganti Tema Terang / Gelap",
-  "switchLanguageTooltip": "Ganti Bahasa (ID / EN)",
-  "phaseBadge": "v1.1.0",
   "navHome": "Beranda",
   "navDebtBook": "Buku Hutang",
   "navReports": "Laporan",
   "navSettings": "Pengaturan",
   "allWallets": "Semua Dompet",
   "addWallet": "+ Dompet",
-  "manageCategories": "Kategori",
   "transferAction": "Transfer",
   "walletTypeCash": "Tunai",
   "walletTypeBank": "Bank",
   "walletTypeEwallet": "E-Wallet",
   "onboardingTitle": "Atur Saldo Awal Dompet Tunai?",
   "onboardingSubtitle": "Masukkan jumlah uang tunai yang Anda pegang saat ini, atau lewati untuk mulai dari Rp 0.",
-  "saveInitialBalance": "Simpan Saldo Awal",
   "addWalletTitle": "Tambah Dompet Baru",
   "editWalletTitle": "Ubah Dompet",
   "walletNameLabel": "Nama Dompet",
   "walletNameHint": "Contoh: BCA, Mandiri, GoPay",
-  "walletTypeLabel": "Tipe Dompet",
   "initialBalanceLabel": "SALDO AWAL DOMPET",
   "transferTitle": "Transfer Antar Dompet",
   "transferSubtitle": "Mutasi saldo internal tanpa mengotori grafik pengeluaran/pemasukan.",
@@ -44,25 +38,6 @@
   "incomeTab": "Pemasukan",
   "addCategoryHint": "Nama kategori kustom baru...",
   "addCategoryBtn": "Tambah",
-  "activeWalletsCount": "{count} Dompet Aktif",
-  "@activeWalletsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "categoriesAndContactsCount": "{categories} Kategori • {contacts} Kontak",
-  "@categoriesAndContactsCount": {
-    "placeholders": {
-      "categories": {
-        "type": "int"
-      },
-      "contacts": {
-        "type": "int"
-      }
-    }
-  },
   "activeWalletBalanceLabel": "SALDO DOMPET AKTIF",
   "selectedWalletBalanceLabel": "SALDO DOMPET ({walletName})",
   "@selectedWalletBalanceLabel": {
@@ -74,12 +49,9 @@
   },
   "safeToSpendLabel": "Dana Aman Siap Pakai",
   "netWorthLabel": "Kekayaan Bersih",
-  "resetDataToZero": "Reset Data (Rp0)",
-  "emptyTransactionsTitle": "Belum Ada Catatan Transaksi",
   "emptyTransactionsSubtitle": "Ketuk tombol Catat Cepat di kanan bawah atau Transfer untuk mulai mencatat arus kas Anda.",
   "recordTransactionBtn": "Catat Transaksi",
   "quickRecord": "Catat Cepat",
-  "quickInputTitle": "Input Transaksi Satu Pintu (< 5 Detik)",
   "transactionAmountLabel": "NOMINAL TRANSAKSI",
   "walletOutflowLabel": "{walletName} • Kas Keluar: {amount}",
   "@walletOutflowLabel": {
@@ -106,10 +78,6 @@
   "debtBookCategoryLabel": "Buku Hutang",
   "transferCategoryLabel": "Mutasi Kas",
   "nonCashLabel": "Non-Tunai",
-  "tabDebtPlaceholderTitle": "Modul Buku Hutang (Fase 4)",
-  "tabDebtPlaceholderSubtitle": "Akan menampilkan direktori kontak, Saldo Bersih, Cicilan FIFO, Auto-Netting, Lunas Traktiran, dan Struk Gambar.",
-  "tabSummaryPlaceholderTitle": "Modul Laporan & Pengaturan (Fase 5)",
-  "tabSummaryPlaceholderSubtitle": "Akan menampilkan Grafik Bulanan, Rem Piutang, Kunci PIN/Biometrik, Backup/Restore Lokal, dan Update OTA.",
   "badgeUnpaid": "BELUM LUNAS",
   "badgePartial": "DICICIL",
   "badgePaid": "LUNAS",
@@ -126,7 +94,6 @@
   "catSalary": "Gaji / Upah",
   "catBusiness": "Hasil Usaha",
   "catBonusGift": "Bonus / Pemberian",
-  "catOtherIncome": "Lainnya",
   "errUnexpectedUiTitle": "Terjadi kendala tampilan",
   "errUnexpectedGeneral": "Terjadi kesalahan yang tidak terduga. Silakan coba lagi.",
   "errDatabaseOperation": "Gagal memproses penyimpanan database lokal.",
@@ -165,7 +132,6 @@
   "selectContactLabel": "Kontak Teman",
   "contactNameHint": "Nama teman (pilih atau ketik baru)...",
   "dueDateLabel": "Jatuh Tempo",
-  "noDueDate": "Tanpa Jatuh Tempo",
   "transactionDateLabel": "Tanggal",
   "transactionNoteHint": "Catatan transaksi (opsional)...",
   "splitExpenseToggleTitle": "Sekalian Talangi Teman?",
@@ -200,7 +166,6 @@
   "summaryIncomeLabel": "Pemasukan",
   "summaryPureExpenseLabel": "Konsumsi Murni",
   "summaryNetDifferenceLabel": "Selisih Bersih",
-  "weeklyBreakdownLabel": "Rincian Mingguan",
   "weekRangeLabel": "Minggu {week} (Tgl {startDay}–{endDay})",
   "@weekRangeLabel": {
     "placeholders": {
@@ -280,7 +245,6 @@
   "settlementMethodCash": "Tunai / Dompet",
   "settlementMethodItemTreat": "Barang / Traktiran",
   "allocationModeFifo": "Otomatis FIFO (Terlama Dulu)",
-  "allocationModeSpecific": "Pilih Tagihan Spesifik",
   "recordTreatAsExpenseToggle": "Catat sebagai konsumsi pengeluaran harian?",
   "recordTreatAsExpenseSubtitle": "Jika dicentang, nilai traktiran masuk ke laporan konsumsi tanpa memotong saldo dompet.",
   "payFullRemainingChip": "Lunasi Sisa ({amount})",
@@ -329,8 +293,6 @@
   "monthlyComparisonTitle": "Konsumsi Murni vs Uang Tertahan (6 Bulan)",
   "legendPureExpense": "Konsumsi Murni",
   "legendReceivablesOut": "Tertahan di Teman (Piutang)",
-  "categoryBreakdownTitle": "Rincian Pengeluaran per Kategori",
-  "emptyReportChartText": "Belum ada data pengeluaran konsumsi pada bulan terpilih.",
   "securitySectionTitle": "KEAMANAN & PENGINGAT JATUH TEMPO",
   "appLockToggleTitle": "Kunci Aplikasi (PIN 6 Digit & Biometrik)",
   "appLockToggleSubtitle": "Lindungi catatan keuangan saat aplikasi dibuka.",
@@ -341,10 +303,8 @@
   "pinDisabledMsg": "Kunci Aplikasi dinonaktifkan.",
   "lockScreenTitle": "KasKita Terkunci",
   "lockScreenSubtitle": "Masukkan PIN 6 digit atau gunakan Sidik Jari / Wajah untuk membuka.",
-  "unlockWithBiometricBtn": "Buka dengan Biometrik",
   "dueReminderToggleTitle": "Pengingat Otomatis Jatuh Tempo (09.00)",
   "dueReminderToggleSubtitle": "Jadwalkan notifikasi lokal H-1 dan Hari-H tagihan aktif.",
-  "rescheduleRemindersBtn": "Sinkronkan Pengingat Sekarang",
   "remindersScheduledMsg": "{count} pengingat jatuh tempo berhasil dijadwalkan.",
   "@remindersScheduledMsg": {
     "placeholders": {
@@ -358,7 +318,6 @@
   "exportBackupDbBtn": "Cadangkan (.DB)",
   "restoreBackupBtn": "Pulihkan Cadangan (.JSON / .DB)",
   "exportCsvBtn": "Ekspor Laporan (.CSV)",
-  "backupExportedMsg": "File cadangan berhasil dibuat dan siap disimpan/dibagikan.",
   "backupRestoredMsg": "Data berhasil dipulihkan! Seluruh buku kas telah disinkronkan.",
   "otaSectionTitle": "PEMBARUAN APLIKASI & TENTANG",
   "currentVersionLabel": "Versi Terpasang",
@@ -430,14 +389,6 @@
       }
     }
   },
-  "deleteContactActiveDebtsWarning": "Perhatian: {count} tagihan hutang/piutang aktif terkait kontak ini juga akan ikut terhapus.",
-  "@deleteContactActiveDebtsWarning": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "contactDeletedMsg": "Kontak berhasil dihapus.",
   "currentBalanceLabel": "Saldo Saat Ini",
   "archivedWalletSuffix": "(Diarsipkan)",
@@ -446,8 +397,6 @@
   "settlementTrxInfoTitle": "Catatan Pelunasan Buku Hutang",
   "settlementTrxInfoBody": "Transaksi ini terhubung dengan pelunasan di Buku Hutang. Untuk membatalkannya, buka tab Buku Hutang -> Detail Kontak -> Riwayat Pembayaran.",
   "settlementNoteHint": "Catatan pelunasan (opsional)",
-  "paymentDateLabel": "Tanggal Bayar",
-  "transferDateLabel": "Tanggal Transfer",
   "reportPeriodDaily": "Harian",
   "reportPeriodWeekly": "Mingguan",
   "reportPeriodMonthly": "Bulanan",
@@ -596,14 +545,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "overdraftWalletLabel": "Dompet {name}",
-  "@overdraftWalletLabel": {
-    "placeholders": {
-      "name": {
-        "type": "String"
       }
     }
   }

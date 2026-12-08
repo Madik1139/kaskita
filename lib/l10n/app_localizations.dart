@@ -146,24 +146,6 @@ abstract class AppLocalizations {
   /// **'Tutup'**
   String get close;
 
-  /// No description provided for @switchThemeTooltip.
-  ///
-  /// In id, this message translates to:
-  /// **'Ganti Tema Terang / Gelap'**
-  String get switchThemeTooltip;
-
-  /// No description provided for @switchLanguageTooltip.
-  ///
-  /// In id, this message translates to:
-  /// **'Ganti Bahasa (ID / EN)'**
-  String get switchLanguageTooltip;
-
-  /// No description provided for @phaseBadge.
-  ///
-  /// In id, this message translates to:
-  /// **'v1.1.0'**
-  String get phaseBadge;
-
   /// No description provided for @navHome.
   ///
   /// In id, this message translates to:
@@ -199,12 +181,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'+ Dompet'**
   String get addWallet;
-
-  /// No description provided for @manageCategories.
-  ///
-  /// In id, this message translates to:
-  /// **'Kategori'**
-  String get manageCategories;
 
   /// No description provided for @transferAction.
   ///
@@ -242,12 +218,6 @@ abstract class AppLocalizations {
   /// **'Masukkan jumlah uang tunai yang Anda pegang saat ini, atau lewati untuk mulai dari Rp 0.'**
   String get onboardingSubtitle;
 
-  /// No description provided for @saveInitialBalance.
-  ///
-  /// In id, this message translates to:
-  /// **'Simpan Saldo Awal'**
-  String get saveInitialBalance;
-
   /// No description provided for @addWalletTitle.
   ///
   /// In id, this message translates to:
@@ -271,12 +241,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Contoh: BCA, Mandiri, GoPay'**
   String get walletNameHint;
-
-  /// No description provided for @walletTypeLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Tipe Dompet'**
-  String get walletTypeLabel;
 
   /// No description provided for @initialBalanceLabel.
   ///
@@ -362,18 +326,6 @@ abstract class AppLocalizations {
   /// **'Tambah'**
   String get addCategoryBtn;
 
-  /// No description provided for @activeWalletsCount.
-  ///
-  /// In id, this message translates to:
-  /// **'{count} Dompet Aktif'**
-  String activeWalletsCount(int count);
-
-  /// No description provided for @categoriesAndContactsCount.
-  ///
-  /// In id, this message translates to:
-  /// **'{categories} Kategori • {contacts} Kontak'**
-  String categoriesAndContactsCount(int categories, int contacts);
-
   /// No description provided for @activeWalletBalanceLabel.
   ///
   /// In id, this message translates to:
@@ -398,18 +350,6 @@ abstract class AppLocalizations {
   /// **'Kekayaan Bersih'**
   String get netWorthLabel;
 
-  /// No description provided for @resetDataToZero.
-  ///
-  /// In id, this message translates to:
-  /// **'Reset Data (Rp0)'**
-  String get resetDataToZero;
-
-  /// No description provided for @emptyTransactionsTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Belum Ada Catatan Transaksi'**
-  String get emptyTransactionsTitle;
-
   /// No description provided for @emptyTransactionsSubtitle.
   ///
   /// In id, this message translates to:
@@ -427,12 +367,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Catat Cepat'**
   String get quickRecord;
-
-  /// No description provided for @quickInputTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Input Transaksi Satu Pintu (< 5 Detik)'**
-  String get quickInputTitle;
 
   /// No description provided for @transactionAmountLabel.
   ///
@@ -469,30 +403,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Non-Tunai'**
   String get nonCashLabel;
-
-  /// No description provided for @tabDebtPlaceholderTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Modul Buku Hutang (Fase 4)'**
-  String get tabDebtPlaceholderTitle;
-
-  /// No description provided for @tabDebtPlaceholderSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Akan menampilkan direktori kontak, Saldo Bersih, Cicilan FIFO, Auto-Netting, Lunas Traktiran, dan Struk Gambar.'**
-  String get tabDebtPlaceholderSubtitle;
-
-  /// No description provided for @tabSummaryPlaceholderTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Modul Laporan & Pengaturan (Fase 5)'**
-  String get tabSummaryPlaceholderTitle;
-
-  /// No description provided for @tabSummaryPlaceholderSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Akan menampilkan Grafik Bulanan, Rem Piutang, Kunci PIN/Biometrik, Backup/Restore Lokal, dan Update OTA.'**
-  String get tabSummaryPlaceholderSubtitle;
 
   /// No description provided for @badgeUnpaid.
   ///
@@ -589,12 +499,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Bonus / Pemberian'**
   String get catBonusGift;
-
-  /// No description provided for @catOtherIncome.
-  ///
-  /// In id, this message translates to:
-  /// **'Lainnya'**
-  String get catOtherIncome;
 
   /// No description provided for @errUnexpectedUiTitle.
   ///
@@ -782,12 +686,6 @@ abstract class AppLocalizations {
   /// **'Jatuh Tempo'**
   String get dueDateLabel;
 
-  /// No description provided for @noDueDate.
-  ///
-  /// In id, this message translates to:
-  /// **'Tanpa Jatuh Tempo'**
-  String get noDueDate;
-
   /// No description provided for @transactionDateLabel.
   ///
   /// In id, this message translates to:
@@ -900,12 +798,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Selisih Bersih'**
   String get summaryNetDifferenceLabel;
-
-  /// No description provided for @weeklyBreakdownLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Rincian Mingguan'**
-  String get weeklyBreakdownLabel;
 
   /// No description provided for @weekRangeLabel.
   ///
@@ -1159,12 +1051,6 @@ abstract class AppLocalizations {
   /// **'Otomatis FIFO (Terlama Dulu)'**
   String get allocationModeFifo;
 
-  /// No description provided for @allocationModeSpecific.
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih Tagihan Spesifik'**
-  String get allocationModeSpecific;
-
   /// No description provided for @recordTreatAsExpenseToggle.
   ///
   /// In id, this message translates to:
@@ -1309,18 +1195,6 @@ abstract class AppLocalizations {
   /// **'Tertahan di Teman (Piutang)'**
   String get legendReceivablesOut;
 
-  /// No description provided for @categoryBreakdownTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Rincian Pengeluaran per Kategori'**
-  String get categoryBreakdownTitle;
-
-  /// No description provided for @emptyReportChartText.
-  ///
-  /// In id, this message translates to:
-  /// **'Belum ada data pengeluaran konsumsi pada bulan terpilih.'**
-  String get emptyReportChartText;
-
   /// No description provided for @securitySectionTitle.
   ///
   /// In id, this message translates to:
@@ -1381,12 +1255,6 @@ abstract class AppLocalizations {
   /// **'Masukkan PIN 6 digit atau gunakan Sidik Jari / Wajah untuk membuka.'**
   String get lockScreenSubtitle;
 
-  /// No description provided for @unlockWithBiometricBtn.
-  ///
-  /// In id, this message translates to:
-  /// **'Buka dengan Biometrik'**
-  String get unlockWithBiometricBtn;
-
   /// No description provided for @dueReminderToggleTitle.
   ///
   /// In id, this message translates to:
@@ -1398,12 +1266,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Jadwalkan notifikasi lokal H-1 dan Hari-H tagihan aktif.'**
   String get dueReminderToggleSubtitle;
-
-  /// No description provided for @rescheduleRemindersBtn.
-  ///
-  /// In id, this message translates to:
-  /// **'Sinkronkan Pengingat Sekarang'**
-  String get rescheduleRemindersBtn;
 
   /// No description provided for @remindersScheduledMsg.
   ///
@@ -1440,12 +1302,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ekspor Laporan (.CSV)'**
   String get exportCsvBtn;
-
-  /// No description provided for @backupExportedMsg.
-  ///
-  /// In id, this message translates to:
-  /// **'File cadangan berhasil dibuat dan siap disimpan/dibagikan.'**
-  String get backupExportedMsg;
 
   /// No description provided for @backupRestoredMsg.
   ///
@@ -1663,12 +1519,6 @@ abstract class AppLocalizations {
   /// **'Kontak {name} akan dihapus. Catatan transaksi dompet di Beranda tetap aman.'**
   String deleteContactConfirmSubtitle(String name);
 
-  /// No description provided for @deleteContactActiveDebtsWarning.
-  ///
-  /// In id, this message translates to:
-  /// **'Perhatian: {count} tagihan hutang/piutang aktif terkait kontak ini juga akan ikut terhapus.'**
-  String deleteContactActiveDebtsWarning(int count);
-
   /// No description provided for @contactDeletedMsg.
   ///
   /// In id, this message translates to:
@@ -1716,18 +1566,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Catatan pelunasan (opsional)'**
   String get settlementNoteHint;
-
-  /// No description provided for @paymentDateLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Tanggal Bayar'**
-  String get paymentDateLabel;
-
-  /// No description provided for @transferDateLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Tanggal Transfer'**
-  String get transferDateLabel;
 
   /// No description provided for @reportPeriodDaily.
   ///
@@ -2220,12 +2058,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count} rekomendasi catatan tersedia'**
   String noteSuggestionsCountSemantics(int count);
-
-  /// No description provided for @overdraftWalletLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Dompet {name}'**
-  String overdraftWalletLabel(String name);
 }
 
 class _AppLocalizationsDelegate

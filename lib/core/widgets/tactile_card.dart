@@ -28,6 +28,11 @@ class TactileCard extends StatelessWidget {
     final Color cardBg = backgroundColor ?? AppColors.surface(context);
     final Color cardBorder = borderColor ?? AppColors.border(context);
 
+    final Widget paddedChild = Padding(
+      padding: padding,
+      child: child,
+    );
+
     final Widget content = Container(
       margin: margin,
       decoration: BoxDecoration(
@@ -35,18 +40,17 @@ class TactileCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(color: cardBorder, width: 1),
       ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(borderRadius),
-          child: Padding(
-            padding: padding,
-            child: child,
-          ),
-        ),
-      ),
+      child: onTap == null
+          ? paddedChild
+          : Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(borderRadius),
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(borderRadius),
+                child: paddedChild,
+              ),
+            ),
     );
 
     return content;

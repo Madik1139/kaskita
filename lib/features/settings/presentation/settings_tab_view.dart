@@ -191,24 +191,15 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: <Widget>[
-          Text(
-            l10n.preferencesSectionTitle,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
+          _buildSectionHeader(context, l10n.preferencesSectionTitle),
           const SizedBox(height: 8),
           const PreferencesSettingsCard(),
           const SizedBox(height: 18),
-          Text(
-            l10n.ledgerManagementSectionTitle,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
+          _buildSectionHeader(context, l10n.ledgerManagementSectionTitle),
           const SizedBox(height: 8),
           const LedgerManagementSettingsCard(),
           const SizedBox(height: 18),
-          Text(
-            l10n.securitySectionTitle,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
+          _buildSectionHeader(context, l10n.securitySectionTitle),
           const SizedBox(height: 8),
           settingsAsync.when(
             loading: () => Padding(
@@ -336,10 +327,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
             ),
           ),
           const SizedBox(height: 18),
-          Text(
-            l10n.dataBackupSectionTitle,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
+          _buildSectionHeader(context, l10n.dataBackupSectionTitle),
           const SizedBox(height: 8),
           TactileCard(
             padding: EdgeInsets.zero,
@@ -420,10 +408,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
             ),
           ),
           const SizedBox(height: 18),
-          Text(
-            l10n.otaSectionTitle,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
+          _buildSectionHeader(context, l10n.otaSectionTitle),
           const SizedBox(height: 8),
           TactileCard(
             padding: EdgeInsets.zero,
@@ -461,6 +446,16 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(BuildContext context, String title) {
+    return Semantics(
+      header: true,
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.labelSmall,
       ),
     );
   }

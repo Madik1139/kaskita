@@ -33,9 +33,8 @@ class TransactionRollbackHelper {
 
   static Future<void> rollbackAndDeleteInTxn(
     Transaction txn,
-    int transactionId, {
-    bool allowTemporaryNegative = false,
-  }) async {
+    int transactionId,
+  ) async {
     final List<Map<String, Object?>> trxRows = await txn.query(
       'transactions',
       where: 'id = ?',

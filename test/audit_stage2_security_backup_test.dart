@@ -15,6 +15,7 @@ import 'package:kaskita/features/wallets/data/wallet_repository.dart';
 import 'package:kaskita/l10n/app_localizations.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:kaskita/core/constants/app_constants.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -36,7 +37,7 @@ void main() {
       db = await databaseFactoryFfi.openDatabase(
         inMemoryDatabasePath,
         options: OpenDatabaseOptions(
-          version: 1,
+          version: AppConstants.dbVersion,
           onConfigure: (Database d) async {
             await d.execute('PRAGMA foreign_keys = ON;');
           },
@@ -195,7 +196,7 @@ void main() {
         db = await databaseFactoryFfi.openDatabase(
           activePath,
           options: OpenDatabaseOptions(
-            version: 1,
+            version: AppConstants.dbVersion,
             onConfigure: (Database d) async {
               await d.execute('PRAGMA foreign_keys = ON;');
             },
@@ -208,7 +209,7 @@ void main() {
         final Database badDb = await databaseFactoryFfi.openDatabase(
           badSourcePath,
           options: OpenDatabaseOptions(
-            version: 1,
+            version: AppConstants.dbVersion,
             onCreate: (Database d, int v) async {
               await d.execute('CREATE TABLE wallets (id INTEGER PRIMARY KEY);');
               await d.execute('CREATE TABLE transactions (id INTEGER PRIMARY KEY);');
@@ -232,7 +233,7 @@ void main() {
         final Database goodDb = await databaseFactoryFfi.openDatabase(
           goodSourcePath,
           options: OpenDatabaseOptions(
-            version: 1,
+            version: AppConstants.dbVersion,
             onConfigure: (Database d) async {
               await d.execute('PRAGMA foreign_keys = ON;');
             },
@@ -260,7 +261,7 @@ void main() {
         // Buka ulang activePath dan pastikan saldo 777.000 terpulihkan
         db = await databaseFactoryFfi.openDatabase(
           activePath,
-          options: OpenDatabaseOptions(version: 1),
+          options: OpenDatabaseOptions(version: AppConstants.dbVersion),
         );
         DatabaseHelper.overrideForTest(db);
         final List<Map<String, Object?>> rows = await db.query(

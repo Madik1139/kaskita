@@ -33,15 +33,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
-  String get switchThemeTooltip => 'Switch Light / Dark Theme';
-
-  @override
-  String get switchLanguageTooltip => 'Switch Language (ID / EN)';
-
-  @override
-  String get phaseBadge => 'v1.1.0';
-
-  @override
   String get navHome => 'Home';
 
   @override
@@ -58,9 +49,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addWallet => '+ Wallet';
-
-  @override
-  String get manageCategories => 'Categories';
 
   @override
   String get transferAction => 'Transfer';
@@ -82,9 +70,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the cash amount you currently hold, or skip to start from Rp 0.';
 
   @override
-  String get saveInitialBalance => 'Save Initial Balance';
-
-  @override
   String get addWalletTitle => 'Add New Wallet';
 
   @override
@@ -95,9 +80,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletNameHint => 'Example: BCA, Mandiri, GoPay';
-
-  @override
-  String get walletTypeLabel => 'Wallet Type';
 
   @override
   String get initialBalanceLabel => 'INITIAL WALLET BALANCE';
@@ -144,16 +126,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addCategoryBtn => 'Add';
 
   @override
-  String activeWalletsCount(int count) {
-    return '$count Active Wallets';
-  }
-
-  @override
-  String categoriesAndContactsCount(int categories, int contacts) {
-    return '$categories Categories • $contacts Contacts';
-  }
-
-  @override
   String get activeWalletBalanceLabel => 'ACTIVE WALLET BALANCE';
 
   @override
@@ -168,12 +140,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get netWorthLabel => 'Net Worth';
 
   @override
-  String get resetDataToZero => 'Reset Data (Rp0)';
-
-  @override
-  String get emptyTransactionsTitle => 'No Transactions Recorded Yet';
-
-  @override
   String get emptyTransactionsSubtitle =>
       'Tap Quick Add at the bottom right or Transfer to start recording your cash flow.';
 
@@ -182,9 +148,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickRecord => 'Quick Add';
-
-  @override
-  String get quickInputTitle => 'Unified Quick Input (< 5 Seconds)';
 
   @override
   String get transactionAmountLabel => 'TRANSACTION AMOUNT';
@@ -207,21 +170,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nonCashLabel => 'Non-Cash';
-
-  @override
-  String get tabDebtPlaceholderTitle => 'Debt Book Module (Phase 4)';
-
-  @override
-  String get tabDebtPlaceholderSubtitle =>
-      'Will display contact directory, Net Balance, FIFO Installments, Auto-Netting, Settle with Item, and Image Receipt.';
-
-  @override
-  String get tabSummaryPlaceholderTitle =>
-      'Reports & Settings Module (Phase 5)';
-
-  @override
-  String get tabSummaryPlaceholderSubtitle =>
-      'Will display Monthly Charts, Lending Cap, PIN/Biometric Lock, Local Backup/Restore, and OTA Updates.';
 
   @override
   String get badgeUnpaid => 'UNPAID';
@@ -270,9 +218,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catBonusGift => 'Bonus / Gift';
-
-  @override
-  String get catOtherIncome => 'Other';
 
   @override
   String get errUnexpectedUiTitle => 'Display Error Occurred';
@@ -383,9 +328,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dueDateLabel => 'Due Date';
 
   @override
-  String get noDueDate => 'No Due Date';
-
-  @override
   String get transactionDateLabel => 'Date';
 
   @override
@@ -448,9 +390,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get summaryNetDifferenceLabel => 'Net Flow';
-
-  @override
-  String get weeklyBreakdownLabel => 'Weekly Breakdown';
 
   @override
   String weekRangeLabel(int week, String startDay, String endDay) {
@@ -532,7 +471,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyContactsSubtitle =>
-      'Record a new loan or split expense via + Quick Record, or add a friend contact.';
+      'Record a new loan or split expense via + Quick Add, or add a friend contact.';
 
   @override
   String get contactStatusTheyOwe => 'RECEIVABLE • Owes You';
@@ -589,9 +528,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allocationModeFifo => 'Automatic FIFO (Oldest First)';
-
-  @override
-  String get allocationModeSpecific => 'Select Specific Item';
 
   @override
   String get recordTreatAsExpenseToggle => 'Record as daily personal expense?';
@@ -679,13 +615,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legendReceivablesOut => 'Held by Friends (Receivables)';
 
   @override
-  String get categoryBreakdownTitle => 'Expense Breakdown by Category';
-
-  @override
-  String get emptyReportChartText =>
-      'No pure expense data recorded in the selected month.';
-
-  @override
   String get securitySectionTitle => 'SECURITY & DUE DATE REMINDERS';
 
   @override
@@ -719,17 +648,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter your 6-digit PIN or use Biometrics to unlock.';
 
   @override
-  String get unlockWithBiometricBtn => 'Unlock with Biometrics';
-
-  @override
   String get dueReminderToggleTitle => 'Due Date Reminders (09:00 AM)';
 
   @override
   String get dueReminderToggleSubtitle =>
       'Schedule local notifications 1 day before and on the due date.';
-
-  @override
-  String get rescheduleRemindersBtn => 'Sync Reminders Now';
 
   @override
   String remindersScheduledMsg(int count) {
@@ -750,10 +673,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportCsvBtn => 'Export Report (.CSV)';
-
-  @override
-  String get backupExportedMsg =>
-      'Backup file created and ready to save or share.';
 
   @override
   String get backupRestoredMsg =>
@@ -877,11 +796,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String deleteContactActiveDebtsWarning(int count) {
-    return 'Warning: $count active debt/receivable items for this contact will also be deleted.';
-  }
-
-  @override
   String get contactDeletedMsg => 'Contact deleted successfully.';
 
   @override
@@ -905,12 +819,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settlementNoteHint => 'Settlement note (optional)';
-
-  @override
-  String get paymentDateLabel => 'Payment Date';
-
-  @override
-  String get transferDateLabel => 'Transfer Date';
 
   @override
   String get reportPeriodDaily => 'Daily';
@@ -1193,10 +1101,5 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String noteSuggestionsCountSemantics(int count) {
     return '$count note suggestions available';
-  }
-
-  @override
-  String overdraftWalletLabel(String name) {
-    return 'Wallet $name';
   }
 }

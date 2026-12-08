@@ -221,12 +221,41 @@ class ContactOptionModel extends Equatable {
     required this.trustBadge,
   });
 
-  factory ContactOptionModel.fromMap(Map<String, Object?> map) {
+  factory ContactOptionModel.fromMap(
+    Map<String, Object?> map, {
+    DateTime? referenceDate,
+  }) {
+    String resolvedBadge = (map['trust_badge'] as String?) ?? 'GOOD';
+    if (map.containsKey('late_count') || map.containsKey('earliest_due_date')) {
+      final int lateCount = (map['late_count'] as int?) ?? 0;
+      final String? earliestDue = map['earliest_due_date'] as String?;
+      int overdueDays = 0;
+      if (earliestDue != null && earliestDue.isNotEmpty) {
+        final DateTime? due = DateTime.tryParse(earliestDue);
+        if (due != null) {
+          final DateTime now = referenceDate ?? DateTime.now();
+          final DateTime today = DateTime(now.year, now.month, now.day);
+          final DateTime dueDay = DateTime(due.year, due.month, due.day);
+          final int diff = today.difference(dueDay).inDays;
+          if (diff > 0) {
+            overdueDays = diff;
+          }
+        }
+      }
+      if (overdueDays > 7 || lateCount > 2) {
+        resolvedBadge = 'WARNING';
+      } else if (overdueDays >= 1) {
+        resolvedBadge = 'LATE';
+      } else {
+        resolvedBadge = 'GOOD';
+      }
+    }
+
     return ContactOptionModel(
       id: (map['id'] as int?) ?? 0,
       name: (map['name'] as String?) ?? '',
       netBalance: (map['net_balance'] as int?) ?? 0,
-      trustBadge: (map['trust_badge'] as String?) ?? 'GOOD',
+      trustBadge: resolvedBadge,
     );
   }
 

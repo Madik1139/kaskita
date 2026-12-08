@@ -18,6 +18,7 @@ import 'package:kaskita/features/wallets/providers/category_provider.dart';
 import 'package:kaskita/features/wallets/providers/wallet_provider.dart';
 import 'package:kaskita/l10n/app_localizations.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:kaskita/core/constants/app_constants.dart';
 
 class _FakeWalletsNotifier extends WalletsNotifier {
   @override
@@ -111,7 +112,7 @@ void main() {
       db = await databaseFactoryFfi.openDatabase(
         inMemoryDatabasePath,
         options: OpenDatabaseOptions(
-          version: 1,
+          version: AppConstants.dbVersion,
           onConfigure: (Database d) async {
             await d.execute('PRAGMA foreign_keys = ON;');
           },

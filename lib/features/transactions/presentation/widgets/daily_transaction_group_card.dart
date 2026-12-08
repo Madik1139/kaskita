@@ -101,72 +101,75 @@ class DailyTransactionGroupCard extends ConsumerWidget {
 
     final Widget content = Column(
       children: <Widget>[
-        ColoredBox(
-          color: embedded
-              ? AppColors.surfaceSecondary(context)
-              : Colors.transparent,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Text(
-                      DateFormatter.dayNumber(group.date),
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontSize: 20,
-                            fontFeatures: const <FontFeature>[
-                              FontFeature.tabularFigures(),
-                            ],
-                          ),
-                    ),
-                    const SizedBox(width: 6),
-                    StatusBadge(
-                      label: DateFormatter.shortDayName(
-                        group.date,
-                        localeCode: langCode,
+        Semantics(
+          header: true,
+          child: ColoredBox(
+            color: embedded
+                ? AppColors.surfaceSecondary(context)
+                : Colors.transparent,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Text(
+                        DateFormatter.dayNumber(group.date),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontSize: 20,
+                              fontFeatures: const <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                       ),
-                      compact: true,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      DateFormatter.monthYearDot(group.date),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontFeatures: const <FontFeature>[
-                              FontFeature.tabularFigures(),
-                            ],
-                          ),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          TabularCurrencyText(
-                            amount: group.totalIncome,
-                            fontSize: 13,
-                            semanticType: CurrencySemanticType.positive,
-                            showPlusSign: true,
-                          ),
-                          const SizedBox(width: 10),
-                          TabularCurrencyText(
-                            amount: -group.totalPureExpense,
-                            fontSize: 13,
-                            semanticType: CurrencySemanticType.negative,
-                          ),
-                        ],
+                      const SizedBox(width: 6),
+                      StatusBadge(
+                        label: DateFormatter.shortDayName(
+                          group.date,
+                          localeCode: langCode,
+                        ),
+                        compact: true,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        DateFormatter.monthYearDot(group.date),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontFeatures: const <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            TabularCurrencyText(
+                              amount: group.totalIncome,
+                              fontSize: 13,
+                              semanticType: CurrencySemanticType.positive,
+                              showPlusSign: true,
+                            ),
+                            const SizedBox(width: 10),
+                            TabularCurrencyText(
+                              amount: -group.totalPureExpense,
+                              fontSize: 13,
+                              semanticType: CurrencySemanticType.negative,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

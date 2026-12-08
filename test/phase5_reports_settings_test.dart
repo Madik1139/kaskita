@@ -13,6 +13,7 @@ import 'package:kaskita/features/transactions/data/transaction_repository.dart';
 import 'package:kaskita/features/wallets/data/wallet_repository.dart';
 import 'package:kaskita/features/wallets/models/wallet_model.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:kaskita/core/constants/app_constants.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -35,7 +36,7 @@ void main() {
       db = await databaseFactoryFfi.openDatabase(
         inMemoryDatabasePath,
         options: OpenDatabaseOptions(
-          version: 1,
+          version: AppConstants.dbVersion,
           onConfigure: (Database d) async {
             await d.execute('PRAGMA foreign_keys = ON;');
           },
