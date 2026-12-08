@@ -231,7 +231,12 @@ void main() {
     });
 
     test('H-17: SemVer pre-release parsing and version sync', () {
-      expect(AppConstants.appVersion, '1.2.0');
+      final String pubspec = File('pubspec.yaml').readAsStringSync();
+      final RegExpMatch? match =
+          RegExp(r'^version:\s*([0-9]+\.[0-9]+\.[0-9]+)', multiLine: true)
+              .firstMatch(pubspec);
+      expect(match, isNotNull);
+      expect(AppConstants.appVersion, match!.group(1));
       expect(OtaReleaseCheckResult.isNewerVersion('v1.2.0-rc2', '1.2.0'), isFalse);
       expect(OtaReleaseCheckResult.isNewerVersion('v1.2.0-rc2', '1.2.1'), isFalse);
       expect(OtaReleaseCheckResult.isNewerVersion('v1.2.0', '1.2.0-rc2'), isTrue);

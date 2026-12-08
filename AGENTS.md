@@ -43,6 +43,7 @@ Dokumen ini berisi aturan inti (*always-on rules*) yang **wajib** dipatuhi oleh 
   * `CustomNumpad`: Keypad angka terintegrasi di *bottom sheet* beserta *quick chips* (`+10rb`, `+50rb`, `+100rb`) dan mode kalkulator bawaan.
   * `EmptyStateView`: Tampilan standar saat daftar transaksi/hutang masih kosong.
   * `OverdraftConfirmDialog`: Dialog konfirmasi saat transaksi, transfer, atau pelunasan membuat saldo dompet menjadi minus.
+  * `TactileFilterChip`: Chip filter/tab/pilihan kustom yang memenuhi standar target sentuh (>= 48dp), semantik aksesibilitas, dan kontras Light/Dark Mode.
 
 ---
 
