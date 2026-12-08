@@ -135,9 +135,15 @@ class OtaUpdateService {
       throw const AppException(AppErrorCode.otaCheckFailed);
     }
     final Uri uri = Uri.parse(url.trim());
-    final bool launched = _urlLauncher != null
-        ? await _urlLauncher(uri)
-        : await launchUrl(uri, mode: LaunchMode.externalApplication);
+    bool launched;
+    if (_urlLauncher != null) {
+      launched = await _urlLauncher(uri);
+    } else {
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched) {
+        launched = await launchUrl(uri, mode: LaunchMode.platformDefault);
+      }
+    }
     if (!launched) {
       throw const AppException(AppErrorCode.otaCheckFailed);
     }

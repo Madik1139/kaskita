@@ -129,55 +129,66 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
   }
 
   Future<void> _checkOtaUpdates() async {
+    if (_isBusy) {
+      return;
+    }
     final AppLocalizations l10n = context.l10n;
-    ScaffoldMessenger.of(context).showSnackBar(
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
       SnackBar(content: Text(l10n.checkingUpdateMsg)),
     );
+
+    OtaReleaseCheckResult? result;
     await _runWithFeedback(() async {
-      final OtaReleaseCheckResult result =
-          await ref.read(otaUpdateServiceProvider).checkLatestRelease();
-      if (!mounted) {
-        return;
-      }
-      if (!result.hasUpdate) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.alreadyLatestVersionMsg(result.currentVersion)),
-          ),
-        );
-        return;
-      }
-      await showDialog<void>(
-        context: context,
-        builder: (BuildContext ctx) => AlertDialog(
-          title: Text(l10n.updateAvailableTitle(result.latestVersion)),
-          content: SingleChildScrollView(
-            child: Text(
-              result.releaseNotes.isNotEmpty
-                  ? result.releaseNotes
-                  : '${result.currentVersion} -> ${result.latestVersion}',
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(l10n.close),
-            ),
-            FilledButton.icon(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                _runWithFeedback(() async {
-                  await ref.read(otaUpdateServiceProvider).openReleaseUrl(
-                        result.downloadUrl ?? result.releaseUrl,
-                      );
-                });
-              },
-              icon: const Icon(LucideIcons.download, size: 16),
-              label: Text(l10n.downloadUpdateBtn),
-            ),
-          ],
+      result = await ref.read(otaUpdateServiceProvider).checkLatestRelease();
+    });
+    if (!mounted || result == null) {
+      return;
+    }
+
+    final OtaReleaseCheckResult release = result!;
+    messenger.hideCurrentSnackBar();
+    if (!release.hasUpdate) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.alreadyLatestVersionMsg(release.currentVersion)),
         ),
       );
+      return;
+    }
+
+    final bool? shouldDownload = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: Text(l10n.updateAvailableTitle(release.latestVersion)),
+        content: SingleChildScrollView(
+          child: Text(
+            release.releaseNotes.isNotEmpty
+                ? release.releaseNotes
+                : '${release.currentVersion} -> ${release.latestVersion}',
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.close),
+          ),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            icon: const Icon(LucideIcons.download, size: 16),
+            label: Text(l10n.downloadUpdateBtn),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldDownload != true || !mounted) {
+      return;
+    }
+    await _runWithFeedback(() async {
+      await ref.read(otaUpdateServiceProvider).openReleaseUrl(
+            release.downloadUrl ?? release.releaseUrl,
+          );
     });
   }
 
