@@ -7,6 +7,7 @@ import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../core/widgets/tactile_filter_chip.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../transactions/presentation/widgets/recurring_transactions_sheet.dart';
 import '../../../wallets/presentation/widgets/category_management_sheet.dart';
 import '../../../wallets/presentation/widgets/wallet_management_sheet.dart';
 import '../../../wallets/providers/category_provider.dart';
@@ -200,6 +201,27 @@ class LedgerManagementSettingsCard extends ConsumerWidget {
             ),
             trailing: const Icon(LucideIcons.chevronRight, size: 16),
             onTap: () => CategoryManagementSheet.show(context),
+          ),
+          const Divider(),
+          ListTile(
+            leading: Icon(
+              LucideIcons.repeat,
+              size: 19,
+              color: AppColors.accent(context),
+            ),
+            title: Text(
+              l10n.recurringTitle,
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            subtitle: Text(
+              l10n.recurringSubtitle,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            trailing: const Icon(LucideIcons.chevronRight, size: 16),
+            onTap: () => RecurringTransactionsSheet.show(context),
           ),
         ],
       ),

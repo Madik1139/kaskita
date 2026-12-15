@@ -22,6 +22,9 @@ class NotificationReminderService {
 
   static const String _channelId = 'kaskita_due_reminders';
   static const String _channelName = 'Pengingat Jatuh Tempo Hutang';
+  static const String _dailyChannelId = 'kaskita_daily_reminder';
+  static const String _dailyChannelName = 'Pengingat Catat Harian';
+  static const int dailyReminderNotificationId = 900001;
   static const String _keyDueReminderEnabled = 'due_reminders_enabled';
 
   bool get isPermissionGranted => _permissionGranted;
@@ -113,29 +116,61 @@ class NotificationReminderService {
     } catch (_) {}
   }
 
-  /// Menyinkronkan pengingat jatuh tempo hanya jika fitur pengingat aktif.
+  /// Menyinkronkan pengingat jatuh tempo dan pengingat catat harian sesuai preferensi.
   Future<int> syncIfEnabled({required String languageCode}) async {
     final Database db = await _dbHelper.database;
-    final List<Map<String, Object?>> rows = await db.query(
-      'app_settings',
-      columns: <String>['setting_value'],
-      where: 'setting_key = ?',
-      whereArgs: <Object>[_keyDueReminderEnabled],
-      limit: 1,
-    );
-    final bool enabled =
-        rows.isEmpty || (rows.first['setting_value'] as String?) != '0';
-    if (!enabled) {
+    final List<Map<String, Object?>> rows = await db.query('app_settings');
+    final Map<String, String> settings = <String, String>{
+      for (final Map<String, Object?> r in rows)
+        if (r['setting_key'] is String && r['setting_value'] is String)
+          r['setting_key']! as String: r['setting_value']! as String,
+    };
+    final bool dueEnabled = settings[_keyDueReminderEnabled] != '0';
+    final bool dailyEnabled =
+        settings[AppConstants.keyDailyReminderEnabled] == '1';
+    final int dailyHour = (int.tryParse(
+              settings[AppConstants.keyDailyReminderHour] ?? '',
+            ) ??
+            AppConstants.defaultDailyReminderHour)
+        .clamp(0, 23);
+    final int dailyMinute = (int.tryParse(
+              settings[AppConstants.keyDailyReminderMinute] ?? '',
+            ) ??
+            AppConstants.defaultDailyReminderMinute)
+        .clamp(0, 59);
+
+    if (!dueEnabled && !dailyEnabled) {
       await cancelAllReminders();
       return 0;
     }
-    return syncDueDateReminders(languageCode: languageCode);
+
+    int count = 0;
+    if (dueEnabled) {
+      count = await syncDueDateReminders(
+        languageCode: languageCode,
+        syncDailyAfter: false,
+      );
+    } else {
+      await cancelAllReminders();
+    }
+
+    if (dailyEnabled) {
+      await scheduleDailyLoggingReminder(
+        hour: dailyHour,
+        minute: dailyMinute,
+        languageCode: languageCode,
+      );
+    }
+    return count;
   }
 
   /// Menjadwalkan pengingat H-1 dan Hari-H (pukul 09:00) untuk seluruh tagihan
   /// belum lunas yang memiliki tanggal jatuh tempo (`due_date`) ke depan.
   /// Mengembalikan jumlah pengingat yang dijadwalkan.
-  Future<int> syncDueDateReminders({required String languageCode}) async {
+  Future<int> syncDueDateReminders({
+    required String languageCode,
+    bool syncDailyAfter = true,
+  }) async {
     await initialize();
 
     final Database db = await _dbHelper.database;
@@ -260,7 +295,97 @@ class NotificationReminderService {
       }
     }
 
+    if (syncDailyAfter) {
+      final List<Map<String, Object?>> dailyRows = await db.query(
+        'app_settings',
+        where: 'setting_key IN (?, ?, ?)',
+        whereArgs: <Object>[
+          AppConstants.keyDailyReminderEnabled,
+          AppConstants.keyDailyReminderHour,
+          AppConstants.keyDailyReminderMinute,
+        ],
+      );
+      final Map<String, String> dailyMap = <String, String>{
+        for (final Map<String, Object?> r in dailyRows)
+          if (r['setting_key'] is String && r['setting_value'] is String)
+            r['setting_key']! as String: r['setting_value']! as String,
+      };
+      if (dailyMap[AppConstants.keyDailyReminderEnabled] == '1') {
+        final int hour = (int.tryParse(
+                  dailyMap[AppConstants.keyDailyReminderHour] ?? '',
+                ) ??
+                AppConstants.defaultDailyReminderHour)
+            .clamp(0, 23);
+        final int minute = (int.tryParse(
+                  dailyMap[AppConstants.keyDailyReminderMinute] ?? '',
+                ) ??
+                AppConstants.defaultDailyReminderMinute)
+            .clamp(0, 59);
+        await scheduleDailyLoggingReminder(
+          hour: hour,
+          minute: minute,
+          languageCode: languageCode,
+        );
+      }
+    }
+
     return scheduledCount;
+  }
+
+  /// Menjadwalkan pengingat catat harian berulang pada jam `hour:minute` lokal.
+  Future<bool> scheduleDailyLoggingReminder({
+    required int hour,
+    required int minute,
+    required String languageCode,
+  }) async {
+    await initialize();
+    final bool isMobile = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+    if (!isMobile) {
+      return true;
+    }
+    if (!_permissionGranted) {
+      return false;
+    }
+    final bool isId = languageCode == 'id';
+    final String title =
+        isId ? 'Waktunya Catat Keuangan Hari Ini' : 'Time to Log Today’s Cashflow';
+    final String body = isId
+        ? 'Luangkan 5 detik untuk mencatat pengeluaran atau talangan hari ini di KasKita.'
+        : 'Take 5 seconds to record today’s expenses or shared bills in KasKita.';
+    try {
+      final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
+      tz.TZDateTime next = tz.TZDateTime(
+        tz.local,
+        now.year,
+        now.month,
+        now.day,
+        hour,
+        minute,
+      );
+      if (!next.isAfter(now)) {
+        next = next.add(const Duration(days: 1));
+      }
+      await _plugin.zonedSchedule(
+        id: dailyReminderNotificationId,
+        scheduledDate: next,
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            _dailyChannelId,
+            _dailyChannelName,
+            importance: Importance.defaultImportance,
+            priority: Priority.defaultPriority,
+          ),
+          iOS: DarwinNotificationDetails(),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<bool> _scheduleAt({

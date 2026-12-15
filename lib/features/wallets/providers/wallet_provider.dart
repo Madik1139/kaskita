@@ -120,6 +120,26 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
     await _syncAfterWalletMutation();
   }
 
+  Future<void> reconcileWalletBalance({
+    required int id,
+    required String name,
+    required String type,
+    required int targetBalance,
+    required DateTime date,
+    required String note,
+  }) async {
+    final WalletRepository repo = ref.read(walletRepositoryProvider);
+    await repo.reconcileWalletBalance(
+      id: id,
+      name: name,
+      type: type,
+      targetBalance: targetBalance,
+      date: date,
+      note: note,
+    );
+    await _syncAfterWalletMutation();
+  }
+
   Future<void> archiveWallet(int id) async {
     final WalletRepository repo = ref.read(walletRepositoryProvider);
     await repo.archiveWallet(id);
@@ -134,6 +154,8 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
     required int targetWalletId,
     required int amount,
     required DateTime date,
+    int adminFee = 0,
+    String? adminFeeNote,
     String? note,
   }) async {
     final WalletRepository repo = ref.read(walletRepositoryProvider);
@@ -142,6 +164,8 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
       targetWalletId: targetWalletId,
       amount: amount,
       date: date,
+      adminFee: adminFee,
+      adminFeeNote: adminFeeNote,
       note: note,
     );
     await _syncAfterWalletMutation();

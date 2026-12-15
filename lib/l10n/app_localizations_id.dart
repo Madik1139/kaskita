@@ -1600,4 +1600,94 @@ class AppLocalizationsId extends AppLocalizations {
   String morePaymentsCountLabel(int count) {
     return '+$count pembayaran lainnya';
   }
+
+  @override
+  String get recordDebtForContactBtn => 'Catat Piutang / Hutang';
+
+  @override
+  String get dailyReminderToggleTitle => 'Pengingat Catat Harian';
+
+  @override
+  String get dailyReminderToggleSubtitle =>
+      'Notifikasi harian untuk mengingatkan mencatat pengeluaran & talangan.';
+
+  @override
+  String get dailyReminderTimeTitle => 'Jam Pengingat Harian';
+
+  @override
+  String dailyReminderScheduledMsg(String time) {
+    return 'Pengingat harian aktif setiap pukul $time.';
+  }
+
+  @override
+  String get transferAdminFeeLabel => 'Biaya Admin';
+
+  @override
+  String get transferAdminFeeNone => 'Gratis';
+
+  @override
+  String get transferAdminFeeNote => 'Biaya Admin Transfer';
+
+  @override
+  String get walletReconcileToggleTitle =>
+      'Catat selisih sebagai transaksi penyesuaian saldo';
+
+  @override
+  String walletReconcileNote(String wallet) {
+    return 'Penyesuaian Saldo ($wallet)';
+  }
+
+  @override
+  String get monthlyBudgetTitle => 'Anggaran Bulanan';
+
+  @override
+  String get manageBudgetsBtn => 'Atur';
+
+  @override
+  String get monthlyBudgetEmptyHint =>
+      'Belum ada batas anggaran kategori. Ketuk Atur untuk memantau pengeluaran bulanan.';
+
+  @override
+  String get budgetMonthlyLimitLabel => 'BATAS BULANAN';
+
+  @override
+  String get budgetSavedMsg => 'Anggaran kategori disimpan.';
+
+  @override
+  String get recurringTitle => 'Transaksi Berulang & Tagihan';
+
+  @override
+  String get recurringSubtitle =>
+      'Kelola kost, Wi-Fi, gaji, atau tagihan bulanan tetap';
+
+  @override
+  String get recurringNameHint => 'Contoh: Wi-Fi Rumah, Kost, Gaji Bulanan';
+
+  @override
+  String get recurringDayLabel => 'Tgl/Bulan';
+
+  @override
+  String recurringEveryDayLabel(int day) {
+    return 'Tiap tgl $day';
+  }
+
+  @override
+  String get recurringEmptyTitle => 'Belum Ada Jadwal Rutin';
+
+  @override
+  String get recurringEmptySubtitle =>
+      'Tambahkan tagihan atau pemasukan bulanan agar bisa dicatat dalam 1 ketukan.';
+
+  @override
+  String recurringDueSingleTitle(String title) {
+    return 'Tagihan Rutin: $title';
+  }
+
+  @override
+  String recurringDueMultiTitle(String title, int extra) {
+    return 'Tagihan Rutin: $title (+$extra lainnya)';
+  }
+
+  @override
+  String get recurringRecordNowBtn => 'Catat';
 }

@@ -108,3 +108,39 @@ class ReportSummaryState extends Equatable {
       ];
 }
 
+/// Status pemakaian Anggaran Bulanan per kategori pengeluaran (berbasis konsumsi murni).
+class BudgetStatusItem extends Equatable {
+  const BudgetStatusItem({
+    required this.categoryId,
+    required this.categoryName,
+    required this.iconName,
+    required this.colorHex,
+    required this.monthlyLimit,
+    required this.spentAmount,
+  });
+
+  final int categoryId;
+  final String categoryName;
+  final String iconName;
+  final String colorHex;
+  final int monthlyLimit;
+  final int spentAmount;
+
+  double get ratio =>
+      monthlyLimit <= 0 ? 0.0 : (spentAmount / monthlyLimit).clamp(0.0, 2.0);
+  int get percentInt =>
+      monthlyLimit <= 0 ? 0 : ((spentAmount / monthlyLimit) * 100).round();
+  bool get isWarning => ratio >= 0.8 && ratio < 1.0;
+  bool get isExceeded => ratio >= 1.0;
+
+  @override
+  List<Object?> get props => <Object?>[
+        categoryId,
+        categoryName,
+        iconName,
+        colorHex,
+        monthlyLimit,
+        spentAmount,
+      ];
+}
+

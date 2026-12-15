@@ -1593,4 +1593,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String morePaymentsCountLabel(int count) {
     return '+$count more payments';
   }
+
+  @override
+  String get recordDebtForContactBtn => 'Record Lend / Borrow';
+
+  @override
+  String get dailyReminderToggleTitle => 'Daily Logging Reminder';
+
+  @override
+  String get dailyReminderToggleSubtitle =>
+      'Daily notification to remind you to log expenses and shared bills.';
+
+  @override
+  String get dailyReminderTimeTitle => 'Daily Reminder Time';
+
+  @override
+  String dailyReminderScheduledMsg(String time) {
+    return 'Daily reminder active every day at $time.';
+  }
+
+  @override
+  String get transferAdminFeeLabel => 'Admin Fee';
+
+  @override
+  String get transferAdminFeeNone => 'Free';
+
+  @override
+  String get transferAdminFeeNote => 'Transfer Admin Fee';
+
+  @override
+  String get walletReconcileToggleTitle =>
+      'Record difference as balance adjustment transaction';
+
+  @override
+  String walletReconcileNote(String wallet) {
+    return 'Balance Adjustment ($wallet)';
+  }
+
+  @override
+  String get monthlyBudgetTitle => 'Monthly Budgets';
+
+  @override
+  String get manageBudgetsBtn => 'Manage';
+
+  @override
+  String get monthlyBudgetEmptyHint =>
+      'No category budgets set yet. Tap Manage to track monthly spending limits.';
+
+  @override
+  String get budgetMonthlyLimitLabel => 'MONTHLY LIMIT';
+
+  @override
+  String get budgetSavedMsg => 'Category budget saved.';
+
+  @override
+  String get recurringTitle => 'Recurring Bills & Income';
+
+  @override
+  String get recurringSubtitle =>
+      'Manage rent, Wi-Fi, salary, or fixed monthly bills';
+
+  @override
+  String get recurringNameHint => 'Example: Home Wi-Fi, Rent, Monthly Salary';
+
+  @override
+  String get recurringDayLabel => 'Day/Mo';
+
+  @override
+  String recurringEveryDayLabel(int day) {
+    return 'Every day $day';
+  }
+
+  @override
+  String get recurringEmptyTitle => 'No Recurring Schedules';
+
+  @override
+  String get recurringEmptySubtitle =>
+      'Add fixed monthly bills or income to record them in 1 tap.';
+
+  @override
+  String recurringDueSingleTitle(String title) {
+    return 'Due Recurring: $title';
+  }
+
+  @override
+  String recurringDueMultiTitle(String title, int extra) {
+    return 'Due Recurring: $title (+$extra more)';
+  }
+
+  @override
+  String get recurringRecordNowBtn => 'Record';
 }

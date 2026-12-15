@@ -42,6 +42,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
   late final TextEditingController _nameController;
   late String _selectedType;
   late int _balance;
+  bool _recordReconciliation = true;
   bool _isSubmitting = false;
   String? _errorText;
 
@@ -86,6 +87,15 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
               name: _nameController.text,
               type: _selectedType,
               initialBalance: _balance,
+            );
+      } else if (_recordReconciliation && _balance != editing.currentBalance) {
+        await ref.read(walletsProvider.notifier).reconcileWalletBalance(
+              id: editing.id,
+              name: _nameController.text,
+              type: _selectedType,
+              targetBalance: _balance,
+              date: DateTime.now(),
+              note: l10n.walletReconcileNote(editing.name),
             );
       } else {
         await ref.read(walletsProvider.notifier).updateWallet(
@@ -314,6 +324,24 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
                 ],
               ),
             ),
+            if (isEditing && _balance != widget.editingWallet!.currentBalance) ...<Widget>[
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: _recordReconciliation,
+                onChanged: (bool? val) =>
+                    setState(() => _recordReconciliation = val ?? true),
+                title: Text(
+                  l10n.walletReconcileToggleTitle,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary(context),
+                      ),
+                ),
+              ),
+            ],
             if (_errorText != null) ...<Widget>[
               const SizedBox(height: 10),
               Semantics(

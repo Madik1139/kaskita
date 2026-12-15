@@ -123,6 +123,34 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
     });
   }
 
+  Future<void> _pickDailyReminderTime(
+    int currentHour,
+    int currentMinute,
+    String langCode,
+  ) async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: currentHour, minute: currentMinute),
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    final String formatted =
+        '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+    await _runWithFeedback('daily_reminder_time', () async {
+      await ref
+          .read(settingsProvider.notifier)
+          .setDailyReminderTime(picked.hour, picked.minute, langCode);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.dailyReminderScheduledMsg(formatted)),
+          ),
+        );
+      }
+    });
+  }
+
   Future<bool> _verifyPinIfLockEnabled() async {
     final bool lockEnabled =
         ref.read(settingsProvider).valueOrNull?.appLockEnabled ?? false;
@@ -472,6 +500,74 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                       }
                     }),
                   ),
+                  const Divider(),
+                  SwitchListTile(
+                    secondary: Icon(
+                      LucideIcons.clock,
+                      size: 20,
+                      color: AppColors.accent(context),
+                    ),
+                    title: Text(
+                      l10n.dailyReminderToggleTitle,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      l10n.dailyReminderToggleSubtitle,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    value: config.dailyReminderEnabled,
+                    onChanged: (bool val) =>
+                        _runWithFeedback('daily_reminder', () async {
+                      final bool granted = await ref
+                          .read(settingsProvider.notifier)
+                          .setDailyReminder(val, langCode);
+                      if (val && mounted) {
+                        final String hhmm =
+                            '${config.dailyReminderHour.toString().padLeft(2, '0')}:${config.dailyReminderMinute.toString().padLeft(2, '0')}';
+                        ScaffoldMessenger.of(this.context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              granted
+                                  ? l10n.dailyReminderScheduledMsg(hhmm)
+                                  : l10n.notificationPermissionDeniedMsg,
+                            ),
+                          ),
+                        );
+                      }
+                    }),
+                  ),
+                  if (config.dailyReminderEnabled) ...<Widget>[
+                    const Divider(),
+                    ListTile(
+                      dense: true,
+                      leading: const Icon(LucideIcons.bell, size: 18),
+                      title: Text(l10n.dailyReminderTimeTitle),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            '${config.dailyReminderHour.toString().padLeft(2, '0')}:${config.dailyReminderMinute.toString().padLeft(2, '0')}',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(LucideIcons.chevronRight, size: 16),
+                        ],
+                      ),
+                      onTap: _isBusy
+                          ? null
+                          : () => _pickDailyReminderTime(
+                                config.dailyReminderHour,
+                                config.dailyReminderMinute,
+                                langCode,
+                              ),
+                    ),
+                  ],
                 ],
               ),
             ),

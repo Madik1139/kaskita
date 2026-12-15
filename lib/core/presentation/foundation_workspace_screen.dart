@@ -10,6 +10,7 @@ import '../../features/settings/providers/settings_provider.dart';
 import '../../features/transactions/models/smart_input_result.dart';
 import '../../features/transactions/models/transaction_model.dart';
 import '../../features/transactions/presentation/widgets/period_ledger_pager.dart';
+import '../../features/transactions/presentation/widgets/recurring_transactions_sheet.dart';
 import '../../features/transactions/presentation/widgets/transaction_form_sheet.dart';
 import '../../features/transactions/presentation/widgets/unified_period_ledger_card.dart';
 import '../../features/transactions/providers/transaction_provider.dart';
@@ -295,7 +296,11 @@ class _FoundationWorkspaceScreenState
                     onToggle: () =>
                         setState(() => _isSpeedDialOpen = !_isSpeedDialOpen),
                     onClose: _closeSpeedDial,
-                    onManualTap: () => TransactionFormSheet.show(context),
+                    onManualTap: () => TransactionFormSheet.show(
+                      context,
+                      initialTrxType:
+                          _selectedTabIndex == 1 ? 'RECEIVABLE_OUT' : null,
+                    ),
                     onScanTap: () => TransactionFormSheet.show(
                       context,
                       initialQuickInput: TransactionQuickInputAction.receipt,
@@ -422,6 +427,9 @@ class _FoundationWorkspaceScreenState
             physics: const AlwaysScrollableScrollPhysics(),
             headerSliverBuilder:
                 (BuildContext context, bool innerBoxIsScrolled) => <Widget>[
+              const SliverToBoxAdapter(
+                child: DueRecurringBanner(),
+              ),
               SliverToBoxAdapter(
                 child: AnimatedSize(
                   duration: AppMotion.durationOf(

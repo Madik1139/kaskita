@@ -8,6 +8,7 @@ import '../../../core/widgets/tactile_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/report_models.dart';
 import '../providers/report_provider.dart';
+import 'widgets/budget_overview_card.dart';
 import 'widgets/category_breakdown_card.dart';
 import 'widgets/monthly_comparison_chart_card.dart';
 import 'widgets/report_cashflow_summary_card.dart';
@@ -54,6 +55,8 @@ class ReportsTabView extends ConsumerWidget {
             data: (ReportSummaryState report) => Column(
               children: <Widget>[
                 ReportCashflowSummaryCard(report: report),
+                const SizedBox(height: 12),
+                const BudgetOverviewCard(),
                 const SizedBox(height: 12),
                 MonthlyComparisonChartCard(points: report.sixMonthTrend),
                 const SizedBox(height: 12),

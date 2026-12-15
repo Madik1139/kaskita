@@ -34,6 +34,11 @@ class BackupRestoreService {
     'app_settings',
   ];
 
+  static const List<String> _optionalTables = <String>[
+    'category_budgets',
+    'recurring_transactions',
+  ];
+
   static const Set<String> _excludedSecuritySettingKeys = <String>{
     'fallback_app_pin',
     AppConstants.keyAppLockEnabled,
@@ -49,7 +54,7 @@ class BackupRestoreService {
     final Map<String, Object?> tablesData =
         await db.transaction<Map<String, Object?>>((Transaction txn) async {
       final Map<String, Object?> data = <String, Object?>{};
-      for (final String table in _orderedTables) {
+      for (final String table in <String>[..._orderedTables, ..._optionalTables]) {
         if (table == 'app_settings') {
           final List<Map<String, Object?>> rows = await txn.query(table);
           data[table] = rows
@@ -123,14 +128,22 @@ class BackupRestoreService {
                 .toList();
 
         // Hapus urutan terbalik agar mematuhi Foreign Keys
-        for (final String table in _orderedTables.reversed) {
+        for (final String table in <String>[
+          ..._optionalTables.reversed,
+          ..._orderedTables.reversed,
+        ]) {
           await txn.delete(table);
         }
         await txn.execute('DELETE FROM sqlite_sequence;');
 
         // Masukkan kembali data sesuai urutan relasi induk -> anak
         // Gunakan ConflictAlgorithm.abort agar duplikasi ID terdeteksi & di-rollback.
-        for (final String table in _orderedTables) {
+        final List<String> tablesToRestore = <String>[
+          ..._orderedTables,
+          for (final String opt in _optionalTables)
+            if (rawTables[opt] is List<dynamic>) opt,
+        ];
+        for (final String table in tablesToRestore) {
           final Set<String> allowedCols =
               BackupDbValidator.allowedColumnsByTable[table] ??
                   const <String>{};

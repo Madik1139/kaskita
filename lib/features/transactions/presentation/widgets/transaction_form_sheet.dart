@@ -31,6 +31,9 @@ class TransactionFormSheet extends ConsumerStatefulWidget {
     this.initialQuickInput,
     this.initialSharedImagePath,
     this.initialDate,
+    this.initialTrxType,
+    this.initialContactId,
+    this.initialContactName,
     super.key,
   });
 
@@ -38,6 +41,9 @@ class TransactionFormSheet extends ConsumerStatefulWidget {
   final TransactionQuickInputAction? initialQuickInput;
   final String? initialSharedImagePath;
   final DateTime? initialDate;
+  final String? initialTrxType;
+  final int? initialContactId;
+  final String? initialContactName;
 
   static Future<void> show(
     BuildContext context, {
@@ -45,6 +51,9 @@ class TransactionFormSheet extends ConsumerStatefulWidget {
     TransactionQuickInputAction? initialQuickInput,
     String? initialSharedImagePath,
     DateTime? initialDate,
+    String? initialTrxType,
+    int? initialContactId,
+    String? initialContactName,
   }) =>
       AppMotion.pushFullScreenForm<void>(
         context,
@@ -53,6 +62,9 @@ class TransactionFormSheet extends ConsumerStatefulWidget {
           initialQuickInput: initialQuickInput,
           initialSharedImagePath: initialSharedImagePath,
           initialDate: initialDate,
+          initialTrxType: initialTrxType,
+          initialContactId: initialContactId,
+          initialContactName: initialContactName,
         ),
       );
 
@@ -101,12 +113,13 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     _descriptionController = TextEditingController(
       text: item?.description ?? '',
     );
-    _contactNameController =
-        TextEditingController(text: item?.contactName ?? '');
-    _trxType = item?.trxType ?? 'EXPENSE';
+    _contactNameController = TextEditingController(
+      text: item?.contactName ?? widget.initialContactName ?? '',
+    );
+    _trxType = item?.trxType ?? widget.initialTrxType ?? 'EXPENSE';
     _walletId = item?.walletId;
     _categoryId = item?.categoryId;
-    _contactId = item?.contactId;
+    _contactId = item?.contactId ?? widget.initialContactId;
     final DateTime now = DateTime.now();
     if (item != null) {
       _hasExplicitTime = DateFormatter.hasExplicitTime(item.trxDate);

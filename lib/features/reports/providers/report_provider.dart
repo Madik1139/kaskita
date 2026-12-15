@@ -94,3 +94,13 @@ final FutureProvider<ReportSummaryState> reportsProvider =
   );
 });
 
+final FutureProvider<List<BudgetStatusItem>> monthlyBudgetsProvider =
+    FutureProvider<List<BudgetStatusItem>>((Ref ref) async {
+  final DateTime anchor = ref.watch(reportAnchorDateProvider);
+  ref.watch(transactionsProvider);
+  return ref.read(reportRepositoryProvider).getMonthlyBudgetStatuses(
+        year: anchor.year,
+        month: anchor.month,
+      );
+});
+

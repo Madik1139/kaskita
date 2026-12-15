@@ -192,6 +192,82 @@ class WalletRepository {
     });
   }
 
+  /// Memperbarui dompet sekaligus mencatat transaksi penyesuaian saldo
+  /// (`INCOME` / `EXPENSE`) secara atomik bila saldo aktual berubah.
+  Future<void> reconcileWalletBalance({
+    required int id,
+    required String name,
+    required String type,
+    required int targetBalance,
+    required DateTime date,
+    required String note,
+  }) async {
+    final String trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw const AppException(AppErrorCode.walletNameRequired);
+    }
+
+    final Database db = await _dbHelper.database;
+    await db.transaction((Transaction txn) async {
+      final List<Map<String, Object?>> duplicate = await txn.query(
+        'wallets',
+        where: 'LOWER(name) = ? AND id != ? AND is_archived = 0',
+        whereArgs: <Object>[trimmed.toLowerCase(), id],
+        limit: 1,
+      );
+      if (duplicate.isNotEmpty) {
+        throw const AppException(AppErrorCode.duplicateWalletName);
+      }
+
+      final List<Map<String, Object?>> currentRows = await txn.query(
+        'wallets',
+        where: 'id = ? AND is_archived = 0',
+        whereArgs: <Object>[id],
+        limit: 1,
+      );
+      if (currentRows.isEmpty) {
+        throw const AppException(AppErrorCode.walletRequired);
+      }
+      final WalletModel existing = WalletModel.fromMap(currentRows.first);
+      final int diff = targetBalance - existing.currentBalance;
+
+      await txn.update(
+        'wallets',
+        <String, Object?>{
+          'name': trimmed,
+          'type': type,
+          'current_balance': targetBalance,
+        },
+        where: 'id = ? AND is_archived = 0',
+        whereArgs: <Object>[id],
+      );
+
+      if (diff != 0) {
+        final String trxType = diff > 0 ? 'INCOME' : 'EXPENSE';
+        final List<Map<String, Object?>> catRows = await txn.query(
+          'categories',
+          where: 'type = ?',
+          whereArgs: <Object>[trxType],
+          orderBy: 'is_default DESC, id DESC',
+          limit: 1,
+        );
+        final int? categoryId =
+            catRows.isNotEmpty ? catRows.first['id'] as int? : null;
+        final int absDiff = diff.abs();
+        await txn.insert('transactions', <String, Object?>{
+          'wallet_id': id,
+          'target_wallet_id': null,
+          'category_id': categoryId,
+          'trx_type': trxType,
+          'total_wallet_amount': absDiff,
+          'pure_consumption_amount': absDiff,
+          'note': note.trim(),
+          'trx_date': DateFormatter.toIsoDateTime(date),
+        });
+      }
+    });
+  }
+
   Future<void> archiveWallet(int id) async {
     final Database db = await _dbHelper.database;
     await db.transaction((Transaction txn) async {
@@ -223,14 +299,20 @@ class WalletRepository {
 
   /// Eksekusi Atomik Transfer Antar Dompet (`trx_type = 'TRANSFER'`).
   /// Tidak menambah pengeluaran atau pemasukan (`pure_consumption_amount = 0`).
+  /// Jika [adminFee] > 0, biaya admin dicatat otomatis sebagai pengeluaran terpisah.
   Future<void> transferBetweenWallets({
     required int sourceWalletId,
     required int targetWalletId,
     required int amount,
     required DateTime date,
+    int adminFee = 0,
+    String? adminFeeNote,
     String? note,
   }) async {
     if (amount <= 0) {
+      throw const AppException(AppErrorCode.amountMustBePositive);
+    }
+    if (adminFee < 0) {
       throw const AppException(AppErrorCode.amountMustBePositive);
     }
     if (sourceWalletId == targetWalletId) {
@@ -274,9 +356,34 @@ class WalletRepository {
         'trx_date': DateFormatter.toIsoDateTime(date),
       });
 
+      if (adminFee > 0) {
+        final List<Map<String, Object?>> feeCats = await txn.query(
+          'categories',
+          where: "type = 'EXPENSE'",
+          orderBy: 'is_default DESC, id DESC',
+          limit: 1,
+        );
+        final int? feeCategoryId =
+            feeCats.isNotEmpty ? feeCats.first['id'] as int? : null;
+        await txn.insert('transactions', <String, Object?>{
+          'wallet_id': sourceWalletId,
+          'target_wallet_id': null,
+          'category_id': feeCategoryId,
+          'trx_type': 'EXPENSE',
+          'total_wallet_amount': adminFee,
+          'pure_consumption_amount': adminFee,
+          'note': (adminFeeNote != null && adminFeeNote.trim().isNotEmpty)
+              ? adminFeeNote.trim()
+              : 'Biaya Admin Transfer (${source.name} -> ${target.name})',
+          'trx_date': DateFormatter.toIsoDateTime(date),
+        });
+      }
+
       await txn.update(
         'wallets',
-        <String, Object?>{'current_balance': source.currentBalance - amount},
+        <String, Object?>{
+          'current_balance': source.currentBalance - amount - adminFee,
+        },
         where: 'id = ?',
         whereArgs: <Object>[sourceWalletId],
       );

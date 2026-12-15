@@ -172,5 +172,76 @@ class ReportRepository {
       totalPureExpense: (rows.first['total_exp'] as int?) ?? 0,
     );
   }
+
+  /// Mengambil daftar anggaran bulanan kategori beserta realisasi konsumsi murni bulan terpilih.
+  Future<List<BudgetStatusItem>> getMonthlyBudgetStatuses({
+    required int year,
+    required int month,
+  }) async {
+    final Database db = await _dbHelper.database;
+    final String startIso = DateFormatter.toIsoDate(DateTime(year, month, 1));
+    final String endExclusiveIso =
+        DateFormatter.toIsoDate(DateTime(year, month + 1, 1));
+    final List<Map<String, Object?>> rows = await db.rawQuery(
+      '''
+      SELECT
+        b.category_id,
+        b.monthly_limit,
+        c.name AS category_name,
+        c.icon_name,
+        c.color_hex,
+        COALESCE((
+          SELECT SUM(t.pure_consumption_amount)
+          FROM transactions t
+          WHERE t.category_id = b.category_id
+            AND t.trx_type = 'EXPENSE'
+            AND t.trx_date >= ? AND t.trx_date < ?
+        ), 0) AS spent_amount
+      FROM category_budgets b
+      INNER JOIN categories c ON b.category_id = c.id
+      ORDER BY (CAST(spent_amount AS REAL) / b.monthly_limit) DESC, c.name COLLATE NOCASE ASC
+      ''',
+      <Object>[startIso, endExclusiveIso],
+    );
+    return rows.map((Map<String, Object?> r) {
+      return BudgetStatusItem(
+        categoryId: (r['category_id'] as int?) ?? 0,
+        categoryName: (r['category_name'] as String?) ?? 'Lainnya',
+        iconName: (r['icon_name'] as String?) ?? 'more_horizontal',
+        colorHex: (r['color_hex'] as String?) ?? '#686B73',
+        monthlyLimit: (r['monthly_limit'] as int?) ?? 0,
+        spentAmount: (r['spent_amount'] as int?) ?? 0,
+      );
+    }).toList();
+  }
+
+  Future<void> upsertCategoryBudget({
+    required int categoryId,
+    required int monthlyLimit,
+  }) async {
+    if (monthlyLimit <= 0) {
+      await deleteCategoryBudget(categoryId);
+      return;
+    }
+    final Database db = await _dbHelper.database;
+    await db.insert(
+      'category_budgets',
+      <String, Object?>{
+        'category_id': categoryId,
+        'monthly_limit': monthlyLimit,
+        'updated_at': DateTime.now().toIso8601String(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> deleteCategoryBudget(int categoryId) async {
+    final Database db = await _dbHelper.database;
+    await db.delete(
+      'category_budgets',
+      where: 'category_id = ?',
+      whereArgs: <Object>[categoryId],
+    );
+  }
 }
 

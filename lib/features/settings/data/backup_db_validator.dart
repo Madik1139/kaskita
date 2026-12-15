@@ -137,6 +137,23 @@ class BackupDbValidator {
       'setting_key',
       'setting_value',
     },
+    'category_budgets': <String>{
+      'category_id',
+      'monthly_limit',
+      'updated_at',
+    },
+    'recurring_transactions': <String>{
+      'id',
+      'title',
+      'trx_type',
+      'wallet_id',
+      'category_id',
+      'amount',
+      'day_of_month',
+      'is_active',
+      'last_recorded_ym',
+      'created_at',
+    },
   };
 
   static const List<String> _tempFilePrefixes = <String>[

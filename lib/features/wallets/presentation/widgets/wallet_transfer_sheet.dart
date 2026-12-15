@@ -10,6 +10,7 @@ import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/custom_numpad.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
 import '../../../../core/widgets/tactile_card.dart';
+import '../../../../core/widgets/tactile_filter_chip.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../models/wallet_model.dart';
 import '../../providers/wallet_provider.dart';
@@ -53,6 +54,7 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
   late int? _targetWalletId;
   DateTime _transferDate = DateTime.now();
   int _amount = 0;
+  int _adminFee = 0;
   bool _isSubmitting = false;
   String? _errorText;
 
@@ -169,6 +171,8 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
             targetWalletId: _targetWalletId!,
             amount: _amount,
             date: _transferDate,
+            adminFee: _adminFee,
+            adminFeeNote: l10n.transferAdminFeeNote,
             note: _noteController.text,
           );
       if (mounted) {
@@ -282,7 +286,13 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
               label: l10n.sourceWalletLabel,
               wallets: wallets,
               selectedId: _sourceWalletId,
-              onChanged: (int? val) => setState(() => _sourceWalletId = val),
+              onChanged: (int? val) => setState(() {
+                if (val == _targetWalletId && _sourceWalletId != null) {
+                  _targetWalletId = _sourceWalletId;
+                }
+                _sourceWalletId = val;
+                _errorText = null;
+              }),
             ),
             Center(
               child: IconButton(
@@ -295,7 +305,13 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
               label: l10n.targetWalletLabel,
               wallets: wallets,
               selectedId: _targetWalletId,
-              onChanged: (int? val) => setState(() => _targetWalletId = val),
+              onChanged: (int? val) => setState(() {
+                if (val == _sourceWalletId && _targetWalletId != null) {
+                  _sourceWalletId = _targetWalletId;
+                }
+                _targetWalletId = val;
+                _errorText = null;
+              }),
             ),
             const SizedBox(height: 10),
             TextField(
@@ -336,6 +352,37 @@ class _WalletTransferSheetState extends ConsumerState<WalletTransferSheet> {
                   ),
                   visualDensity: VisualDensity.compact,
                   onPressed: _pickTransferTime,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: <Widget>[
+                Text(
+                  l10n.transferAdminFeeLabel,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: <int>[0, 2500, 6500].map((int fee) {
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: TactileFilterChip(
+                            label: fee == 0
+                                ? l10n.transferAdminFeeNone
+                                : CurrencyFormatter.format(fee),
+                            selected: _adminFee == fee,
+                            onTap: () => setState(() => _adminFee = fee),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
                 ),
               ],
             ),

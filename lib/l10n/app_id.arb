@@ -815,5 +815,68 @@
         "type": "int"
       }
     }
-  }
+  },
+  "recordDebtForContactBtn": "Catat Piutang / Hutang",
+  "dailyReminderToggleTitle": "Pengingat Catat Harian",
+  "dailyReminderToggleSubtitle": "Notifikasi harian untuk mengingatkan mencatat pengeluaran & talangan.",
+  "dailyReminderTimeTitle": "Jam Pengingat Harian",
+  "dailyReminderScheduledMsg": "Pengingat harian aktif setiap pukul {time}.",
+  "@dailyReminderScheduledMsg": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transferAdminFeeLabel": "Biaya Admin",
+  "transferAdminFeeNone": "Gratis",
+  "transferAdminFeeNote": "Biaya Admin Transfer",
+  "walletReconcileToggleTitle": "Catat selisih sebagai transaksi penyesuaian saldo",
+  "walletReconcileNote": "Penyesuaian Saldo ({wallet})",
+  "@walletReconcileNote": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyBudgetTitle": "Anggaran Bulanan",
+  "manageBudgetsBtn": "Atur",
+  "monthlyBudgetEmptyHint": "Belum ada batas anggaran kategori. Ketuk Atur untuk memantau pengeluaran bulanan.",
+  "budgetMonthlyLimitLabel": "BATAS BULANAN",
+  "budgetSavedMsg": "Anggaran kategori disimpan.",
+  "recurringTitle": "Transaksi Berulang & Tagihan",
+  "recurringSubtitle": "Kelola kost, Wi-Fi, gaji, atau tagihan bulanan tetap",
+  "recurringNameHint": "Contoh: Wi-Fi Rumah, Kost, Gaji Bulanan",
+  "recurringDayLabel": "Tgl/Bulan",
+  "recurringEveryDayLabel": "Tiap tgl {day}",
+  "@recurringEveryDayLabel": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "recurringEmptyTitle": "Belum Ada Jadwal Rutin",
+  "recurringEmptySubtitle": "Tambahkan tagihan atau pemasukan bulanan agar bisa dicatat dalam 1 ketukan.",
+  "recurringDueSingleTitle": "Tagihan Rutin: {title}",
+  "@recurringDueSingleTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringDueMultiTitle": "Tagihan Rutin: {title} (+{extra} lainnya)",
+  "@recurringDueMultiTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "extra": {
+        "type": "int"
+      }
+    }
+  },
+  "recurringRecordNowBtn": "Catat"
 }

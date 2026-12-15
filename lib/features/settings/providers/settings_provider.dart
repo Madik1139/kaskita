@@ -144,6 +144,29 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
     await refresh();
   }
 
+  Future<bool> setDailyReminder(bool enabled, String languageCode) async {
+    await ref.read(appSecurityServiceProvider).saveDailyReminderEnabled(enabled);
+    await refresh();
+    await ref
+        .read(notificationReminderServiceProvider)
+        .syncIfEnabled(languageCode: languageCode);
+    return ref.read(notificationReminderServiceProvider).isPermissionGranted;
+  }
+
+  Future<void> setDailyReminderTime(
+    int hour,
+    int minute,
+    String languageCode,
+  ) async {
+    await ref
+        .read(appSecurityServiceProvider)
+        .saveDailyReminderTime(hour, minute);
+    await refresh();
+    await ref
+        .read(notificationReminderServiceProvider)
+        .syncIfEnabled(languageCode: languageCode);
+  }
+
   Future<void> disablePinLock() async {
     await ref.read(appSecurityServiceProvider).disableAppLock();
     ref.read(isAppLockedProvider.notifier).state = false;

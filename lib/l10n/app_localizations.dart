@@ -2909,6 +2909,156 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'+{count} pembayaran lainnya'**
   String morePaymentsCountLabel(int count);
+
+  /// No description provided for @recordDebtForContactBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat Piutang / Hutang'**
+  String get recordDebtForContactBtn;
+
+  /// No description provided for @dailyReminderToggleTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat Catat Harian'**
+  String get dailyReminderToggleTitle;
+
+  /// No description provided for @dailyReminderToggleSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Notifikasi harian untuk mengingatkan mencatat pengeluaran & talangan.'**
+  String get dailyReminderToggleSubtitle;
+
+  /// No description provided for @dailyReminderTimeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jam Pengingat Harian'**
+  String get dailyReminderTimeTitle;
+
+  /// No description provided for @dailyReminderScheduledMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat harian aktif setiap pukul {time}.'**
+  String dailyReminderScheduledMsg(String time);
+
+  /// No description provided for @transferAdminFeeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya Admin'**
+  String get transferAdminFeeLabel;
+
+  /// No description provided for @transferAdminFeeNone.
+  ///
+  /// In id, this message translates to:
+  /// **'Gratis'**
+  String get transferAdminFeeNone;
+
+  /// No description provided for @transferAdminFeeNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Biaya Admin Transfer'**
+  String get transferAdminFeeNote;
+
+  /// No description provided for @walletReconcileToggleTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat selisih sebagai transaksi penyesuaian saldo'**
+  String get walletReconcileToggleTitle;
+
+  /// No description provided for @walletReconcileNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyesuaian Saldo ({wallet})'**
+  String walletReconcileNote(String wallet);
+
+  /// No description provided for @monthlyBudgetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Anggaran Bulanan'**
+  String get monthlyBudgetTitle;
+
+  /// No description provided for @manageBudgetsBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur'**
+  String get manageBudgetsBtn;
+
+  /// No description provided for @monthlyBudgetEmptyHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada batas anggaran kategori. Ketuk Atur untuk memantau pengeluaran bulanan.'**
+  String get monthlyBudgetEmptyHint;
+
+  /// No description provided for @budgetMonthlyLimitLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'BATAS BULANAN'**
+  String get budgetMonthlyLimitLabel;
+
+  /// No description provided for @budgetSavedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Anggaran kategori disimpan.'**
+  String get budgetSavedMsg;
+
+  /// No description provided for @recurringTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi Berulang & Tagihan'**
+  String get recurringTitle;
+
+  /// No description provided for @recurringSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola kost, Wi-Fi, gaji, atau tagihan bulanan tetap'**
+  String get recurringSubtitle;
+
+  /// No description provided for @recurringNameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh: Wi-Fi Rumah, Kost, Gaji Bulanan'**
+  String get recurringNameHint;
+
+  /// No description provided for @recurringDayLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tgl/Bulan'**
+  String get recurringDayLabel;
+
+  /// No description provided for @recurringEveryDayLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiap tgl {day}'**
+  String recurringEveryDayLabel(int day);
+
+  /// No description provided for @recurringEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum Ada Jadwal Rutin'**
+  String get recurringEmptyTitle;
+
+  /// No description provided for @recurringEmptySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambahkan tagihan atau pemasukan bulanan agar bisa dicatat dalam 1 ketukan.'**
+  String get recurringEmptySubtitle;
+
+  /// No description provided for @recurringDueSingleTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan Rutin: {title}'**
+  String recurringDueSingleTitle(String title);
+
+  /// No description provided for @recurringDueMultiTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan Rutin: {title} (+{extra} lainnya)'**
+  String recurringDueMultiTitle(String title, int extra);
+
+  /// No description provided for @recurringRecordNowBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat'**
+  String get recurringRecordNowBtn;
 }
 
 class _AppLocalizationsDelegate

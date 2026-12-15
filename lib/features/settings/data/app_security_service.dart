@@ -128,11 +128,44 @@ class AppSecurityService {
         AppConstants.supportedAppLockGraceSeconds.contains(parsedGrace)
             ? parsedGrace
             : AppConstants.defaultAppLockGraceSeconds;
+    final bool dailyReminderEnabled =
+        settings[AppConstants.keyDailyReminderEnabled] == '1';
+    final int dailyHour = (int.tryParse(
+              settings[AppConstants.keyDailyReminderHour] ?? '',
+            ) ??
+            AppConstants.defaultDailyReminderHour)
+        .clamp(0, 23);
+    final int dailyMinute = (int.tryParse(
+              settings[AppConstants.keyDailyReminderMinute] ?? '',
+            ) ??
+            AppConstants.defaultDailyReminderMinute)
+        .clamp(0, 59);
     return AppSecurityConfigModel(
       appLockEnabled: lockEnabled && hasValidPin,
       hasPinConfigured: hasValidPin,
       dueRemindersEnabled: reminderEnabled,
       autoLockGraceSeconds: autoLockGraceSeconds,
+      dailyReminderEnabled: dailyReminderEnabled,
+      dailyReminderHour: dailyHour,
+      dailyReminderMinute: dailyMinute,
+    );
+  }
+
+  Future<void> saveDailyReminderEnabled(bool enabled) async {
+    await _setSetting(
+      AppConstants.keyDailyReminderEnabled,
+      enabled ? '1' : '0',
+    );
+  }
+
+  Future<void> saveDailyReminderTime(int hour, int minute) async {
+    await _setSetting(
+      AppConstants.keyDailyReminderHour,
+      hour.clamp(0, 23).toString(),
+    );
+    await _setSetting(
+      AppConstants.keyDailyReminderMinute,
+      minute.clamp(0, 59).toString(),
     );
   }
 

@@ -185,6 +185,7 @@ class DatabaseHelper {
     );
     await _createV2Indexes(db);
     await _createV3Indexes(db);
+    await _createV6Tables(db);
 
     // Seeding Default Wallet, Default Categories, & Default Settings
     await _seedInitialDefaults(db);
@@ -265,6 +266,36 @@ class DatabaseHelper {
     if (oldVersion < 5) {
       await _addDescriptionColumnIfMissing(db);
     }
+    if (oldVersion < 6) {
+      await _createV6Tables(db);
+    }
+  }
+
+  static Future<void> _createV6Tables(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS category_budgets (
+        category_id INTEGER PRIMARY KEY,
+        monthly_limit INTEGER NOT NULL CHECK (monthly_limit > 0),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+        FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
+      );
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS recurring_transactions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        trx_type TEXT NOT NULL CHECK (trx_type IN ('EXPENSE', 'INCOME')),
+        wallet_id INTEGER NOT NULL,
+        category_id INTEGER,
+        amount INTEGER NOT NULL CHECK (amount > 0),
+        day_of_month INTEGER NOT NULL CHECK (day_of_month >= 1 AND day_of_month <= 31),
+        is_active INTEGER NOT NULL DEFAULT 1,
+        last_recorded_ym TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+        FOREIGN KEY (wallet_id) REFERENCES wallets(id) ON DELETE CASCADE,
+        FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+      );
+    ''');
   }
 
   static Future<void> _addReceiptColumnIfMissing(DatabaseExecutor db) async {
@@ -314,6 +345,8 @@ class DatabaseHelper {
   }
 
   static Future<void> _clearUserData(DatabaseExecutor txn) async {
+    await txn.delete('recurring_transactions');
+    await txn.delete('category_budgets');
     await txn.delete('debt_payments');
     await txn.delete('debts');
     await txn.delete('transactions');

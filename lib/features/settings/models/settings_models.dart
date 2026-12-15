@@ -7,12 +7,18 @@ class AppSecurityConfigModel extends Equatable {
     required this.hasPinConfigured,
     required this.dueRemindersEnabled,
     this.autoLockGraceSeconds = AppConstants.defaultAppLockGraceSeconds,
+    this.dailyReminderEnabled = false,
+    this.dailyReminderHour = AppConstants.defaultDailyReminderHour,
+    this.dailyReminderMinute = AppConstants.defaultDailyReminderMinute,
   });
 
   final bool appLockEnabled;
   final bool hasPinConfigured;
   final bool dueRemindersEnabled;
   final int autoLockGraceSeconds;
+  final bool dailyReminderEnabled;
+  final int dailyReminderHour;
+  final int dailyReminderMinute;
 
   @override
   List<Object?> get props => <Object?>[
@@ -20,6 +26,9 @@ class AppSecurityConfigModel extends Equatable {
         hasPinConfigured,
         dueRemindersEnabled,
         autoLockGraceSeconds,
+        dailyReminderEnabled,
+        dailyReminderHour,
+        dailyReminderMinute,
       ];
 }
 

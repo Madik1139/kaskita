@@ -2,9 +2,9 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'KasKita';
-  static const String appVersion = '1.7.0';
+  static const String appVersion = '1.8.0';
   static const String dbName = 'kaskita_ledger.db';
-  static const int dbVersion = 5;
+  static const int dbVersion = 6;
 
   // GitHub OTA Release Endpoint
   static const String githubRepoOwner = 'Madik1139';
@@ -23,6 +23,11 @@ class AppConstants {
   static const String keyAppLockGraceSeconds = 'app_lock_grace_seconds';
   static const int defaultAppLockGraceSeconds = 30;
   static const List<int> supportedAppLockGraceSeconds = <int>[0, 30, 60, 300];
+  static const String keyDailyReminderEnabled = 'daily_reminder_enabled';
+  static const String keyDailyReminderHour = 'daily_reminder_hour';
+  static const String keyDailyReminderMinute = 'daily_reminder_minute';
+  static const int defaultDailyReminderHour = 20;
+  static const int defaultDailyReminderMinute = 0;
   static const String keyHomeBalanceCardVisible = 'home_balance_card_visible';
   static const String keyAiAssistantEnabled = 'ai_assistant_enabled';
   static const String keyAiGeminiModel = 'ai_gemini_model';

@@ -11,6 +11,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../core/widgets/tabular_currency_text.dart';
 import '../../../core/widgets/tactile_card.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../transactions/presentation/widgets/transaction_form_sheet.dart';
 import '../models/debt_models.dart';
 import '../providers/debt_provider.dart';
 import 'widgets/active_debt_row.dart';
@@ -282,6 +283,23 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        key: const Key('contact_detail_record_debt_btn'),
+                        onPressed: () => TransactionFormSheet.show(
+                          context,
+                          initialTrxType: contact.netBalance < 0
+                              ? 'DEBT_IN'
+                              : 'RECEIVABLE_OUT',
+                          initialContactId: contact.id,
+                          initialContactName: contact.name,
+                        ),
+                        icon: const Icon(LucideIcons.plus, size: 15),
+                        label: Text(l10n.recordDebtForContactBtn),
+                      ),
                     ),
                   ],
                 ),

@@ -4,6 +4,8 @@ import 'package:kaskita/core/database/database_helper.dart';
 import 'package:kaskita/features/debts/data/debt_repository.dart';
 import 'package:kaskita/features/reports/data/report_repository.dart';
 import 'package:kaskita/features/reports/models/report_models.dart';
+import 'package:kaskita/features/settings/data/app_security_service.dart';
+import 'package:kaskita/features/settings/data/notification_reminder_service.dart';
 import 'package:kaskita/features/transactions/data/transaction_query_repository.dart';
 import 'package:kaskita/features/transactions/data/transaction_repository.dart';
 import 'package:kaskita/features/transactions/models/transaction_model.dart';
@@ -162,6 +164,31 @@ void main() {
       );
       final cleared = await debtRepo.getContactDetail(contacts.first.id);
       expect(cleared.activeDebts.first.dueDate, isNull);
+    });
+
+    test('Daily Logging Reminder settings persist and sync cleanly alongside due reminders', () async {
+      final AppSecurityService security = AppSecurityService(
+        DatabaseHelper.instance,
+        allowSqliteFallbackForTest: true,
+      );
+      final NotificationReminderService notif =
+          NotificationReminderService(DatabaseHelper.instance);
+
+      final initial = await security.getSecurityConfig();
+      expect(initial.dailyReminderEnabled, isFalse);
+      expect(initial.dailyReminderHour, AppConstants.defaultDailyReminderHour);
+      expect(initial.dailyReminderMinute, AppConstants.defaultDailyReminderMinute);
+
+      await security.saveDailyReminderEnabled(true);
+      await security.saveDailyReminderTime(21, 30);
+
+      final updated = await security.getSecurityConfig();
+      expect(updated.dailyReminderEnabled, isTrue);
+      expect(updated.dailyReminderHour, 21);
+      expect(updated.dailyReminderMinute, 30);
+
+      final int count = await notif.syncIfEnabled(languageCode: 'id');
+      expect(count, greaterThanOrEqualTo(0));
     });
   });
 }
