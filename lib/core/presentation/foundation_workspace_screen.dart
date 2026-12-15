@@ -13,6 +13,7 @@ import '../../features/transactions/presentation/widgets/period_ledger_pager.dar
 import '../../features/transactions/presentation/widgets/transaction_form_sheet.dart';
 import '../../features/transactions/presentation/widgets/unified_period_ledger_card.dart';
 import '../../features/transactions/providers/transaction_provider.dart';
+import '../../features/transactions/providers/transaction_selection_provider.dart';
 import '../../features/wallets/presentation/widgets/onboarding_balance_sheet.dart';
 import '../../features/wallets/providers/category_provider.dart';
 import '../../features/wallets/providers/wallet_provider.dart';
@@ -27,6 +28,7 @@ import '../utils/app_motion.dart';
 import '../utils/localization_helper.dart';
 import '../widgets/empty_state_view.dart';
 import 'widgets/home_app_bar_actions.dart';
+import 'widgets/home_selection_app_bar.dart';
 import 'widgets/quick_record_speed_dial.dart';
 import 'widgets/unified_ledger_summary_card.dart';
 
@@ -95,7 +97,11 @@ class _FoundationWorkspaceScreenState
     final AsyncValue<TransactionsPeriodState> transactionsAsync =
         ref.watch(transactionsProvider);
     final AppLocalizations l10n = context.l10n;
-    final bool showQuickRecordFab = _selectedTabIndex < 2;
+    final Set<int> selectedIds = ref.watch(transactionSelectionProvider);
+    final bool isHomeSelectionMode =
+        _selectedTabIndex == 0 && selectedIds.isNotEmpty;
+    final bool showQuickRecordFab =
+        _selectedTabIndex < 2 && !isHomeSelectionMode;
     final String? pendingSharedImagePath =
         ref.watch(pendingSharedImagePathProvider);
     final bool lockEnabled =
@@ -145,44 +151,79 @@ class _FoundationWorkspaceScreenState
       },
     );
 
+    ref.listen<DateTime>(
+      selectedPeriodProvider,
+      (DateTime? previous, DateTime next) {
+        if (previous != next) {
+          ref.read(transactionSelectionProvider.notifier).clear();
+        }
+      },
+    );
+    ref.listen<LedgerViewSubTab>(
+      selectedLedgerSubTabProvider,
+      (LedgerViewSubTab? previous, LedgerViewSubTab next) {
+        if (previous != next) {
+          ref.read(transactionSelectionProvider.notifier).clear();
+        }
+      },
+    );
+    ref.listen<int?>(
+      selectedWalletIdProvider,
+      (int? previous, int? next) {
+        if (previous != next) {
+          ref.read(transactionSelectionProvider.notifier).clear();
+        }
+      },
+    );
+
     return PopScope(
-      canPop: !_isSpeedDialOpen,
+      canPop: !_isSpeedDialOpen && !isHomeSelectionMode,
       onPopInvokedWithResult: (bool didPop, Object? result) {
-        if (!didPop && _isSpeedDialOpen) {
+        if (didPop) {
+          return;
+        }
+        if (_isSpeedDialOpen) {
           _closeSpeedDial();
+        } else if (isHomeSelectionMode) {
+          ref.read(transactionSelectionProvider.notifier).clear();
         }
       },
       child: FocusTraversalGroup(
         policy: OrderedTraversalPolicy(),
         child: Scaffold(
-          appBar: AppBar(
-            titleSpacing: 12,
-            title: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.asset(
-                    'assets/icons/app_icon_1024.png',
-                    width: 30,
-                    height: 30,
-                    fit: BoxFit.cover,
-                    excludeFromSemantics: true,
+          appBar: isHomeSelectionMode
+              ? HomeSelectionAppBar(
+                  selectedIds: selectedIds,
+                  periodState: transactionsAsync.valueOrNull,
+                )
+              : AppBar(
+                  titleSpacing: 12,
+                  title: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.asset(
+                          'assets/icons/app_icon_1024.png',
+                          width: 30,
+                          height: 30,
+                          fit: BoxFit.cover,
+                          excludeFromSemantics: true,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          l10n.appTitle,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
+                  actions: _selectedTabIndex == 0
+                      ? const <Widget>[HomeAppBarActions()]
+                      : null,
                 ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    l10n.appTitle,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-            actions: _selectedTabIndex == 0
-                ? const <Widget>[HomeAppBarActions()]
-                : null,
-          ),
           body: Stack(
             fit: StackFit.expand,
             children: <Widget>[
@@ -267,6 +308,9 @@ class _FoundationWorkspaceScreenState
                 selectedIndex: _selectedTabIndex,
                 onDestinationSelected: (int index) {
                   final bool tabChanged = index != _selectedTabIndex;
+                  if (tabChanged) {
+                    ref.read(transactionSelectionProvider.notifier).clear();
+                  }
                   setState(() {
                     if (tabChanged) {
                       _tabSlideDirection = index > _selectedTabIndex ? 1 : -1;

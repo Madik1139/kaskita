@@ -1350,4 +1350,98 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get hasDescriptionTooltip => 'Memiliki deskripsi tambahan';
+
+  @override
+  String selectedCountLabel(int count) {
+    return '$count terpilih';
+  }
+
+  @override
+  String get cancelSelectionTooltip => 'Batal pilih';
+
+  @override
+  String get selectAllTooltip => 'Pilih semua';
+
+  @override
+  String get deselectAllTooltip => 'Batal pilih semua';
+
+  @override
+  String get multiSelectPaymentExcludedMsg =>
+      'Catatan pelunasan hutang/piutang otomatis hanya dapat dikelola dari Buku Hutang.';
+
+  @override
+  String get bulkEditUnsupportedTooltip =>
+      'Ubah massal hanya mendukung catatan Pengeluaran, Pemasukan, Piutang, atau Hutang.';
+
+  @override
+  String bulkDeleteConfirmTitle(int count) {
+    return 'Hapus $count Catatan?';
+  }
+
+  @override
+  String get bulkDeleteConfirmSubtitle =>
+      'Saldo dompet dan buku hutang terkait akan disesuaikan kembali secara otomatis.';
+
+  @override
+  String bulkDeleteSuccessMsg(int count) {
+    return '$count catatan berhasil dihapus.';
+  }
+
+  @override
+  String bulkEditTitle(int count) {
+    return 'Ubah $count Catatan';
+  }
+
+  @override
+  String get bulkEditSubtitle =>
+      'Centang bagian yang ingin diubah secara seragam.';
+
+  @override
+  String get bulkEditDateLabel => 'Ubah Tanggal';
+
+  @override
+  String get bulkEditWalletLabel => 'Pindah ke Dompet';
+
+  @override
+  String get bulkEditCategoryLabel => 'Ubah Kategori';
+
+  @override
+  String get bulkEditCategoryMixedHint =>
+      'Hanya tersedia jika semua catatan bertipe sama (Pengeluaran atau Pemasukan).';
+
+  @override
+  String bulkEditSuccessMsg(int count) {
+    return '$count catatan berhasil diperbarui.';
+  }
+
+  @override
+  String get splitAddFriendBtn => 'Tambah Teman';
+
+  @override
+  String get splitRemoveFriendTooltip => 'Hapus teman';
+
+  @override
+  String get splitEqualWithMeBtn => 'Bagi Rata (+Saya)';
+
+  @override
+  String get splitEqualFriendsOnlyBtn => 'Bagi Rata (Teman)';
+
+  @override
+  String splitMultiSummaryText(
+    String walletOut,
+    String pureExpense,
+    int count,
+    String friendShare,
+  ) {
+    return 'Kas Keluar: $walletOut -> Konsumsi Anda: $pureExpense | Piutang ($count teman): $friendShare';
+  }
+
+  @override
+  String get splitFullTalanganInfo =>
+      'Talangan penuh (100%) — tercatat sebagai piutang, pengeluaran Anda Rp 0.';
+
+  @override
+  String fullTalanganSubtitle(String wallet, String contacts) {
+    return '$wallet • Talangan Penuh • $contacts';
+  }
 }

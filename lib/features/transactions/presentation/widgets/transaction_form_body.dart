@@ -32,7 +32,8 @@ class TransactionFormBody extends StatelessWidget {
     required this.dueDate,
     required this.fallbackWalletName,
     required this.isSplitTalangan,
-    required this.friendShareAmount,
+    required this.splitShares,
+    required this.activeSplitIndex,
     required this.existingReceivableAmount,
     required this.noteFieldKey,
     required this.noteController,
@@ -61,9 +62,13 @@ class TransactionFormBody extends StatelessWidget {
     required this.onApplyAutoNetting,
     required this.onCloseNoteToNumpad,
     required this.onToggleSplit,
-    required this.onSelectFriendShareInput,
-    required this.onSplitEqual5050,
-    required this.onAddContact,
+    required this.onSelectSplitAmountInput,
+    required this.onSelectSplitContact,
+    required this.onAddSplitRow,
+    required this.onRemoveSplitRow,
+    required this.onSplitEqualWithMe,
+    required this.onSplitEqualFriendsOnly,
+    required this.onAddContactForIndex,
     super.key,
   });
 
@@ -85,7 +90,8 @@ class TransactionFormBody extends StatelessWidget {
   final DateTime? dueDate;
   final String? fallbackWalletName;
   final bool isSplitTalangan;
-  final int friendShareAmount;
+  final List<SplitShareItemModel> splitShares;
+  final int? activeSplitIndex;
   final int existingReceivableAmount;
   final GlobalKey noteFieldKey;
   final TextEditingController noteController;
@@ -114,12 +120,21 @@ class TransactionFormBody extends StatelessWidget {
   final Future<void> Function({required bool nonCashOnly}) onApplyAutoNetting;
   final VoidCallback onCloseNoteToNumpad;
   final ValueChanged<bool> onToggleSplit;
-  final ValueChanged<bool> onSelectFriendShareInput;
-  final VoidCallback onSplitEqual5050;
-  final VoidCallback onAddContact;
+  final ValueChanged<int> onSelectSplitAmountInput;
+  final void Function(int index, int? contactId, String contactName)
+      onSelectSplitContact;
+  final VoidCallback onAddSplitRow;
+  final ValueChanged<int> onRemoveSplitRow;
+  final VoidCallback onSplitEqualWithMe;
+  final VoidCallback onSplitEqualFriendsOnly;
+  final ValueChanged<int> onAddContactForIndex;
 
   @override
   Widget build(BuildContext context) {
+    final int totalFriendShare = splitShares.fold<int>(
+      0,
+      (int sum, SplitShareItemModel s) => sum + s.amount,
+    );
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       child: Column(
@@ -164,7 +179,7 @@ class TransactionFormBody extends StatelessWidget {
             trxType: trxType,
             isSplitTalangan: isSplitTalangan,
             totalWalletAmount: totalWalletAmount,
-            friendShareAmount: friendShareAmount,
+            friendShareAmount: totalFriendShare,
             isEditing: isEditing,
             existingReceivableAmount: existingReceivableAmount,
             selectedContact: contacts
@@ -212,15 +227,16 @@ class TransactionFormBody extends StatelessWidget {
               enabled: isSplitTalangan,
               onToggle: onToggleSplit,
               totalWalletAmount: totalWalletAmount,
-              friendShareAmount: friendShareAmount,
-              editingFriendShare: editingFriendShare,
-              onSelectFriendShareInput: onSelectFriendShareInput,
-              onSplitEqual5050: onSplitEqual5050,
+              splitShares: splitShares,
+              activeSplitIndex: activeSplitIndex,
+              onSelectSplitAmountInput: onSelectSplitAmountInput,
+              onSelectSplitContact: onSelectSplitContact,
+              onAddSplitRow: onAddSplitRow,
+              onRemoveSplitRow: onRemoveSplitRow,
+              onSplitEqualWithMe: onSplitEqualWithMe,
+              onSplitEqualFriendsOnly: onSplitEqualFriendsOnly,
               contacts: contacts,
-              selectedContactId: selectedContactId,
-              onSelectContactId: onSelectContact,
-              contactNameController: contactNameController,
-              onAddContact: onAddContact,
+              onAddContactForIndex: onAddContactForIndex,
               dueDate: dueDate,
               onPickDueDate: onPickDueDate,
               onClearDueDate: onClearDueDate,

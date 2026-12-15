@@ -145,6 +145,7 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
       note: note,
     );
     await _syncAfterWalletMutation();
+    syncSelectedPeriodToDate(ref, date);
   }
 }
 

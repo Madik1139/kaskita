@@ -1344,4 +1344,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hasDescriptionTooltip => 'Has additional description';
+
+  @override
+  String selectedCountLabel(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get cancelSelectionTooltip => 'Cancel selection';
+
+  @override
+  String get selectAllTooltip => 'Select all';
+
+  @override
+  String get deselectAllTooltip => 'Deselect all';
+
+  @override
+  String get multiSelectPaymentExcludedMsg =>
+      'Automatic debt settlement records can only be managed from the Debt Book.';
+
+  @override
+  String get bulkEditUnsupportedTooltip =>
+      'Bulk edit only supports Expense, Income, Receivable, or Debt records.';
+
+  @override
+  String bulkDeleteConfirmTitle(int count) {
+    return 'Delete $count Records?';
+  }
+
+  @override
+  String get bulkDeleteConfirmSubtitle =>
+      'Related wallet balances and debt records will be automatically rolled back.';
+
+  @override
+  String bulkDeleteSuccessMsg(int count) {
+    return '$count records deleted.';
+  }
+
+  @override
+  String bulkEditTitle(int count) {
+    return 'Edit $count Records';
+  }
+
+  @override
+  String get bulkEditSubtitle =>
+      'Check the fields you want to update uniformly.';
+
+  @override
+  String get bulkEditDateLabel => 'Change Date';
+
+  @override
+  String get bulkEditWalletLabel => 'Move to Wallet';
+
+  @override
+  String get bulkEditCategoryLabel => 'Change Category';
+
+  @override
+  String get bulkEditCategoryMixedHint =>
+      'Only available when all selected records share the same type (Expense or Income).';
+
+  @override
+  String bulkEditSuccessMsg(int count) {
+    return '$count records updated.';
+  }
+
+  @override
+  String get splitAddFriendBtn => 'Add Friend';
+
+  @override
+  String get splitRemoveFriendTooltip => 'Remove friend';
+
+  @override
+  String get splitEqualWithMeBtn => 'Split (+Me)';
+
+  @override
+  String get splitEqualFriendsOnlyBtn => 'Split (Friends)';
+
+  @override
+  String splitMultiSummaryText(
+    String walletOut,
+    String pureExpense,
+    int count,
+    String friendShare,
+  ) {
+    return 'Cash Out: $walletOut -> Your Expense: $pureExpense | Receivable ($count friends): $friendShare';
+  }
+
+  @override
+  String get splitFullTalanganInfo =>
+      'Full advance (100%) — recorded as receivable, your expense is Rp 0.';
+
+  @override
+  String fullTalanganSubtitle(String wallet, String contacts) {
+    return '$wallet • Full Advance • $contacts';
+  }
 }

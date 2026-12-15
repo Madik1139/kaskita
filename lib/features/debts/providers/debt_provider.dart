@@ -208,6 +208,7 @@ class DebtsDirectoryNotifier extends AsyncNotifier<DebtsDirectoryState> {
           dueDate: dueDate,
         );
     await _syncAllLedgers();
+    syncSelectedPeriodToDate(ref, date);
   }
 
   Future<void> cancelDebtPayment(int paymentId) async {

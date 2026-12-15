@@ -628,5 +628,89 @@
   "transactionDescriptionLabel": "Deskripsi (Opsional)",
   "transactionDescriptionHint": "Rincian tambahan, lokasi, daftar barang, dll.",
   "clearDescriptionTooltip": "Hapus deskripsi",
-  "hasDescriptionTooltip": "Memiliki deskripsi tambahan"
+  "hasDescriptionTooltip": "Memiliki deskripsi tambahan",
+  "selectedCountLabel": "{count} terpilih",
+  "@selectedCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelSelectionTooltip": "Batal pilih",
+  "selectAllTooltip": "Pilih semua",
+  "deselectAllTooltip": "Batal pilih semua",
+  "multiSelectPaymentExcludedMsg": "Catatan pelunasan hutang/piutang otomatis hanya dapat dikelola dari Buku Hutang.",
+  "bulkEditUnsupportedTooltip": "Ubah massal hanya mendukung catatan Pengeluaran, Pemasukan, Piutang, atau Hutang.",
+  "bulkDeleteConfirmTitle": "Hapus {count} Catatan?",
+  "@bulkDeleteConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkDeleteConfirmSubtitle": "Saldo dompet dan buku hutang terkait akan disesuaikan kembali secara otomatis.",
+  "bulkDeleteSuccessMsg": "{count} catatan berhasil dihapus.",
+  "@bulkDeleteSuccessMsg": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkEditTitle": "Ubah {count} Catatan",
+  "@bulkEditTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkEditSubtitle": "Centang bagian yang ingin diubah secara seragam.",
+  "bulkEditDateLabel": "Ubah Tanggal",
+  "bulkEditWalletLabel": "Pindah ke Dompet",
+  "bulkEditCategoryLabel": "Ubah Kategori",
+  "bulkEditCategoryMixedHint": "Hanya tersedia jika semua catatan bertipe sama (Pengeluaran atau Pemasukan).",
+  "bulkEditSuccessMsg": "{count} catatan berhasil diperbarui.",
+  "@bulkEditSuccessMsg": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "splitAddFriendBtn": "Tambah Teman",
+  "splitRemoveFriendTooltip": "Hapus teman",
+  "splitEqualWithMeBtn": "Bagi Rata (+Saya)",
+  "splitEqualFriendsOnlyBtn": "Bagi Rata (Teman)",
+  "splitMultiSummaryText": "Kas Keluar: {walletOut} -> Konsumsi Anda: {pureExpense} | Piutang ({count} teman): {friendShare}",
+  "@splitMultiSummaryText": {
+    "placeholders": {
+      "walletOut": {
+        "type": "String"
+      },
+      "pureExpense": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "friendShare": {
+        "type": "String"
+      }
+    }
+  },
+  "splitFullTalanganInfo": "Talangan penuh (100%) — tercatat sebagai piutang, pengeluaran Anda Rp 0.",
+  "fullTalanganSubtitle": "{wallet} • Talangan Penuh • {contacts}",
+  "@fullTalanganSubtitle": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      },
+      "contacts": {
+        "type": "String"
+      }
+    }
+  }
 }

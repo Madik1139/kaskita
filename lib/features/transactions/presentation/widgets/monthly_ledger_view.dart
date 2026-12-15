@@ -35,6 +35,9 @@ class _MonthlyLedgerViewState extends ConsumerState<MonthlyLedgerView> {
     final AppLocalizations l10n = context.l10n;
     final String langCode = context.currentLanguageCode;
 
+    final bool showMutationLegend =
+        widget.summaries.any((MonthlySummaryModel s) => s.mutationCount > 0);
+
     final Widget content = Column(
       children: <Widget>[
         for (int i = 0; i < widget.summaries.length; i++) ...<Widget>[
@@ -57,6 +60,33 @@ class _MonthlyLedgerViewState extends ConsumerState<MonthlyLedgerView> {
               ref.read(selectedLedgerSubTabProvider.notifier).state =
                   LedgerViewSubTab.daily;
             },
+          ),
+        ],
+        if (showMutationLegend) ...<Widget>[
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: AppColors.mutation(context),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    l10n.calendarMutationLegend,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontSize: 11,
+                        ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ],
@@ -95,16 +125,17 @@ class _MonthRowItem extends StatelessWidget {
     final DateTime monthDate = DateTime(summary.year, summary.month, 1);
     final String monthTitle =
         DateFormatter.fullMonthYear(monthDate, localeCode: langCode);
-    final bool hasActivity =
-        summary.totalIncome > 0 || summary.totalPureExpense > 0;
+    final bool hasActivity = summary.hasActivity;
 
     return Column(
       children: <Widget>[
         Semantics(
-          button: summary.weeks.isNotEmpty,
+          button: summary.weeks.isNotEmpty || summary.hasMutationOnly,
           expanded: summary.weeks.isNotEmpty ? expanded : null,
           child: InkWell(
-            onTap: summary.weeks.isEmpty ? null : onToggleExpand,
+            onTap: summary.weeks.isNotEmpty
+                ? onToggleExpand
+                : (summary.hasMutationOnly ? onOpenMonthDaily : null),
             child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
@@ -136,6 +167,23 @@ class _MonthRowItem extends StatelessWidget {
                                   ),
                         ),
                       ),
+                      if (summary.hasMutationOnly) ...<Widget>[
+                        const SizedBox(width: 6),
+                        Tooltip(
+                          message: l10n.calendarMutationDotSemantics,
+                          child: Semantics(
+                            label: l10n.calendarMutationDotSemantics,
+                            child: Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: AppColors.mutation(context),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -199,23 +247,44 @@ class _MonthRowItem extends StatelessWidget {
                   ),
                   child: Column(
                     children: summary.weeks.map((WeeklyBreakdownModel w) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          children: <Widget>[
-                            Expanded(
-                              flex: 3,
-                              child: Text(
-                                l10n.weekRangeLabel(
-                                  w.weekNumber,
-                                  w.startDay.toString().padLeft(2, '0'),
-                                  w.endDay.toString().padLeft(2, '0'),
+                      return InkWell(
+                        onTap: onOpenMonthDaily,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            children: <Widget>[
+                              Expanded(
+                                flex: 3,
+                                child: Row(
+                                  children: <Widget>[
+                                    Flexible(
+                                      child: Text(
+                                        l10n.weekRangeLabel(
+                                          w.weekNumber,
+                                          w.startDay.toString().padLeft(2, '0'),
+                                          w.endDay.toString().padLeft(2, '0'),
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall,
+                                      ),
+                                    ),
+                                    if (w.hasMutationOnly) ...<Widget>[
+                                      const SizedBox(width: 5),
+                                      Container(
+                                        width: 5,
+                                        height: 5,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.mutation(context),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall,
                               ),
-                            ),
                             Expanded(
                               flex: 2,
                               child: Align(
@@ -250,6 +319,7 @@ class _MonthRowItem extends StatelessWidget {
                             ),
                             const SizedBox(width: 52),
                           ],
+                        ),
                         ),
                       );
                     }).toList(),

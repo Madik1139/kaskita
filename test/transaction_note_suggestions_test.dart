@@ -322,11 +322,9 @@ void main() {
     testWidgets(
       'SplitExpenseSection menggunakan dropdown kontak tanpa chip di atasnya dan memiliki opsi Tambah Kontak',
       (WidgetTester tester) async {
-        final TextEditingController contactCtrl = TextEditingController();
         int? selectedId;
-        bool addContactTapped = false;
-
-        addTearDown(contactCtrl.dispose);
+        String selectedName = '';
+        int? addContactIndex;
 
         await tester.pumpWidget(
           _wrapWithApp(
@@ -336,10 +334,23 @@ void main() {
                 enabled: true,
                 onToggle: (_) {},
                 totalWalletAmount: 60000,
-                friendShareAmount: 30000,
-                editingFriendShare: false,
-                onSelectFriendShareInput: (_) {},
-                onSplitEqual5050: () {},
+                splitShares: <SplitShareItemModel>[
+                  SplitShareItemModel(
+                    contactId: selectedId,
+                    contactName: selectedName,
+                    amount: 30000,
+                  ),
+                ],
+                activeSplitIndex: null,
+                onSelectSplitAmountInput: (_) {},
+                onSelectSplitContact: (_, int? id, String name) {
+                  selectedId = id;
+                  selectedName = name;
+                },
+                onAddSplitRow: () {},
+                onRemoveSplitRow: (_) {},
+                onSplitEqualWithMe: () {},
+                onSplitEqualFriendsOnly: () {},
                 contacts: const <ContactOptionModel>[
                   ContactOptionModel(
                     id: 1,
@@ -354,10 +365,7 @@ void main() {
                     trustBadge: 'GOOD',
                   ),
                 ],
-                selectedContactId: selectedId,
-                onSelectContactId: (int? id) => selectedId = id,
-                contactNameController: contactCtrl,
-                onAddContact: () => addContactTapped = true,
+                onAddContactForIndex: (int idx) => addContactIndex = idx,
               ),
             ),
           ),
@@ -377,14 +385,14 @@ void main() {
         await tester.tap(find.text('Riko').last);
         await tester.pumpAndSettle();
         expect(selectedId, 1);
-        expect(contactCtrl.text, 'Riko');
+        expect(selectedName, 'Riko');
 
         // Buka dropdown -> pilih Tambah Kontak Teman
         await tester.tap(find.byType(DropdownButton<int>));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Tambah Kontak Teman').last);
         await tester.pumpAndSettle();
-        expect(addContactTapped, isTrue);
+        expect(addContactIndex, 0);
       },
     );
   });

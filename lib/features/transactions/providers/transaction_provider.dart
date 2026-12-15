@@ -4,6 +4,7 @@ import '../../../core/database/database_helper.dart';
 import '../../../core/providers/app_preferences_provider.dart';
 import '../../../core/providers/ledger_overview_provider.dart';
 import '../../debts/providers/debt_provider.dart';
+import '../../settings/data/notification_reminder_service.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../../wallets/providers/wallet_provider.dart';
 import '../data/receipt_storage_service.dart';
@@ -95,6 +96,42 @@ void jumpToCurrentPeriod(WidgetRef ref) {
   ref.read(selectedPeriodProvider.notifier).state = target;
   ref.read(selectedCalendarDayProvider.notifier).state =
       DateTime(now.year, now.month, now.day);
+}
+
+/// Menyelaraskan periode Beranda (bulan & tanggal kalender terpilih) ke [date]
+/// setelah transaksi disimpan atau diperbarui agar catatan langsung terlihat.
+void syncSelectedPeriodToDate(Ref ref, DateTime date) {
+  final DateTime currentPeriod = ref.read(selectedPeriodProvider);
+  final StateController<DateTime> dayCtrl =
+      ref.read(selectedCalendarDayProvider.notifier);
+  final StateController<int> dirCtrl =
+      ref.read(periodSlideDirectionProvider.notifier);
+  final StateController<DateTime> periodCtrl =
+      ref.read(selectedPeriodProvider.notifier);
+  _applySyncedPeriod(
+    date: date,
+    currentPeriod: currentPeriod,
+    dayCtrl: dayCtrl,
+    dirCtrl: dirCtrl,
+    periodCtrl: periodCtrl,
+  );
+}
+
+void _applySyncedPeriod({
+  required DateTime date,
+  required DateTime currentPeriod,
+  required StateController<DateTime> dayCtrl,
+  required StateController<int> dirCtrl,
+  required StateController<DateTime> periodCtrl,
+}) {
+  final DateTime targetPeriod = DateTime(date.year, date.month, 1);
+  dayCtrl.state = DateTime(date.year, date.month, date.day);
+  if (currentPeriod.year == targetPeriod.year &&
+      currentPeriod.month == targetPeriod.month) {
+    return;
+  }
+  dirCtrl.state = targetPeriod.isAfter(currentPeriod) ? 1 : -1;
+  periodCtrl.state = targetPeriod;
 }
 
 class TransactionsPeriodState extends Equatable {
@@ -254,29 +291,56 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
   Future<void> refresh() async {
     final DateTime period = ref.read(selectedPeriodProvider);
     final int? walletId = ref.read(selectedWalletIdProvider);
+    final TransactionQueryRepository queryRepo =
+        ref.read(transactionQueryRepositoryProvider);
+    final TransactionRepository trxRepo =
+        ref.read(transactionRepositoryProvider);
     ref.invalidate(yearlyMonthlySummariesProvider);
     ref.invalidate(transactionContactsProvider);
     ref.invalidate(periodDataProvider);
     state = await AsyncValue.guard(
       () => _loadTransactionsPeriodState(
-        queryRepo: ref.read(transactionQueryRepositoryProvider),
-        trxRepo: ref.read(transactionRepositoryProvider),
+        queryRepo: queryRepo,
+        trxRepo: trxRepo,
         period: period,
         selectedWalletId: walletId,
       ),
     );
   }
 
-  Future<void> _syncAllLedgers() async {
+  Future<void> _syncAllLedgers({DateTime? syncPeriodDate}) async {
+    final WalletsNotifier walletsNotifier = ref.read(walletsProvider.notifier);
+    final DebtsDirectoryNotifier debtsNotifier =
+        ref.read(debtsDirectoryProvider.notifier);
+    final LedgerOverviewNotifier overviewNotifier =
+        ref.read(ledgerOverviewProvider.notifier);
+    final NotificationReminderService reminderService =
+        ref.read(notificationReminderServiceProvider);
+    final String langCode = ref.read(appLocaleProvider).languageCode;
+    final DateTime currentPeriod = ref.read(selectedPeriodProvider);
+    final StateController<DateTime> dayCtrl =
+        ref.read(selectedCalendarDayProvider.notifier);
+    final StateController<int> dirCtrl =
+        ref.read(periodSlideDirectionProvider.notifier);
+    final StateController<DateTime> periodCtrl =
+        ref.read(selectedPeriodProvider.notifier);
+
     await refresh();
-    await ref.read(walletsProvider.notifier).refresh();
-    await ref.read(debtsDirectoryProvider.notifier).refresh();
-    await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
+    await walletsNotifier.refresh();
+    await debtsNotifier.refresh();
+    await overviewNotifier.refreshOverview();
     try {
-      await ref.read(notificationReminderServiceProvider).syncIfEnabled(
-            languageCode: ref.read(appLocaleProvider).languageCode,
-          );
+      await reminderService.syncIfEnabled(languageCode: langCode);
     } catch (_) {}
+    if (syncPeriodDate != null) {
+      _applySyncedPeriod(
+        date: syncPeriodDate,
+        currentPeriod: currentPeriod,
+        dayCtrl: dayCtrl,
+        dirCtrl: dirCtrl,
+        periodCtrl: periodCtrl,
+      );
+    }
   }
 
   Future<void> recordTransaction({
@@ -291,6 +355,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
     String? receiptImagePath,
     bool isSplitTalangan = false,
     int friendShareAmount = 0,
+    List<SplitShareItemModel> splitShares = const <SplitShareItemModel>[],
     int? contactId,
     String? newContactName,
     DateTime? dueDate,
@@ -307,11 +372,12 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
           receiptImagePath: receiptImagePath,
           isSplitTalangan: isSplitTalangan,
           friendShareAmount: friendShareAmount,
+          splitShares: splitShares,
           contactId: contactId,
           newContactName: newContactName,
           dueDate: dueDate,
         );
-    await _syncAllLedgers();
+    await _syncAllLedgers(syncPeriodDate: trxDate);
   }
 
   Future<void> updateTransaction({
@@ -328,6 +394,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
     bool keepExistingReceipt = true,
     bool isSplitTalangan = false,
     int friendShareAmount = 0,
+    List<SplitShareItemModel> splitShares = const <SplitShareItemModel>[],
     int? contactId,
     String? newContactName,
     DateTime? dueDate,
@@ -346,11 +413,12 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
           keepExistingReceipt: keepExistingReceipt,
           isSplitTalangan: isSplitTalangan,
           friendShareAmount: friendShareAmount,
+          splitShares: splitShares,
           contactId: contactId,
           newContactName: newContactName,
           dueDate: dueDate,
         );
-    await _syncAllLedgers();
+    await _syncAllLedgers(syncPeriodDate: trxDate);
   }
 
   Future<void> deleteTransaction(int transactionId) async {
@@ -358,6 +426,28 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
         .read(transactionRepositoryProvider)
         .deleteTransaction(transactionId);
     await _syncAllLedgers();
+  }
+
+  Future<void> bulkDeleteTransactions(List<int> transactionIds) async {
+    await ref
+        .read(transactionRepositoryProvider)
+        .bulkDeleteTransactions(transactionIds);
+    await _syncAllLedgers();
+  }
+
+  Future<void> bulkUpdateTransactions({
+    required List<int> transactionIds,
+    DateTime? newDate,
+    int? newWalletId,
+    int? newCategoryId,
+  }) async {
+    await ref.read(transactionRepositoryProvider).bulkUpdateTransactions(
+          transactionIds: transactionIds,
+          newDate: newDate,
+          newWalletId: newWalletId,
+          newCategoryId: newCategoryId,
+        );
+    await _syncAllLedgers(syncPeriodDate: newDate);
   }
 }
 

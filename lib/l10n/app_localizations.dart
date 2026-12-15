@@ -353,7 +353,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptyTransactionsSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Ketuk tombol Catat Cepat di kanan bawah atau Transfer untuk mulai mencatat arus kas Anda.'**
+  /// **'Ketuk tombol + di kanan bawah atau Transfer untuk mulai mencatat arus kas Anda.'**
   String get emptyTransactionsSubtitle;
 
   /// No description provided for @recordTransactionBtn.
@@ -832,7 +832,7 @@ abstract class AppLocalizations {
   /// No description provided for @noTransactionsInPeriodSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Ketuk tombol Catat Transaksi di bawah atau + Catat Cepat di kanan bawah untuk mencatat transaksi.'**
+  /// **'Ketuk tombol Catat Transaksi di bawah atau tombol + di kanan bawah untuk mencatat transaksi.'**
   String get noTransactionsInPeriodSubtitle;
 
   /// No description provided for @trxTypeReceivableOut.
@@ -1306,7 +1306,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreBackupBtn.
   ///
   /// In id, this message translates to:
-  /// **'Pulihkan Cadangan (.JSON / .DB)'**
+  /// **'Pulihkan Cadangan (.ZIP / .JSON / .DB)'**
   String get restoreBackupBtn;
 
   /// No description provided for @exportCsvBtn.
@@ -2368,7 +2368,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiApiKeyInputHint.
   ///
   /// In id, this message translates to:
-  /// **'Tempel API Key (AIza...)'**
+  /// **'Tempel API Key (AIza... / AQ....)'**
   String get aiApiKeyInputHint;
 
   /// No description provided for @aiGetFreeKeyBtn.
@@ -2502,6 +2502,149 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Memiliki deskripsi tambahan'**
   String get hasDescriptionTooltip;
+
+  /// No description provided for @selectedCountLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} terpilih'**
+  String selectedCountLabel(int count);
+
+  /// No description provided for @cancelSelectionTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal pilih'**
+  String get cancelSelectionTooltip;
+
+  /// No description provided for @selectAllTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih semua'**
+  String get selectAllTooltip;
+
+  /// No description provided for @deselectAllTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal pilih semua'**
+  String get deselectAllTooltip;
+
+  /// No description provided for @multiSelectPaymentExcludedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan pelunasan hutang/piutang otomatis hanya dapat dikelola dari Buku Hutang.'**
+  String get multiSelectPaymentExcludedMsg;
+
+  /// No description provided for @bulkEditUnsupportedTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah massal hanya mendukung catatan Pengeluaran, Pemasukan, Piutang, atau Hutang.'**
+  String get bulkEditUnsupportedTooltip;
+
+  /// No description provided for @bulkDeleteConfirmTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus {count} Catatan?'**
+  String bulkDeleteConfirmTitle(int count);
+
+  /// No description provided for @bulkDeleteConfirmSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo dompet dan buku hutang terkait akan disesuaikan kembali secara otomatis.'**
+  String get bulkDeleteConfirmSubtitle;
+
+  /// No description provided for @bulkDeleteSuccessMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} catatan berhasil dihapus.'**
+  String bulkDeleteSuccessMsg(int count);
+
+  /// No description provided for @bulkEditTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah {count} Catatan'**
+  String bulkEditTitle(int count);
+
+  /// No description provided for @bulkEditSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Centang bagian yang ingin diubah secara seragam.'**
+  String get bulkEditSubtitle;
+
+  /// No description provided for @bulkEditDateLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Tanggal'**
+  String get bulkEditDateLabel;
+
+  /// No description provided for @bulkEditWalletLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindah ke Dompet'**
+  String get bulkEditWalletLabel;
+
+  /// No description provided for @bulkEditCategoryLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Kategori'**
+  String get bulkEditCategoryLabel;
+
+  /// No description provided for @bulkEditCategoryMixedHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya tersedia jika semua catatan bertipe sama (Pengeluaran atau Pemasukan).'**
+  String get bulkEditCategoryMixedHint;
+
+  /// No description provided for @bulkEditSuccessMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} catatan berhasil diperbarui.'**
+  String bulkEditSuccessMsg(int count);
+
+  /// No description provided for @splitAddFriendBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Teman'**
+  String get splitAddFriendBtn;
+
+  /// No description provided for @splitRemoveFriendTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus teman'**
+  String get splitRemoveFriendTooltip;
+
+  /// No description provided for @splitEqualWithMeBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagi Rata (+Saya)'**
+  String get splitEqualWithMeBtn;
+
+  /// No description provided for @splitEqualFriendsOnlyBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagi Rata (Teman)'**
+  String get splitEqualFriendsOnlyBtn;
+
+  /// No description provided for @splitMultiSummaryText.
+  ///
+  /// In id, this message translates to:
+  /// **'Kas Keluar: {walletOut} -> Konsumsi Anda: {pureExpense} | Piutang ({count} teman): {friendShare}'**
+  String splitMultiSummaryText(
+    String walletOut,
+    String pureExpense,
+    int count,
+    String friendShare,
+  );
+
+  /// No description provided for @splitFullTalanganInfo.
+  ///
+  /// In id, this message translates to:
+  /// **'Talangan penuh (100%) — tercatat sebagai piutang, pengeluaran Anda Rp 0.'**
+  String get splitFullTalanganInfo;
+
+  /// No description provided for @fullTalanganSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'{wallet} • Talangan Penuh • {contacts}'**
+  String fullTalanganSubtitle(String wallet, String contacts);
 }
 
 class _AppLocalizationsDelegate

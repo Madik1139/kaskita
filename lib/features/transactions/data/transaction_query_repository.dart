@@ -28,13 +28,13 @@ class TransactionQueryRepository {
       c.name AS category_name,
       c.icon_name AS category_icon,
       c.color_hex AS category_color,
-      d.id AS debt_id,
-      d.contact_id AS contact_id,
-      ct.name AS contact_name,
-      d.principal_amount AS debt_principal,
-      d.remaining_amount AS debt_remaining,
-      d.due_date AS due_date,
-      COALESCE(dp_debt.installment_count, 0) AS installment_count,
+      d_agg.debt_id AS debt_id,
+      d_agg.contact_id AS contact_id,
+      d_agg.contact_name AS contact_name,
+      d_agg.debt_principal AS debt_principal,
+      d_agg.debt_remaining AS debt_remaining,
+      d_agg.due_date AS due_date,
+      COALESCE(d_agg.installment_count, 0) AS installment_count,
       COALESCE(dp_pay.payment_count, 0) AS payment_count,
       COALESCE(dp_pay.payment_amount_total, 0) AS payment_amount_total,
       dp_pay.payment_contact_name AS payment_contact_name
@@ -42,13 +42,26 @@ class TransactionQueryRepository {
     LEFT JOIN wallets w ON t.wallet_id = w.id
     LEFT JOIN wallets tw ON t.target_wallet_id = tw.id
     LEFT JOIN categories c ON t.category_id = c.id
-    LEFT JOIN debts d ON d.source_transaction_id = t.id
-    LEFT JOIN contacts ct ON d.contact_id = ct.id
     LEFT JOIN (
-      SELECT debt_id, COUNT(*) AS installment_count
-      FROM debt_payments
-      GROUP BY debt_id
-    ) dp_debt ON dp_debt.debt_id = d.id
+      SELECT
+        d.source_transaction_id,
+        MIN(d.id) AS debt_id,
+        CASE WHEN COUNT(*) = 1 THEN MIN(d.contact_id) ELSE NULL END AS contact_id,
+        GROUP_CONCAT(ct.name, ', ') AS contact_name,
+        COALESCE(SUM(d.principal_amount), 0) AS debt_principal,
+        COALESCE(SUM(d.remaining_amount), 0) AS debt_remaining,
+        MAX(d.due_date) AS due_date,
+        COALESCE(SUM(dp_debt.cnt), 0) AS installment_count
+      FROM debts d
+      LEFT JOIN contacts ct ON d.contact_id = ct.id
+      LEFT JOIN (
+        SELECT debt_id, COUNT(*) AS cnt
+        FROM debt_payments
+        GROUP BY debt_id
+      ) dp_debt ON dp_debt.debt_id = d.id
+      WHERE d.source_transaction_id IS NOT NULL
+      GROUP BY d.source_transaction_id
+    ) d_agg ON d_agg.source_transaction_id = t.id
     LEFT JOIN (
       SELECT
         dp.payment_transaction_id,
@@ -94,7 +107,53 @@ class TransactionQueryRepository {
       args,
     );
 
-    return rows.map(TransactionItemModel.fromJoinedMap).toList();
+    final List<TransactionItemModel> items =
+        rows.map(TransactionItemModel.fromJoinedMap).toList();
+    final List<int> splitTrxIds = items
+        .where((TransactionItemModel e) => e.linkedDebtId != null)
+        .map((TransactionItemModel e) => e.id)
+        .toList();
+    if (splitTrxIds.isEmpty) {
+      return items;
+    }
+
+    final String placeholders =
+        List<String>.filled(splitTrxIds.length, '?').join(', ');
+    final List<Map<String, Object?>> splitRows = await db.rawQuery(
+      '''
+      SELECT
+        d.id AS debt_id,
+        d.source_transaction_id,
+        d.contact_id,
+        ct.name AS contact_name,
+        d.principal_amount,
+        d.remaining_amount,
+        (SELECT COUNT(*) FROM debt_payments dp WHERE dp.debt_id = d.id) AS payment_count
+      FROM debts d
+      INNER JOIN contacts ct ON d.contact_id = ct.id
+      WHERE d.source_transaction_id IN ($placeholders)
+      ORDER BY d.id ASC
+      ''',
+      splitTrxIds,
+    );
+
+    final Map<int, List<SplitShareItemModel>> sharesByTrx =
+        <int, List<SplitShareItemModel>>{};
+    for (final Map<String, Object?> row in splitRows) {
+      final int? trxId = row['source_transaction_id'] as int?;
+      if (trxId == null) continue;
+      sharesByTrx
+          .putIfAbsent(trxId, () => <SplitShareItemModel>[])
+          .add(SplitShareItemModel.fromMap(row));
+    }
+
+    return items
+        .map(
+          (TransactionItemModel item) => sharesByTrx.containsKey(item.id)
+              ? item.copyWith(splitShares: sharesByTrx[item.id])
+              : item,
+        )
+        .toList();
   }
 
   static String _normalizeIsoDate(String rawDate) {
@@ -177,13 +236,13 @@ class TransactionQueryRepository {
       SELECT
         CAST(substr(t.trx_date, 6, 2) AS INTEGER) AS month_num,
         ((CAST(substr(t.trx_date, 9, 2) AS INTEGER) - 1) / 7) + 1 AS week_num,
-        t.trx_type,
-        COALESCE(SUM(t.pure_consumption_amount), 0) AS total_pure
+        COALESCE(SUM(CASE WHEN t.trx_type = 'INCOME' THEN t.pure_consumption_amount ELSE 0 END), 0) AS total_income,
+        COALESCE(SUM(CASE WHEN t.trx_type = 'EXPENSE' THEN t.pure_consumption_amount ELSE 0 END), 0) AS total_pure_expense,
+        COALESCE(SUM(CASE WHEN t.trx_type NOT IN ('INCOME', 'EXPENSE') OR (t.trx_type = 'EXPENSE' AND t.pure_consumption_amount = 0) THEN 1 ELSE 0 END), 0) AS mutation_count
       FROM transactions t
       WHERE t.trx_date >= ? AND t.trx_date < ?
-        AND t.trx_type IN ('INCOME', 'EXPENSE')
         $walletClause
-      GROUP BY month_num, week_num, t.trx_type
+      GROUP BY month_num, week_num
       ''',
       args,
     );
@@ -193,17 +252,16 @@ class TransactionQueryRepository {
     for (final Map<String, Object?> r in rows) {
       final int m = (r['month_num'] as int?) ?? 0;
       final int w = ((r['week_num'] as int?) ?? 1).clamp(1, 5);
-      final String trxType = (r['trx_type'] as String?) ?? '';
-      final int total = (r['total_pure'] as int?) ?? 0;
+      final int inc = (r['total_income'] as int?) ?? 0;
+      final int exp = (r['total_pure_expense'] as int?) ?? 0;
+      final int mut = (r['mutation_count'] as int?) ?? 0;
       if (m < 1 || m > 12) continue;
       final Map<int, List<int>> weeks =
           monthWeekMap.putIfAbsent(m, () => <int, List<int>>{});
-      final List<int> pair = weeks.putIfAbsent(w, () => <int>[0, 0]);
-      if (trxType == 'INCOME') {
-        pair[0] += total;
-      } else if (trxType == 'EXPENSE') {
-        pair[1] += total;
-      }
+      final List<int> triple = weeks.putIfAbsent(w, () => <int>[0, 0, 0]);
+      triple[0] += inc;
+      triple[1] += exp;
+      triple[2] += mut;
     }
 
     final List<MonthlySummaryModel> summaries = <MonthlySummaryModel>[];
@@ -211,6 +269,7 @@ class TransactionQueryRepository {
       final Map<int, List<int>>? weekTotals = monthWeekMap[month];
       int mIncome = 0;
       int mExpense = 0;
+      int mMutation = 0;
       final int lastDayOfMonth = DateTime(year, month + 1, 0).day;
       final List<WeeklyBreakdownModel> weeks = <WeeklyBreakdownModel>[];
       for (int w = 1; w <= 5; w++) {
@@ -222,9 +281,11 @@ class TransactionQueryRepository {
             (w * 7) > lastDayOfMonth ? lastDayOfMonth : (w * 7);
         final int wInc = weekTotals?[w]?[0] ?? 0;
         final int wExp = weekTotals?[w]?[1] ?? 0;
+        final int wMut = weekTotals?[w]?[2] ?? 0;
         mIncome += wInc;
         mExpense += wExp;
-        if (wInc > 0 || wExp > 0) {
+        mMutation += wMut;
+        if (wInc > 0 || wExp > 0 || wMut > 0) {
           weeks.add(
             WeeklyBreakdownModel(
               weekNumber: w,
@@ -232,6 +293,7 @@ class TransactionQueryRepository {
               endDay: endDay,
               totalIncome: wInc,
               totalPureExpense: wExp,
+              mutationCount: wMut,
             ),
           );
         }
@@ -243,6 +305,7 @@ class TransactionQueryRepository {
           month: month,
           totalIncome: mIncome,
           totalPureExpense: mExpense,
+          mutationCount: mMutation,
           weeks: weeks,
         ),
       );

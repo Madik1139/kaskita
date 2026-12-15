@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/errors/app_exception.dart';
+import '../../../core/utils/date_formatter.dart';
 import '../models/transaction_model.dart';
 import 'receipt_storage_service.dart';
 import 'transaction_rollback_helper.dart';
@@ -52,6 +53,7 @@ class TransactionRepository {
     String? receiptImagePath,
     bool isSplitTalangan = false,
     int friendShareAmount = 0,
+    List<SplitShareItemModel> splitShares = const <SplitShareItemModel>[],
     int? contactId,
     String? newContactName,
     DateTime? dueDate,
@@ -63,17 +65,32 @@ class TransactionRepository {
       throw const AppException(AppErrorCode.categoryRequired);
     }
 
+    final bool effectiveSplit = trxType == 'EXPENSE' && isSplitTalangan;
+    final List<SplitShareItemModel> resolvedShares =
+        TransactionRollbackHelper.resolveEffectiveSplitShares(
+      isSplitTalangan: effectiveSplit,
+      splitShares: splitShares,
+      friendShareAmount: friendShareAmount,
+      contactId: contactId,
+      newContactName: newContactName,
+    );
+    final int effectiveFriendShare = effectiveSplit
+        ? resolvedShares.fold<int>(
+            0,
+            (int sum, SplitShareItemModel s) => sum + s.amount,
+          )
+        : 0;
+
     final int pureConsumption =
         TransactionRollbackHelper.computePureConsumption(
       trxType: trxType,
       totalWalletAmount: totalWalletAmount,
-      isSplitTalangan: isSplitTalangan,
-      friendShareAmount: friendShareAmount,
+      isSplitTalangan: effectiveSplit,
+      friendShareAmount: effectiveFriendShare,
     );
 
-    final bool requiresContact = isSplitTalangan ||
-        trxType == 'RECEIVABLE_OUT' ||
-        trxType == 'DEBT_IN';
+    final bool requiresContact =
+        trxType == 'RECEIVABLE_OUT' || trxType == 'DEBT_IN';
     if (requiresContact &&
         contactId == null &&
         (newContactName == null || newContactName.trim().isEmpty)) {
@@ -96,8 +113,9 @@ class TransactionRepository {
         receiptImagePath: ReceiptStorageService.sanitizeFileName(
           receiptImagePath,
         ),
-        isSplitTalangan: isSplitTalangan,
-        friendShareAmount: friendShareAmount,
+        isSplitTalangan: effectiveSplit,
+        friendShareAmount: effectiveFriendShare,
+        splitShares: resolvedShares,
         contactId: contactId,
         newContactName: newContactName,
         dueDate: dueDate,
@@ -118,6 +136,160 @@ class TransactionRepository {
     if (deletedReceipt != null && deletedReceipt.isNotEmpty) {
       await receiptStorage.deleteReceiptImage(deletedReceipt);
     }
+  }
+
+  /// Menghapus banyak transaksi sekaligus secara atomik di dalam satu transaksi DB.
+  /// Jika salah satu transaksi terkunci (mis. sudah punya cicilan / dompet diarsipkan),
+  /// seluruh penghapusan dibatalkan agar saldo tetap konsisten.
+  Future<void> bulkDeleteTransactions(List<int> transactionIds) async {
+    if (transactionIds.isEmpty) {
+      return;
+    }
+    final Database db = await _dbHelper.database;
+    final List<String> deletedReceipts = await db.transaction<List<String>>(
+      (Transaction txn) async {
+        final List<String> receipts = <String>[];
+        for (final int id in transactionIds.toSet()) {
+          final String? receiptPath =
+              await TransactionRollbackHelper.rollbackAndDeleteInTxn(txn, id);
+          if (receiptPath != null && receiptPath.isNotEmpty) {
+            receipts.add(receiptPath);
+          }
+        }
+        return receipts;
+      },
+    );
+    for (final String path in deletedReceipts) {
+      await receiptStorage.deleteReceiptImage(path);
+    }
+  }
+
+  /// Memperbarui tanggal, dompet, dan/atau kategori secara massal pada banyak transaksi
+  /// di dalam satu transaksi database atomik.
+  Future<void> bulkUpdateTransactions({
+    required List<int> transactionIds,
+    DateTime? newDate,
+    int? newWalletId,
+    int? newCategoryId,
+  }) async {
+    if (transactionIds.isEmpty) {
+      return;
+    }
+    if (newDate == null && newWalletId == null && newCategoryId == null) {
+      return;
+    }
+
+    final Database db = await _dbHelper.database;
+    await db.transaction((Transaction txn) async {
+      if (newWalletId != null) {
+        await TransactionRollbackHelper.getWalletBalance(
+          txn,
+          newWalletId,
+          requireActive: true,
+        );
+      }
+
+      for (final int id in transactionIds.toSet()) {
+        final List<Map<String, Object?>> rows = await txn.query(
+          'transactions',
+          where: 'id = ?',
+          whereArgs: <Object>[id],
+          limit: 1,
+        );
+        if (rows.isEmpty) {
+          continue;
+        }
+        final Map<String, Object?> row = rows.first;
+        final String trxType = (row['trx_type'] as String?) ?? 'EXPENSE';
+        if (!_editableTrxTypes.contains(trxType)) {
+          throw const AppException(AppErrorCode.transactionLockedHasInstallments);
+        }
+        final int? oldWalletId = row['wallet_id'] as int?;
+        if (oldWalletId == null &&
+            (trxType == 'RECEIVABLE_OUT' || trxType == 'DEBT_IN')) {
+          throw const AppException(AppErrorCode.nonCashAutoNettingNotEditable);
+        }
+
+        final List<Map<String, Object?>> asPayment = await txn.query(
+          'debt_payments',
+          where: 'payment_transaction_id = ?',
+          whereArgs: <Object>[id],
+          limit: 1,
+        );
+        if (asPayment.isNotEmpty) {
+          throw const AppException(
+            AppErrorCode.transactionLockedHasInstallments,
+          );
+        }
+
+        final Map<String, Object?> updates = <String, Object?>{};
+
+        if (newDate != null) {
+          final String existingDateStr = (row['trx_date'] as String?) ?? '';
+          if (DateFormatter.hasExplicitTime(existingDateStr)) {
+            final DateTime? parsedOld = DateTime.tryParse(existingDateStr);
+            final DateTime combined = parsedOld != null
+                ? DateFormatter.combineDateAndTime(
+                    newDate,
+                    parsedOld.hour,
+                    parsedOld.minute,
+                  )
+                : newDate;
+            updates['trx_date'] = DateFormatter.toIsoDateTime(combined);
+          } else {
+            updates['trx_date'] = DateFormatter.toIsoDate(newDate);
+          }
+        }
+
+        if (newWalletId != null && oldWalletId != newWalletId) {
+          final int amount = (row['total_wallet_amount'] as int?) ?? 0;
+          final bool isOutflow =
+              trxType == 'EXPENSE' || trxType == 'RECEIVABLE_OUT';
+          if (oldWalletId != null && amount > 0) {
+            final int oldBalance =
+                await TransactionRollbackHelper.getWalletBalance(
+              txn,
+              oldWalletId,
+              requireActive: true,
+              archivedErrorCode: AppErrorCode.walletArchivedLocked,
+            );
+            await TransactionRollbackHelper.updateWalletBalance(
+              txn,
+              oldWalletId,
+              isOutflow ? oldBalance + amount : oldBalance - amount,
+            );
+          }
+          if (amount > 0) {
+            final int targetBalance =
+                await TransactionRollbackHelper.getWalletBalance(
+              txn,
+              newWalletId,
+              requireActive: true,
+            );
+            await TransactionRollbackHelper.updateWalletBalance(
+              txn,
+              newWalletId,
+              isOutflow ? targetBalance - amount : targetBalance + amount,
+            );
+          }
+          updates['wallet_id'] = newWalletId;
+        }
+
+        if (newCategoryId != null &&
+            (trxType == 'EXPENSE' || trxType == 'INCOME')) {
+          updates['category_id'] = newCategoryId;
+        }
+
+        if (updates.isNotEmpty) {
+          await txn.update(
+            'transactions',
+            updates,
+            where: 'id = ?',
+            whereArgs: <Object>[id],
+          );
+        }
+      }
+    });
   }
 
   static const Set<String> _editableTrxTypes = <String>{
@@ -143,6 +315,7 @@ class TransactionRepository {
     bool keepExistingReceipt = true,
     bool isSplitTalangan = false,
     int friendShareAmount = 0,
+    List<SplitShareItemModel> splitShares = const <SplitShareItemModel>[],
     int? contactId,
     String? newContactName,
     DateTime? dueDate,
@@ -189,9 +362,22 @@ class TransactionRepository {
         throw const AppException(AppErrorCode.categoryRequired);
       }
       final bool effectiveSplit = nextTrxType == 'EXPENSE' && isSplitTalangan;
-      final bool requiresContact = effectiveSplit ||
-          nextTrxType == 'RECEIVABLE_OUT' ||
-          nextTrxType == 'DEBT_IN';
+      final List<SplitShareItemModel> resolvedShares =
+          TransactionRollbackHelper.resolveEffectiveSplitShares(
+        isSplitTalangan: effectiveSplit,
+        splitShares: splitShares,
+        friendShareAmount: friendShareAmount,
+        contactId: contactId,
+        newContactName: newContactName,
+      );
+      final int effectiveFriendShare = effectiveSplit
+          ? resolvedShares.fold<int>(
+              0,
+              (int sum, SplitShareItemModel s) => sum + s.amount,
+            )
+          : 0;
+      final bool requiresContact =
+          nextTrxType == 'RECEIVABLE_OUT' || nextTrxType == 'DEBT_IN';
       if (requiresContact &&
           contactId == null &&
           (newContactName == null || newContactName.trim().isEmpty)) {
@@ -225,7 +411,7 @@ class TransactionRepository {
         trxType: nextTrxType,
         totalWalletAmount: totalWalletAmount,
         isSplitTalangan: effectiveSplit,
-        friendShareAmount: friendShareAmount,
+        friendShareAmount: effectiveFriendShare,
       );
 
       await TransactionRollbackHelper.writeTransactionAndDebtInTxn(
@@ -247,7 +433,8 @@ class TransactionRepository {
         description: description,
         receiptImagePath: nextReceiptPath,
         isSplitTalangan: effectiveSplit,
-        friendShareAmount: friendShareAmount,
+        friendShareAmount: effectiveFriendShare,
+        splitShares: resolvedShares,
         contactId: contactId,
         newContactName: newContactName,
         dueDate: dueDate,

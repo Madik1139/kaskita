@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -14,6 +15,7 @@ import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/transaction_provider.dart';
+import '../../providers/transaction_selection_provider.dart';
 import 'mutation_detail_sheet.dart';
 import 'transaction_form_sheet.dart';
 
@@ -86,10 +88,71 @@ class DailyTransactionGroupCard extends ConsumerWidget {
     await TransactionFormSheet.show(context, editingItem: item);
   }
 
+  void _handleRowLongPress(
+    BuildContext context,
+    WidgetRef ref,
+    TransactionItemModel item,
+  ) {
+    if (!TransactionSelectionNotifier.isSelectable(item)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.multiSelectPaymentExcludedMsg)),
+      );
+      return;
+    }
+    HapticFeedback.mediumImpact();
+    final Set<int> selectedIds = ref.read(transactionSelectionProvider);
+    if (selectedIds.isEmpty) {
+      ref.read(transactionSelectionProvider.notifier).enterWith(item.id);
+    } else {
+      ref.read(transactionSelectionProvider.notifier).toggle(item.id);
+    }
+  }
+
+  void _handleSelectionTap(
+    BuildContext context,
+    WidgetRef ref,
+    TransactionItemModel item,
+  ) {
+    if (!TransactionSelectionNotifier.isSelectable(item)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.multiSelectPaymentExcludedMsg)),
+      );
+      return;
+    }
+    ref.read(transactionSelectionProvider.notifier).toggle(item.id);
+  }
+
+  void _handleHeaderTapInSelectionMode(
+    WidgetRef ref,
+    Set<int> selectedIds,
+  ) {
+    final List<int> daySelectableIds = group.items
+        .where(TransactionSelectionNotifier.isSelectable)
+        .map((TransactionItemModel e) => e.id)
+        .toList();
+    if (daySelectableIds.isEmpty) {
+      return;
+    }
+    final bool allDaySelected =
+        daySelectableIds.every(selectedIds.contains);
+    final TransactionSelectionNotifier notifier =
+        ref.read(transactionSelectionProvider.notifier);
+    if (allDaySelected) {
+      final Set<int> next = <int>{...selectedIds}
+        ..removeAll(daySelectableIds);
+      notifier.selectAll(next);
+    } else {
+      final Set<int> next = <int>{...selectedIds, ...daySelectableIds};
+      notifier.selectAll(next);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
     final String langCode = context.currentLanguageCode;
+    final Set<int> selectedIds = ref.watch(transactionSelectionProvider);
+    final bool isSelectionMode = selectedIds.isNotEmpty;
     final String addDateTooltip = l10n.addRecordForDateTooltip(
       DateFormatter.mediumDate(group.date, localeCode: langCode),
     );
@@ -108,10 +171,12 @@ class DailyTransactionGroupCard extends ConsumerWidget {
                   : Colors.transparent,
               child: InkWell(
                 key: Key('daily_group_header_${group.isoDate}'),
-                onTap: () => TransactionFormSheet.show(
-                  context,
-                  initialDate: group.date,
-                ),
+                onTap: () => isSelectionMode
+                    ? _handleHeaderTapInSelectionMode(ref, selectedIds)
+                    : TransactionFormSheet.show(
+                        context,
+                        initialDate: group.date,
+                      ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
@@ -192,7 +257,15 @@ class DailyTransactionGroupCard extends ConsumerWidget {
           if (i > 0) const Divider(),
           _TransactionItemRow(
             item: group.items[i],
-            onTap: () => _handleRowTap(context, ref, group.items[i]),
+            isSelectionMode: isSelectionMode,
+            isSelected: selectedIds.contains(group.items[i].id),
+            isSelectable:
+                TransactionSelectionNotifier.isSelectable(group.items[i]),
+            onTap: () => isSelectionMode
+                ? _handleSelectionTap(context, ref, group.items[i])
+                : _handleRowTap(context, ref, group.items[i]),
+            onLongPress: () =>
+                _handleRowLongPress(context, ref, group.items[i]),
           ),
         ],
       ],
@@ -212,11 +285,19 @@ class DailyTransactionGroupCard extends ConsumerWidget {
 class _TransactionItemRow extends StatelessWidget {
   const _TransactionItemRow({
     required this.item,
+    required this.isSelectionMode,
+    required this.isSelected,
+    required this.isSelectable,
     required this.onTap,
+    required this.onLongPress,
   });
 
   final TransactionItemModel item;
+  final bool isSelectionMode;
+  final bool isSelected;
+  final bool isSelectable;
   final VoidCallback onTap;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -276,11 +357,19 @@ class _TransactionItemRow extends StatelessWidget {
     String subtitleText;
     if (isTransfer) {
       subtitleText = l10n.transferMutationLabel(walletName, targetWalletName);
+    } else if (item.isFullTalangan) {
+      final String contactsSummary = item.splitContactsSummary.isNotEmpty
+          ? item.splitContactsSummary
+          : l10n.trxTypeReceivableOut;
+      subtitleText = l10n.fullTalanganSubtitle(walletName, contactsSummary);
     } else if (item.isSplitTalangan) {
-      subtitleText = l10n.walletOutflowLabel(
+      final String base = l10n.walletOutflowLabel(
         walletName,
         CurrencyFormatter.format(item.totalWalletAmount),
       );
+      subtitleText = item.splitContactsSummary.isNotEmpty
+          ? '$base • ${item.splitContactsSummary}'
+          : base;
     } else if (!isIncome && !isExpense) {
       final String contactPart =
           (item.contactName != null && item.contactName!.isNotEmpty)
@@ -293,16 +382,37 @@ class _TransactionItemRow extends StatelessWidget {
     }
 
     final double screenWidth = MediaQuery.sizeOf(context).width;
-    final double categoryColWidth = screenWidth < 360 ? 94 : 118;
+    final double categoryColWidth = screenWidth < 360
+        ? (isSelectionMode ? 84 : 94)
+        : (isSelectionMode ? 104 : 118);
     final double maxAmountWidth = screenWidth < 360 ? 86 : 112;
 
     return InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        child: Row(
-          children: <Widget>[
-            SizedBox(
+      onLongPress: onLongPress,
+      child: Ink(
+        color: isSelected
+            ? AppColors.accent(context).withValues(alpha: 0.08)
+            : Colors.transparent,
+        child: Opacity(
+          opacity: (isSelectionMode && !isSelectable) ? 0.45 : 1.0,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Row(
+              children: <Widget>[
+                if (isSelectionMode) ...<Widget>[
+                  Icon(
+                    isSelected
+                        ? LucideIcons.circleCheck
+                        : LucideIcons.circle,
+                    size: 18,
+                    color: isSelected
+                        ? AppColors.accent(context)
+                        : AppColors.textSecondary(context),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                SizedBox(
               width: categoryColWidth,
               child: Row(
                 children: <Widget>[
@@ -406,19 +516,25 @@ class _TransactionItemRow extends StatelessWidget {
                 child: TabularCurrencyText(
                   amount: isIncome
                       ? item.pureConsumptionAmount
-                      : isExpense
-                          ? -item.pureConsumptionAmount
-                          : item.displayMutationAmount,
+                      : item.isFullTalangan
+                          ? item.totalWalletAmount
+                          : isExpense
+                              ? -item.pureConsumptionAmount
+                              : item.displayMutationAmount,
                   showPlusSign: isIncome,
                   semanticType: isIncome
                       ? CurrencySemanticType.positive
-                      : isExpense
-                          ? CurrencySemanticType.negative
-                          : CurrencySemanticType.mutation,
+                      : item.isFullTalangan
+                          ? CurrencySemanticType.mutation
+                          : isExpense
+                              ? CurrencySemanticType.negative
+                              : CurrencySemanticType.mutation,
                 ),
               ),
             ),
           ],
+        ),
+          ),
         ),
       ),
     );

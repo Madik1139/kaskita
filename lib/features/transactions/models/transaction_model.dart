@@ -1,5 +1,65 @@
 import 'package:equatable/equatable.dart';
 
+/// Satu entitas porsi talangan teman pada transaksi Split Expense.
+class SplitShareItemModel extends Equatable {
+  const SplitShareItemModel({
+    this.debtId,
+    this.contactId,
+    this.contactName = '',
+    this.amount = 0,
+    this.remainingAmount = 0,
+    this.hasInstallments = false,
+  });
+
+  factory SplitShareItemModel.fromMap(Map<String, Object?> map) {
+    final int principal = (map['principal_amount'] as int?) ?? 0;
+    final int remaining = (map['remaining_amount'] as int?) ?? 0;
+    final int paymentCount = (map['payment_count'] as int?) ?? 0;
+    return SplitShareItemModel(
+      debtId: map['debt_id'] as int?,
+      contactId: map['contact_id'] as int?,
+      contactName: (map['contact_name'] as String?) ?? '',
+      amount: principal,
+      remainingAmount: remaining,
+      hasInstallments: paymentCount > 0 || (principal > 0 && remaining < principal),
+    );
+  }
+
+  final int? debtId;
+  final int? contactId;
+  final String contactName;
+  final int amount;
+  final int remainingAmount;
+  final bool hasInstallments;
+
+  SplitShareItemModel copyWith({
+    int? debtId,
+    int? contactId,
+    String? contactName,
+    int? amount,
+    int? remainingAmount,
+    bool? hasInstallments,
+  }) =>
+      SplitShareItemModel(
+        debtId: debtId ?? this.debtId,
+        contactId: contactId ?? this.contactId,
+        contactName: contactName ?? this.contactName,
+        amount: amount ?? this.amount,
+        remainingAmount: remainingAmount ?? this.remainingAmount,
+        hasInstallments: hasInstallments ?? this.hasInstallments,
+      );
+
+  @override
+  List<Object?> get props => <Object?>[
+        debtId,
+        contactId,
+        contactName,
+        amount,
+        remainingAmount,
+        hasInstallments,
+      ];
+}
+
 /// Entitas transaksi lengkap beserta relasi Dompet, Kategori, dan Sub-ledger Hutang.
 class TransactionItemModel extends Equatable {
   const TransactionItemModel({
@@ -28,6 +88,7 @@ class TransactionItemModel extends Equatable {
     this.hasInstallments = false,
     this.isPaymentTransaction = false,
     this.paymentAmountTotal = 0,
+    this.splitShares = const <SplitShareItemModel>[],
   });
 
   factory TransactionItemModel.fromJoinedMap(Map<String, Object?> map) {
@@ -93,6 +154,7 @@ class TransactionItemModel extends Equatable {
   final bool hasInstallments;
   final bool isPaymentTransaction;
   final int paymentAmountTotal;
+  final List<SplitShareItemModel> splitShares;
 
   /// Nominal mutasi untuk ditampilkan di Beranda (mendukung pelunasan non-tunai
   /// di mana `totalWalletAmount == 0` namun nilai cicilan tercatat di `debt_payments`).
@@ -117,8 +179,57 @@ class TransactionItemModel extends Equatable {
   /// Apakah transaksi berupa pengeluaran sekaligus menalangi teman (Split Expense).
   bool get isSplitTalangan =>
       trxType == 'EXPENSE' &&
-      linkedDebtId != null &&
+      (linkedDebtId != null || splitShares.isNotEmpty) &&
       totalWalletAmount > pureConsumptionAmount;
+
+  /// Apakah transaksi berupa talangan penuh (100% porsi teman, konsumsi pribadi Rp 0).
+  bool get isFullTalangan => isSplitTalangan && pureConsumptionAmount == 0;
+
+  /// Ringkasan nama teman untuk transaksi talangan (mendukung 1 maupun multi-teman).
+  String get splitContactsSummary {
+    if (splitShares.isNotEmpty) {
+      final List<String> names = splitShares
+          .map((SplitShareItemModel s) => s.contactName.trim())
+          .where((String n) => n.isNotEmpty)
+          .toList();
+      if (names.isNotEmpty) {
+        return names.join(', ');
+      }
+    }
+    return contactName?.trim() ?? '';
+  }
+
+  TransactionItemModel copyWith({
+    List<SplitShareItemModel>? splitShares,
+  }) =>
+      TransactionItemModel(
+        id: id,
+        trxType: trxType,
+        totalWalletAmount: totalWalletAmount,
+        pureConsumptionAmount: pureConsumptionAmount,
+        note: note,
+        trxDate: trxDate,
+        description: description,
+        receiptImagePath: receiptImagePath,
+        walletId: walletId,
+        walletName: walletName,
+        targetWalletId: targetWalletId,
+        targetWalletName: targetWalletName,
+        categoryId: categoryId,
+        categoryName: categoryName,
+        categoryIcon: categoryIcon,
+        categoryColor: categoryColor,
+        contactId: contactId,
+        contactName: contactName,
+        linkedDebtId: linkedDebtId,
+        linkedDebtPrincipal: linkedDebtPrincipal,
+        linkedDebtRemaining: linkedDebtRemaining,
+        dueDate: dueDate,
+        hasInstallments: hasInstallments,
+        isPaymentTransaction: isPaymentTransaction,
+        paymentAmountTotal: paymentAmountTotal,
+        splitShares: splitShares ?? this.splitShares,
+      );
 
   @override
   List<Object?> get props => <Object?>[
@@ -147,6 +258,7 @@ class TransactionItemModel extends Equatable {
         hasInstallments,
         isPaymentTransaction,
         paymentAmountTotal,
+        splitShares,
       ];
 }
 
@@ -184,6 +296,7 @@ class WeeklyBreakdownModel extends Equatable {
     required this.endDay,
     required this.totalIncome,
     required this.totalPureExpense,
+    this.mutationCount = 0,
   });
 
   final int weekNumber;
@@ -191,8 +304,11 @@ class WeeklyBreakdownModel extends Equatable {
   final int endDay;
   final int totalIncome;
   final int totalPureExpense;
+  final int mutationCount;
 
   int get netDifference => totalIncome - totalPureExpense;
+  bool get hasMutationOnly =>
+      totalIncome == 0 && totalPureExpense == 0 && mutationCount > 0;
 
   @override
   List<Object?> get props => <Object?>[
@@ -201,6 +317,7 @@ class WeeklyBreakdownModel extends Equatable {
         endDay,
         totalIncome,
         totalPureExpense,
+        mutationCount,
       ];
 }
 
@@ -212,6 +329,7 @@ class MonthlySummaryModel extends Equatable {
     required this.totalIncome,
     required this.totalPureExpense,
     required this.weeks,
+    this.mutationCount = 0,
   });
 
   final int year;
@@ -219,8 +337,13 @@ class MonthlySummaryModel extends Equatable {
   final int totalIncome;
   final int totalPureExpense;
   final List<WeeklyBreakdownModel> weeks;
+  final int mutationCount;
 
   int get netDifference => totalIncome - totalPureExpense;
+  bool get hasActivity =>
+      totalIncome > 0 || totalPureExpense > 0 || mutationCount > 0;
+  bool get hasMutationOnly =>
+      totalIncome == 0 && totalPureExpense == 0 && mutationCount > 0;
 
   @override
   List<Object?> get props => <Object?>[
@@ -229,6 +352,7 @@ class MonthlySummaryModel extends Equatable {
         totalIncome,
         totalPureExpense,
         weeks,
+        mutationCount,
       ];
 }
 

@@ -75,13 +75,20 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   DateTime? _dueDate;
   late int _totalWalletAmount;
   late bool _isSplitTalangan;
-  late int _friendShareAmount;
-  bool _editingFriendShare = false;
-  bool _friendShareAutoHalf = false;
+  late List<SplitShareItemModel> _splitShares;
+  int? _activeSplitIndex;
+  bool _splitAutoEqualWithMe = false;
+  bool _splitAutoFriendsOnly = false;
   String? _pendingReceiptTempPath;
   bool _removeExistingReceipt = false;
   bool _isSubmitting = false;
   TransactionInputPanel _activePanel = TransactionInputPanel.numpad;
+
+  bool get _editingFriendShare => _activeSplitIndex != null;
+  int get _totalFriendShare => _splitShares.fold<int>(
+        0,
+        (int sum, SplitShareItemModel s) => sum + s.amount,
+      );
 
   @override
   void initState() {
@@ -115,9 +122,20 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
         item?.dueDate != null ? DateTime.tryParse(item!.dueDate!) : null;
     _totalWalletAmount = item?.totalWalletAmount ?? 0;
     _isSplitTalangan = item?.isSplitTalangan ?? false;
-    _friendShareAmount = item != null && item.isSplitTalangan
-        ? (item.totalWalletAmount - item.pureConsumptionAmount)
-        : 0;
+    if (item != null && item.isSplitTalangan) {
+      _splitShares = item.splitShares.isNotEmpty
+          ? List<SplitShareItemModel>.from(item.splitShares)
+          : <SplitShareItemModel>[
+              SplitShareItemModel(
+                debtId: item.linkedDebtId,
+                contactId: item.contactId,
+                contactName: item.contactName ?? '',
+                amount: item.totalWalletAmount - item.pureConsumptionAmount,
+              ),
+            ];
+    } else {
+      _splitShares = <SplitShareItemModel>[const SplitShareItemModel()];
+    }
     if (widget.initialSharedImagePath != null && item == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -185,8 +203,12 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
       }
       if (result.amount != null && result.amount! > 0) {
         _totalWalletAmount = result.amount!;
-        if (_isSplitTalangan && _friendShareAutoHalf) {
-          _friendShareAmount = result.amount! ~/ 2;
+        if (_isSplitTalangan) {
+          if (_splitAutoEqualWithMe) {
+            _applyEqualSplit(includeMe: true);
+          } else if (_splitAutoFriendsOnly) {
+            _applyEqualSplit(includeMe: false);
+          }
         }
       }
       if (result.note != null && result.note!.trim().isNotEmpty) {
@@ -217,8 +239,15 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
           result.isSplitTalangan &&
           result.friendShareAmount > 0) {
         _isSplitTalangan = true;
-        _friendShareAutoHalf = false;
-        _friendShareAmount = result.friendShareAmount;
+        _splitAutoEqualWithMe = false;
+        _splitAutoFriendsOnly = false;
+        _splitShares = <SplitShareItemModel>[
+          SplitShareItemModel(
+            contactId: result.matchedContactId,
+            contactName: result.matchedContactName ?? '',
+            amount: result.friendShareAmount,
+          ),
+        ];
         if (result.matchedContactId != null) {
           _contactId = result.matchedContactId;
         }
@@ -249,14 +278,28 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     super.dispose();
   }
 
-  Future<void> _addNewContact() async {
+  Future<void> _addNewContactForSplit(int index) async {
     FocusScope.of(context).unfocus();
     final ContactSummaryModel? created = await ContactFormSheet.show(context);
-    if (created != null && mounted) {
+    if (created != null && mounted && index < _splitShares.length) {
       setState(() {
-        _contactId = created.id;
-        _contactNameController.text = created.name;
+        _splitShares[index] = _splitShares[index].copyWith(
+          contactId: created.id,
+          contactName: created.name,
+        );
       });
+    }
+  }
+
+  void _applyEqualSplit({required bool includeMe}) {
+    if (_splitShares.isEmpty) return;
+    final int count = _splitShares.length;
+    final int divisor = includeMe ? count + 1 : count;
+    final int base = _totalWalletAmount ~/ divisor;
+    final int remainder = includeMe ? 0 : (_totalWalletAmount % divisor);
+    for (int i = 0; i < count; i++) {
+      final int shareAmount = base + (i < remainder ? 1 : 0);
+      _splitShares[i] = _splitShares[i].copyWith(amount: shareAmount);
     }
   }
 
@@ -320,7 +363,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     FocusScope.of(context).unfocus();
     setState(() {
       _activePanel = panel;
-      if (panel == TransactionInputPanel.numpad) _editingFriendShare = false;
+      if (panel == TransactionInputPanel.numpad) _activeSplitIndex = null;
     });
   }
 
@@ -331,7 +374,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     required VoidCallback onSave,
   }) {
     if (_editingFriendShare) {
-      setState(() => _editingFriendShare = false);
+      setState(() => _activeSplitIndex = null);
       return;
     }
     if (_totalWalletAmount <= 0) {
@@ -359,7 +402,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
         _categoryId = null;
       }
       _trxType = mode;
-      _editingFriendShare = false;
+      _activeSplitIndex = null;
       if ((mode == 'RECEIVABLE_OUT' || mode == 'DEBT_IN') &&
           _activePanel == TransactionInputPanel.category) {
         _activePanel = TransactionInputPanel.numpad;
@@ -370,25 +413,38 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   void _toggleSplit(bool val) {
     setState(() {
       _isSplitTalangan = val;
-      if (val && _friendShareAmount == 0) {
-        _friendShareAutoHalf = true;
-        _friendShareAmount = _totalWalletAmount ~/ 2;
-      } else if (!val) {
-        _editingFriendShare = false;
-        _friendShareAutoHalf = false;
+      if (val) {
+        if (_splitShares.isEmpty) {
+          _splitShares = <SplitShareItemModel>[const SplitShareItemModel()];
+        }
+        if (_totalFriendShare == 0) {
+          _splitAutoEqualWithMe = true;
+          _splitAutoFriendsOnly = false;
+          _applyEqualSplit(includeMe: true);
+        }
+      } else {
+        _activeSplitIndex = null;
+        _splitAutoEqualWithMe = false;
+        _splitAutoFriendsOnly = false;
       }
     });
   }
 
   void _onAmountChanged(int nextValue) {
     setState(() {
-      if (_editingFriendShare) {
-        _friendShareAutoHalf = false;
-        _friendShareAmount = nextValue;
+      final int? idx = _activeSplitIndex;
+      if (idx != null && idx < _splitShares.length) {
+        _splitAutoEqualWithMe = false;
+        _splitAutoFriendsOnly = false;
+        _splitShares[idx] = _splitShares[idx].copyWith(amount: nextValue);
       } else {
         _totalWalletAmount = nextValue;
-        if (_isSplitTalangan && _friendShareAutoHalf) {
-          _friendShareAmount = nextValue ~/ 2;
+        if (_isSplitTalangan) {
+          if (_splitAutoEqualWithMe) {
+            _applyEqualSplit(includeMe: true);
+          } else if (_splitAutoFriendsOnly) {
+            _applyEqualSplit(includeMe: false);
+          }
         }
       }
     });
@@ -441,7 +497,10 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
             note: _noteController.text,
             description: _descriptionController.text,
             isSplitTalangan: _isSplitTalangan,
-            friendShareAmount: _friendShareAmount, contactId: _contactId,
+            friendShareAmount: _totalFriendShare,
+            splitShares:
+                _isSplitTalangan ? _splitShares : const <SplitShareItemModel>[],
+            contactId: _contactId,
             newContactName: _contactNameController.text, dueDate: _dueDate,
             pendingReceiptTempPath: _pendingReceiptTempPath,
             removeExistingReceipt: _removeExistingReceipt,
@@ -482,7 +541,9 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                 contacts: contacts, selectedContactId: _contactId,
                 contactNameController: _contactNameController, dueDate: _dueDate,
                 fallbackWalletName: widget.editingItem?.walletName,
-                isSplitTalangan: _isSplitTalangan, friendShareAmount: _friendShareAmount,
+                isSplitTalangan: _isSplitTalangan,
+                splitShares: _splitShares,
+                activeSplitIndex: _activeSplitIndex,
                 existingReceivableAmount: existingReceivable,
                 noteFieldKey: _noteFieldKey, noteController: _noteController,
                 noteFocusNode: _noteFocusNode, noteSuggestions: noteSuggestions,
@@ -543,26 +604,69 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                   setState(() => _activePanel = TransactionInputPanel.numpad);
                 },
                 onToggleSplit: _toggleSplit,
-                onSelectFriendShareInput: (bool val) {
+                onSelectSplitAmountInput: (int idx) {
                   FocusScope.of(context).unfocus();
                   setState(() {
-                    _editingFriendShare = val;
+                    _activeSplitIndex = _activeSplitIndex == idx ? null : idx;
                     _activePanel = TransactionInputPanel.numpad;
                   });
                 },
-                onSplitEqual5050: () => setState(() {
-                  _friendShareAutoHalf = true;
-                  _friendShareAmount = _totalWalletAmount ~/ 2;
+                onSelectSplitContact: (int idx, int? cId, String cName) {
+                  if (idx >= _splitShares.length) return;
+                  setState(() {
+                    _splitShares[idx] = _splitShares[idx].copyWith(
+                      contactId: cId,
+                      contactName: cName,
+                    );
+                  });
+                },
+                onAddSplitRow: () => setState(() {
+                  _splitShares.add(const SplitShareItemModel());
+                  if (_splitAutoEqualWithMe) {
+                    _applyEqualSplit(includeMe: true);
+                  } else if (_splitAutoFriendsOnly) {
+                    _applyEqualSplit(includeMe: false);
+                  }
                 }),
-                onAddContact: _addNewContact,
+                onRemoveSplitRow: (int idx) {
+                  if (_splitShares.length <= 1 || idx >= _splitShares.length) {
+                    return;
+                  }
+                  setState(() {
+                    _splitShares.removeAt(idx);
+                    if (_activeSplitIndex == idx) {
+                      _activeSplitIndex = null;
+                    } else if (_activeSplitIndex != null &&
+                        _activeSplitIndex! > idx) {
+                      _activeSplitIndex = _activeSplitIndex! - 1;
+                    }
+                    if (_splitAutoEqualWithMe) {
+                      _applyEqualSplit(includeMe: true);
+                    } else if (_splitAutoFriendsOnly) {
+                      _applyEqualSplit(includeMe: false);
+                    }
+                  });
+                },
+                onSplitEqualWithMe: () => setState(() {
+                  _splitAutoEqualWithMe = true;
+                  _splitAutoFriendsOnly = false;
+                  _applyEqualSplit(includeMe: true);
+                }),
+                onSplitEqualFriendsOnly: () => setState(() {
+                  _splitAutoEqualWithMe = false;
+                  _splitAutoFriendsOnly = true;
+                  _applyEqualSplit(includeMe: false);
+                }),
+                onAddContactForIndex: _addNewContactForSplit,
               ),
             ),
             if (!isKeyboardOpen)
               TransactionBottomPanel(
                 activePanel: _activePanel,
-                numpadKey: ValueKey<bool>(_editingFriendShare),
-                amount: _editingFriendShare
-                    ? _friendShareAmount
+                numpadKey: ValueKey<int?>(_activeSplitIndex),
+                amount: (_activeSplitIndex != null &&
+                        _activeSplitIndex! < _splitShares.length)
+                    ? _splitShares[_activeSplitIndex!].amount
                     : _totalWalletAmount,
                 onAmountChanged: _onAmountChanged,
                 numpadSubmitLabel: _editingFriendShare

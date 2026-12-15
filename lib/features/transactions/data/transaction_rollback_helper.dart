@@ -1,11 +1,45 @@
 import 'package:sqflite/sqflite.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../models/transaction_model.dart';
 
 /// Helper internal SQLite untuk rollback transaksi, validasi saldo dompet,
 /// serta resolusi/rekalkulasi saldo bersih kontak saat edit atau hapus.
 class TransactionRollbackHelper {
   TransactionRollbackHelper._();
+
+  static List<SplitShareItemModel> resolveEffectiveSplitShares({
+    required bool isSplitTalangan,
+    required List<SplitShareItemModel> splitShares,
+    required int friendShareAmount,
+    required int? contactId,
+    required String? newContactName,
+  }) {
+    if (!isSplitTalangan) {
+      return const <SplitShareItemModel>[];
+    }
+    if (splitShares.isNotEmpty) {
+      for (final SplitShareItemModel s in splitShares) {
+        if (s.amount <= 0) {
+          throw const AppException(AppErrorCode.amountMustBePositive);
+        }
+        if (s.contactId == null && s.contactName.trim().isEmpty) {
+          throw const AppException(AppErrorCode.contactRequired);
+        }
+      }
+      return splitShares;
+    }
+    if (contactId == null && (newContactName == null || newContactName.trim().isEmpty)) {
+      throw const AppException(AppErrorCode.contactRequired);
+    }
+    return <SplitShareItemModel>[
+      SplitShareItemModel(
+        contactId: contactId,
+        contactName: newContactName?.trim() ?? '',
+        amount: friendShareAmount,
+      ),
+    ];
+  }
 
   static int computePureConsumption({
     required String trxType,
@@ -324,6 +358,7 @@ class TransactionRollbackHelper {
     String? receiptImagePath,
     required bool isSplitTalangan,
     required int friendShareAmount,
+    List<SplitShareItemModel> splitShares = const <SplitShareItemModel>[],
     int? contactId,
     String? newContactName,
     DateTime? dueDate,
@@ -373,17 +408,46 @@ class TransactionRollbackHelper {
     };
     final int trxId = await txn.insert('transactions', payload);
 
-    final bool requiresContact = isSplitTalangan ||
-        trxType == 'RECEIVABLE_OUT' ||
-        trxType == 'DEBT_IN';
-    if (requiresContact) {
+    if (isSplitTalangan) {
+      final List<SplitShareItemModel> shares = resolveEffectiveSplitShares(
+        isSplitTalangan: true,
+        splitShares: splitShares,
+        friendShareAmount: friendShareAmount,
+        contactId: contactId,
+        newContactName: newContactName,
+      );
+      final Map<int, int> mergedByContact = <int, int>{};
+      for (final SplitShareItemModel share in shares) {
+        final int resolvedContactId = await resolveOrCreateContact(
+          txn,
+          contactId: share.contactId,
+          newContactName: share.contactName,
+        );
+        mergedByContact[resolvedContactId] =
+            (mergedByContact[resolvedContactId] ?? 0) + share.amount;
+      }
+      final bool singleDebt = mergedByContact.length == 1;
+      for (final MapEntry<int, int> entry in mergedByContact.entries) {
+        await txn.insert('debts', <String, Object?>{
+          if (singleDebt) 'id': ?fixedDebtId,
+          'contact_id': entry.key,
+          'source_transaction_id': trxId,
+          'debt_type': 'RECEIVABLE',
+          'principal_amount': entry.value,
+          'remaining_amount': entry.value,
+          'status': 'UNPAID',
+          'due_date': dueDate != null ? DateFormatter.toIsoDate(dueDate) : null,
+          'note': cleanNote,
+          if (singleDebt) 'created_at': ?fixedDebtCreatedAt,
+        });
+        await recalculateContactBalance(txn, entry.key);
+      }
+    } else if (trxType == 'RECEIVABLE_OUT' || trxType == 'DEBT_IN') {
       final int resolvedContactId = await resolveOrCreateContact(
         txn,
         contactId: contactId,
         newContactName: newContactName,
       );
-      final int debtPrincipal =
-          isSplitTalangan ? friendShareAmount : totalWalletAmount;
       final String debtType = trxType == 'DEBT_IN' ? 'PAYABLE' : 'RECEIVABLE';
 
       await txn.insert('debts', <String, Object?>{
@@ -391,8 +455,8 @@ class TransactionRollbackHelper {
         'contact_id': resolvedContactId,
         'source_transaction_id': trxId,
         'debt_type': debtType,
-        'principal_amount': debtPrincipal,
-        'remaining_amount': debtPrincipal,
+        'principal_amount': totalWalletAmount,
+        'remaining_amount': totalWalletAmount,
         'status': 'UNPAID',
         'due_date':
             dueDate != null ? DateFormatter.toIsoDate(dueDate) : null,

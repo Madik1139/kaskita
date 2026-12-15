@@ -13,7 +13,7 @@
   paper: "a4",
   margin: (x: 2.0cm, y: 2.2cm),
   header: align(right)[
-    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.5.0)]
+    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.6.0)]
   ],
   footer: context [
     #line(length: 100%, stroke: 0.5pt + rgb("#E4E2DD"))
@@ -95,7 +95,7 @@
     fill: rgb("#0F5247"),
     inset: (x: 14pt, y: 6pt),
     radius: 4pt,
-    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.5.0]
+    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.6.0]
   )
   #v(0.4cm)
   #text(size: 26pt, weight: "bold", fill: rgb("#141518"))[KasKita]
@@ -228,8 +228,10 @@ Di halaman *Beranda (Tab 1)*, KasKita menggabungkan **Kartu Buku Kas Terpadu** d
 == Cara Membaca & Menggunakan Navigasi Beranda
 1. *Memilih Filter Dompet:* Ketuk pill *Semua Dompet* di bagian paling atas untuk memfilter mutasi dompet tertentu (misal hanya `Dompet Tunai` atau `BCA`). Untuk menambah, mengubah, atau menghapus dompet, buka *Tab 4 (Pengaturan)* -> *Kelola Dompet*.
 2. *Berpindah Periode & Tampilan:*
-   - Gunakan panah `◀` dan `▶` untuk berpindah bulan.
-   - Pilih tab *Harian* untuk melihat rincian per blok tanggal, *Kalender* untuk tampilan kotak tanggal sebulan penuh, atau *Bulanan* untuk rekapitulasi Januari–Desember beserta rincian mingguan.
+   - Gunakan panah `◀` dan `▶` untuk berpindah bulan (atau langsung otomatis berpindah ke bulan transaksi setelah Anda menyimpan catatan baru/edit).
+   - Pilih tab *Harian* untuk melihat rincian per blok tanggal, *Kalender* untuk tampilan kotak tanggal sebulan penuh, atau *Bulanan* untuk rekapitulasi Januari–Desember beserta rincian mingguan (bulan yang hanya memiliki mutasi/piutang/talangan penuh tetap ditandai titik biru dan dapat diketuk ke tab *Harian*).
+3. *Pilih Banyak & Edit Massal (v1.6.0):*
+   - *Tekan dan tahan* salah satu baris catatan di Beranda untuk masuk ke mode pilih banyak, lalu ketuk baris lainnya atau header tanggal untuk memilih satu hari penuh. Gunakan toolbar di atas untuk menghapus banyak catatan sekaligus atau mengubah *Tanggal*, *Dompet*, dan *Kategori* secara seragam.
 
 #pagebreak()
 
@@ -312,7 +314,7 @@ Menekan tombol utama *`+`* di bagian bawah layar akan membuka halaman input **La
     block(fill: white, stroke: 0.8pt + rgb("#E4E2DD"), inset: 6pt, radius: 4pt, width: 100%)[#text(size: 7.5pt)[Kategori: *Makan ▾*]],
   )
   #v(5pt)
-  // Toggle Sekalian Talangi Teman
+  // Toggle Sekalian Talangi Teman (Multi-Split)
   #block(
     width: 100%,
     fill: rgb("#ECFDF5"),
@@ -321,12 +323,15 @@ Menekan tombol utama *`+`* di bagian bawah layar akan membuka halaman input **La
     inset: 6pt,
     [
       #grid(
-        columns: (1fr, auto),
-        [#text(size: 8pt, weight: "bold", fill: rgb("#0F5247"))[✓ Sekalian Talangi Teman (Split Expense)]],
-        [#box(fill: rgb("#0F5247"), inset: (x: 5pt, y: 2pt), radius: 3pt)[#text(fill: white, size: 7pt, weight: "bold")[Bagi Rata 50:50]]],
+        columns: (1fr, auto, auto),
+        gutter: 4pt,
+        [#text(size: 8pt, weight: "bold", fill: rgb("#0F5247"))[✓ Talangi Multi-Teman (v1.6.0)]],
+        [#box(fill: rgb("#0F5247"), inset: (x: 5pt, y: 2pt), radius: 3pt)[#text(fill: white, size: 6.8pt, weight: "bold")[Bagi Rata (+Saya)]]],
+        [#box(fill: white, stroke: 0.6pt + rgb("#0F5247"), inset: (x: 5pt, y: 2pt), radius: 3pt)[#text(fill: rgb("#0F5247"), size: 6.8pt, weight: "bold")[Bagi Rata (Teman)]]],
       )
       #v(3pt)
-      #text(size: 7.5pt, fill: rgb("#141518"))[Teman: *Riko* • Porsi Riko: *Rp 30.000* | Konsumsi Pribadi Anda: *Rp 30.000*]
+      #text(size: 7.5pt, fill: rgb("#141518"))[• *Riko*: *Rp 30.000*  |  • *Budi*: *Rp 30.000*  (+ Tambah Teman)]\
+      #text(size: 7.3pt, fill: rgb("#686B73"))[Kas Keluar: Rp 90.000 -> Konsumsi Anda: *Rp 30.000* | Piutang (2 teman): *Rp 60.000*]
     ]
   )
   #v(5pt)
@@ -363,10 +368,11 @@ Menekan tombol utama *`+`* di bagian bawah layar akan membuka halaman input **La
 1. *Mencatat Pengeluaran/Pemasukan Biasa (3 Ketukan):*
    - Ketuk tombol *`+`* -> atur tanggal jika bukan *Hari Ini* -> tekan tombol angka atau chip cepat (`+10rb`, `+50rb`).
    - Ketuk kotak *Dompet* atau *Kategori* untuk menampilkan pilihan grid kotak di bagian bawah (panel otomatis kembali ke *Numpad* setelah Anda mengetuk *Numpad* atau memilih nominal), lalu ketuk *SIMPAN*.
-2. *Mencatat Makan Bersama / Talangan Teman:*
-   - Pada tab *Pengeluaran*, masukkan total uang yang Anda bayarkan di kasir (misal `Rp 60.000`).
-   - Aktifkan kotak *"Sekalian Talangi Teman"*, pilih nama kontak (`Riko`), lalu ketuk *Bagi Rata 50:50* (atau ketik nominal porsi teman).
-   - Ketuk *SIMPAN*. KasKita otomatis memotong dompet `Rp 60.000`, mencatat pengeluaran makan pribadi `Rp 30.000`, dan menambah piutang Riko `Rp 30.000`.
+2. *Mencatat Makan Bersama / Talangan Multi-Teman (v1.6.0):*
+   - Pada tab *Pengeluaran*, masukkan total uang yang Anda bayarkan di kasir (misal `Rp 90.000`, atau `Rp 10.000` jika seluruhnya talangan teman).
+   - Aktifkan *"Sekalian Talangi Teman"*, pilih nama kontak pertama (`Riko`), lalu ketuk *Tambah Teman* jika menalangi lebih dari 1 orang (`Budi`).
+   - Ketuk *Bagi Rata (+Saya)* jika Anda ikut patungan, *Bagi Rata (Teman)* jika 100% dibayar untuk teman-teman, atau ketuk kotak nominal di sebelah nama tiap teman untuk mengubah porsinya masing-masing lewat *Numpad*.
+   - Ketuk *SIMPAN*. KasKita otomatis memotong dompet, mencatat piutang masing-masing teman ke *Buku Hutang*, serta menampilkan label *Talangan Penuh* berwarna biru di Beranda bila 100% talangan (tanpa mengotori total *Pengeluaran Murni*).
 3. *Mengedit & Mengubah Jenis Transaksi (v1.5.0):*
    - Ketuk transaksi di daftar untuk membuka layar edit. Anda kini dapat langsung mengubah jenis transaksi (*Pengeluaran*, *Pemasukan*, *Piutang*, atau *Hutang*) beserta nominal, dompet, kategori, maupun kontaknya tanpa perlu menghapus dan mencatat ulang. Pencatatan, edit, hapus, maupun transfer kini juga berjalan langsung tanpa pop-up konfirmasi saldo minus.
 
