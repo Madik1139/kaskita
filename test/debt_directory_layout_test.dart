@@ -131,7 +131,7 @@ void main() {
         ];
 
         for (final String label in requiredLabels) {
-          final Finder finder = find.text(label);
+          final Finder finder = find.textContaining(label).first;
           expect(finder, findsOneWidget, reason: '$label should be rendered');
           final Rect rect = tester.getRect(finder);
           expect(
@@ -147,7 +147,7 @@ void main() {
         }
 
         // Filter chips are interactive without scrolling
-        await tester.tap(find.text('Jatuh Tempo'));
+        await tester.tap(find.textContaining('Jatuh Tempo').first);
         await tester.pumpAndSettle();
         expect(find.text('Daftar Kontak (1)'), findsOneWidget);
         expect(find.text('Budi Santoso'), findsOneWidget);

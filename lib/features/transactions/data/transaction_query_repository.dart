@@ -109,6 +109,133 @@ class TransactionQueryRepository {
 
     final List<TransactionItemModel> items =
         rows.map(TransactionItemModel.fromJoinedMap).toList();
+    return _hydrateSplitShares(db, items);
+  }
+
+  /// Pencarian global & filter multi-kriteria catatan transaksi lintas periode.
+  Future<List<TransactionItemModel>> searchTransactions({
+    String query = '',
+    String? trxTypeFilter,
+    int? walletId,
+    int? categoryId,
+    DateTime? startDate,
+    DateTime? endDate,
+    int limit = 200,
+  }) async {
+    final Database db = await _dbHelper.database;
+    final List<String> whereParts = <String>[];
+    final List<Object> args = <Object>[];
+
+    final String trimmed = query.trim().toLowerCase();
+    if (trimmed.isNotEmpty) {
+      final String like = '%$trimmed%';
+      final String digitsOnly = trimmed.replaceAll(RegExp(r'[^0-9]'), '');
+      if (digitsOnly.isNotEmpty) {
+        whereParts.add(
+          "(LOWER(COALESCE(t.note, '')) LIKE ? "
+          "OR LOWER(COALESCE(t.description, '')) LIKE ? "
+          "OR LOWER(COALESCE(c.name, '')) LIKE ? "
+          "OR LOWER(COALESCE(d_agg.contact_name, '')) LIKE ? "
+          "OR LOWER(COALESCE(dp_pay.payment_contact_name, '')) LIKE ? "
+          'OR CAST(t.total_wallet_amount AS TEXT) LIKE ?)',
+        );
+        args.addAll(<Object>[like, like, like, like, like, '%$digitsOnly%']);
+      } else {
+        whereParts.add(
+          "(LOWER(COALESCE(t.note, '')) LIKE ? "
+          "OR LOWER(COALESCE(t.description, '')) LIKE ? "
+          "OR LOWER(COALESCE(c.name, '')) LIKE ? "
+          "OR LOWER(COALESCE(d_agg.contact_name, '')) LIKE ? "
+          "OR LOWER(COALESCE(dp_pay.payment_contact_name, '')) LIKE ?)",
+        );
+        args.addAll(<Object>[like, like, like, like, like]);
+      }
+    }
+
+    if (trxTypeFilter != null && trxTypeFilter.isNotEmpty) {
+      if (trxTypeFilter == 'SPLIT') {
+        whereParts.add(
+          "t.trx_type = 'EXPENSE' AND t.total_wallet_amount > t.pure_consumption_amount",
+        );
+      } else {
+        whereParts.add('t.trx_type = ?');
+        args.add(trxTypeFilter);
+      }
+    }
+
+    if (walletId != null) {
+      whereParts.add('(t.wallet_id = ? OR t.target_wallet_id = ?)');
+      args.addAll(<Object>[walletId, walletId]);
+    }
+
+    if (categoryId != null) {
+      whereParts.add('t.category_id = ?');
+      args.add(categoryId);
+    }
+
+    if (startDate != null) {
+      whereParts.add('t.trx_date >= ?');
+      args.add(DateFormatter.toIsoDate(startDate));
+    }
+    if (endDate != null) {
+      whereParts.add('t.trx_date < ?');
+      args.add(
+        DateFormatter.toIsoDate(
+          DateTime(endDate.year, endDate.month, endDate.day + 1),
+        ),
+      );
+    }
+
+    final String whereClause =
+        whereParts.isEmpty ? '' : 'WHERE ${whereParts.join(' AND ')}';
+    args.add(limit);
+
+    final List<Map<String, Object?>> rows = await db.rawQuery(
+      '''
+      $_joinedSelectSql
+      $whereClause
+      ORDER BY t.trx_date DESC, t.id DESC
+      LIMIT ?
+      ''',
+      args,
+    );
+    final List<TransactionItemModel> items =
+        rows.map(TransactionItemModel.fromJoinedMap).toList();
+    return _hydrateSplitShares(db, items);
+  }
+
+  /// Mengambil daftar transaksi untuk drill-down kategori pada Tab Laporan.
+  Future<List<TransactionItemModel>> getTransactionsByCategoryRange({
+    required DateTime startDate,
+    required DateTime endDate,
+    required String trxType,
+    required String categoryName,
+  }) async {
+    final Database db = await _dbHelper.database;
+    final String startIso = DateFormatter.toIsoDate(startDate);
+    final String endExclusiveIso = DateFormatter.toIsoDate(
+      DateTime(endDate.year, endDate.month, endDate.day + 1),
+    );
+    final List<Map<String, Object?>> rows = await db.rawQuery(
+      '''
+      $_joinedSelectSql
+      WHERE t.trx_type = ?
+        AND t.pure_consumption_amount > 0
+        AND t.trx_date >= ? AND t.trx_date < ?
+        AND COALESCE(c.name, 'Lainnya') = ?
+      ORDER BY t.trx_date DESC, t.id DESC
+      ''',
+      <Object>[trxType, startIso, endExclusiveIso, categoryName],
+    );
+    final List<TransactionItemModel> items =
+        rows.map(TransactionItemModel.fromJoinedMap).toList();
+    return _hydrateSplitShares(db, items);
+  }
+
+  Future<List<TransactionItemModel>> _hydrateSplitShares(
+    Database db,
+    List<TransactionItemModel> items,
+  ) async {
     final List<int> splitTrxIds = items
         .where((TransactionItemModel e) => e.linkedDebtId != null)
         .map((TransactionItemModel e) => e.id)

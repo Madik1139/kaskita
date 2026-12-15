@@ -2735,6 +2735,180 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Mutasi'**
   String get mutationBadgeLabel;
+
+  /// No description provided for @searchTransactionsTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari transaksi'**
+  String get searchTransactionsTooltip;
+
+  /// No description provided for @searchTransactionsHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari catatan, teman, kategori, nominal...'**
+  String get searchTransactionsHint;
+
+  /// No description provided for @searchFilterSplit.
+  ///
+  /// In id, this message translates to:
+  /// **'Talangan'**
+  String get searchFilterSplit;
+
+  /// No description provided for @searchResultsCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} hasil ditemukan'**
+  String searchResultsCount(int count);
+
+  /// No description provided for @searchEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak Ada Catatan Cocok'**
+  String get searchEmptyTitle;
+
+  /// No description provided for @searchEmptySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba kata kunci lain atau ubah filter yang dipilih.'**
+  String get searchEmptySubtitle;
+
+  /// No description provided for @reportCashflowTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan Arus Kas'**
+  String get reportCashflowTitle;
+
+  /// No description provided for @savingsRateBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Tabungan {percent}%'**
+  String savingsRateBadge(String percent);
+
+  /// No description provided for @chartModeExpenseVsReceivable.
+  ///
+  /// In id, this message translates to:
+  /// **'Konsumsi vs Piutang'**
+  String get chartModeExpenseVsReceivable;
+
+  /// No description provided for @chartModeIncomeVsExpense.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemasukan vs Konsumsi'**
+  String get chartModeIncomeVsExpense;
+
+  /// No description provided for @categoryTrxCountLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} catatan'**
+  String categoryTrxCountLabel(int count);
+
+  /// No description provided for @viewCategoryTransactionsTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat rincian catatan'**
+  String get viewCategoryTransactionsTooltip;
+
+  /// No description provided for @selectPeriodTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Bulan & Tahun'**
+  String get selectPeriodTitle;
+
+  /// No description provided for @currentMonthQuickBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Bulan Ini'**
+  String get currentMonthQuickBtn;
+
+  /// No description provided for @manageWalletsShortBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola'**
+  String get manageWalletsShortBtn;
+
+  /// No description provided for @balanceExplainerTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cara Hitung Indikator Saldo'**
+  String get balanceExplainerTitle;
+
+  /// No description provided for @balanceExplainerSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Dana Aman menghitung total seluruh dompet dikurangi hutang yang wajib Anda bayar. Kekayaan Bersih menambahkan piutang aktif dari teman.'**
+  String get balanceExplainerSubtitle;
+
+  /// No description provided for @searchContactsHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari nama teman atau nomor...'**
+  String get searchContactsHint;
+
+  /// No description provided for @sortContactsTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Urutkan kontak'**
+  String get sortContactsTooltip;
+
+  /// No description provided for @sortByBalanceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo Terbesar'**
+  String get sortByBalanceLabel;
+
+  /// No description provided for @sortByDueDateLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Jatuh Tempo Terdekat'**
+  String get sortByDueDateLabel;
+
+  /// No description provided for @sortByNameLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama (A–Z)'**
+  String get sortByNameLabel;
+
+  /// No description provided for @editDueDateTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah jatuh tempo'**
+  String get editDueDateTooltip;
+
+  /// No description provided for @dueDateUpdatedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal jatuh tempo diperbarui.'**
+  String get dueDateUpdatedMsg;
+
+  /// No description provided for @copySummaryTextBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin Teks'**
+  String get copySummaryTextBtn;
+
+  /// No description provided for @sendWhatsAppBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'WhatsApp'**
+  String get sendWhatsAppBtn;
+
+  /// No description provided for @invoiceTextCopiedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan tagihan disalin ke papan klip.'**
+  String get invoiceTextCopiedMsg;
+
+  /// No description provided for @whatsappLaunchFailedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak dapat membuka WhatsApp di perangkat ini.'**
+  String get whatsappLaunchFailedMsg;
+
+  /// No description provided for @morePaymentsCountLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'+{count} pembayaran lainnya'**
+  String morePaymentsCountLabel(int count);
 }
 
 class _AppLocalizationsDelegate

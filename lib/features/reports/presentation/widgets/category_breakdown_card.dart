@@ -14,6 +14,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../models/report_models.dart';
 import '../../providers/report_provider.dart';
 import 'category_doughnut_chart.dart';
+import 'category_drilldown_sheet.dart';
 
 /// Kartu Statistik Pengeluaran & Pemasukan per Kategori
 /// dengan grafik donat interaktif serta filter rentang Harian / Mingguan / Bulanan / Tahunan.
@@ -351,16 +352,33 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: Text(
-                                    localizedCat,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w700
-                                          : FontWeight.w600,
-                                    ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      Text(
+                                        localizedCat,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: isSelected
+                                              ? FontWeight.w700
+                                              : FontWeight.w600,
+                                        ),
+                                      ),
+                                      if (item.transactionCount > 0)
+                                        Text(
+                                          l10n.categoryTrxCountLabel(
+                                            item.transactionCount,
+                                          ),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(fontSize: 10.5),
+                                        ),
+                                    ],
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -377,10 +395,10 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                                         fontFeatures: AppTheme.tabularFigures,
                                       ),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: 8),
                                 ConstrainedBox(
                                   constraints:
-                                      const BoxConstraints(maxWidth: 118),
+                                      const BoxConstraints(maxWidth: 110),
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
                                     alignment: Alignment.centerRight,
@@ -388,6 +406,26 @@ class _CategoryBreakdownCardState extends ConsumerState<CategoryBreakdownCard> {
                                       amount: item.totalAmount,
                                       fontSize: 12.5,
                                     ),
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: l10n.viewCategoryTransactionsTooltip,
+                                  constraints: const BoxConstraints(
+                                    minWidth: 36,
+                                    minHeight: 36,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                  icon: Icon(
+                                    LucideIcons.chevronRight,
+                                    size: 16,
+                                    color: AppColors.textSecondary(context),
+                                  ),
+                                  onPressed: () => CategoryDrilldownSheet.show(
+                                    context,
+                                    item: item,
+                                    startDate: report.categoryRangeStart,
+                                    endDate: report.categoryRangeEnd,
+                                    trxType: isIncome ? 'INCOME' : 'EXPENSE',
                                   ),
                                 ),
                               ],

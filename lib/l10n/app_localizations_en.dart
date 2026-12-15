@@ -1494,4 +1494,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mutationBadgeLabel => 'Mutation';
+
+  @override
+  String get searchTransactionsTooltip => 'Search transactions';
+
+  @override
+  String get searchTransactionsHint =>
+      'Search notes, friends, categories, amount...';
+
+  @override
+  String get searchFilterSplit => 'Split';
+
+  @override
+  String searchResultsCount(int count) {
+    return '$count results found';
+  }
+
+  @override
+  String get searchEmptyTitle => 'No Matching Records';
+
+  @override
+  String get searchEmptySubtitle =>
+      'Try another keyword or adjust the selected filters.';
+
+  @override
+  String get reportCashflowTitle => 'Cashflow Summary';
+
+  @override
+  String savingsRateBadge(String percent) {
+    return 'Saved $percent%';
+  }
+
+  @override
+  String get chartModeExpenseVsReceivable => 'Expense vs Receivable';
+
+  @override
+  String get chartModeIncomeVsExpense => 'Income vs Expense';
+
+  @override
+  String categoryTrxCountLabel(int count) {
+    return '$count records';
+  }
+
+  @override
+  String get viewCategoryTransactionsTooltip => 'View category records';
+
+  @override
+  String get selectPeriodTitle => 'Select Month & Year';
+
+  @override
+  String get currentMonthQuickBtn => 'This Month';
+
+  @override
+  String get manageWalletsShortBtn => 'Manage';
+
+  @override
+  String get balanceExplainerTitle => 'How Balance Indicators Work';
+
+  @override
+  String get balanceExplainerSubtitle =>
+      'Safe to Spend equals total across all wallets minus debts you owe. Net Worth adds active receivables owed by friends.';
+
+  @override
+  String get searchContactsHint => 'Search friend name or number...';
+
+  @override
+  String get sortContactsTooltip => 'Sort contacts';
+
+  @override
+  String get sortByBalanceLabel => 'Largest Balance';
+
+  @override
+  String get sortByDueDateLabel => 'Earliest Due Date';
+
+  @override
+  String get sortByNameLabel => 'Name (A–Z)';
+
+  @override
+  String get editDueDateTooltip => 'Edit due date';
+
+  @override
+  String get dueDateUpdatedMsg => 'Due date updated.';
+
+  @override
+  String get copySummaryTextBtn => 'Copy Text';
+
+  @override
+  String get sendWhatsAppBtn => 'WhatsApp';
+
+  @override
+  String get invoiceTextCopiedMsg => 'Invoice summary copied to clipboard.';
+
+  @override
+  String get whatsappLaunchFailedMsg =>
+      'Could not open WhatsApp on this device.';
+
+  @override
+  String morePaymentsCountLabel(int count) {
+    return '+$count more payments';
+  }
 }

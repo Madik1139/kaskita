@@ -37,6 +37,41 @@ class ContactDetailScreen extends ConsumerStatefulWidget {
 class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
   bool _isDeleting = false;
 
+  Future<void> _editDebtDueDate(DebtItemModel debt) async {
+    final DateTime now = DateTime.now();
+    final DateTime initial = debt.dueDate != null && debt.dueDate!.isNotEmpty
+        ? (DateTime.tryParse(debt.dueDate!) ?? now)
+        : now.add(const Duration(days: 7));
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    try {
+      await ref.read(debtsDirectoryProvider.notifier).updateDebtDueDate(
+            debtId: debt.id,
+            dueDate: picked,
+          );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.dueDateUpdatedMsg)),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppException.resolveError(error, context.l10n)),
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _confirmCancelPayment(
     BuildContext context,
     DebtPaymentModel payment,
@@ -279,6 +314,8 @@ class _ContactDetailScreenState extends ConsumerState<ContactDetailScreen> {
                         ActiveDebtRow(
                           item: detail.activeDebts[i],
                           l10n: l10n,
+                          onEditDueDate: () =>
+                              _editDebtDueDate(detail.activeDebts[i]),
                           onTap: () => DebtSettlementSheet.show(
                             context,
                             contact: contact,

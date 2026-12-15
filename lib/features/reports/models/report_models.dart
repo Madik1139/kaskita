@@ -35,6 +35,7 @@ class CategoryBreakdownItem extends Equatable {
     required this.colorHex,
     required this.totalAmount,
     required this.percentage,
+    this.transactionCount = 0,
   });
 
   final String categoryName;
@@ -42,6 +43,7 @@ class CategoryBreakdownItem extends Equatable {
   final String colorHex;
   final int totalAmount;
   final double percentage;
+  final int transactionCount;
 
   @override
   List<Object?> get props => <Object?>[
@@ -50,6 +52,7 @@ class CategoryBreakdownItem extends Equatable {
         colorHex,
         totalAmount,
         percentage,
+        transactionCount,
       ];
 }
 
@@ -75,6 +78,8 @@ class ReportSummaryState extends Equatable {
     required this.categoryRangeEnd,
     required this.categoryGranularity,
     required this.categoryType,
+    this.rangeTotalIncome = 0,
+    this.rangeTotalExpense = 0,
   });
 
   final DateTime activePeriod;
@@ -85,6 +90,8 @@ class ReportSummaryState extends Equatable {
   final DateTime categoryRangeEnd;
   final ReportPeriodGranularity categoryGranularity;
   final ReportCategoryType categoryType;
+  final int rangeTotalIncome;
+  final int rangeTotalExpense;
 
   @override
   List<Object?> get props => <Object?>[
@@ -96,6 +103,8 @@ class ReportSummaryState extends Equatable {
         categoryRangeEnd,
         categoryGranularity,
         categoryType,
+        rangeTotalIncome,
+        rangeTotalExpense,
       ];
 }
 

@@ -47,11 +47,11 @@ final StateProvider<DateTime> reportAnchorDateProvider =
 
 final FutureProvider<ReportSummaryState> reportsProvider =
     FutureProvider<ReportSummaryState>((Ref ref) async {
-  final DateTime period = ref.watch(selectedPeriodProvider);
   final ReportCategoryType catType = ref.watch(reportCategoryTypeProvider);
   final ReportPeriodGranularity granularity =
       ref.watch(reportGranularityProvider);
   final DateTime anchor = ref.watch(reportAnchorDateProvider);
+  final DateTime period = DateTime(anchor.year, anchor.month, 1);
   // Otomatis refresh setiap daftar transaksi atau dompet berubah
   ref.watch(transactionsProvider);
 
@@ -69,6 +69,11 @@ final FutureProvider<ReportSummaryState> reportsProvider =
     endDate: rangeEnd,
     trxType: sqlTrxType,
   );
+  final ({int totalIncome, int totalPureExpense}) cashflow =
+      await repo.getRangeCashflow(
+    startDate: rangeStart,
+    endDate: rangeEnd,
+  );
 
   int totalAmount = 0;
   for (final CategoryBreakdownItem item in categories) {
@@ -84,6 +89,8 @@ final FutureProvider<ReportSummaryState> reportsProvider =
     categoryRangeEnd: rangeEnd,
     categoryGranularity: granularity,
     categoryType: catType,
+    rangeTotalIncome: cashflow.totalIncome,
+    rangeTotalExpense: cashflow.totalPureExpense,
   );
 });
 

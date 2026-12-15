@@ -9,12 +9,15 @@ import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../../core/widgets/tactile_card.dart';
+import '../../../../core/widgets/tactile_filter_chip.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../models/report_models.dart';
 
+enum _ComparisonChartMode { expenseVsReceivable, incomeVsExpense }
+
 /// Kartu Grafik Batang 6 Bulan (`fl_chart`):
-/// Membandingkan Konsumsi Murni vs Uang Tertahan di Teman (Piutang).
-class MonthlyComparisonChartCard extends StatelessWidget {
+/// Dapat beralih antara Konsumsi Murni vs Piutang, atau Pemasukan vs Konsumsi Murni.
+class MonthlyComparisonChartCard extends StatefulWidget {
   const MonthlyComparisonChartCard({
     required this.points,
     super.key,
@@ -23,15 +26,36 @@ class MonthlyComparisonChartCard extends StatelessWidget {
   final List<MonthlyComparisonPoint> points;
 
   @override
+  State<MonthlyComparisonChartCard> createState() =>
+      _MonthlyComparisonChartCardState();
+}
+
+class _MonthlyComparisonChartCardState
+    extends State<MonthlyComparisonChartCard> {
+  _ComparisonChartMode _mode = _ComparisonChartMode.expenseVsReceivable;
+
+  @override
   Widget build(BuildContext context) {
+    final List<MonthlyComparisonPoint> points = widget.points;
     final AppLocalizations l10n = context.l10n;
     final String langCode = context.currentLanguageCode;
-    final Color pureColor = AppColors.negative(context);
-    final Color recColor = AppColors.positive(context);
+    final bool isIncomeMode = _mode == _ComparisonChartMode.incomeVsExpense;
+    final Color firstColor = isIncomeMode
+        ? AppColors.positive(context)
+        : AppColors.negative(context);
+    final Color secondColor = isIncomeMode
+        ? AppColors.negative(context)
+        : AppColors.positive(context);
+    final String firstLabel =
+        isIncomeMode ? l10n.summaryIncomeLabel : l10n.legendPureExpense;
+    final String secondLabel =
+        isIncomeMode ? l10n.legendPureExpense : l10n.legendReceivablesOut;
 
     int maxVal = 0;
     for (final MonthlyComparisonPoint p in points) {
-      maxVal = math.max(maxVal, math.max(p.pureExpense, p.receivableLent));
+      final int v1 = isIncomeMode ? p.totalIncome : p.pureExpense;
+      final int v2 = isIncomeMode ? p.pureExpense : p.receivableLent;
+      maxVal = math.max(maxVal, math.max(v1, v2));
     }
     final double chartMaxY = maxVal <= 0 ? 100000.0 : (maxVal * 1.2);
     final double textScale =
@@ -43,9 +67,9 @@ class MonthlyComparisonChartCard extends StatelessWidget {
     final String chartSummaryDetails = points.map((MonthlyComparisonPoint pt) {
       final String mLabel =
           DateFormatter.shortMonthByIndex(pt.month, localeCode: langCode);
-      final String exp = CurrencyFormatter.format(pt.pureExpense);
-      final String rec = CurrencyFormatter.format(pt.receivableLent);
-      return '$mLabel: ${l10n.legendPureExpense} $exp, ${l10n.legendReceivablesOut} $rec';
+      final int v1 = isIncomeMode ? pt.totalIncome : pt.pureExpense;
+      final int v2 = isIncomeMode ? pt.pureExpense : pt.receivableLent;
+      return '$mLabel: $firstLabel ${CurrencyFormatter.format(v1)}, $secondLabel ${CurrencyFormatter.format(v2)}';
     }).join('; ');
 
     return TactileCard(
@@ -79,11 +103,32 @@ class MonthlyComparisonChartCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: <Widget>[
+              TactileFilterChip(
+                label: l10n.chartModeExpenseVsReceivable,
+                selected: !isIncomeMode,
+                onTap: () => setState(
+                  () => _mode = _ComparisonChartMode.expenseVsReceivable,
+                ),
+              ),
+              TactileFilterChip(
+                label: l10n.chartModeIncomeVsExpense,
+                selected: isIncomeMode,
+                onTap: () => setState(
+                  () => _mode = _ComparisonChartMode.incomeVsExpense,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
             spacing: 14,
             runSpacing: 6,
             children: <Widget>[
-              _LegendDot(color: pureColor, label: l10n.legendPureExpense),
-              _LegendDot(color: recColor, label: l10n.legendReceivablesOut),
+              _LegendDot(color: firstColor, label: firstLabel),
+              _LegendDot(color: secondColor, label: secondLabel),
             ],
           ),
           const SizedBox(height: 16),
@@ -132,9 +177,8 @@ class MonthlyComparisonChartCard extends StatelessWidget {
                           BarChartRodData rod,
                           int rodIndex,
                         ) {
-                          final String label = rodIndex == 0
-                              ? l10n.legendPureExpense
-                              : l10n.legendReceivablesOut;
+                          final String label =
+                              rodIndex == 0 ? firstLabel : secondLabel;
                           return BarTooltipItem(
                             '$label\n${CurrencyFormatter.format(rod.toY.round())}',
                             TextStyle(
@@ -221,24 +265,32 @@ class MonthlyComparisonChartCard extends StatelessWidget {
                       points.length,
                       (int idx) {
                         final MonthlyComparisonPoint p = points[idx];
+                        final double v1 = (isIncomeMode
+                                ? p.totalIncome
+                                : p.pureExpense)
+                            .toDouble();
+                        final double v2 = (isIncomeMode
+                                ? p.pureExpense
+                                : p.receivableLent)
+                            .toDouble();
                         return BarChartGroupData(
                           x: idx,
                           barsSpace: 4,
                           barRods: <BarChartRodData>[
                             BarChartRodData(
-                              toY: p.pureExpense.toDouble(),
+                              toY: v1,
                               width: 10,
-                              color: pureColor,
+                              color: firstColor,
                               borderRadius: const BorderRadius.vertical(
                                 top: Radius.circular(4),
                               ),
                             ),
                             BarChartRodData(
-                              toY: p.receivableLent.toDouble(),
+                              toY: v2,
                               width: 10,
-                              color: recColor.withValues(alpha: 0.32),
+                              color: secondColor.withValues(alpha: 0.32),
                               borderSide: BorderSide(
-                                color: recColor,
+                                color: secondColor,
                                 width: 1.5,
                               ),
                               borderRadius: const BorderRadius.vertical(

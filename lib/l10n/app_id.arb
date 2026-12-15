@@ -758,5 +758,62 @@
       }
     }
   },
-  "mutationBadgeLabel": "Mutasi"
+  "mutationBadgeLabel": "Mutasi",
+  "searchTransactionsTooltip": "Cari transaksi",
+  "searchTransactionsHint": "Cari catatan, teman, kategori, nominal...",
+  "searchFilterSplit": "Talangan",
+  "searchResultsCount": "{count} hasil ditemukan",
+  "@searchResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchEmptyTitle": "Tidak Ada Catatan Cocok",
+  "searchEmptySubtitle": "Coba kata kunci lain atau ubah filter yang dipilih.",
+  "reportCashflowTitle": "Ringkasan Arus Kas",
+  "savingsRateBadge": "Tabungan {percent}%",
+  "@savingsRateBadge": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "chartModeExpenseVsReceivable": "Konsumsi vs Piutang",
+  "chartModeIncomeVsExpense": "Pemasukan vs Konsumsi",
+  "categoryTrxCountLabel": "{count} catatan",
+  "@categoryTrxCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "viewCategoryTransactionsTooltip": "Lihat rincian catatan",
+  "selectPeriodTitle": "Pilih Bulan & Tahun",
+  "currentMonthQuickBtn": "Bulan Ini",
+  "manageWalletsShortBtn": "Kelola",
+  "balanceExplainerTitle": "Cara Hitung Indikator Saldo",
+  "balanceExplainerSubtitle": "Dana Aman menghitung total seluruh dompet dikurangi hutang yang wajib Anda bayar. Kekayaan Bersih menambahkan piutang aktif dari teman.",
+  "searchContactsHint": "Cari nama teman atau nomor...",
+  "sortContactsTooltip": "Urutkan kontak",
+  "sortByBalanceLabel": "Saldo Terbesar",
+  "sortByDueDateLabel": "Jatuh Tempo Terdekat",
+  "sortByNameLabel": "Nama (A–Z)",
+  "editDueDateTooltip": "Ubah jatuh tempo",
+  "dueDateUpdatedMsg": "Tanggal jatuh tempo diperbarui.",
+  "copySummaryTextBtn": "Salin Teks",
+  "sendWhatsAppBtn": "WhatsApp",
+  "invoiceTextCopiedMsg": "Ringkasan tagihan disalin ke papan klip.",
+  "whatsappLaunchFailedMsg": "Tidak dapat membuka WhatsApp di perangkat ini.",
+  "morePaymentsCountLabel": "+{count} pembayaran lainnya",
+  "@morePaymentsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

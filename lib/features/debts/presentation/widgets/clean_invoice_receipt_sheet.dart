@@ -1,12 +1,13 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -106,6 +107,77 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
     }
   }
 
+  String _buildPlainTextSummary(AppLocalizations l10n) {
+    final ContactSummaryModel c = widget.detail.contact;
+    final String status = c.netBalance > 0
+        ? l10n.contactStatusTheyOwe
+        : c.netBalance < 0
+            ? l10n.contactStatusIOwe
+            : l10n.contactStatusSettled;
+    final StringBuffer sb = StringBuffer()
+      ..writeln('${l10n.invoiceHeaderTitle} — ${c.name}')
+      ..writeln('${l10n.invoiceStatusLabel}: $status')
+      ..writeln(
+        '${l10n.invoiceRemainingTotal}: ${CurrencyFormatter.format(c.netBalance.abs())}',
+      );
+    if (widget.detail.activeDebts.isNotEmpty) {
+      sb.writeln('');
+      sb.writeln(l10n.activeDebtsSectionTitle);
+      for (final DebtItemModel item in widget.detail.activeDebts) {
+        final String tag = item.debtType == 'RECEIVABLE'
+            ? l10n.modeReceivable
+            : l10n.modePayable;
+        sb.writeln(
+          '- [$tag] ${item.note}: ${CurrencyFormatter.format(item.remainingAmount)}',
+        );
+      }
+    }
+    sb.writeln('');
+    sb.write(l10n.appTitle);
+    return sb.toString();
+  }
+
+  Future<void> _copySummaryText() async {
+    final AppLocalizations l10n = context.l10n;
+    await Clipboard.setData(ClipboardData(text: _buildPlainTextSummary(l10n)));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.invoiceTextCopiedMsg)),
+      );
+    }
+  }
+
+  Future<void> _sendViaWhatsApp() async {
+    final AppLocalizations l10n = context.l10n;
+    final String summary = _buildPlainTextSummary(l10n);
+    final String rawDigits =
+        widget.detail.contact.phoneNote.replaceAll(RegExp(r'[^0-9]'), '');
+    String phone = '';
+    if (rawDigits.length >= 8) {
+      phone = rawDigits.startsWith('0')
+          ? '62${rawDigits.substring(1)}'
+          : rawDigits;
+    }
+    final Uri uri = Uri.parse(
+      phone.isNotEmpty
+          ? 'https://wa.me/$phone?text=${Uri.encodeComponent(summary)}'
+          : 'https://wa.me/?text=${Uri.encodeComponent(summary)}',
+    );
+    try {
+      final bool launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
+        setState(() => _errorText = l10n.whatsappLaunchFailedMsg);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _errorText = l10n.whatsappLaunchFailedMsg);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -173,6 +245,26 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
             ),
           ],
           const SizedBox(height: 14),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _copySummaryText,
+                  icon: const Icon(LucideIcons.copy, size: 15),
+                  label: Text(l10n.copySummaryTextBtn),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _sendViaWhatsApp,
+                  icon: const Icon(LucideIcons.messageCircle, size: 15),
+                  label: Text(l10n.sendWhatsAppBtn),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
           FilledButton.icon(
             onPressed: _isSharing ? null : _captureAndSharePng,
             icon: _isSharing
@@ -315,7 +407,7 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
             const SizedBox(height: 6),
             if (detail.activeDebts.isEmpty)
               Text(l10n.noActiveDebtsText)
-            else
+            else ...<Widget>[
               for (final DebtItemModel item in detail.activeDebts)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
@@ -323,7 +415,7 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        '• ${_formatPaymentDate(item.createdAt)} - ${item.note}',
+                        '• [${item.debtType == 'RECEIVABLE' ? l10n.modeReceivable : l10n.modePayable}] ${_formatPaymentDate(item.createdAt)} - ${item.note}',
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       Text(
@@ -336,6 +428,7 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
                     ],
                   ),
                 ),
+            ],
             if (detail.paymentHistory.isNotEmpty) ...<Widget>[
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
@@ -361,6 +454,15 @@ class CleanInvoiceReceiptCard extends StatelessWidget {
                       color: AppColors.lightPositive,
                       fontWeight: FontWeight.w600,
                     ),
+                  ),
+                ),
+              if (detail.paymentHistory.length > 3)
+                Text(
+                  l10n.morePaymentsCountLabel(detail.paymentHistory.length - 3),
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    color: AppColors.lightTextSecondary,
+                    fontStyle: FontStyle.italic,
                   ),
                 ),
             ],

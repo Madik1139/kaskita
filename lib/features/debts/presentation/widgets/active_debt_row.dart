@@ -15,12 +15,14 @@ class ActiveDebtRow extends StatelessWidget {
     required this.item,
     required this.l10n,
     required this.onTap,
+    this.onEditDueDate,
     super.key,
   });
 
   final DebtItemModel item;
   final AppLocalizations l10n;
   final VoidCallback onTap;
+  final VoidCallback? onEditDueDate;
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +145,18 @@ class ActiveDebtRow extends StatelessWidget {
                 ),
               ),
             ),
+            if (onEditDueDate != null)
+              IconButton(
+                tooltip: l10n.editDueDateTooltip,
+                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                padding: EdgeInsets.zero,
+                icon: Icon(
+                  LucideIcons.calendarClock,
+                  size: 16,
+                  color: AppColors.textSecondary(context),
+                ),
+                onPressed: onEditDueDate,
+              ),
             const SizedBox(width: 4),
             Icon(
               LucideIcons.chevronRight,

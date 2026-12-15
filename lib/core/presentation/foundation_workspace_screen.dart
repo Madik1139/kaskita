@@ -208,24 +208,25 @@ class _FoundationWorkspaceScreenState
                   periodState: transactionsAsync.valueOrNull,
                 )
               : AppBar(
-                  titleSpacing: 12,
+                  titleSpacing: 10,
                   title: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(7),
                         child: Image.asset(
                           'assets/icons/app_icon_1024.png',
-                          width: 30,
-                          height: 30,
+                          width: 26,
+                          height: 26,
                           fit: BoxFit.cover,
                           excludeFromSemantics: true,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       Flexible(
                         child: Text(
                           l10n.appTitle,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),

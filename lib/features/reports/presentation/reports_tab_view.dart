@@ -10,6 +10,7 @@ import '../models/report_models.dart';
 import '../providers/report_provider.dart';
 import 'widgets/category_breakdown_card.dart';
 import 'widgets/monthly_comparison_chart_card.dart';
+import 'widgets/report_cashflow_summary_card.dart';
 
 /// Tampilan Tab 3 (Laporan):
 /// Menampilkan Grafik Perbandingan 6 Bulan (`fl_chart`) & Rincian Pengeluaran per Kategori.
@@ -52,6 +53,8 @@ class ReportsTabView extends ConsumerWidget {
             ),
             data: (ReportSummaryState report) => Column(
               children: <Widget>[
+                ReportCashflowSummaryCard(report: report),
+                const SizedBox(height: 12),
                 MonthlyComparisonChartCard(points: report.sixMonthTrend),
                 const SizedBox(height: 12),
                 CategoryBreakdownCard(report: report),

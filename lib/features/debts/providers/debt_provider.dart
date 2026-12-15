@@ -211,6 +211,17 @@ class DebtsDirectoryNotifier extends AsyncNotifier<DebtsDirectoryState> {
     syncSelectedPeriodToDate(ref, date);
   }
 
+  Future<void> updateDebtDueDate({
+    required int debtId,
+    DateTime? dueDate,
+  }) async {
+    await ref.read(debtRepositoryProvider).updateDebtDueDate(
+          debtId: debtId,
+          dueDate: dueDate,
+        );
+    await _syncAllLedgers();
+  }
+
   Future<void> cancelDebtPayment(int paymentId) async {
     await ref.read(debtRepositoryProvider).cancelDebtPayment(paymentId);
     await _syncAllLedgers();

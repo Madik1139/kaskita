@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../features/settings/providers/settings_provider.dart';
+import '../../../features/transactions/presentation/transaction_search_screen.dart';
 import '../../../features/transactions/providers/transaction_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../providers/app_preferences_provider.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/date_formatter.dart';
 import '../../utils/localization_helper.dart';
+import 'period_picker_sheet.dart';
 
 /// Aksi kanan AppBar khusus Tab Beranda:
 /// 1. Tombol Show/Hide kartu saldo dompet (+ dana aman & kekayaan bersih).
@@ -38,6 +40,19 @@ class HomeAppBarActions extends ConsumerWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        IconButton(
+          key: const Key('home_search_btn'),
+          tooltip: l10n.searchTransactionsTooltip,
+          padding: EdgeInsets.zero,
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 44),
+          onPressed: () => TransactionSearchScreen.show(context),
+          icon: Icon(
+            LucideIcons.search,
+            size: 18,
+            color: AppColors.textSecondary(context),
+          ),
+        ),
         Semantics(
           toggled: isBalanceVisible,
           child: IconButton(
@@ -45,7 +60,9 @@ class HomeAppBarActions extends ConsumerWidget {
             tooltip: isBalanceVisible
                 ? l10n.hideBalanceCardTooltip
                 : l10n.showBalanceCardTooltip,
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            padding: EdgeInsets.zero,
+            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints(minWidth: 36, minHeight: 44),
             onPressed: () => ref
                 .read(settingsProvider.notifier)
                 .toggleHomeBalanceCardVisible(),
@@ -59,7 +76,7 @@ class HomeAppBarActions extends ConsumerWidget {
         ),
         const SizedBox(width: 2),
         Padding(
-          padding: const EdgeInsets.fromLTRB(0, 4, 10, 4),
+          padding: const EdgeInsets.fromLTRB(0, 4, 8, 4),
           child: Material(
             color: Colors.transparent,
             borderRadius: pillRadius,
@@ -97,7 +114,18 @@ class HomeAppBarActions extends ConsumerWidget {
                       child: InkWell(
                         key: const Key('home_period_label_btn'),
                         borderRadius: BorderRadius.circular(6),
-                        onTap: () => jumpToCurrentPeriod(ref),
+                        onTap: () async {
+                          final DateTime? picked = await PeriodPickerSheet.show(
+                            context,
+                            initialPeriod: activePeriod,
+                          );
+                          if (picked != null) {
+                            ref.read(selectedPeriodProvider.notifier).state =
+                                DateTime(picked.year, picked.month, 1);
+                            ref.read(selectedCalendarDayProvider.notifier).state =
+                                DateTime(picked.year, picked.month, 1);
+                          }
+                        },
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: 40),
                           child: Padding(
@@ -193,7 +221,7 @@ class _CompactNavIconButton extends StatelessWidget {
           onTap: onPressed,
           borderRadius: borderRadius,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 40),
             child: Center(
               widthFactor: 1,
               heightFactor: 1,

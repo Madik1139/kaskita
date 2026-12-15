@@ -1501,4 +1501,103 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mutationBadgeLabel => 'Mutasi';
+
+  @override
+  String get searchTransactionsTooltip => 'Cari transaksi';
+
+  @override
+  String get searchTransactionsHint =>
+      'Cari catatan, teman, kategori, nominal...';
+
+  @override
+  String get searchFilterSplit => 'Talangan';
+
+  @override
+  String searchResultsCount(int count) {
+    return '$count hasil ditemukan';
+  }
+
+  @override
+  String get searchEmptyTitle => 'Tidak Ada Catatan Cocok';
+
+  @override
+  String get searchEmptySubtitle =>
+      'Coba kata kunci lain atau ubah filter yang dipilih.';
+
+  @override
+  String get reportCashflowTitle => 'Ringkasan Arus Kas';
+
+  @override
+  String savingsRateBadge(String percent) {
+    return 'Tabungan $percent%';
+  }
+
+  @override
+  String get chartModeExpenseVsReceivable => 'Konsumsi vs Piutang';
+
+  @override
+  String get chartModeIncomeVsExpense => 'Pemasukan vs Konsumsi';
+
+  @override
+  String categoryTrxCountLabel(int count) {
+    return '$count catatan';
+  }
+
+  @override
+  String get viewCategoryTransactionsTooltip => 'Lihat rincian catatan';
+
+  @override
+  String get selectPeriodTitle => 'Pilih Bulan & Tahun';
+
+  @override
+  String get currentMonthQuickBtn => 'Bulan Ini';
+
+  @override
+  String get manageWalletsShortBtn => 'Kelola';
+
+  @override
+  String get balanceExplainerTitle => 'Cara Hitung Indikator Saldo';
+
+  @override
+  String get balanceExplainerSubtitle =>
+      'Dana Aman menghitung total seluruh dompet dikurangi hutang yang wajib Anda bayar. Kekayaan Bersih menambahkan piutang aktif dari teman.';
+
+  @override
+  String get searchContactsHint => 'Cari nama teman atau nomor...';
+
+  @override
+  String get sortContactsTooltip => 'Urutkan kontak';
+
+  @override
+  String get sortByBalanceLabel => 'Saldo Terbesar';
+
+  @override
+  String get sortByDueDateLabel => 'Jatuh Tempo Terdekat';
+
+  @override
+  String get sortByNameLabel => 'Nama (A–Z)';
+
+  @override
+  String get editDueDateTooltip => 'Ubah jatuh tempo';
+
+  @override
+  String get dueDateUpdatedMsg => 'Tanggal jatuh tempo diperbarui.';
+
+  @override
+  String get copySummaryTextBtn => 'Salin Teks';
+
+  @override
+  String get sendWhatsAppBtn => 'WhatsApp';
+
+  @override
+  String get invoiceTextCopiedMsg => 'Ringkasan tagihan disalin ke papan klip.';
+
+  @override
+  String get whatsappLaunchFailedMsg =>
+      'Tidak dapat membuka WhatsApp di perangkat ini.';
+
+  @override
+  String morePaymentsCountLabel(int count) {
+    return '+$count pembayaran lainnya';
+  }
 }

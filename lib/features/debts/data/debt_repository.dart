@@ -188,6 +188,22 @@ class DebtRepository {
     return detail.contact;
   }
 
+  /// Mengubah atau menghapus tanggal jatuh tempo pada satu item hutang/piutang aktif.
+  Future<void> updateDebtDueDate({
+    required int debtId,
+    DateTime? dueDate,
+  }) async {
+    final Database db = await _dbHelper.database;
+    final String? iso =
+        dueDate != null ? DateFormatter.toIsoDate(dueDate) : null;
+    await db.update(
+      'debts',
+      <String, Object?>{'due_date': iso},
+      where: 'id = ?',
+      whereArgs: <Object>[debtId],
+    );
+  }
+
   /// Menghapus kontak jika tidak memiliki catatan hutang/piutang terkait.
   /// Ditolak jika masih ada baris di `debts` agar saldo Net Worth dan lock
   /// transaksi di Beranda tetap terjaga.

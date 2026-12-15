@@ -106,7 +106,8 @@ class ReportRepository {
         COALESCE(c.name, 'Lainnya') AS category_name,
         COALESCE(c.icon_name, 'more_horizontal') AS icon_name,
         COALESCE(c.color_hex, '#686B73') AS color_hex,
-        SUM(t.pure_consumption_amount) AS total_amount
+        SUM(t.pure_consumption_amount) AS total_amount,
+        COUNT(*) AS trx_count
       FROM transactions t
       LEFT JOIN categories c ON t.category_id = c.id
       WHERE t.trx_type = ?
@@ -137,8 +138,39 @@ class ReportRepository {
         colorHex: (r['color_hex'] as String?) ?? '#686B73',
         totalAmount: amt,
         percentage: (amt / grandTotal) * 100.0,
+        transactionCount: (r['trx_count'] as int?) ?? 0,
       );
     }).toList();
+  }
+
+  /// Mengambil total Pemasukan & Konsumsi Murni dalam rentang tanggal laporan.
+  Future<({int totalIncome, int totalPureExpense})> getRangeCashflow({
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    final Database db = await _dbHelper.database;
+    final String startIso = DateFormatter.toIsoDate(startDate);
+    final String endExclusiveIso = DateFormatter.toIsoDate(
+      DateTime(endDate.year, endDate.month, endDate.day + 1),
+    );
+    final List<Map<String, Object?>> rows = await db.rawQuery(
+      '''
+      SELECT
+        COALESCE(SUM(CASE WHEN trx_type = 'INCOME' THEN pure_consumption_amount ELSE 0 END), 0) AS total_inc,
+        COALESCE(SUM(CASE WHEN trx_type = 'EXPENSE' THEN pure_consumption_amount ELSE 0 END), 0) AS total_exp
+      FROM transactions
+      WHERE trx_date >= ? AND trx_date < ?
+        AND trx_type IN ('INCOME', 'EXPENSE')
+      ''',
+      <Object>[startIso, endExclusiveIso],
+    );
+    if (rows.isEmpty) {
+      return (totalIncome: 0, totalPureExpense: 0);
+    }
+    return (
+      totalIncome: (rows.first['total_inc'] as int?) ?? 0,
+      totalPureExpense: (rows.first['total_exp'] as int?) ?? 0,
+    );
   }
 }
 
