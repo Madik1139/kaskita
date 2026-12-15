@@ -27,18 +27,21 @@ class TransactionFormSheet extends ConsumerStatefulWidget {
   const TransactionFormSheet({
     this.editingItem,
     this.initialQuickInput,
+    this.initialSharedImagePath,
     this.initialDate,
     super.key,
   });
 
   final TransactionItemModel? editingItem;
   final TransactionQuickInputAction? initialQuickInput;
+  final String? initialSharedImagePath;
   final DateTime? initialDate;
 
   static Future<void> show(
     BuildContext context, {
     TransactionItemModel? editingItem,
     TransactionQuickInputAction? initialQuickInput,
+    String? initialSharedImagePath,
     DateTime? initialDate,
   }) =>
       AppMotion.pushFullScreenForm<void>(
@@ -46,6 +49,7 @@ class TransactionFormSheet extends ConsumerStatefulWidget {
         builder: (_) => TransactionFormSheet(
           editingItem: editingItem,
           initialQuickInput: initialQuickInput,
+          initialSharedImagePath: initialSharedImagePath,
           initialDate: initialDate,
         ),
       );
@@ -114,11 +118,37 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     _friendShareAmount = item != null && item.isSplitTalangan
         ? (item.totalWalletAmount - item.pureConsumptionAmount)
         : 0;
-    if (widget.initialQuickInput != null && item == null) {
+    if (widget.initialSharedImagePath != null && item == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _triggerSharedReceiptScan(widget.initialSharedImagePath!);
+        }
+      });
+    } else if (widget.initialQuickInput != null && item == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _triggerSmartInput(widget.initialQuickInput!);
       });
     }
+  }
+
+  Future<void> _triggerSharedReceiptScan(String imagePath) async {
+    final List<WalletModel> wallets =
+        ref.read(walletsProvider).valueOrNull?.wallets ?? <WalletModel>[];
+    final List<CategoryModel> categories =
+        ref.read(categoriesProvider).valueOrNull ?? <CategoryModel>[];
+    final List<ContactOptionModel> contacts =
+        ref.read(transactionsProvider).valueOrNull?.contacts ??
+            <ContactOptionModel>[];
+    final SmartInputResult? result =
+        await TransactionSmartInputHelper.scanFromImagePath(
+      context: context,
+      imagePath: imagePath,
+      wallets: wallets,
+      categories: categories,
+      contacts: contacts,
+    );
+    if (result == null || !mounted) return;
+    _applySmartInputResult(result, wallets, categories);
   }
 
   Future<void> _triggerSmartInput(
@@ -138,6 +168,14 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
       initialSavePhoto: initialSavePhoto,
     );
     if (result == null || !mounted) return;
+    _applySmartInputResult(result, wallets, categories);
+  }
+
+  void _applySmartInputResult(
+    SmartInputResult result,
+    List<WalletModel> wallets,
+    List<CategoryModel> categories,
+  ) {
     final bool isEditing = widget.editingItem != null;
     setState(() {
       if (!isEditing && result.trxType != null) _trxType = result.trxType!;

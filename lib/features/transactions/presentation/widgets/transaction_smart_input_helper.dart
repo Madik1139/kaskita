@@ -51,6 +51,25 @@ class TransactionSmartInputHelper {
     }
   }
 
+  static Future<SmartInputResult?> scanFromImagePath({
+    required BuildContext context,
+    required String imagePath,
+    required List<WalletModel> wallets,
+    required List<CategoryModel> categories,
+    required List<ContactOptionModel> contacts,
+    bool initialSavePhoto = false,
+  }) {
+    FocusScope.of(context).unfocus();
+    return ReceiptScanPreviewSheet.show(
+      context,
+      imagePath: imagePath,
+      wallets: wallets,
+      categories: categories,
+      contacts: contacts,
+      initialSavePhoto: initialSavePhoto,
+    );
+  }
+
   static Future<ImageSource?> pickReceiptSource(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     return AppMotion.showSmoothBottomSheet<ImageSource>(

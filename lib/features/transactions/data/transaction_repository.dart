@@ -131,6 +131,7 @@ class TransactionRepository {
   /// lalu menyimpan nilai baru secara atomik.
   Future<void> updateTransaction({
     required int transactionId,
+    String? trxType,
     required int walletId,
     required int totalWalletAmount,
     required DateTime trxDate,
@@ -168,23 +169,29 @@ class TransactionRepository {
           ? (ReceiptStorageService.sanitizeFileName(receiptImagePath) ??
               existingReceiptPath)
           : ReceiptStorageService.sanitizeFileName(receiptImagePath);
-      final String trxType =
+      final String existingTrxType =
           (existingRows.first['trx_type'] as String?) ?? 'EXPENSE';
-      if (!_editableTrxTypes.contains(trxType)) {
+      if (!_editableTrxTypes.contains(existingTrxType)) {
         throw const AppException(AppErrorCode.transactionLockedHasInstallments);
       }
       final int? existingWalletId = existingRows.first['wallet_id'] as int?;
       if (existingWalletId == null &&
-          (trxType == 'RECEIVABLE_OUT' || trxType == 'DEBT_IN')) {
+          (existingTrxType == 'RECEIVABLE_OUT' ||
+              existingTrxType == 'DEBT_IN')) {
         throw const AppException(AppErrorCode.nonCashAutoNettingNotEditable);
       }
-      if ((trxType == 'EXPENSE' || trxType == 'INCOME') && categoryId == null) {
+      final String nextTrxType = trxType ?? existingTrxType;
+      if (!_editableTrxTypes.contains(nextTrxType)) {
+        throw const AppException(AppErrorCode.transactionLockedHasInstallments);
+      }
+      if ((nextTrxType == 'EXPENSE' || nextTrxType == 'INCOME') &&
+          categoryId == null) {
         throw const AppException(AppErrorCode.categoryRequired);
       }
-      final bool effectiveSplit = trxType == 'EXPENSE' && isSplitTalangan;
+      final bool effectiveSplit = nextTrxType == 'EXPENSE' && isSplitTalangan;
       final bool requiresContact = effectiveSplit ||
-          trxType == 'RECEIVABLE_OUT' ||
-          trxType == 'DEBT_IN';
+          nextTrxType == 'RECEIVABLE_OUT' ||
+          nextTrxType == 'DEBT_IN';
       if (requiresContact &&
           contactId == null &&
           (newContactName == null || newContactName.trim().isEmpty)) {
@@ -215,7 +222,7 @@ class TransactionRepository {
 
       final int pureConsumption =
           TransactionRollbackHelper.computePureConsumption(
-        trxType: trxType,
+        trxType: nextTrxType,
         totalWalletAmount: totalWalletAmount,
         isSplitTalangan: effectiveSplit,
         friendShareAmount: friendShareAmount,
@@ -227,13 +234,15 @@ class TransactionRepository {
         fixedCreatedAt: existingCreatedAt,
         fixedDebtId: existingDebtId,
         fixedDebtCreatedAt: existingDebtCreatedAt,
-        trxType: trxType,
+        trxType: nextTrxType,
         walletId: walletId,
         totalWalletAmount: totalWalletAmount,
         pureConsumption: pureConsumption,
         trxDate: trxDate,
         includeTime: includeTime,
-        categoryId: categoryId,
+        categoryId: (nextTrxType == 'EXPENSE' || nextTrxType == 'INCOME')
+            ? categoryId
+            : null,
         note: note,
         description: description,
         receiptImagePath: nextReceiptPath,

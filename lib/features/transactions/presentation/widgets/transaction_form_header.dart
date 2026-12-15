@@ -115,25 +115,24 @@ class TransactionFormHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (!isEditing) ...<Widget>[
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: <Widget>[
-              _buildModeChip(l10n.modeExpense, 'EXPENSE'),
-              _buildModeChip(l10n.modeIncome, 'INCOME'),
-              _buildModeChip(l10n.modeReceivable, 'RECEIVABLE_OUT'),
-              _buildModeChip(l10n.modePayable, 'DEBT_IN'),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: <Widget>[
+            _buildModeChip(l10n.modeExpense, 'EXPENSE'),
+            _buildModeChip(l10n.modeIncome, 'INCOME'),
+            _buildModeChip(l10n.modeReceivable, 'RECEIVABLE_OUT'),
+            _buildModeChip(l10n.modePayable, 'DEBT_IN'),
+            if (!isEditing)
               ActionChip(
                 avatar: const Icon(LucideIcons.arrowLeftRight, size: 14),
                 label: Text(l10n.modeTransfer),
                 visualDensity: VisualDensity.compact,
                 onPressed: onOpenTransfer,
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-        ],
+          ],
+        ),
+        const SizedBox(height: 8),
         // Field Tanggal & Jam Terpisah (1 baris ringkas agar Dompet/Kategori tetap terlihat di atas Numpad)
         TactileCard(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

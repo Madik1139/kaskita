@@ -15,7 +15,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../models/transaction_model.dart';
 import '../../providers/transaction_provider.dart';
 import 'mutation_detail_sheet.dart';
-import 'transaction_form_actions.dart';
 import 'transaction_form_sheet.dart';
 
 /// Kartu Pengelompokan Harian (Daily Grouped Ledger) bergaya Money Manager.
@@ -64,16 +63,6 @@ class DailyTransactionGroupCard extends ConsumerWidget {
         item: item,
       );
       if (shouldDelete == true && context.mounted) {
-        final bool overdraftConfirmed =
-            await TransactionFormActions.confirmDeleteOverdraftIfNeeded(
-          context: context,
-          ref: ref,
-          l10n: l10n,
-          item: item,
-        );
-        if (!overdraftConfirmed || !context.mounted) {
-          return;
-        }
         try {
           await ref
               .read(transactionsProvider.notifier)

@@ -8,7 +8,6 @@ import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/custom_numpad.dart';
-import '../../../../core/widgets/overdraft_confirm_dialog.dart';
 import '../../../../core/widgets/tabular_currency_text.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -166,16 +165,6 @@ class _DebtSettlementSheetState extends ConsumerState<DebtSettlementSheet> {
         _walletId ?? (wallets.isNotEmpty ? wallets.first.id : null);
     final int effectiveCatId = _treatCategoryId ??
         (expenseCategories.isNotEmpty ? expenseCategories.first.id : 1);
-
-    if (_settlementMethod == 'CASH' && _debtType == 'PAYABLE') {
-      final bool confirmed = await confirmSingleWalletOverdraftIfNeeded(
-        context,
-        wallets: wallets,
-        walletId: effectiveWalletId,
-        outflowAmount: _amount,
-      );
-      if (!confirmed || !mounted) return;
-    }
 
     setState(() {
       _isSubmitting = true;

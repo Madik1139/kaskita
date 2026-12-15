@@ -7,6 +7,7 @@ import 'core/constants/app_constants.dart';
 import 'core/errors/app_exception.dart';
 import 'core/presentation/foundation_workspace_screen.dart';
 import 'core/providers/app_preferences_provider.dart';
+import 'core/providers/share_intent_provider.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/localization_helper.dart';
@@ -36,6 +37,12 @@ class _KasKitaAppState extends ConsumerState<KasKitaApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     unawaited(BackupRestoreService.cleanupStaleTempFiles());
+    unawaited(
+      ShareIntentService.initialize((String imagePath) {
+        if (!mounted) return;
+        ref.read(pendingSharedImagePathProvider.notifier).state = imagePath;
+      }),
+    );
   }
 
   @override

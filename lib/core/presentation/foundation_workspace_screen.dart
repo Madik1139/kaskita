@@ -21,6 +21,7 @@ import '../errors/app_exception.dart';
 import '../models/ledger_summary_model.dart';
 import '../providers/app_preferences_provider.dart';
 import '../providers/ledger_overview_provider.dart';
+import '../providers/share_intent_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_motion.dart';
 import '../utils/localization_helper.dart';
@@ -47,6 +48,7 @@ class _FoundationWorkspaceScreenState
   final Set<int> _mountedTabs = <int>{0};
   bool _onboardingDialogOpened = false;
   bool _isSpeedDialOpen = false;
+  bool _isHandlingSharedImage = false;
   late final AnimationController _tabAnimController;
   late final Animation<double> _tabAnim;
 
@@ -94,6 +96,37 @@ class _FoundationWorkspaceScreenState
         ref.watch(transactionsProvider);
     final AppLocalizations l10n = context.l10n;
     final bool showQuickRecordFab = _selectedTabIndex < 2;
+    final String? pendingSharedImagePath =
+        ref.watch(pendingSharedImagePathProvider);
+    final bool lockEnabled =
+        ref.watch(settingsProvider).valueOrNull?.appLockEnabled ?? false;
+    final bool isLocked = ref.watch(isAppLockedProvider);
+    final bool isUnlocked = !lockEnabled || !isLocked;
+    final bool onboardingCompleted =
+        ref.watch(walletsProvider).valueOrNull?.isOnboardingCompleted ?? false;
+
+    if (pendingSharedImagePath != null &&
+        isUnlocked &&
+        onboardingCompleted &&
+        !_isHandlingSharedImage) {
+      _isHandlingSharedImage = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) {
+          _isHandlingSharedImage = false;
+          return;
+        }
+        ref.read(pendingSharedImagePathProvider.notifier).state = null;
+        _closeSpeedDial();
+        try {
+          await TransactionFormSheet.show(
+            context,
+            initialSharedImagePath: pendingSharedImagePath,
+          );
+        } finally {
+          _isHandlingSharedImage = false;
+        }
+      });
+    }
 
     ref.listen<AsyncValue<WalletsState>>(
       walletsProvider,

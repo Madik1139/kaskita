@@ -13,7 +13,7 @@
   paper: "a4",
   margin: (x: 2.0cm, y: 2.2cm),
   header: align(right)[
-    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.4.3)]
+    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.5.0)]
   ],
   footer: context [
     #line(length: 100%, stroke: 0.5pt + rgb("#E4E2DD"))
@@ -95,7 +95,7 @@
     fill: rgb("#0F5247"),
     inset: (x: 14pt, y: 6pt),
     radius: 4pt,
-    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.4.3]
+    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.5.0]
   )
   #v(0.4cm)
   #text(size: 26pt, weight: "bold", fill: rgb("#141518"))[KasKita]
@@ -367,6 +367,8 @@ Menekan tombol utama *`+`* di bagian bawah layar akan membuka halaman input **La
    - Pada tab *Pengeluaran*, masukkan total uang yang Anda bayarkan di kasir (misal `Rp 60.000`).
    - Aktifkan kotak *"Sekalian Talangi Teman"*, pilih nama kontak (`Riko`), lalu ketuk *Bagi Rata 50:50* (atau ketik nominal porsi teman).
    - Ketuk *SIMPAN*. KasKita otomatis memotong dompet `Rp 60.000`, mencatat pengeluaran makan pribadi `Rp 30.000`, dan menambah piutang Riko `Rp 30.000`.
+3. *Mengedit & Mengubah Jenis Transaksi (v1.5.0):*
+   - Ketuk transaksi di daftar untuk membuka layar edit. Anda kini dapat langsung mengubah jenis transaksi (*Pengeluaran*, *Pemasukan*, *Piutang*, atau *Hutang*) beserta nominal, dompet, kategori, maupun kontaknya tanpa perlu menghapus dan mencatat ulang. Pencatatan, edit, hapus, maupun transfer kini juga berjalan langsung tanpa pop-up konfirmasi saldo minus.
 
 #pagebreak()
 
@@ -486,11 +488,12 @@ Aplikasi KasKita memiliki **4 Tab Navigasi Utama**: *Beranda*, *Buku Hutang*, *L
 5. *Backup & Restore Lengkap + Foto (`.zip` / `.json` / `.db`) & Ekspor `.csv`:* Gunakan *Cadangkan Lengkap + Foto (`.zip`)* agar seluruh data buku kas beserta foto struk yang Anda simpan dapat dipulihkan kembali secara utuh. Format `.json`, `.db`, dan ekspor laporan `.csv` tetap tersedia dan saling kompatibel.
 6. *Cek Pembaruan Otomatis (OTA via GitHub Releases):* Ketuk menu *Cek Pembaruan Aplikasi* untuk memeriksa rilis terbaru KasKita dan mengunduhnya secara langsung tanpa menghapus data keuangan Anda.
 
-== Catat Cepat via Suara & Scan Struk / Gambar (v1.3.0)
-Selain mengetik manual, Anda kini dapat mencatat transaksi langsung menggunakan *Suara* atau *Kamera/Galeri* melalui tombol pintasan di sudut kanan bawah Beranda (di samping `+ Catat`) maupun dari tombol *Suara* & *Scan Struk* di dalam Form Transaksi:
+== Catat Cepat via Suara, Scan Struk, & Bagikan dari Aplikasi Lain (v1.5.0)
+Selain mengetik manual, Anda kini dapat mencatat transaksi langsung menggunakan *Suara*, *Kamera/Galeri*, maupun membagikan gambar langsung dari aplikasi lain (*Share to KasKita*):
 1. *Catat dengan Suara:* Ketuk ikon mikrofon, lalu ucapkan transaksi secara alami (contoh: _"Makan nasi padang 35 ribu"_ atau _"Pinjamkan Budi 100 ribu kemarin"_). Sistem akan mendeteksi otomatis nominal, jenis transaksi, kategori, kontak, tanggal, dan catatan. Periksa pratinjau lalu ketuk *Terapkan ke Form*.
 2. *Scan Struk / Gambar:* Ketuk ikon pemindai struk, pilih *Kamera* atau *Galeri*. Aplikasi akan membaca nominal total, nama toko, tanggal, dan kategori secara otomatis.
-3. *Pilihan Simpan Foto Struk (Default Nonaktif):* Pada layar pratinjau hasil scan, sakelar *"Simpan foto struk di transaksi"* dalam posisi *nonaktif secara default* agar memori HP tetap hemat. Aktifkan sakelar tersebut jika Anda ingin menyimpan bukti fotonya agar bisa dilihat kembali di detail transaksi dan dicadangkan dalam file `.zip`.
+3. *Bagikan Langsung dari Aplikasi Lain (Share ke KasKita • v1.5.0):* Dari Galeri, WhatsApp, atau aplikasi lain, ketuk *Bagikan (Share)* pada foto struk atau bukti transfer lalu pilih *KasKita*. Aplikasi akan otomatis membuka pemindai struk untuk membaca rincian transaksi (jika Kunci Aplikasi aktif, pemindaian menunggu hingga PIN/biometrik dibuka).
+4. *Pilihan Simpan Foto Struk (Default Nonaktif):* Pada layar pratinjau hasil scan, sakelar *"Simpan foto struk di transaksi"* dalam posisi *nonaktif secara default* agar memori HP tetap hemat. Aktifkan sakelar tersebut jika Anda ingin menyimpan bukti fotonya agar bisa dilihat kembali di detail transaksi dan dicadangkan dalam file `.zip`.
 
 #v(6pt)
 #block(
@@ -501,18 +504,18 @@ Selain mengetik manual, Anda kini dapat mencatat transaksi langsung menggunakan 
   inset: 10pt,
   [
     #block(fill: rgb("#141518"), width: 100%, inset: 5pt, radius: 3pt)[
-      #text(fill: white, weight: "bold", size: 8pt)[Preview Input Suara, Scan Struk, & Tab Pengaturan • v1.3.0]
+      #text(fill: white, weight: "bold", size: 8pt)[Preview Input Suara, Scan Struk, Share Gambar, & Tab Pengaturan • v1.5.0]
     ]
     #v(6pt)
     #grid(
       columns: (1fr, 1fr),
       gutter: 8pt,
       block(fill: white, stroke: 0.8pt + rgb("#E4E2DD"), inset: 6pt, radius: 4pt, width: 100%)[
-        #text(size: 8pt, weight: "bold")[Input Suara & Scan Struk (Hybrid)]\
+        #text(size: 8pt, weight: "bold")[Input Suara, Scan, & Share Gambar]\
         #text(size: 7pt, fill: rgb("#0D7A5F"))[Badge: AI Gemini / Offline Lokal]\
         #v(2pt)
         #text(size: 7pt)[• Suara: _"Makan bakso 35rb"_ -> Rp 35.000]\
-        #text(size: 7pt)[• Struk: Indomaret -> Total Rp 43.000]\
+        #text(size: 7pt)[• Struk / Share OS: Indomaret -> Rp 43.000]\
         #text(size: 7pt, fill: rgb("#686B73"))[• Simpan foto struk: [OFF (Default)]]\
         #v(2pt)
         #text(size: 7pt, fill: rgb("#0F5247"))[[Terapkan ke Form]]

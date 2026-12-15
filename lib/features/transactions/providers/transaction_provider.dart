@@ -316,6 +316,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
 
   Future<void> updateTransaction({
     required int transactionId,
+    String? trxType,
     required int walletId,
     required int totalWalletAmount,
     required DateTime trxDate,
@@ -333,6 +334,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
   }) async {
     await ref.read(transactionRepositoryProvider).updateTransaction(
           transactionId: transactionId,
+          trxType: trxType,
           walletId: walletId,
           totalWalletAmount: totalWalletAmount,
           trxDate: trxDate,
