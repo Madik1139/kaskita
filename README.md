@@ -1,6 +1,6 @@
 # KasKita – Aplikasi Pencatat Keuangan & Buku Hutang Mandiri (Offline-First)
 
-**Versi Saat Ini:** `1.6.0+20` (Talangi Multi-Teman, Tampilan Talangan Penuh, & Edit Massal Catatan v1.6.0)  
+**Versi Saat Ini:** `1.6.1+21` (Catat 1-Ketuk, Penyempurnaan Keamanan PIN, Integritas Data, & Aksesibilitas v1.6.1)  
 **Platform:** Android & iOS (Flutter)  
 **Penyimpanan:** 100% Lokal / *Standalone* (`SQLite`)
 
@@ -55,6 +55,7 @@ typst compile docs/user_manual.typ docs/user_manual.pdf
 
 | Versi | Tanggal | Ringkasan Perubahan |
 | :--- | :--- | :--- |
+| **`1.6.1+21`** | 15 Des 2026 | **Catat 1-Ketuk, Keamanan PIN Fleksibel, Perbaikan Integritas Data, & Aksesibilitas:** Mengetuk tombol `+` kini langsung membuka form catat transaksi lebih cepat (tekan tahan `+` untuk pintasan Scan Struk & Catat Suara); menambahkan pengaturan **Jeda Kunci Otomatis** (`Segera`, `30 detik`, `1 menit`, `5 menit`) serta verifikasi PIN sebelum Reset Data atau Pulihkan Cadangan; menampilkan hutang yang jatuh tempo secara lengkap di filter **Jatuh Tempo** Buku Hutang, penguncian visual yang jelas untuk catatan yang sudah memiliki cicilan, opsi **Ganti Foto Saja** tanpa menimpa rincian catatan, dukungan tombol `+/-` saat mengedit saldo dompet minus, perbaikan seleksi lintas tanggal di Kalender & input suara, serta peningkatan kontras warna, ukuran tombol sentuh, ergonomi *Talangi Teman*, dan keterbacaan grafik. |
 | **`1.6.0+20`** | 15 Des 2026 | **Talangi Multi-Teman, Tampilan Talangan Penuh, & Edit Massal Catatan:** Fitur *Sekalian Talangi Teman* kini mendukung banyak teman sekaligus dalam satu transaksi dengan pilihan pembagian nominal per orang, tombol **Bagi Rata (+Saya)**, dan **Bagi Rata (Teman)**; catatan talangan penuh 100% kini tetap tampil jelas di Beranda dengan nominal berwarna biru tanpa memengaruhi pengeluaran pribadi maupun laporan; periode Beranda otomatis menyesuaikan ke bulan catatan setelah disimpan; tab **Bulanan** menampilkan penanda aktivitas mutasi dan pintasan ke rincian harian; serta dukungan **Pilih Banyak Catatan** (*tekan tahan*) untuk menghapus atau mengedit tanggal, dompet, dan kategori secara massal. |
 | **`1.5.0+19`** | 15 Des 2026 | **Bagikan Gambar Struk dari Aplikasi Lain & Ubah Jenis Transaksi Saat Edit:** Kini Anda dapat membagikan foto struk atau bukti transfer langsung dari galeri atau aplikasi lain ke KasKita untuk langsung dipindai secara otomatis (tetap aman menunggu PIN terbuka jika kunci aplikasi aktif), mengubah jenis transaksi secara langsung saat mengedit catatan (*Pengeluaran*, *Pemasukan*, *Piutang*, atau *Hutang*) tanpa perlu menghapus dan mencatat ulang, serta mencatat, mentransfer, dan melunasi hutang lebih cepat tanpa dialog konfirmasi saldo minus. |
 | **`1.4.3+18`** | 08 Des 2026 | **Perbaikan Tampilan Filter Bulan di Header:** Merapikan ukuran dan posisi tombol filter bulan di pojok kanan atas Beranda agar garis tepi bawahnya tampil utuh, tidak terpotong, dan tetap nyaman disentuh termasuk pada ukuran teks besar. |

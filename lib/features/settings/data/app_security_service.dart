@@ -120,11 +120,27 @@ class AppSecurityService {
         (PinHashHelper.isHashed(savedPin) ||
             PinHashHelper.isValidPinFormat(savedPin));
     final bool reminderEnabled = settings[_keyDueReminderEnabled] != '0';
+    final int parsedGrace = int.tryParse(
+          settings[AppConstants.keyAppLockGraceSeconds] ?? '',
+        ) ??
+        AppConstants.defaultAppLockGraceSeconds;
+    final int autoLockGraceSeconds =
+        AppConstants.supportedAppLockGraceSeconds.contains(parsedGrace)
+            ? parsedGrace
+            : AppConstants.defaultAppLockGraceSeconds;
     return AppSecurityConfigModel(
       appLockEnabled: lockEnabled && hasValidPin,
       hasPinConfigured: hasValidPin,
       dueRemindersEnabled: reminderEnabled,
+      autoLockGraceSeconds: autoLockGraceSeconds,
     );
+  }
+
+  Future<void> saveAutoLockGraceSeconds(int seconds) async {
+    final int safe = AppConstants.supportedAppLockGraceSeconds.contains(seconds)
+        ? seconds
+        : AppConstants.defaultAppLockGraceSeconds;
+    await _setSetting(AppConstants.keyAppLockGraceSeconds, safe.toString());
   }
 
   Future<void> saveAppPin(String pin) async {

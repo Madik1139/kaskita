@@ -153,18 +153,25 @@ class DailyTransactionGroupCard extends ConsumerWidget {
     final String langCode = context.currentLanguageCode;
     final Set<int> selectedIds = ref.watch(transactionSelectionProvider);
     final bool isSelectionMode = selectedIds.isNotEmpty;
-    final String addDateTooltip = l10n.addRecordForDateTooltip(
-      DateFormatter.mediumDate(group.date, localeCode: langCode),
-    );
+    final String headerTooltip = isSelectionMode
+        ? l10n.selectAllTooltip
+        : l10n.addRecordForDateTooltip(
+            DateFormatter.mediumDate(group.date, localeCode: langCode),
+          );
+    final bool isMutationOnlyDay = group.totalIncome == 0 &&
+        group.totalPureExpense == 0 &&
+        group.items.isNotEmpty;
 
     final Widget content = Column(
       children: <Widget>[
         Tooltip(
-          message: addDateTooltip,
+          message: headerTooltip,
+          excludeFromSemantics: true,
           child: Semantics(
             header: true,
             button: true,
-            label: addDateTooltip,
+            excludeSemantics: true,
+            label: headerTooltip,
             child: Material(
               color: embedded
                   ? AppColors.surfaceSecondary(context)
@@ -223,26 +230,34 @@ class DailyTransactionGroupCard extends ConsumerWidget {
                       Flexible(
                         child: Align(
                           alignment: Alignment.centerRight,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                TabularCurrencyText(
-                                  amount: group.totalIncome,
-                                  fontSize: 13,
-                                  semanticType: CurrencySemanticType.positive,
-                                  showPlusSign: true,
+                          child: isMutationOnlyDay
+                              ? StatusBadge(
+                                  label: l10n.mutationBadgeLabel,
+                                  variant: BadgeVariant.mutation,
+                                  compact: true,
+                                )
+                              : FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      TabularCurrencyText(
+                                        amount: group.totalIncome,
+                                        fontSize: 13,
+                                        semanticType:
+                                            CurrencySemanticType.positive,
+                                        showPlusSign: true,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      TabularCurrencyText(
+                                        amount: -group.totalPureExpense,
+                                        fontSize: 13,
+                                        semanticType:
+                                            CurrencySemanticType.negative,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                const SizedBox(width: 10),
-                                TabularCurrencyText(
-                                  amount: -group.totalPureExpense,
-                                  fontSize: 13,
-                                  semanticType: CurrencySemanticType.negative,
-                                ),
-                              ],
-                            ),
-                          ),
                         ),
                       ),
                     ],

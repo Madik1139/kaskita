@@ -260,7 +260,7 @@ class _AiApiKeySetupSheetState extends ConsumerState<AiApiKeySetupSheet> {
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
         title: Text(l10n.aiDeleteKeyBtn),
-        content: Text(l10n.aiPrivacyNote),
+        content: Text(l10n.aiDeleteKeyConfirmSubtitle),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),

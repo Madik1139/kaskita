@@ -18,6 +18,7 @@ class CustomNumpad extends StatefulWidget {
     this.maxAmount = 999999999999,
     this.showQuickChips = true,
     this.enableCalculator = true,
+    this.allowNegative = false,
   });
 
   final int amount;
@@ -27,6 +28,7 @@ class CustomNumpad extends StatefulWidget {
   final int maxAmount;
   final bool showQuickChips;
   final bool enableCalculator;
+  final bool allowNegative;
 
   @override
   State<CustomNumpad> createState() => _CustomNumpadState();
@@ -34,6 +36,7 @@ class CustomNumpad extends StatefulWidget {
 
 class _CustomNumpadState extends State<CustomNumpad> {
   bool _isCalculatorMode = false;
+  bool _calcPreserveNegative = false;
   late CalculatorState _calcState;
   int? _lastEmittedAmount;
 
@@ -53,7 +56,7 @@ class _CustomNumpadState extends State<CustomNumpad> {
         widget.amount != oldWidget.amount && widget.amount != _lastEmittedAmount;
     if (externalAmountChanged || widget.maxAmount != oldWidget.maxAmount) {
       _calcState = CalculatorState.initial(
-        initialAmount: widget.amount,
+        initialAmount: widget.amount.abs(),
         maxAmount: widget.maxAmount,
       );
       _lastEmittedAmount = null;
@@ -99,11 +102,19 @@ class _CustomNumpadState extends State<CustomNumpad> {
     }
   }
 
+  void _toggleSign() {
+    if (!widget.allowNegative || widget.amount == 0) {
+      return;
+    }
+    _emitAmount(-widget.amount);
+  }
+
   void _openCalculator() {
     setState(() {
       _isCalculatorMode = true;
+      _calcPreserveNegative = widget.allowNegative && widget.amount < 0;
       _calcState = CalculatorState.initial(
-        initialAmount: widget.amount,
+        initialAmount: widget.amount.abs(),
         maxAmount: widget.maxAmount,
       );
     });
@@ -117,18 +128,21 @@ class _CustomNumpadState extends State<CustomNumpad> {
     final CalculatorState evaluated = CalculatorEngine.evaluate(_calcState);
     setState(() => _calcState = evaluated);
     if (evaluated.canApply && evaluated.previewAmount != null) {
-      _emitAmount(evaluated.previewAmount!);
+      final int value = evaluated.previewAmount!;
+      _emitAmount(_calcPreserveNegative && value > 0 ? -value : value);
     }
   }
 
   void _applyAndCloseCalculator() {
     final CalculatorState evaluated = CalculatorEngine.evaluate(_calcState);
     if (evaluated.canApply && evaluated.previewAmount != null) {
-      _emitAmount(evaluated.previewAmount!);
+      final int value = evaluated.previewAmount!;
+      _emitAmount(_calcPreserveNegative && value > 0 ? -value : value);
     }
     setState(() {
       _calcState = evaluated;
       _isCalculatorMode = false;
+      _calcPreserveNegative = false;
     });
   }
 
@@ -164,6 +178,14 @@ class _CustomNumpadState extends State<CustomNumpad> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: <Widget>[
+                        if (widget.allowNegative) ...<Widget>[
+                          NumpadQuickChip(
+                            label: '+/-',
+                            isDanger: widget.amount < 0,
+                            onTap: _toggleSign,
+                          ),
+                          const SizedBox(width: 6),
+                        ],
                         NumpadQuickChip(
                           label: context.l10n.quickChip10k,
                           onTap: () => _addQuickAmount(10000),
@@ -204,7 +226,7 @@ class _CustomNumpadState extends State<CustomNumpad> {
               ],
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
         ],
         // Grid 4 Kolom x 4 Baris
         Row(
@@ -274,9 +296,10 @@ class _CustomNumpadState extends State<CustomNumpad> {
           ],
         ),
         const SizedBox(height: 6),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
             Expanded(
               flex: 3,
               child: Column(
@@ -335,7 +358,8 @@ class _CustomNumpadState extends State<CustomNumpad> {
                 onTap: widget.onSubmit,
               ),
             ),
-          ],
+            ],
+          ),
         ),
       ],
     );

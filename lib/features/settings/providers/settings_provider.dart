@@ -139,6 +139,11 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
   Future<bool> verifyCurrentPin(String pin) =>
       ref.read(appSecurityServiceProvider).verifyPin(pin);
 
+  Future<void> saveAutoLockGraceSeconds(int seconds) async {
+    await ref.read(appSecurityServiceProvider).saveAutoLockGraceSeconds(seconds);
+    await refresh();
+  }
+
   Future<void> disablePinLock() async {
     await ref.read(appSecurityServiceProvider).disableAppLock();
     ref.read(isAppLockedProvider.notifier).state = false;

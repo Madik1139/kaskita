@@ -462,8 +462,8 @@ void main() {
         expect(find.byKey(const Key('speed_dial_scan_btn')), findsNothing);
         expect(find.byKey(const Key('speed_dial_voice_btn')), findsNothing);
 
-        // Ketuk FAB (+) -> 3 opsi muncul
-        await tester.tap(find.byKey(const Key('primary_quick_record_fab')));
+        // Tekan tahan FAB (+) -> 3 opsi Speed Dial muncul
+        await tester.longPress(find.byKey(const Key('primary_quick_record_fab')));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 260));
         expect(find.text('Catat Manual'), findsOneWidget);
@@ -476,11 +476,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 260));
         expect(find.byKey(const Key('speed_dial_manual_btn')), findsNothing);
 
-        // Buka lagi lalu ketuk Catat Manual -> form terbuka
+        // Ketuk singkat FAB (+) -> langsung membuka Form Transaksi (1-tap)
         await tester.tap(find.byKey(const Key('primary_quick_record_fab')));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 260));
-        await tester.tap(find.byKey(const Key('speed_dial_manual_btn')));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('Catat Transaksi'), findsOneWidget);

@@ -1,21 +1,25 @@
 import 'package:equatable/equatable.dart';
+import '../../../core/constants/app_constants.dart';
 
 class AppSecurityConfigModel extends Equatable {
   const AppSecurityConfigModel({
     required this.appLockEnabled,
     required this.hasPinConfigured,
     required this.dueRemindersEnabled,
+    this.autoLockGraceSeconds = AppConstants.defaultAppLockGraceSeconds,
   });
 
   final bool appLockEnabled;
   final bool hasPinConfigured;
   final bool dueRemindersEnabled;
+  final int autoLockGraceSeconds;
 
   @override
   List<Object?> get props => <Object?>[
         appLockEnabled,
         hasPinConfigured,
         dueRemindersEnabled,
+        autoLockGraceSeconds,
       ];
 }
 

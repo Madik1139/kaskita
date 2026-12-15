@@ -31,6 +31,7 @@ class _KasKitaAppState extends ConsumerState<KasKitaApp>
 
   bool _showPrivacyCurtain = false;
   bool? _lastSecureFlag;
+  final Stopwatch _pausedStopwatch = Stopwatch();
 
   @override
   void initState() {
@@ -68,18 +69,40 @@ class _KasKitaAppState extends ConsumerState<KasKitaApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final bool lockEnabled =
-        ref.read(settingsProvider).valueOrNull?.appLockEnabled ?? false;
+    final AppSecurityConfigModel? config =
+        ref.read(settingsProvider).valueOrNull;
+    final bool lockEnabled = config?.appLockEnabled ?? false;
+    final int graceSeconds =
+        config?.autoLockGraceSeconds ?? AppConstants.defaultAppLockGraceSeconds;
+
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused) {
-      if (!_showPrivacyCurtain) {
+      if (lockEnabled && !_showPrivacyCurtain) {
         setState(() => _showPrivacyCurtain = true);
       }
       if (state == AppLifecycleState.paused && lockEnabled) {
-        ref.read(isAppLockedProvider.notifier).state = true;
+        if (graceSeconds <= 0) {
+          ref.read(isAppLockedProvider.notifier).state = true;
+          _pausedStopwatch
+            ..stop()
+            ..reset();
+        } else if (!_pausedStopwatch.isRunning) {
+          _pausedStopwatch
+            ..reset()
+            ..start();
+        }
       }
     } else if (state == AppLifecycleState.resumed) {
+      if (lockEnabled && _pausedStopwatch.isRunning) {
+        final int elapsedSeconds = _pausedStopwatch.elapsed.inSeconds;
+        _pausedStopwatch
+          ..stop()
+          ..reset();
+        if (elapsedSeconds >= graceSeconds) {
+          ref.read(isAppLockedProvider.notifier).state = true;
+        }
+      }
       if (_showPrivacyCurtain) {
         setState(() => _showPrivacyCurtain = false);
       }
@@ -167,9 +190,12 @@ class _AppSessionLockOverlay extends ConsumerWidget {
 
     return Stack(
       children: <Widget>[
-        ExcludeSemantics(
-          child: AbsorbPointer(
-            child: child,
+        FocusScope(
+          canRequestFocus: false,
+          child: ExcludeSemantics(
+            child: AbsorbPointer(
+              child: child,
+            ),
           ),
         ),
         Positioned.fill(

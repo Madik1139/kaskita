@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/app_motion.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../debts/models/debt_models.dart';
+import '../../../debts/presentation/contact_detail_screen.dart';
 import '../../../debts/presentation/widgets/contact_and_cap_sheets.dart';
 import '../../../wallets/models/category_model.dart';
 import '../../../wallets/models/wallet_model.dart';
@@ -63,6 +65,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   late final TextEditingController _noteController;
   final FocusNode _noteFocusNode = FocusNode();
   final GlobalKey _noteFieldKey = GlobalKey();
+  final GlobalKey _splitSectionKey = GlobalKey();
   late final TextEditingController _descriptionController;
   final FocusNode _descriptionFocusNode = FocusNode();
   late final TextEditingController _contactNameController;
@@ -150,13 +153,26 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   }
 
   Future<void> _triggerSharedReceiptScan(String imagePath) async {
-    final List<WalletModel> wallets =
+    List<WalletModel> wallets =
         ref.read(walletsProvider).valueOrNull?.wallets ?? <WalletModel>[];
-    final List<CategoryModel> categories =
+    List<CategoryModel> categories =
         ref.read(categoriesProvider).valueOrNull ?? <CategoryModel>[];
-    final List<ContactOptionModel> contacts =
+    List<ContactOptionModel> contacts =
         ref.read(transactionsProvider).valueOrNull?.contacts ??
             <ContactOptionModel>[];
+    try {
+      final List<Object> loaded = await Future.wait<Object>(<Future<Object>>[
+        ref.read(walletsProvider.future),
+        ref.read(categoriesProvider.future),
+        ref.read(transactionsProvider.future),
+      ]);
+      wallets = (loaded[0] as WalletsState).wallets;
+      categories = loaded[1] as List<CategoryModel>;
+      contacts = (loaded[2] as TransactionsPeriodState).contacts;
+    } catch (_) {
+      // Fallback ke data yang sudah tersedia di cache jika salah satu gagal.
+    }
+    if (!mounted) return;
     final SmartInputResult? result =
         await TransactionSmartInputHelper.scanFromImagePath(
       context: context,
@@ -167,6 +183,58 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     );
     if (result == null || !mounted) return;
     _applySmartInputResult(result, wallets, categories);
+  }
+
+  Future<void> _handleReplaceReceiptPhoto() async {
+    final bool hasExistingData = widget.editingItem != null ||
+        _totalWalletAmount > 0 ||
+        _noteController.text.trim().isNotEmpty;
+    if (!hasExistingData) {
+      await _triggerSmartInput(
+        TransactionQuickInputAction.receipt,
+        initialSavePhoto: true,
+      );
+      return;
+    }
+    final AppLocalizations l10n = context.l10n;
+    final String? mode = await AppMotion.showSmoothDialog<String>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: Text(l10n.replaceReceiptPhotoTitle),
+        content: Text(l10n.replaceReceiptPhotoSubtitle),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(l10n.cancel),
+          ),
+          OutlinedButton(
+            onPressed: () => Navigator.of(ctx).pop('scan'),
+            child: Text(l10n.replacePhotoAndScanBtn),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop('photo_only'),
+            child: Text(l10n.replacePhotoOnlyBtn),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || mode == null) return;
+    if (mode == 'scan') {
+      await _triggerSmartInput(
+        TransactionQuickInputAction.receipt,
+        initialSavePhoto: true,
+      );
+      return;
+    }
+    final String? imagePath = await TransactionSmartInputHelper.pickPhotoOnly(
+      context: context,
+      ref: ref,
+    );
+    if (!mounted || imagePath == null) return;
+    setState(() {
+      _pendingReceiptTempPath = imagePath;
+      _removeExistingReceipt = false;
+    });
   }
 
   Future<void> _triggerSmartInput(
@@ -410,6 +478,21 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     });
   }
 
+  void _scrollSplitSectionIntoView() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final BuildContext? ctx = _splitSectionKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: AppMotion.durationOf(ctx, AppMotion.fast),
+          curve: AppMotion.enterCurve,
+          alignment: 0.25,
+        );
+      }
+    });
+  }
+
   void _toggleSplit(bool val) {
     setState(() {
       _isSplitTalangan = val;
@@ -428,6 +511,9 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
         _splitAutoFriendsOnly = false;
       }
     });
+    if (val) {
+      _scrollSplitSectionIntoView();
+    }
   }
 
   void _onAmountChanged(int nextValue) {
@@ -514,14 +600,22 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
           onSave: onSave,
         );
 
+    final bool isLocked = widget.editingItem?.hasInstallments ?? false;
+    final int? lockedContactId = widget.editingItem?.contactId ??
+        widget.editingItem?.splitShares
+            .where((SplitShareItemModel s) => s.contactId != null)
+            .firstOrNull
+            ?.contactId;
+
     return Scaffold(
       appBar: TransactionFormAppBar(
         isEditing: isEditing,
         isSubmitting: _isSubmitting,
         readyToSave: readyToSave,
         editingFriendShare: _editingFriendShare,
+        isLocked: isLocked,
         onSaveOrNext: onSaveOrNext,
-        onDelete: isEditing
+        onDelete: (isEditing && !isLocked)
             ? () => _guardSubmit(() => TransactionFormActions.deleteTransaction(
                   context: context, ref: ref, l10n: l10n, item: widget.editingItem!,
                 ))
@@ -533,6 +627,19 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
             Expanded(
               child: TransactionFormBody(
                 l10n: l10n, isEditing: isEditing, trxType: _trxType,
+                isLocked: isLocked,
+                onOpenLinkedContact: (isLocked && lockedContactId != null)
+                    ? () {
+                        final NavigatorState nav = Navigator.of(context);
+                        nav.pop();
+                        AppMotion.pushPage<void>(
+                          nav.context,
+                          builder: (_) => ContactDetailScreen(
+                            contactId: lockedContactId,
+                          ),
+                        );
+                      }
+                    : null,
                 totalWalletAmount: _totalWalletAmount, trxDate: _trxDate,
                 hasExplicitTime: _hasExplicitTime,
                 activePanel: _activePanel, editingFriendShare: _editingFriendShare,
@@ -544,6 +651,9 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                 isSplitTalangan: _isSplitTalangan,
                 splitShares: _splitShares,
                 activeSplitIndex: _activeSplitIndex,
+                splitSectionKey: _splitSectionKey,
+                isAutoEqualWithMe: _splitAutoEqualWithMe,
+                isAutoFriendsOnly: _splitAutoFriendsOnly,
                 existingReceivableAmount: existingReceivable,
                 noteFieldKey: _noteFieldKey, noteController: _noteController,
                 noteFocusNode: _noteFocusNode, noteSuggestions: noteSuggestions,
@@ -560,10 +670,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                   _pendingReceiptTempPath = null;
                   _removeExistingReceipt = true;
                 }),
-                onReplaceReceiptPhoto: () => _triggerSmartInput(
-                  TransactionQuickInputAction.receipt,
-                  initialSavePhoto: true,
-                ),
+                onReplaceReceiptPhoto: _handleReplaceReceiptPhoto,
                 onSelectMode: _selectMode,
                 onOpenTransfer: () {
                   final NavigatorState nav = Navigator.of(context);
@@ -610,6 +717,9 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                     _activeSplitIndex = _activeSplitIndex == idx ? null : idx;
                     _activePanel = TransactionInputPanel.numpad;
                   });
+                  if (_activeSplitIndex != null) {
+                    _scrollSplitSectionIntoView();
+                  }
                 },
                 onSelectSplitContact: (int idx, int? cId, String cName) {
                   if (idx >= _splitShares.length) return;
@@ -620,14 +730,17 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                     );
                   });
                 },
-                onAddSplitRow: () => setState(() {
-                  _splitShares.add(const SplitShareItemModel());
-                  if (_splitAutoEqualWithMe) {
-                    _applyEqualSplit(includeMe: true);
-                  } else if (_splitAutoFriendsOnly) {
-                    _applyEqualSplit(includeMe: false);
-                  }
-                }),
+                onAddSplitRow: () {
+                  setState(() {
+                    _splitShares.add(const SplitShareItemModel());
+                    if (_splitAutoEqualWithMe) {
+                      _applyEqualSplit(includeMe: true);
+                    } else if (_splitAutoFriendsOnly) {
+                      _applyEqualSplit(includeMe: false);
+                    }
+                  });
+                  _scrollSplitSectionIntoView();
+                },
                 onRemoveSplitRow: (int idx) {
                   if (_splitShares.length <= 1 || idx >= _splitShares.length) {
                     return;
@@ -660,7 +773,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                 onAddContactForIndex: _addNewContactForSplit,
               ),
             ),
-            if (!isKeyboardOpen)
+            if (!isKeyboardOpen && !isLocked)
               TransactionBottomPanel(
                 activePanel: _activePanel,
                 numpadKey: ValueKey<int?>(_activeSplitIndex),
@@ -669,6 +782,18 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                     ? _splitShares[_activeSplitIndex!].amount
                     : _totalWalletAmount,
                 onAmountChanged: _onAmountChanged,
+                numpadContextBanner: (_activeSplitIndex != null &&
+                        _activeSplitIndex! < _splitShares.length)
+                    ? l10n.splitEditingContextBanner(
+                        _splitShares[_activeSplitIndex!].contactName.isNotEmpty
+                            ? _splitShares[_activeSplitIndex!].contactName
+                            : '${l10n.selectContactLabel} #${_activeSplitIndex! + 1}',
+                        CurrencyFormatter.format(
+                          (_totalWalletAmount - _totalFriendShare)
+                              .clamp(0, _totalWalletAmount),
+                        ),
+                      )
+                    : null,
                 numpadSubmitLabel: _editingFriendShare
                     ? l10n.doneStepBtn
                     : (readyToSave ? l10n.save : l10n.nextStepBtn),

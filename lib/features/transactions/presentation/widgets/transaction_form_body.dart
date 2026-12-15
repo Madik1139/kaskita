@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../debts/presentation/widgets/debt_smart_alert_banners.dart';
 import '../../../wallets/models/category_model.dart';
@@ -69,6 +72,11 @@ class TransactionFormBody extends StatelessWidget {
     required this.onSplitEqualWithMe,
     required this.onSplitEqualFriendsOnly,
     required this.onAddContactForIndex,
+    this.splitSectionKey,
+    this.isAutoEqualWithMe = false,
+    this.isAutoFriendsOnly = false,
+    this.isLocked = false,
+    this.onOpenLinkedContact,
     super.key,
   });
 
@@ -128,6 +136,11 @@ class TransactionFormBody extends StatelessWidget {
   final VoidCallback onSplitEqualWithMe;
   final VoidCallback onSplitEqualFriendsOnly;
   final ValueChanged<int> onAddContactForIndex;
+  final GlobalKey? splitSectionKey;
+  final bool isAutoEqualWithMe;
+  final bool isAutoFriendsOnly;
+  final bool isLocked;
+  final VoidCallback? onOpenLinkedContact;
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +153,62 @@ class TransactionFormBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          TransactionFormHeader(
+          if (isLocked) ...<Widget>[
+            TactileCard(
+              backgroundColor: AppColors.warningBg(context),
+              borderColor: AppColors.warning(context).withValues(alpha: 0.45),
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        LucideIcons.lock,
+                        size: 16,
+                        color: AppColors.warning(context),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.lockedTransactionBannerTitle,
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.warning(context),
+                                  ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.lockedTransactionBannerSubtitle,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.textPrimary(context),
+                        ),
+                  ),
+                  if (onOpenLinkedContact != null) ...<Widget>[
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: onOpenLinkedContact,
+                      icon: const Icon(LucideIcons.bookUser, size: 15),
+                      label: Text(l10n.openInDebtBookBtn),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          IgnorePointer(
+            ignoring: isLocked,
+            child: Opacity(
+              opacity: isLocked ? 0.65 : 1.0,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  TransactionFormHeader(
             isEditing: isEditing,
             trxType: trxType,
             totalWalletAmount: totalWalletAmount,
@@ -221,27 +289,34 @@ class TransactionFormBody extends StatelessWidget {
               onReplacePhoto: onReplaceReceiptPhoto,
             ),
           ],
-          if (trxType == 'EXPENSE') ...<Widget>[
-            const SizedBox(height: 10),
-            SplitExpenseSection(
-              enabled: isSplitTalangan,
-              onToggle: onToggleSplit,
-              totalWalletAmount: totalWalletAmount,
-              splitShares: splitShares,
-              activeSplitIndex: activeSplitIndex,
-              onSelectSplitAmountInput: onSelectSplitAmountInput,
-              onSelectSplitContact: onSelectSplitContact,
-              onAddSplitRow: onAddSplitRow,
-              onRemoveSplitRow: onRemoveSplitRow,
-              onSplitEqualWithMe: onSplitEqualWithMe,
-              onSplitEqualFriendsOnly: onSplitEqualFriendsOnly,
-              contacts: contacts,
-              onAddContactForIndex: onAddContactForIndex,
-              dueDate: dueDate,
-              onPickDueDate: onPickDueDate,
-              onClearDueDate: onClearDueDate,
+                  if (trxType == 'EXPENSE') ...<Widget>[
+                    const SizedBox(height: 10),
+                    SplitExpenseSection(
+                      key: splitSectionKey,
+                      enabled: isSplitTalangan,
+                      onToggle: onToggleSplit,
+                      totalWalletAmount: totalWalletAmount,
+                      splitShares: splitShares,
+                      activeSplitIndex: activeSplitIndex,
+                      isAutoEqualWithMe: isAutoEqualWithMe,
+                      isAutoFriendsOnly: isAutoFriendsOnly,
+                      onSelectSplitAmountInput: onSelectSplitAmountInput,
+                      onSelectSplitContact: onSelectSplitContact,
+                      onAddSplitRow: onAddSplitRow,
+                      onRemoveSplitRow: onRemoveSplitRow,
+                      onSplitEqualWithMe: onSplitEqualWithMe,
+                      onSplitEqualFriendsOnly: onSplitEqualFriendsOnly,
+                      contacts: contacts,
+                      onAddContactForIndex: onAddContactForIndex,
+                      dueDate: dueDate,
+                      onPickDueDate: onPickDueDate,
+                      onClearDueDate: onClearDueDate,
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ],
+          ),
         ],
       ),
     );

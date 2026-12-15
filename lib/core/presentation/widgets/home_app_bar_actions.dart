@@ -38,20 +38,23 @@ class HomeAppBarActions extends ConsumerWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        IconButton(
-          key: const Key('home_toggle_balance_card_btn'),
-          tooltip: isBalanceVisible
-              ? l10n.hideBalanceCardTooltip
-              : l10n.showBalanceCardTooltip,
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          onPressed: () => ref
-              .read(settingsProvider.notifier)
-              .toggleHomeBalanceCardVisible(),
-          icon: Icon(
-            isBalanceVisible ? LucideIcons.eye : LucideIcons.eyeOff,
-            size: 18,
-            color:
-                isBalanceVisible ? AppColors.textSecondary(context) : accent,
+        Semantics(
+          toggled: isBalanceVisible,
+          child: IconButton(
+            key: const Key('home_toggle_balance_card_btn'),
+            tooltip: isBalanceVisible
+                ? l10n.hideBalanceCardTooltip
+                : l10n.showBalanceCardTooltip,
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            onPressed: () => ref
+                .read(settingsProvider.notifier)
+                .toggleHomeBalanceCardVisible(),
+            icon: Icon(
+              isBalanceVisible ? LucideIcons.eye : LucideIcons.eyeOff,
+              size: 18,
+              color:
+                  isBalanceVisible ? AppColors.textSecondary(context) : accent,
+            ),
           ),
         ),
         const SizedBox(width: 2),
@@ -89,6 +92,7 @@ class HomeAppBarActions extends ConsumerWidget {
                     excludeFromSemantics: true,
                     child: Semantics(
                       button: true,
+                      excludeSemantics: true,
                       label: '$periodLabel, ${l10n.jumpToCurrentPeriodTooltip}',
                       child: InkWell(
                         key: const Key('home_period_label_btn'),

@@ -2,7 +2,7 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'KasKita';
-  static const String appVersion = '1.6.0';
+  static const String appVersion = '1.6.1';
   static const String dbName = 'kaskita_ledger.db';
   static const int dbVersion = 5;
 
@@ -20,6 +20,9 @@ class AppConstants {
   static const String keyThemeMode = 'theme_mode';
   static const String keyAppLocale = 'app_locale';
   static const String keyAppLockEnabled = 'app_lock_enabled';
+  static const String keyAppLockGraceSeconds = 'app_lock_grace_seconds';
+  static const int defaultAppLockGraceSeconds = 30;
+  static const List<int> supportedAppLockGraceSeconds = <int>[0, 30, 60, 300];
   static const String keyHomeBalanceCardVisible = 'home_balance_card_visible';
   static const String keyAiAssistantEnabled = 'ai_assistant_enabled';
   static const String keyAiGeminiModel = 'ai_gemini_model';

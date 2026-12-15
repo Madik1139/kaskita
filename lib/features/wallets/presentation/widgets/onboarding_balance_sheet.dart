@@ -35,12 +35,16 @@ class _OnboardingBalanceSheetState
     extends ConsumerState<OnboardingBalanceSheet> {
   int _amount = 0;
   bool _isSaving = false;
+  String? _errorText;
 
   Future<void> _submitBalance(int value) async {
     if (_isSaving) {
       return;
     }
-    setState(() => _isSaving = true);
+    setState(() {
+      _isSaving = true;
+      _errorText = null;
+    });
     try {
       await ref.read(walletsProvider.notifier).completeOnboarding(value);
       if (mounted) {
@@ -48,10 +52,9 @@ class _OnboardingBalanceSheetState
       }
     } catch (error) {
       if (mounted) {
-        final String msg = AppException.resolveError(error, context.l10n);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(msg)),
-        );
+        setState(() {
+          _errorText = AppException.resolveError(error, context.l10n);
+        });
       }
     } finally {
       if (mounted) {
@@ -124,11 +127,32 @@ class _OnboardingBalanceSheetState
                 ],
               ),
             ),
+            if (_errorText != null) ...<Widget>[
+              const SizedBox(height: 10),
+              Semantics(
+                container: true,
+                liveRegion: true,
+                child: TactileCard(
+                  backgroundColor: AppColors.negativeBg(context),
+                  borderColor: AppColors.negative(context),
+                  padding: const EdgeInsets.all(10),
+                  child: Text(
+                    _errorText!,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.negative(context),
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             CustomNumpad(
               amount: _amount,
-              onAmountChanged: (int nextValue) =>
-                  setState(() => _amount = nextValue),
+              onAmountChanged: (int nextValue) => setState(() {
+                _amount = nextValue;
+                _errorText = null;
+              }),
               submitLabel: l10n.save,
               onSubmit: _isSaving ? null : () => _submitBalance(_amount),
             ),

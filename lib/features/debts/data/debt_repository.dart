@@ -25,7 +25,9 @@ class DebtRepository {
       c.trust_badge,
       c.late_count,
       (SELECT COUNT(*) FROM debts d WHERE d.contact_id = c.id AND d.status != 'PAID') AS open_debts_count,
-      (SELECT MIN(d.due_date) FROM debts d WHERE d.contact_id = c.id AND d.status != 'PAID' AND d.debt_type = 'RECEIVABLE' AND d.due_date IS NOT NULL AND d.due_date != '') AS earliest_due_date
+      (SELECT COUNT(*) FROM debts d WHERE d.contact_id = c.id) AS total_debts_count,
+      (SELECT MIN(d.due_date) FROM debts d WHERE d.contact_id = c.id AND d.status != 'PAID' AND d.due_date IS NOT NULL AND d.due_date != '') AS earliest_due_date,
+      (SELECT MIN(d.due_date) FROM debts d WHERE d.contact_id = c.id AND d.status != 'PAID' AND d.debt_type = 'RECEIVABLE' AND d.due_date IS NOT NULL AND d.due_date != '') AS earliest_receivable_due_date
     FROM contacts c
   ''';
 

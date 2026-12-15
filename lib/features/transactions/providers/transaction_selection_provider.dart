@@ -14,10 +14,10 @@ class TransactionSelectionNotifier extends Notifier<Set<int>> {
   Set<int> build() => <int>{};
 
   static bool isSelectable(TransactionItemModel item) =>
-      !item.isPaymentTransaction;
+      !item.isPaymentTransaction && !item.hasInstallments;
 
   static bool isBulkEditable(TransactionItemModel item) {
-    if (item.isPaymentTransaction) {
+    if (item.isPaymentTransaction || item.hasInstallments) {
       return false;
     }
     final bool isNonCashAutoNetting = item.walletId == null &&

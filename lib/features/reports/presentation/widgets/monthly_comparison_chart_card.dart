@@ -3,6 +3,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
@@ -100,6 +101,10 @@ class MonthlyComparisonChartCard extends StatelessWidget {
               child: SizedBox(
                 height: 190,
                 child: BarChart(
+                  duration: AppMotion.durationOf(
+                    context,
+                    const Duration(milliseconds: 220),
+                  ),
                   BarChartData(
                     maxY: chartMaxY,
                     gridData: FlGridData(
@@ -231,7 +236,11 @@ class MonthlyComparisonChartCard extends StatelessWidget {
                             BarChartRodData(
                               toY: p.receivableLent.toDouble(),
                               width: 10,
-                              color: recColor,
+                              color: recColor.withValues(alpha: 0.32),
+                              borderSide: BorderSide(
+                                color: recColor,
+                                width: 1.5,
+                              ),
                               borderRadius: const BorderRadius.vertical(
                                 top: Radius.circular(4),
                               ),

@@ -1438,4 +1438,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String fullTalanganSubtitle(String wallet, String contacts) {
     return '$wallet • Full Advance • $contacts';
   }
+
+  @override
+  String get replaceReceiptPhotoTitle => 'Replace Receipt Photo';
+
+  @override
+  String get replaceReceiptPhotoSubtitle =>
+      'Choose whether to replace only the photo attachment without changing fields, or re-scan to update transaction details.';
+
+  @override
+  String get replacePhotoOnlyBtn => 'Replace Photo Only';
+
+  @override
+  String get replacePhotoAndScanBtn => 'Scan & Update';
+
+  @override
+  String get lockedTransactionBannerTitle => 'Record Locked (Has Installments)';
+
+  @override
+  String get lockedTransactionBannerSubtitle =>
+      'This record cannot be edited or deleted because it already has installment payments in the Debt Book. Cancel the payment first to edit it.';
+
+  @override
+  String get openInDebtBookBtn => 'Open in Debt Book';
+
+  @override
+  String deleteContactHasHistorySubtitle(String name) {
+    return 'Contact $name is settled, but still has historical debt records and cannot be deleted to preserve ledger accuracy.';
+  }
+
+  @override
+  String get autoLockGraceTitle => 'Auto-Lock Delay';
+
+  @override
+  String get autoLockGraceImmediate => 'Immediately';
+
+  @override
+  String autoLockGraceSeconds(int seconds) {
+    return '$seconds seconds';
+  }
+
+  @override
+  String autoLockGraceMinutes(int minutes) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String get aiDeleteKeyConfirmSubtitle =>
+      'Your Gemini API key will be removed from secure device storage and smart AI mode will be disabled.';
+
+  @override
+  String splitEditingContextBanner(String name, String myShare) {
+    return 'Editing share: $name • Your share: $myShare';
+  }
+
+  @override
+  String get mutationBadgeLabel => 'Mutation';
 }

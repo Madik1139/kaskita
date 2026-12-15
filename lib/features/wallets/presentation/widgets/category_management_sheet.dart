@@ -34,6 +34,7 @@ class _CategoryManagementSheetState
     extends ConsumerState<CategoryManagementSheet> {
   final TextEditingController _nameController = TextEditingController();
   String _selectedType = 'EXPENSE';
+  String? _errorText;
 
   @override
   void dispose() {
@@ -43,19 +44,18 @@ class _CategoryManagementSheetState
 
   Future<void> _addCategory() async {
     final AppLocalizations l10n = context.l10n;
+    setState(() => _errorText = null);
     try {
       await ref.read(categoriesProvider.notifier).addCustomCategory(
             name: _nameController.text,
             type: _selectedType,
             iconName: _selectedType == 'EXPENSE' ? 'shopping_bag' : 'wallet',
-            colorHex: _selectedType == 'EXPENSE' ? '#0F5247' : '#0D7A5F',
+            colorHex: _selectedType == 'EXPENSE' ? '#0F5247' : '#0B7057',
           );
       _nameController.clear();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppException.resolveError(error, l10n))),
-        );
+        setState(() => _errorText = AppException.resolveError(error, l10n));
       }
     }
   }
@@ -86,13 +86,12 @@ class _CategoryManagementSheetState
     if (confirmed != true || !mounted) {
       return;
     }
+    setState(() => _errorText = null);
     try {
       await ref.read(categoriesProvider.notifier).deleteCustomCategory(cat.id);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppException.resolveError(error, l10n))),
-        );
+        setState(() => _errorText = AppException.resolveError(error, l10n));
       }
     }
   }
@@ -105,7 +104,7 @@ class _CategoryManagementSheetState
 
     return SafeArea(
       top: false,
-      child: Padding(
+      child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           16,
           12,
@@ -189,11 +188,29 @@ class _CategoryManagementSheetState
               ),
             ],
           ),
+          if (_errorText != null) ...<Widget>[
+            const SizedBox(height: 10),
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: TactileCard(
+                backgroundColor: AppColors.negativeBg(context),
+                borderColor: AppColors.negative(context),
+                padding: const EdgeInsets.all(10),
+                child: Text(
+                  _errorText!,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.negative(context),
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
-          Flexible(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 280),
-              child: categoriesAsync.when(
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 280),
+            child: categoriesAsync.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (Object err, StackTrace _) => Center(
                   child: Text(AppException.resolveError(err, l10n)),
@@ -244,7 +261,6 @@ class _CategoryManagementSheetState
                 },
               ),
             ),
-          ),
         ],
       ),
       ),

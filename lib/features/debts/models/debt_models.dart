@@ -10,9 +10,25 @@ class ContactSummaryModel extends Equatable {
     required this.trustBadge,
     required this.lateCount,
     this.openDebtsCount = 0,
+    this.totalDebtsCount = 0,
     this.earliestDueDate,
     this.maxOverdueDays = 0,
   });
+
+  static int _computeOverdueDays(String? rawDate, DateTime referenceDate) {
+    if (rawDate == null || rawDate.isEmpty) {
+      return 0;
+    }
+    final DateTime? due = DateTime.tryParse(rawDate);
+    if (due == null) {
+      return 0;
+    }
+    final DateTime today =
+        DateTime(referenceDate.year, referenceDate.month, referenceDate.day);
+    final DateTime dueDay = DateTime(due.year, due.month, due.day);
+    final int diff = today.difference(dueDay).inDays;
+    return diff > 0 ? diff : 0;
+  }
 
   factory ContactSummaryModel.fromJoinedMap(
     Map<String, Object?> map, {
@@ -20,22 +36,17 @@ class ContactSummaryModel extends Equatable {
   }) {
     final int lateCount = (map['late_count'] as int?) ?? 0;
     final String? earliestDue = map['earliest_due_date'] as String?;
-    int overdueDays = 0;
-    if (earliestDue != null && earliestDue.isNotEmpty) {
-      final DateTime? due = DateTime.tryParse(earliestDue);
-      if (due != null) {
-        final DateTime now = referenceDate ?? DateTime.now();
-        final DateTime today = DateTime(now.year, now.month, now.day);
-        final DateTime dueDay = DateTime(due.year, due.month, due.day);
-        final int diff = today.difference(dueDay).inDays;
-        if (diff > 0) {
-          overdueDays = diff;
-        }
-      }
-    }
+    final String? earliestReceivableDue =
+        map.containsKey('earliest_receivable_due_date')
+            ? map['earliest_receivable_due_date'] as String?
+            : earliestDue;
+    final DateTime now = referenceDate ?? DateTime.now();
+    final int overdueDays = _computeOverdueDays(earliestDue, now);
+    final int receivableOverdueDays =
+        _computeOverdueDays(earliestReceivableDue, now);
 
     final String evaluatedBadge = evaluateTrustBadge(
-      maxOverdueDays: overdueDays,
+      maxOverdueDays: receivableOverdueDays,
       lateCount: lateCount,
     );
 
@@ -47,6 +58,7 @@ class ContactSummaryModel extends Equatable {
       trustBadge: evaluatedBadge,
       lateCount: lateCount,
       openDebtsCount: (map['open_debts_count'] as int?) ?? 0,
+      totalDebtsCount: (map['total_debts_count'] as int?) ?? 0,
       earliestDueDate: earliestDue,
       maxOverdueDays: overdueDays,
     );
@@ -59,6 +71,7 @@ class ContactSummaryModel extends Equatable {
   final String trustBadge;
   final int lateCount;
   final int openDebtsCount;
+  final int totalDebtsCount;
   final String? earliestDueDate;
   final int maxOverdueDays;
 
@@ -90,6 +103,7 @@ class ContactSummaryModel extends Equatable {
         trustBadge,
         lateCount,
         openDebtsCount,
+        totalDebtsCount,
         earliestDueDate,
         maxOverdueDays,
       ];

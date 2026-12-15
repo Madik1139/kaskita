@@ -37,19 +37,19 @@ class NumpadKeyButton extends StatelessWidget {
     if (isDanger) {
       bg = AppColors.negativeBg(context);
       fg = AppColors.negative(context);
-      borderColor = AppColors.border(context);
+      borderColor = AppColors.inputBorder(context);
     } else if (isAccentTint) {
       bg = AppColors.accent(context).withValues(alpha: 0.12);
       fg = AppColors.accent(context);
-      borderColor = AppColors.accent(context).withValues(alpha: 0.35);
+      borderColor = AppColors.accent(context);
     } else if (isSecondary) {
       bg = AppColors.surfaceSecondary(context);
       fg = AppColors.textPrimary(context);
-      borderColor = AppColors.border(context);
+      borderColor = AppColors.inputBorder(context);
     } else {
       bg = AppColors.surface(context);
       fg = AppColors.textPrimary(context);
-      borderColor = AppColors.border(context);
+      borderColor = AppColors.inputBorder(context);
     }
 
     final Widget button = ConstrainedBox(
@@ -90,7 +90,8 @@ class NumpadKeyButton extends StatelessWidget {
     final Widget semanticButton = Semantics(
       button: true,
       label: tooltip ?? label,
-      excludeSemantics: tooltip != null && tooltip!.isNotEmpty,
+      excludeSemantics: (tooltip != null && tooltip!.isNotEmpty) ||
+          (label != null && label!.isNotEmpty),
       child: button,
     );
 
@@ -136,7 +137,7 @@ class NumpadPrimaryActionButton extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: semanticLabel ?? label ?? symbol,
-      excludeSemantics: semanticLabel != null,
+      excludeSemantics: true,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 102),
         child: Material(
@@ -223,10 +224,13 @@ class NumpadQuickChip extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(6),
         child: InkWell(
-          onTap: onTap,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
           borderRadius: BorderRadius.circular(6),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 40),
+            constraints: const BoxConstraints(minHeight: 44),
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
             alignment: Alignment.center,
             decoration: BoxDecoration(
@@ -274,16 +278,19 @@ class NumpadCalculatorToggleChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           child: InkWell(
             key: const ValueKey<String>('numpad_open_calculator_btn'),
-            onTap: onTap,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onTap();
+            },
             borderRadius: BorderRadius.circular(6),
             child: Container(
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 40),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 44),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: accent.withValues(alpha: 0.35),
+                  color: accent,
                   width: 1,
                 ),
               ),

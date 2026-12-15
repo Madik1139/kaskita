@@ -129,6 +129,25 @@ class TransactionSmartInputHelper {
     );
   }
 
+  static Future<String?> pickPhotoOnly({
+    required BuildContext context,
+    required WidgetRef ref,
+  }) async {
+    FocusScope.of(context).unfocus();
+    final ImageSource? source = await pickReceiptSource(context);
+    if (source == null || !context.mounted) return null;
+    try {
+      return await ref.read(receiptOcrServiceProvider).pickImage(source: source);
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppException.resolveError(error, context.l10n))),
+        );
+      }
+      return null;
+    }
+  }
+
   static Future<SmartInputResult?> _runReceiptFlow({
     required BuildContext context,
     required WidgetRef ref,

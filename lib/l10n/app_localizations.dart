@@ -2645,6 +2645,96 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{wallet} • Talangan Penuh • {contacts}'**
   String fullTalanganSubtitle(String wallet, String contacts);
+
+  /// No description provided for @replaceReceiptPhotoTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti Foto Struk'**
+  String get replaceReceiptPhotoTitle;
+
+  /// No description provided for @replaceReceiptPhotoSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih apakah hanya mengganti lampiran foto tanpa mengubah data, atau memindai ulang untuk memperbarui rincian catatan.'**
+  String get replaceReceiptPhotoSubtitle;
+
+  /// No description provided for @replacePhotoOnlyBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti Foto Saja'**
+  String get replacePhotoOnlyBtn;
+
+  /// No description provided for @replacePhotoAndScanBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindai & Perbarui'**
+  String get replacePhotoAndScanBtn;
+
+  /// No description provided for @lockedTransactionBannerTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan Terkunci (Sudah Ada Cicilan)'**
+  String get lockedTransactionBannerTitle;
+
+  /// No description provided for @lockedTransactionBannerSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan ini tidak dapat diubah atau dihapus karena sudah memiliki riwayat cicilan/pelunasan di Buku Hutang. Batalkan cicilan terlebih dahulu jika ingin mengeditnya.'**
+  String get lockedTransactionBannerSubtitle;
+
+  /// No description provided for @openInDebtBookBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka di Buku Hutang'**
+  String get openInDebtBookBtn;
+
+  /// No description provided for @deleteContactHasHistorySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kontak {name} sudah lunas, namun masih memiliki riwayat hutang/piutang sehingga tidak dapat dihapus demi menjaga akurasi buku kas.'**
+  String deleteContactHasHistorySubtitle(String name);
+
+  /// No description provided for @autoLockGraceTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jeda Kunci Otomatis'**
+  String get autoLockGraceTitle;
+
+  /// No description provided for @autoLockGraceImmediate.
+  ///
+  /// In id, this message translates to:
+  /// **'Segera'**
+  String get autoLockGraceImmediate;
+
+  /// No description provided for @autoLockGraceSeconds.
+  ///
+  /// In id, this message translates to:
+  /// **'{seconds} detik'**
+  String autoLockGraceSeconds(int seconds);
+
+  /// No description provided for @autoLockGraceMinutes.
+  ///
+  /// In id, this message translates to:
+  /// **'{minutes} menit'**
+  String autoLockGraceMinutes(int minutes);
+
+  /// No description provided for @aiDeleteKeyConfirmSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'API key Gemini akan dihapus dari penyimpanan aman perangkat dan mode AI cerdas akan dinonaktifkan.'**
+  String get aiDeleteKeyConfirmSubtitle;
+
+  /// No description provided for @splitEditingContextBanner.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengisi porsi: {name} • Porsi Anda: {myShare}'**
+  String splitEditingContextBanner(String name, String myShare);
+
+  /// No description provided for @mutationBadgeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Mutasi'**
+  String get mutationBadgeLabel;
 }
 
 class _AppLocalizationsDelegate

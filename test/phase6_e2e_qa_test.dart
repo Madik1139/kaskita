@@ -205,7 +205,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
         expect(find.text('Settings'), findsOneWidget);
 
-        // Kembali ke Tab 1 (Beranda) & buka Halaman Penuh Input Cepat (+) melalui Speed Dial
+        // Kembali ke Tab 1 (Beranda) & buka Halaman Penuh Input Cepat (+) 1-ketuk
         await tester.tap(
           find.descendant(
             of: find.byType(NavigationBar),
@@ -214,13 +214,7 @@ void main() {
         );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 200));
-        await tester.tap(find.byType(FloatingActionButton));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 260));
-        expect(find.byKey(const Key('speed_dial_manual_btn')), findsOneWidget);
-        expect(find.byKey(const Key('speed_dial_scan_btn')), findsOneWidget);
-        expect(find.byKey(const Key('speed_dial_voice_btn')), findsOneWidget);
-        await tester.tap(find.byKey(const Key('speed_dial_manual_btn')));
+        await tester.tap(find.byKey(const Key('primary_quick_record_fab')));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('Record Transaction'), findsOneWidget);

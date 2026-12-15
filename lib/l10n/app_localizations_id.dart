@@ -1444,4 +1444,61 @@ class AppLocalizationsId extends AppLocalizations {
   String fullTalanganSubtitle(String wallet, String contacts) {
     return '$wallet • Talangan Penuh • $contacts';
   }
+
+  @override
+  String get replaceReceiptPhotoTitle => 'Ganti Foto Struk';
+
+  @override
+  String get replaceReceiptPhotoSubtitle =>
+      'Pilih apakah hanya mengganti lampiran foto tanpa mengubah data, atau memindai ulang untuk memperbarui rincian catatan.';
+
+  @override
+  String get replacePhotoOnlyBtn => 'Ganti Foto Saja';
+
+  @override
+  String get replacePhotoAndScanBtn => 'Pindai & Perbarui';
+
+  @override
+  String get lockedTransactionBannerTitle =>
+      'Catatan Terkunci (Sudah Ada Cicilan)';
+
+  @override
+  String get lockedTransactionBannerSubtitle =>
+      'Catatan ini tidak dapat diubah atau dihapus karena sudah memiliki riwayat cicilan/pelunasan di Buku Hutang. Batalkan cicilan terlebih dahulu jika ingin mengeditnya.';
+
+  @override
+  String get openInDebtBookBtn => 'Buka di Buku Hutang';
+
+  @override
+  String deleteContactHasHistorySubtitle(String name) {
+    return 'Kontak $name sudah lunas, namun masih memiliki riwayat hutang/piutang sehingga tidak dapat dihapus demi menjaga akurasi buku kas.';
+  }
+
+  @override
+  String get autoLockGraceTitle => 'Jeda Kunci Otomatis';
+
+  @override
+  String get autoLockGraceImmediate => 'Segera';
+
+  @override
+  String autoLockGraceSeconds(int seconds) {
+    return '$seconds detik';
+  }
+
+  @override
+  String autoLockGraceMinutes(int minutes) {
+    return '$minutes menit';
+  }
+
+  @override
+  String get aiDeleteKeyConfirmSubtitle =>
+      'API key Gemini akan dihapus dari penyimpanan aman perangkat dan mode AI cerdas akan dinonaktifkan.';
+
+  @override
+  String splitEditingContextBanner(String name, String myShare) {
+    return 'Mengisi porsi: $name • Porsi Anda: $myShare';
+  }
+
+  @override
+  String get mutationBadgeLabel => 'Mutasi';
 }

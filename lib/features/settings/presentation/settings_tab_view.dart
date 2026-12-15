@@ -75,6 +75,64 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
     }
   }
 
+  String _formatAutoLockGraceLabel(AppLocalizations l10n, int seconds) {
+    if (seconds <= 0) {
+      return l10n.autoLockGraceImmediate;
+    }
+    if (seconds < 60) {
+      return l10n.autoLockGraceSeconds(seconds);
+    }
+    return l10n.autoLockGraceMinutes(seconds ~/ 60);
+  }
+
+  Future<void> _pickAutoLockGraceSeconds(int currentSeconds) async {
+    final AppLocalizations l10n = context.l10n;
+    final int? selected = await AppMotion.showSmoothDialog<int>(
+      context: context,
+      builder: (BuildContext ctx) => SimpleDialog(
+        title: Text(l10n.autoLockGraceTitle),
+        children: AppConstants.supportedAppLockGraceSeconds.map((int sec) {
+          final bool isSelected = sec == currentSeconds;
+          return ListTile(
+            dense: true,
+            leading: Icon(
+              isSelected ? LucideIcons.circleCheck : LucideIcons.circle,
+              size: 18,
+              color: isSelected
+                  ? AppColors.accent(ctx)
+                  : AppColors.textSecondary(ctx),
+            ),
+            title: Text(
+              _formatAutoLockGraceLabel(l10n, sec),
+              style: TextStyle(
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+            onTap: () => Navigator.of(ctx).pop(sec),
+          );
+        }).toList(),
+      ),
+    );
+    if (selected == null || selected == currentSeconds || !mounted) {
+      return;
+    }
+    await _runWithFeedback('auto_lock_grace', () async {
+      await ref
+          .read(settingsProvider.notifier)
+          .saveAutoLockGraceSeconds(selected);
+    });
+  }
+
+  Future<bool> _verifyPinIfLockEnabled() async {
+    final bool lockEnabled =
+        ref.read(settingsProvider).valueOrNull?.appLockEnabled ?? false;
+    if (!lockEnabled) {
+      return true;
+    }
+    final bool? verified = await PinVerifySheet.show(context);
+    return verified == true && mounted;
+  }
+
   Future<void> _confirmAndRestoreBackup() async {
     final AppLocalizations l10n = context.l10n;
     final bool? confirmed = await AppMotion.showSmoothDialog<bool>(
@@ -99,6 +157,9 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
       ),
     );
     if (confirmed != true || !mounted) {
+      return;
+    }
+    if (!await _verifyPinIfLockEnabled()) {
       return;
     }
     await _runWithFeedback('restore', () async {
@@ -138,6 +199,9 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
     );
 
     if (confirmed != true || !mounted) {
+      return;
+    }
+    if (!await _verifyPinIfLockEnabled()) {
       return;
     }
     await _runWithFeedback('reset', () async {
@@ -338,6 +402,34 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                           await PinSetupSheet.show(context);
                         }
                       },
+                    ),
+                    const Divider(),
+                    ListTile(
+                      dense: true,
+                      leading: const Icon(LucideIcons.timer, size: 18),
+                      title: Text(l10n.autoLockGraceTitle),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            _formatAutoLockGraceLabel(
+                              l10n,
+                              config.autoLockGraceSeconds,
+                            ),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(LucideIcons.chevronRight, size: 16),
+                        ],
+                      ),
+                      onTap: _isBusy
+                          ? null
+                          : () => _pickAutoLockGraceSeconds(
+                                config.autoLockGraceSeconds,
+                              ),
                     ),
                   ],
                   const Divider(),

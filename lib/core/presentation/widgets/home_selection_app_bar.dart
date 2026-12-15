@@ -34,10 +34,10 @@ class HomeSelectionAppBar extends ConsumerWidget
       return const <TransactionItemModel>[];
     }
     final LedgerViewSubTab activeSubTab =
-        ref.read(selectedLedgerSubTabProvider);
+        ref.watch(selectedLedgerSubTabProvider);
     final List<TransactionItemModel> sourceItems;
     if (activeSubTab == LedgerViewSubTab.calendar) {
-      final DateTime day = ref.read(selectedCalendarDayProvider);
+      final DateTime day = ref.watch(selectedCalendarDayProvider);
       sourceItems =
           state.groupForDate(day)?.items ?? const <TransactionItemModel>[];
     } else {

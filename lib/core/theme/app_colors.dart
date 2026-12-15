@@ -13,7 +13,7 @@ class AppColors {
   static const Color lightBorder = Color(0xFFE4E2DD); // 1px Crisp Border
   static const Color lightInputBorder = Color(0xFF767A82); // WCAG 1.4.11 >= 3.6:1 on #EFECE6
   static const Color lightTextPrimary = Color(0xFF141518); // Deep Ink
-  static const Color lightTextSecondary = Color(0xFF686B73); // Slate Grey
+  static const Color lightTextSecondary = Color(0xFF5C5F66); // Slate Grey (WCAG AA >= 4.98:1)
   static const Color lightAccentPrimary = Color(0xFF0F5247); // Deep Forest Teal
 
   // Semantic Light
@@ -23,7 +23,7 @@ class AppColors {
   static const Color lightNegativeBg = Color(0xFFFFF1F2);
   static const Color lightMutation = Color(0xFF1D4ED8); // Ledger Blue (Transfer / Pelunasan)
   static const Color lightMutationBg = Color(0xFFEFF6FF);
-  static const Color lightWarning = Color(0xFFB45309); // Amber Ochre (LATE / Rem Piutang)
+  static const Color lightWarning = Color(0xFF9A4307); // Amber Ochre (WCAG AA >= 5.3:1 on #EFECE6)
   static const Color lightWarningBg = Color(0xFFFEF3C7);
 
   // ======================== DARK MODE TOKENS ========================

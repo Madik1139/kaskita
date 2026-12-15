@@ -275,7 +275,10 @@ class _TransactionDescriptionFieldState
         if (fieldCtx != null && fieldCtx.mounted) {
           Scrollable.ensureVisible(
             fieldCtx,
-            duration: const Duration(milliseconds: 200),
+            duration: AppMotion.durationOf(
+              fieldCtx,
+              const Duration(milliseconds: 200),
+            ),
             curve: Curves.easeOut,
             alignment: 0.2,
           );

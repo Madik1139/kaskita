@@ -337,6 +337,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
               const SizedBox(height: 12),
               CustomNumpad(
                 amount: _balance,
+                allowNegative: true,
                 onAmountChanged: (int nextValue) => setState(() {
                   _balance = nextValue;
                   _errorText = null;

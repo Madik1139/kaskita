@@ -175,6 +175,17 @@ class _FoundationWorkspaceScreenState
         }
       },
     );
+    ref.listen<DateTime>(
+      selectedCalendarDayProvider,
+      (DateTime? previous, DateTime next) {
+        if (previous != null &&
+            (previous.year != next.year ||
+                previous.month != next.month ||
+                previous.day != next.day)) {
+          ref.read(transactionSelectionProvider.notifier).clear();
+        }
+      },
+    );
 
     return PopScope(
       canPop: !_isSpeedDialOpen && !isHomeSelectionMode,

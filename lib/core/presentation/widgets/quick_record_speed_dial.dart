@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/localization_helper.dart';
 
-/// Tombol tunggal `+` di kanan bawah bergaya *Tactile Financial Ledger*
-/// dengan menu Speed Dial vertikal (Catat Manual, Scan Struk, Catat Suara).
+/// Tombol tunggal `+` di kanan bawah bergaya *Tactile Financial Ledger*:
+/// - Ketuk singkat langsung membuka Form Catat Transaksi (< 5 detik).
+/// - Tekan tahan membuka menu Speed Dial vertikal (Catat Manual, Scan Struk, Catat Suara).
 class QuickRecordSpeedDial extends StatefulWidget {
   const QuickRecordSpeedDial({
     required this.isOpen,
@@ -79,7 +81,10 @@ class _QuickRecordSpeedDialState extends State<QuickRecordSpeedDial>
   void didUpdateWidget(covariant QuickRecordSpeedDial oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.isOpen != widget.isOpen) {
-      if (widget.isOpen) {
+      final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
+      if (reduceMotion) {
+        _controller.value = widget.isOpen ? 1.0 : 0.0;
+      } else if (widget.isOpen) {
         _controller.forward();
       } else {
         _controller.reverse();
@@ -103,7 +108,13 @@ class _QuickRecordSpeedDialState extends State<QuickRecordSpeedDial>
     final AppLocalizations l10n = context.l10n;
     final bool isDark = AppColors.isDark(context);
 
-    return AnimatedBuilder(
+    return CallbackShortcuts(
+      bindings: widget.isOpen
+          ? <ShortcutActivator, VoidCallback>{
+              const SingleActivator(LogicalKeyboardKey.escape): widget.onClose,
+            }
+          : const <ShortcutActivator, VoidCallback>{},
+      child: AnimatedBuilder(
       animation: _controller,
       builder: (BuildContext context, Widget? child) {
         final bool showMenu = !_controller.isDismissed;
@@ -178,25 +189,52 @@ class _QuickRecordSpeedDialState extends State<QuickRecordSpeedDial>
                         ),
                       ),
                     Semantics(
+                      button: true,
                       expanded: widget.isOpen,
-                      child: FloatingActionButton(
+                      label: widget.isOpen
+                          ? l10n.speedDialCloseTooltip
+                          : l10n.quickRecord,
+                      onLongPressHint: l10n.speedDialScanLabel,
+                      child: Material(
                         key: const Key('primary_quick_record_fab'),
-                        heroTag: 'primary_quick_record_fab',
-                        elevation: 2,
-                        highlightElevation: 4,
+                        color: AppColors.accent(context),
+                        elevation: 1,
+                        shadowColor: Colors.black.withValues(alpha: 0.14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(
+                            color: isDark
+                                ? AppColors.darkBackground
+                                    .withValues(alpha: 0.25)
+                                : Colors.black.withValues(alpha: 0.08),
+                            width: 1,
+                          ),
                         ),
-                        tooltip: widget.isOpen
-                            ? l10n.speedDialCloseTooltip
-                            : l10n.quickRecord,
-                        backgroundColor: AppColors.accent(context),
-                        foregroundColor:
-                            isDark ? AppColors.darkBackground : Colors.white,
-                        onPressed: widget.onToggle,
-                        child: RotationTransition(
-                          turns: _iconTurns,
-                          child: const Icon(LucideIcons.plus, size: 24),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: widget.isOpen
+                              ? widget.onClose
+                              : widget.onManualTap,
+                          onLongPress: () {
+                            HapticFeedback.mediumImpact();
+                            widget.onToggle();
+                          },
+                          child: SizedBox(
+                            width: 56,
+                            height: 56,
+                            child: Center(
+                              child: RotationTransition(
+                                turns: _iconTurns,
+                                child: Icon(
+                                  LucideIcons.plus,
+                                  size: 24,
+                                  color: isDark
+                                      ? AppColors.darkBackground
+                                      : Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -207,6 +245,7 @@ class _QuickRecordSpeedDialState extends State<QuickRecordSpeedDial>
           ],
         );
       },
+      ),
     );
   }
 }
@@ -240,13 +279,14 @@ class _SpeedDialActionItem extends StatelessWidget {
         child: Semantics(
           button: true,
           label: label,
+          excludeSemantics: true,
           child: Material(
             color: AppColors.surface(context),
-            elevation: 2,
-            shadowColor: Colors.black.withValues(alpha: 0.14),
+            elevation: 1,
+            shadowColor: Colors.black.withValues(alpha: 0.1),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: AppColors.border(context), width: 1),
+              side: BorderSide(color: AppColors.inputBorder(context), width: 1),
             ),
             child: InkWell(
               onTap: onTap,

@@ -136,7 +136,7 @@ class NumpadCalculatorPanel extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         // Baris 1: 7 | 8 | 9 | ÷ | ⌫
         Row(
           children: <Widget>[
@@ -228,9 +228,10 @@ class NumpadCalculatorPanel extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         // Baris 3 & 4: (1,2,3,−) & (0,000,,,+) | (= / Pakai)
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
             Expanded(
               flex: 4,
               child: Column(
@@ -329,7 +330,8 @@ class NumpadCalculatorPanel extends StatelessWidget {
                       onTap: state.canApply ? onApplyAndClose : null,
                     ),
             ),
-          ],
+            ],
+          ),
         ),
       ],
     );

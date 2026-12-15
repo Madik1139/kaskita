@@ -217,13 +217,18 @@ class ContactActionsHelper {
     final AppLocalizations l10n = context.l10n;
     final bool hasActiveDebts =
         contact.openDebtsCount > 0 || contact.netBalance != 0;
+    final bool hasHistoricalDebts = contact.totalDebtsCount > 0;
 
-    if (hasActiveDebts) {
+    if (hasActiveDebts || hasHistoricalDebts) {
       await AppMotion.showSmoothDialog<void>(
         context: context,
         builder: (BuildContext ctx) => AlertDialog(
           title: Text(l10n.deleteContactBlockedTitle),
-          content: Text(l10n.deleteContactBlockedSubtitle(contact.name)),
+          content: Text(
+            hasActiveDebts
+                ? l10n.deleteContactBlockedSubtitle(contact.name)
+                : l10n.deleteContactHasHistorySubtitle(contact.name),
+          ),
           actions: <Widget>[
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(),

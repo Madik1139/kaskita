@@ -109,53 +109,55 @@ class CategoryDoughnutChart extends StatelessWidget {
             child: Semantics(
               container: true,
               liveRegion: true,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 98, maxHeight: 98),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: SizedBox(
-                    width: 100,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Text(
-                          centerLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.textSecondary(context),
-                                  ),
-                        ),
-                        const SizedBox(height: 2),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: TabularCurrencyText(
-                            amount: centerAmount,
-                            fontSize: 14,
-                            compact: centerAmount.abs() >= 100000000,
-                            semanticType: activeItem != null
-                                ? CurrencySemanticType.neutral
-                                : (isIncome
-                                    ? CurrencySemanticType.positive
-                                    : CurrencySemanticType.negative),
+              child: MergeSemantics(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 98, maxHeight: 98),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(
+                      width: 100,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            centerLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textSecondary(context),
+                                    ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          centerPercent,
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: centerPercentColor,
-                                    fontFeatures: AppTheme.tabularFigures,
-                                  ),
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: TabularCurrencyText(
+                              amount: centerAmount,
+                              fontSize: 14,
+                              compact: centerAmount.abs() >= 100000000,
+                              semanticType: activeItem != null
+                                  ? CurrencySemanticType.neutral
+                                  : (isIncome
+                                      ? CurrencySemanticType.positive
+                                      : CurrencySemanticType.negative),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            centerPercent,
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: centerPercentColor,
+                                      fontFeatures: AppTheme.tabularFigures,
+                                    ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

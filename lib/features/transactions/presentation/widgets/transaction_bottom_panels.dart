@@ -29,6 +29,7 @@ class TransactionBottomPanel extends StatelessWidget {
     required this.onSelectCategory,
     required this.onClosePickerToNumpad,
     this.numpadSubmitLabel,
+    this.numpadContextBanner,
     this.numpadKey,
     super.key,
   });
@@ -45,6 +46,7 @@ class TransactionBottomPanel extends StatelessWidget {
   final ValueChanged<int> onSelectCategory;
   final VoidCallback onClosePickerToNumpad;
   final String? numpadSubmitLabel;
+  final String? numpadContextBanner;
   final Key? numpadKey;
 
   @override
@@ -84,12 +86,61 @@ class TransactionBottomPanel extends StatelessWidget {
                 key: const ValueKey<TransactionInputPanel>(
                   TransactionInputPanel.numpad,
                 ),
-                child: CustomNumpad(
-                  key: numpadKey,
-                  amount: amount,
-                  onAmountChanged: onAmountChanged,
-                  submitLabel: numpadSubmitLabel ?? l10n.save,
-                  onSubmit: onSubmit,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (numpadContextBanner != null &&
+                        numpadContextBanner!.isNotEmpty) ...<Widget>[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.accent(context)
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: AppColors.accent(context),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Icon(
+                              LucideIcons.users,
+                              size: 14,
+                              color: AppColors.accent(context),
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                numpadContextBanner!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.accent(context),
+                                    ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    CustomNumpad(
+                      key: numpadKey,
+                      amount: amount,
+                      onAmountChanged: onAmountChanged,
+                      submitLabel: numpadSubmitLabel ?? l10n.save,
+                      onSubmit: onSubmit,
+                    ),
+                  ],
                 ),
               ),
             TransactionInputPanel.wallet => KeyedSubtree(

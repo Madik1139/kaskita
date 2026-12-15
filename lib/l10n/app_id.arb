@@ -712,5 +712,51 @@
         "type": "String"
       }
     }
-  }
+  },
+  "replaceReceiptPhotoTitle": "Ganti Foto Struk",
+  "replaceReceiptPhotoSubtitle": "Pilih apakah hanya mengganti lampiran foto tanpa mengubah data, atau memindai ulang untuk memperbarui rincian catatan.",
+  "replacePhotoOnlyBtn": "Ganti Foto Saja",
+  "replacePhotoAndScanBtn": "Pindai & Perbarui",
+  "lockedTransactionBannerTitle": "Catatan Terkunci (Sudah Ada Cicilan)",
+  "lockedTransactionBannerSubtitle": "Catatan ini tidak dapat diubah atau dihapus karena sudah memiliki riwayat cicilan/pelunasan di Buku Hutang. Batalkan cicilan terlebih dahulu jika ingin mengeditnya.",
+  "openInDebtBookBtn": "Buka di Buku Hutang",
+  "deleteContactHasHistorySubtitle": "Kontak {name} sudah lunas, namun masih memiliki riwayat hutang/piutang sehingga tidak dapat dihapus demi menjaga akurasi buku kas.",
+  "@deleteContactHasHistorySubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autoLockGraceTitle": "Jeda Kunci Otomatis",
+  "autoLockGraceImmediate": "Segera",
+  "autoLockGraceSeconds": "{seconds} detik",
+  "@autoLockGraceSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "autoLockGraceMinutes": "{minutes} menit",
+  "@autoLockGraceMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "aiDeleteKeyConfirmSubtitle": "API key Gemini akan dihapus dari penyimpanan aman perangkat dan mode AI cerdas akan dinonaktifkan.",
+  "splitEditingContextBanner": "Mengisi porsi: {name} • Porsi Anda: {myShare}",
+  "@splitEditingContextBanner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "myShare": {
+        "type": "String"
+      }
+    }
+  },
+  "mutationBadgeLabel": "Mutasi"
 }

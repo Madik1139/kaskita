@@ -422,5 +422,20 @@
   "splitEqualFriendsOnlyBtn": "Split (Friends)",
   "splitMultiSummaryText": "Cash Out: {walletOut} -> Your Expense: {pureExpense} | Receivable ({count} friends): {friendShare}",
   "splitFullTalanganInfo": "Full advance (100%) — recorded as receivable, your expense is Rp 0.",
-  "fullTalanganSubtitle": "{wallet} • Full Advance • {contacts}"
+  "fullTalanganSubtitle": "{wallet} • Full Advance • {contacts}",
+  "replaceReceiptPhotoTitle": "Replace Receipt Photo",
+  "replaceReceiptPhotoSubtitle": "Choose whether to replace only the photo attachment without changing fields, or re-scan to update transaction details.",
+  "replacePhotoOnlyBtn": "Replace Photo Only",
+  "replacePhotoAndScanBtn": "Scan & Update",
+  "lockedTransactionBannerTitle": "Record Locked (Has Installments)",
+  "lockedTransactionBannerSubtitle": "This record cannot be edited or deleted because it already has installment payments in the Debt Book. Cancel the payment first to edit it.",
+  "openInDebtBookBtn": "Open in Debt Book",
+  "deleteContactHasHistorySubtitle": "Contact {name} is settled, but still has historical debt records and cannot be deleted to preserve ledger accuracy.",
+  "autoLockGraceTitle": "Auto-Lock Delay",
+  "autoLockGraceImmediate": "Immediately",
+  "autoLockGraceSeconds": "{seconds} seconds",
+  "autoLockGraceMinutes": "{minutes} minutes",
+  "aiDeleteKeyConfirmSubtitle": "Your Gemini API key will be removed from secure device storage and smart AI mode will be disabled.",
+  "splitEditingContextBanner": "Editing share: {name} • Your share: {myShare}",
+  "mutationBadgeLabel": "Mutation"
 }

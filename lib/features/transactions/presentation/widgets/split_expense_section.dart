@@ -25,6 +25,8 @@ class SplitExpenseSection extends StatelessWidget {
     required this.onSplitEqualWithMe,
     required this.onSplitEqualFriendsOnly,
     required this.contacts,
+    this.isAutoEqualWithMe = false,
+    this.isAutoFriendsOnly = false,
     this.onAddContactForIndex,
     this.dueDate,
     this.onPickDueDate,
@@ -47,6 +49,8 @@ class SplitExpenseSection extends StatelessWidget {
   final VoidCallback onSplitEqualWithMe;
   final VoidCallback onSplitEqualFriendsOnly;
   final List<ContactOptionModel> contacts;
+  final bool isAutoEqualWithMe;
+  final bool isAutoFriendsOnly;
   final ValueChanged<int>? onAddContactForIndex;
   final DateTime? dueDate;
   final VoidCallback? onPickDueDate;
@@ -175,6 +179,17 @@ class SplitExpenseSection extends StatelessWidget {
                         children: <Widget>[
                           Expanded(
                             child: OutlinedButton.icon(
+                              style: isAutoEqualWithMe
+                                  ? OutlinedButton.styleFrom(
+                                      backgroundColor:
+                                          accent.withValues(alpha: 0.14),
+                                      foregroundColor: accent,
+                                      side: BorderSide(
+                                        color: accent,
+                                        width: 1.5,
+                                      ),
+                                    )
+                                  : null,
                               onPressed: onSplitEqualWithMe,
                               icon: const Icon(LucideIcons.divide, size: 14),
                               label: FittedBox(
@@ -186,6 +201,17 @@ class SplitExpenseSection extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: OutlinedButton.icon(
+                              style: isAutoFriendsOnly
+                                  ? OutlinedButton.styleFrom(
+                                      backgroundColor:
+                                          accent.withValues(alpha: 0.14),
+                                      foregroundColor: accent,
+                                      side: BorderSide(
+                                        color: accent,
+                                        width: 1.5,
+                                      ),
+                                    )
+                                  : null,
                               onPressed: onSplitEqualFriendsOnly,
                               icon: const Icon(LucideIcons.users, size: 14),
                               label: FittedBox(
@@ -339,30 +365,41 @@ class _SplitParticipantRow extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           flex: 4,
-          child: InkWell(
-            onTap: onSelectAmount,
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.surface(context),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: isOverSplit
-                      ? negative
-                      : (isEditingAmount ? accent : AppColors.border(context)),
-                  width: (isEditingAmount || isOverSplit) ? 1.5 : 1,
-                ),
-              ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: TabularCurrencyText(
-                  amount: share.amount,
-                  fontSize: 14,
-                  semanticType: isOverSplit
-                      ? CurrencySemanticType.negative
-                      : CurrencySemanticType.positive,
+          child: Semantics(
+            button: true,
+            selected: isEditingAmount,
+            child: InkWell(
+              onTap: onSelectAmount,
+              borderRadius: BorderRadius.circular(8),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  alignment: Alignment.centerRight,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface(context),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: isOverSplit
+                          ? negative
+                          : (isEditingAmount
+                              ? accent
+                              : AppColors.inputBorder(context)),
+                      width: (isEditingAmount || isOverSplit) ? 1.5 : 1,
+                    ),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: TabularCurrencyText(
+                      amount: share.amount,
+                      fontSize: 14,
+                      semanticType: isOverSplit
+                          ? CurrencySemanticType.negative
+                          : CurrencySemanticType.positive,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -378,9 +415,8 @@ class _SplitParticipantRow extends StatelessWidget {
               size: 16,
               color: AppColors.textSecondary(context),
             ),
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 36),
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             padding: EdgeInsets.zero,
-            visualDensity: VisualDensity.compact,
           ),
         ],
       ],

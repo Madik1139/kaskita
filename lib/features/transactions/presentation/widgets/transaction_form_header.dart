@@ -15,6 +15,7 @@ class TransactionFormAppBar extends StatelessWidget
     required this.readyToSave,
     required this.onSaveOrNext,
     this.editingFriendShare = false,
+    this.isLocked = false,
     this.onDelete,
     super.key,
   });
@@ -23,6 +24,7 @@ class TransactionFormAppBar extends StatelessWidget
   final bool isSubmitting;
   final bool readyToSave;
   final bool editingFriendShare;
+  final bool isLocked;
   final VoidCallback onSaveOrNext;
   final VoidCallback? onDelete;
 
@@ -37,7 +39,7 @@ class TransactionFormAppBar extends StatelessWidget
         isEditing ? l10n.editTransactionTitle : l10n.recordTransactionBtn,
       ),
       actions: <Widget>[
-        if (isEditing && onDelete != null)
+        if (isEditing && !isLocked && onDelete != null)
           IconButton(
             tooltip: l10n.delete,
             onPressed: isSubmitting ? null : onDelete,
@@ -47,19 +49,20 @@ class TransactionFormAppBar extends StatelessWidget
               color: AppColors.negative(context),
             ),
           ),
-        Padding(
-          padding: const EdgeInsets.only(right: 10),
-          child: TextButton.icon(
-            onPressed: isSubmitting ? null : onSaveOrNext,
-            icon: const Icon(LucideIcons.check, size: 17),
-            label: Text(
-              editingFriendShare
-                  ? l10n.doneStepBtn
-                  : (readyToSave ? l10n.save : l10n.nextStepBtn),
-              style: const TextStyle(fontWeight: FontWeight.w700),
+        if (!isLocked)
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: TextButton.icon(
+              onPressed: isSubmitting ? null : onSaveOrNext,
+              icon: const Icon(LucideIcons.check, size: 17),
+              label: Text(
+                editingFriendShare
+                    ? l10n.doneStepBtn
+                    : (readyToSave ? l10n.save : l10n.nextStepBtn),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
             ),
           ),
-        ),
       ],
     );
   }

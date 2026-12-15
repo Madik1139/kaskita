@@ -74,14 +74,32 @@ class ActiveDebtRow extends StatelessWidget {
                         ),
                   ),
                   if (item.dueDate != null && item.dueDate!.isNotEmpty)
-                    Text(
-                      '${l10n.dueDateLabel}: ${_formatIso(item.dueDate!, context.currentLanguageCode)}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: isOverdue
-                                ? AppColors.negative(context)
-                                : AppColors.warning(context),
-                            fontWeight: FontWeight.w600,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (isOverdue) ...<Widget>[
+                          Icon(
+                            LucideIcons.triangleAlert,
+                            size: 13,
+                            color: AppColors.negative(context),
                           ),
+                          const SizedBox(width: 4),
+                        ],
+                        Flexible(
+                          child: Text(
+                            isOverdue
+                                ? '${l10n.filterOverdue} • ${_formatIso(item.dueDate!, context.currentLanguageCode)}'
+                                : '${l10n.dueDateLabel}: ${_formatIso(item.dueDate!, context.currentLanguageCode)}',
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: isOverdue
+                                          ? AppColors.negative(context)
+                                          : AppColors.warning(context),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                          ),
+                        ),
+                      ],
                     ),
                   if (item.status == 'PARTIAL' &&
                       item.principalAmount > 0) ...<Widget>[

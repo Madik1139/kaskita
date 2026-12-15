@@ -60,6 +60,8 @@ class _VoiceInputSheetState extends ConsumerState<VoiceInputSheet> {
   SmartInputResult _parsed = const SmartInputResult();
   bool _isListening = false;
   bool _isAnalyzingAi = false;
+  bool _isApplying = false;
+  Future<void>? _activeAiRefinementFuture;
   String? _aiFallbackNotice;
   String? _errorMessage;
 
@@ -135,17 +137,33 @@ class _VoiceInputSheetState extends ConsumerState<VoiceInputSheet> {
 
   Future<void> _stopListening() async {
     await ref.read(voiceInputServiceProvider).stopListening();
-    if (mounted) {
-      setState(() => _isListening = false);
-      if (_transcript.trim().isNotEmpty && !_parsed.parsedByAi) {
-        await _refineWithGeminiIfEnabled(_transcript);
-      }
+    if (!mounted) return;
+    setState(() => _isListening = false);
+    if (_activeAiRefinementFuture != null) {
+      await _activeAiRefinementFuture;
+      return;
+    }
+    if (_transcript.trim().isNotEmpty && !_parsed.parsedByAi) {
+      await _refineWithGeminiIfEnabled(_transcript);
     }
   }
 
-  Future<void> _refineWithGeminiIfEnabled(String transcript) async {
+  Future<void> _refineWithGeminiIfEnabled(String transcript) {
+    if (_activeAiRefinementFuture != null) {
+      return _activeAiRefinementFuture!;
+    }
+    final Future<void> task = _runGeminiRefinement(transcript);
+    _activeAiRefinementFuture = task;
+    return task.whenComplete(() {
+      if (identical(_activeAiRefinementFuture, task)) {
+        _activeAiRefinementFuture = null;
+      }
+    });
+  }
+
+  Future<void> _runGeminiRefinement(String transcript) async {
     final AiConfigModel? aiConfig = ref.read(aiConfigProvider).valueOrNull;
-    if (aiConfig == null || !aiConfig.isActive || _isAnalyzingAi) {
+    if (aiConfig == null || !aiConfig.isActive) {
       return;
     }
     final String? apiKey = await ref.read(aiConfigServiceProvider).getApiKey();
@@ -496,7 +514,7 @@ class _VoiceInputSheetState extends ConsumerState<VoiceInputSheet> {
             children: <Widget>[
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _isAnalyzingAi ? null : _retry,
+                  onPressed: (_isAnalyzingAi || _isApplying) ? null : _retry,
                   icon: const Icon(LucideIcons.rotateCcw, size: 16),
                   label: Text(l10n.voiceRetryBtn),
                 ),
@@ -506,15 +524,28 @@ class _VoiceInputSheetState extends ConsumerState<VoiceInputSheet> {
                 flex: 2,
                 child: FilledButton.icon(
                   key: const Key('voice_apply_btn'),
-                  onPressed: canApply
+                  onPressed: (canApply && !_isAnalyzingAi && !_isApplying)
                       ? () async {
-                          await _stopListening();
-                          if (context.mounted) {
-                            Navigator.of(context).pop(_parsed);
+                          setState(() => _isApplying = true);
+                          try {
+                            await _stopListening();
+                            if (context.mounted) {
+                              Navigator.of(context).pop(_parsed);
+                            }
+                          } finally {
+                            if (mounted) {
+                              setState(() => _isApplying = false);
+                            }
                           }
                         }
                       : null,
-                  icon: const Icon(LucideIcons.check, size: 16),
+                  icon: (_isAnalyzingAi || _isApplying)
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(LucideIcons.check, size: 16),
                   label: Text(l10n.applyToFormBtn),
                 ),
               ),
