@@ -13,7 +13,7 @@
   paper: "a4",
   margin: (x: 2.0cm, y: 2.2cm),
   header: align(right)[
-    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.9.1)]
+    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.10.0)]
   ],
   footer: context [
     #line(length: 100%, stroke: 0.5pt + rgb("#E4E2DD"))
@@ -95,7 +95,7 @@
     fill: rgb("#0F5247"),
     inset: (x: 14pt, y: 6pt),
     radius: 4pt,
-    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.9.1]
+    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.10.0]
   )
   #v(0.4cm)
   #text(size: 26pt, weight: "bold", fill: rgb("#141518"))[KasKita]
@@ -498,15 +498,16 @@ Aplikasi KasKita memiliki **4 Tab Navigasi Utama**: *Beranda*, *Buku Hutang*, *L
 == Tab 3 (Laporan)
 1. *Ringkasan Arus Kas, Anggaran Bulanan, & Grafik 6 Bulan:* Pantau pemasukan, konsumsi murni, rasio tabungan, progres batas anggaran per kategori, serta diagram batang perbandingan 6 bulan.
 2. *Rincian Pengeluaran per Kategori:* Daftar persentase dan total nominal pengeluaran murni pada periode terpilih yang dapat diketuk untuk melihat daftar catatan aslinya.
-3. *Ekspor e-Statement Bulanan (PDF & CSV • v1.9.1):* Ketuk tombol *e-Statement* di kanan atas Tab Laporan untuk membuat rekening koran bulanan dalam format *PDF* siap cetak (lengkap dengan saldo awal, saldo akhir, ringkasan kategori, dan tabel mutasi bersaldo berjalan) maupun *CSV Bulanan* yang bisa difilter berdasarkan bulan dan dompet, lalu langsung pilih *Simpan ke Perangkat* atau *Buat & Bagikan*.
+3. *Ekspor e-Statement Bulanan, Tahunan, & Rentang Kustom (PDF & CSV • v1.10.0):* Ketuk tombol *e-Statement* di kanan atas Tab Laporan (atau lewat sub-menu *Ekspor Laporan & e-Statement* di Pengaturan) untuk membuat rekening koran **Bulanan**, **Tahunan** (lengkap dengan tabel rekap 12 bulan), maupun **Rentang Tanggal Kustom** dalam format *PDF* multi-halaman siap cetak atau *CSV* per dompet, lalu pilih *Simpan ke Perangkat* atau *Buat & Bagikan*.
 
 == Tab 4 (Pengaturan)
 1. *Preferensi Aplikasi (Bahasa & Tema):* Pilih bahasa antarmuka (*Bahasa Indonesia* / *English*) serta mode tampilan (*Ikuti Sistem*, *Terang*, atau *Gelap*) yang langsung memperbarui seluruh layar secara instan.
 2. *Manajemen Dompet, Kategori, Transaksi Berulang, & Reset Data:* Buka *Kelola Dompet*, *Kelola Kategori*, atau *Transaksi Berulang & Tagihan* untuk mengelola dompet, penyesuaian saldo, kategori kustom, dan jadwal rutin bulanan. Tersedia pula menu *Reset Data (Rp 0)* dengan konfirmasi aman jika ingin memulai pembukuan baru dari awal.
 3. *Asisten AI Pintar (Opsional • BYOK):* Anda dapat menambahkan *Gemini API Key* milik sendiri (mendukung format `AIza...` maupun format baru `AQ....` dari Google AI Studio atau Vertex AI Express Mode) untuk meningkatkan kecerdasan bacaan suara dan foto struk (termasuk memahami talangan teman, pilihan dompet, nota tulisan tangan, atau struk buram). Kartu pengaturan menampilkan status *Tersimpan* atau *Belum Diatur* secara jelas. API Key disimpan terenkripsi di perangkat dan tidak pernah ikut di file cadangan; saat *offline*, aplikasi otomatis kembali ke deteksi lokal.
 4. *Kunci Aplikasi (PIN 6 Digit & Biometrik), Pengingat Jatuh Tempo, & Pengingat Catat Harian 2 Jadwal (v1.9.0):* Lindungi privasi catatan kas dengan PIN 6 digit (jeda kunci otomatis fleksibel + tirai privasi) dan biometrik. Pengingat jatuh tempo *H-1* & *Hari-H pukul 09:00* serta *Pengingat Catat Harian* (aktif secara default dengan 2 jadwal terpisah: *Siang 13:00* dan *Malam 20:00* yang masing-masing bisa diaktifkan/dimatikan dan diubah jamnya) membantu menjaga catatan tetap disiplin.
-5. *Backup & Restore Lengkap + Foto (`.zip` / `.json` / `.db`) & Ekspor e-Statement / `.csv`:* Gunakan *Cadangkan Lengkap + Foto (`.zip`)* agar seluruh data buku kas beserta foto struk dapat dipulihkan secara utuh, *Ekspor e-Statement Bulanan (PDF/CSV)* untuk laporan per bulan & dompet, atau *Ekspor Laporan (`.csv`)* untuk seluruh data transaksi. Seluruh menu ekspor (termasuk *Struk Tagihan PNG* di Buku Hutang) menyediakan opsi *Simpan ke Perangkat* maupun *Bagikan*.
-6. *Cek Pembaruan Otomatis (OTA via GitHub Releases):* Ketuk menu *Cek Pembaruan Aplikasi* untuk memeriksa rilis terbaru KasKita dan mengunduhnya secara langsung tanpa menghapus data keuangan Anda.
+5. *Sub-Menu Cadangkan & Pulihkan serta Ekspor Laporan (v1.10.0):* Menu *Cadangkan & Pulihkan Data* merangkum opsi utama *Cadangkan Lengkap + Foto (`.zip`)*, format lanjutan (`.json` / `.db`), serta *Pulihkan Cadangan*. Menu *Ekspor Laporan & e-Statement* merangkum *e-Statement Bulanan, Tahunan, Rentang Kustom (PDF/CSV)* serta *Ekspor Semua Transaksi (`.csv`)* dengan pilihan *Simpan ke Perangkat* maupun *Bagikan*.
+6. *Pusat Bantuan, Panduan Awal, & Kirim Masukan (v1.10.0):* Pengguna baru disambut 3 kartu *Panduan Singkat Awal (Welcome Tour)* sebelum mengatur saldo awal. Kapan saja, buka *Pusat Bantuan & Panduan* di Pengaturan untuk membaca panduan cepat, glosarium istilah (*Dana Aman*, *Kekayaan Bersih*, *Konsumsi Murni*), FAQ, atau memutar ulang *Welcome Tour*. Tersedia pula menu *Kirim Masukan & Laporan Bug* (GitHub Issues, Email, dan salin info versi).
+7. *Cek Pembaruan OTA Otomatis, Pembaruan Wajib, & Apa yang Baru (v1.10.0):* Saat perangkat terhubung ke internet, KasKita otomatis mengecek pembaruan terbaru secara senyap (mendukung tombol *Abaikan* untuk update opsional dan kunci pembaruan untuk rilis wajib). Setelah memperbarui versi, ringkasan *Apa yang Baru (What's New)* tampil otomatis satu kali dan dapat dibuka kembali kapan saja di Pengaturan.
 
 == Catat Cepat via Suara, Scan Struk, & Bagikan dari Aplikasi Lain (v1.5.0)
 Selain mengetik manual, Anda kini dapat mencatat transaksi langsung menggunakan *Suara*, *Kamera/Galeri*, maupun membagikan gambar langsung dari aplikasi lain (*Share to KasKita*):
@@ -524,7 +525,7 @@ Selain mengetik manual, Anda kini dapat mencatat transaksi langsung menggunakan 
   inset: 10pt,
   [
     #block(fill: rgb("#141518"), width: 100%, inset: 5pt, radius: 3pt)[
-      #text(fill: white, weight: "bold", size: 8pt)[Preview Input Pintar, e-Statement Bulanan, & Tab Pengaturan • v1.9.1]
+      #text(fill: white, weight: "bold", size: 8pt)[Preview Input Pintar, e-Statement, & Tab Pengaturan • v1.10.0]
     ]
     #v(6pt)
     #grid(
@@ -545,8 +546,8 @@ Selain mengetik manual, Anda kini dapat mencatat transaksi langsung menggunakan 
         #text(size: 7pt)[• Bahasa & Tema: *ID • Sistem/Terang/Gelap*]\
         #text(size: 7pt)[• Asisten AI (BYOK): *Gemini API Key (Tersimpan/Belum)*]\
         #text(size: 7pt)[• Kunci Aplikasi (PIN/Biometrik) & Pengingat Siang/Malam]\
-        #text(size: 7pt, fill: rgb("#0F5247"))[[e-Statement PDF/CSV] [Backup ZIP] [JSON/DB]]\
-        #text(size: 7pt, fill: rgb("#1D4ED8"))[[Pulihkan Cadangan] [Cek Update OTA]]
+        #text(size: 7pt, fill: rgb("#0F5247"))[[Cadangkan & Pulihkan] [Ekspor & e-Statement]]\
+        #text(size: 7pt, fill: rgb("#1D4ED8"))[[Pusat Bantuan] [Masukan] [Apa yang Baru & OTA]]
       ],
     )
   ]

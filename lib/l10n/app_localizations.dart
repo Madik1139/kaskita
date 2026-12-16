@@ -3293,6 +3293,534 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Ganti Gemini API Key (Opsional)'**
   String get aiApiKeyReplaceLabel;
+
+  /// No description provided for @statementTypeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis Periode'**
+  String get statementTypeLabel;
+
+  /// No description provided for @statementTypeMonthly.
+  ///
+  /// In id, this message translates to:
+  /// **'Bulanan'**
+  String get statementTypeMonthly;
+
+  /// No description provided for @statementTypeAnnual.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahunan'**
+  String get statementTypeAnnual;
+
+  /// No description provided for @statementTypeCustom.
+  ///
+  /// In id, this message translates to:
+  /// **'Kustom'**
+  String get statementTypeCustom;
+
+  /// No description provided for @statementSheetTitleGeneral.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor e-Statement'**
+  String get statementSheetTitleGeneral;
+
+  /// No description provided for @statementSheetSubtitleGeneral.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih jenis periode (Bulanan, Tahunan, atau Kustom), dompet, dan format PDF/CSV.'**
+  String get statementSheetSubtitleGeneral;
+
+  /// No description provided for @statementYearLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahun'**
+  String get statementYearLabel;
+
+  /// No description provided for @statementDateRangeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Rentang Tanggal'**
+  String get statementDateRangeLabel;
+
+  /// No description provided for @statementPickDateRangeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk untuk memilih tanggal mulai & akhir'**
+  String get statementPickDateRangeHint;
+
+  /// No description provided for @statementFormatCsvTitleGeneral.
+  ///
+  /// In id, this message translates to:
+  /// **'CSV e-Statement (Excel / Sheets)'**
+  String get statementFormatCsvTitleGeneral;
+
+  /// No description provided for @statementSaveCancelledMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Penyimpanan file dibatalkan.'**
+  String get statementSaveCancelledMsg;
+
+  /// No description provided for @backupSubmenuTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangkan & Pulihkan Data'**
+  String get backupSubmenuTitle;
+
+  /// No description provided for @backupSubmenuSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangkan penuh (.ZIP), format lanjutan (.JSON / .DB), & pulihkan data'**
+  String get backupSubmenuSubtitle;
+
+  /// No description provided for @backupRecommendedBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Disarankan'**
+  String get backupRecommendedBadge;
+
+  /// No description provided for @backupAdvancedFormatsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'FORMAT CADANGAN LANJUTAN'**
+  String get backupAdvancedFormatsTitle;
+
+  /// No description provided for @backupJsonSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Data teks ringan tanpa foto struk, aman lintas versi aplikasi'**
+  String get backupJsonSubtitle;
+
+  /// No description provided for @backupDbSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Salinan database SQLite mentah tanpa foto struk (untuk keperluan teknis)'**
+  String get backupDbSubtitle;
+
+  /// No description provided for @backupRestoreSectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'PULIHKAN DATA'**
+  String get backupRestoreSectionTitle;
+
+  /// No description provided for @backupRestoreSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Mendukung file cadangan .ZIP, .JSON, maupun .DB'**
+  String get backupRestoreSubtitle;
+
+  /// No description provided for @exportSubmenuTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor Laporan & e-Statement'**
+  String get exportSubmenuTitle;
+
+  /// No description provided for @exportSubmenuSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'e-Statement Bulanan, Tahunan, Rentang Kustom (PDF/CSV), & CSV semua data'**
+  String get exportSubmenuSubtitle;
+
+  /// No description provided for @exportStatementAnnualTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'e-Statement Tahunan (PDF / CSV)'**
+  String get exportStatementAnnualTitle;
+
+  /// No description provided for @exportStatementAnnualSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Rekap 12 bulan, ringkasan kategori setahun, & mutasi lengkap'**
+  String get exportStatementAnnualSubtitle;
+
+  /// No description provided for @exportStatementCustomTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'e-Statement Rentang Kustom (PDF / CSV)'**
+  String get exportStatementCustomTitle;
+
+  /// No description provided for @exportStatementCustomSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih tanggal mulai & akhir bebas (triwulan, proyek, atau liburan)'**
+  String get exportStatementCustomSubtitle;
+
+  /// No description provided for @exportAllCsvTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor Semua Transaksi (.CSV)'**
+  String get exportAllCsvTitle;
+
+  /// No description provided for @exportAllCsvSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Seluruh riwayat transaksi sepanjang waktu dari semua dompet (tanpa filter)'**
+  String get exportAllCsvSubtitle;
+
+  /// No description provided for @helpAndFeedbackSectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'BANTUAN & MASUKAN'**
+  String get helpAndFeedbackSectionTitle;
+
+  /// No description provided for @helpCenterTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pusat Bantuan & Panduan'**
+  String get helpCenterTitle;
+
+  /// No description provided for @helpCenterSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Panduan cepat fitur, istilah keuangan KasKita, & tanya jawab (FAQ)'**
+  String get helpCenterSubtitle;
+
+  /// No description provided for @helpQuickStartSection.
+  ///
+  /// In id, this message translates to:
+  /// **'PANDUAN CEPAT FITUR'**
+  String get helpQuickStartSection;
+
+  /// No description provided for @helpGlossarySection.
+  ///
+  /// In id, this message translates to:
+  /// **'ISTILAH PENTING DI KASKITA'**
+  String get helpGlossarySection;
+
+  /// No description provided for @helpFaqSection.
+  ///
+  /// In id, this message translates to:
+  /// **'PERTANYAAN UMUM (FAQ)'**
+  String get helpFaqSection;
+
+  /// No description provided for @helpGuideRecordTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'1. Catat Transaksi (< 5 Detik)'**
+  String get helpGuideRecordTitle;
+
+  /// No description provided for @helpGuideRecordBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Ketuk tombol + di bawah untuk mencatat Pengeluaran, Pemasukan, Piutang, Hutang, atau Transfer. Anda juga bisa memakai kalkulator bawaan, Dikte Suara, atau Scan Struk.'**
+  String get helpGuideRecordBody;
+
+  /// No description provided for @helpGuideSplitTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'2. Talangan Makan / Split Bill'**
+  String get helpGuideSplitTitle;
+
+  /// No description provided for @helpGuideSplitBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Di mode Pengeluaran, aktifkan toggle \'Sekalian Talangi Teman\'. Total uang tetap keluar dari dompet, tetapi grafik pengeluaran hanya mencatat porsi konsumsi Anda sementara porsi teman otomatis masuk Buku Hutang.'**
+  String get helpGuideSplitBody;
+
+  /// No description provided for @helpGuideDebtTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'3. Buku Hutang, Cicilan FIFO, & Auto-Netting'**
+  String get helpGuideDebtTitle;
+
+  /// No description provided for @helpGuideDebtBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Saat teman mencicil, KasKita otomatis melunasi tagihan paling lama terlebih dahulu (FIFO). Jika Anda dan teman saling berhutang, gunakan fitur Potong Saldo Silang (Auto-Netting) agar sisa tagihan langsung diselisihkan.'**
+  String get helpGuideDebtBody;
+
+  /// No description provided for @helpGuideBudgetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'4. Anggaran, Transaksi Berulang, & e-Statement'**
+  String get helpGuideBudgetTitle;
+
+  /// No description provided for @helpGuideBudgetBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Atur batas belanja bulanan per kategori di Tab Laporan, jadwalkan tagihan rutin di Transaksi Berulang, dan unduh laporan rekening koran Bulanan, Tahunan, atau Rentang Kustom dalam format PDF/CSV.'**
+  String get helpGuideBudgetBody;
+
+  /// No description provided for @helpGuideBackupTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'5. Cadangan Offline & Keamanan PIN'**
+  String get helpGuideBackupTitle;
+
+  /// No description provided for @helpGuideBackupBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua data 100% tersimpan di perangkat Anda. Biasakan membuat Cadangan Lengkap (.ZIP) secara berkala di Pengaturan agar data & foto struk aman saat berganti HP.'**
+  String get helpGuideBackupBody;
+
+  /// No description provided for @helpGlossarySafeFundsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Dana Aman Siap Pakai'**
+  String get helpGlossarySafeFundsTitle;
+
+  /// No description provided for @helpGlossarySafeFundsBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo seluruh dompet dikurangi total hutang yang harus Anda bayar ke orang lain. Ini adalah uang yang benar-benar aman untuk dibelanjakan.'**
+  String get helpGlossarySafeFundsBody;
+
+  /// No description provided for @helpGlossaryNetWorthTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kekayaan Bersih'**
+  String get helpGlossaryNetWorthTitle;
+
+  /// No description provided for @helpGlossaryNetWorthBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo dompet + total piutang (uang Anda yang dipinjam teman) - total hutang Anda.'**
+  String get helpGlossaryNetWorthBody;
+
+  /// No description provided for @helpGlossaryPureExpenseTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Konsumsi Murni vs Arus Kas'**
+  String get helpGlossaryPureExpenseTitle;
+
+  /// No description provided for @helpGlossaryPureExpenseBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Meminjamkan uang atau menalangi teman mengurangi saldo dompet (arus kas), tetapi tidak dihitung sebagai Konsumsi Murni agar laporan pengeluaran Anda tetap akurat.'**
+  String get helpGlossaryPureExpenseBody;
+
+  /// No description provided for @helpFaqOfflineQ.
+  ///
+  /// In id, this message translates to:
+  /// **'Apakah data saya dikirim ke server?'**
+  String get helpFaqOfflineQ;
+
+  /// No description provided for @helpFaqOfflineA.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak. KasKita 100% offline-first dan menyimpan seluruh buku kas di SQLite lokal HP Anda. Internet hanya digunakan jika Anda mengecek pembaruan OTA atau memakai fitur AI (Gemini BYOK) secara opsional.'**
+  String get helpFaqOfflineA;
+
+  /// No description provided for @helpFaqBackupFormatQ.
+  ///
+  /// In id, this message translates to:
+  /// **'Apa bedanya cadangan .ZIP, .JSON, dan .DB?'**
+  String get helpFaqBackupFormatQ;
+
+  /// No description provided for @helpFaqBackupFormatA.
+  ///
+  /// In id, this message translates to:
+  /// **'Format .ZIP adalah yang paling lengkap (berisi data + semua foto struk). Format .JSON hanya berisi data teks tanpa foto, sedangkan .DB adalah salinan mentah file SQLite untuk keperluan teknis.'**
+  String get helpFaqBackupFormatA;
+
+  /// No description provided for @helpFaqStatementQ.
+  ///
+  /// In id, this message translates to:
+  /// **'Di mana file e-Statement / Cadangan tersimpan?'**
+  String get helpFaqStatementQ;
+
+  /// No description provided for @helpFaqStatementA.
+  ///
+  /// In id, this message translates to:
+  /// **'Saat memilih \'Simpan ke Perangkat\', Anda bebas menentukan folder tujuan (misal folder Download atau Documents) lewat pemilih file sistem. Gunakan \'Bagikan\' untuk langsung mengirim ke WhatsApp, Email, atau Drive.'**
+  String get helpFaqStatementA;
+
+  /// No description provided for @feedbackMenuTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim Masukan & Laporan Bug'**
+  String get feedbackMenuTitle;
+
+  /// No description provided for @feedbackMenuSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Sampaikan saran fitur, kendala, atau ulasan langsung ke pengembang'**
+  String get feedbackMenuSubtitle;
+
+  /// No description provided for @feedbackSheetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim Masukan'**
+  String get feedbackSheetTitle;
+
+  /// No description provided for @feedbackSheetSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Masukan Anda sangat membantu pengembangan KasKita. Pilih saluran yang paling nyaman:'**
+  String get feedbackSheetSubtitle;
+
+  /// No description provided for @feedbackGithubTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Laporkan di GitHub Issues'**
+  String get feedbackGithubTitle;
+
+  /// No description provided for @feedbackGithubSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Cocok untuk laporan bug, usulan fitur baru, & memantau progres perbaikan'**
+  String get feedbackGithubSubtitle;
+
+  /// No description provided for @feedbackEmailTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim lewat Email'**
+  String get feedbackEmailTitle;
+
+  /// No description provided for @feedbackEmailSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka aplikasi email dengan informasi versi aplikasi terisi otomatis'**
+  String get feedbackEmailSubtitle;
+
+  /// No description provided for @feedbackCopyInfoBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin Info Versi Aplikasi'**
+  String get feedbackCopyInfoBtn;
+
+  /// No description provided for @feedbackInfoCopiedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Info versi aplikasi berhasil disalin.'**
+  String get feedbackInfoCopiedMsg;
+
+  /// No description provided for @welcomeTourBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'SELAMAT DATANG DI KASKITA'**
+  String get welcomeTourBadge;
+
+  /// No description provided for @welcomeTourSlide1Title.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat Cepat, Arus Kas & Konsumsi Terpisah'**
+  String get welcomeTourSlide1Title;
+
+  /// No description provided for @welcomeTourSlide1Body.
+  ///
+  /// In id, this message translates to:
+  /// **'Tekan tombol + untuk mencatat pengeluaran, pemasukan, atau transfer kurang dari 5 detik. Meminjamkan uang ke teman tidak akan mengotori grafik pengeluaran pribadi Anda.'**
+  String get welcomeTourSlide1Body;
+
+  /// No description provided for @welcomeTourSlide2Title.
+  ///
+  /// In id, this message translates to:
+  /// **'Buku Hutang Pintar & Talangan Teman'**
+  String get welcomeTourSlide2Title;
+
+  /// No description provided for @welcomeTourSlide2Body.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan \'Sekalian Talangi Teman\' saat makan bersama. Cicilan otomatis melunasi tagihan paling lama (FIFO) dan tersedia fitur Potong Saldo Silang jika saling berhutang.'**
+  String get welcomeTourSlide2Body;
+
+  /// No description provided for @welcomeTourSlide3Title.
+  ///
+  /// In id, this message translates to:
+  /// **'100% Offline, Aman, & Kendali Penuh'**
+  String get welcomeTourSlide3Title;
+
+  /// No description provided for @welcomeTourSlide3Body.
+  ///
+  /// In id, this message translates to:
+  /// **'Seluruh buku kas tersimpan lokal di HP Anda tanpa server luar. Lindungi dengan PIN/Biometrik, buat Cadangan Lengkap (.ZIP), dan ekspor e-Statement PDF/CSV kapan saja.'**
+  String get welcomeTourSlide3Body;
+
+  /// No description provided for @welcomeTourNextBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut'**
+  String get welcomeTourNextBtn;
+
+  /// No description provided for @welcomeTourStartBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai Atur Saldo'**
+  String get welcomeTourStartBtn;
+
+  /// No description provided for @welcomeTourDoneBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get welcomeTourDoneBtn;
+
+  /// No description provided for @helpReplayTourTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Putar Ulang Panduan Singkat'**
+  String get helpReplayTourTitle;
+
+  /// No description provided for @helpReplayTourSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat kembali 3 kartu pengenalan utama KasKita'**
+  String get helpReplayTourSubtitle;
+
+  /// No description provided for @whatsNewSheetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Apa yang Baru di v{version}'**
+  String whatsNewSheetTitle(String version);
+
+  /// No description provided for @whatsNewSheetSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Aplikasi berhasil diperbarui. Berikut ringkasan pembaruan terbaru:'**
+  String get whatsNewSheetSubtitle;
+
+  /// No description provided for @whatsNewGotItBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengerti'**
+  String get whatsNewGotItBtn;
+
+  /// No description provided for @whatsNewHistoryTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Apa yang Baru (Riwayat Versi)'**
+  String get whatsNewHistoryTitle;
+
+  /// No description provided for @whatsNewHistorySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat daftar perubahan & peningkatan pada versi terpasang'**
+  String get whatsNewHistorySubtitle;
+
+  /// No description provided for @whatsNewPreviousVersionsLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'VERSI SEBELUMNYA'**
+  String get whatsNewPreviousVersionsLabel;
+
+  /// No description provided for @whatsNewOpenGuideBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Panduan'**
+  String get whatsNewOpenGuideBtn;
+
+  /// No description provided for @otaMandatoryBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembaruan Wajib'**
+  String get otaMandatoryBadge;
+
+  /// No description provided for @otaMandatoryTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembaruan Wajib (v{version})'**
+  String otaMandatoryTitle(String version);
+
+  /// No description provided for @otaMandatoryNotice.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi ini memuat pembaruan penting. Harap perbarui aplikasi untuk melanjutkan penggunaan.'**
+  String get otaMandatoryNotice;
+
+  /// No description provided for @otaIgnoreVersionBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Abaikan'**
+  String get otaIgnoreVersionBtn;
 }
 
 class _AppLocalizationsDelegate

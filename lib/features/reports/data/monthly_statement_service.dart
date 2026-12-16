@@ -30,7 +30,36 @@ class MonthlyStatementService {
     required int month,
     int? walletId,
     required String languageCode,
+  }) {
+    return buildStatementDataForRange(
+      periodType: StatementPeriodType.monthly,
+      startDate: DateTime(year, month, 1),
+      endDateInclusive: DateTime(year, month + 1, 0),
+      walletId: walletId,
+      languageCode: languageCode,
+    );
+  }
+
+  /// Mengumpulkan data e-Statement untuk periode Bulanan, Tahunan, atau Rentang Kustom.
+  Future<MonthlyStatementData> buildStatementDataForRange({
+    required StatementPeriodType periodType,
+    required DateTime startDate,
+    required DateTime endDateInclusive,
+    int? walletId,
+    required String languageCode,
   }) async {
+    final DateTime normalizedStart =
+        DateTime(startDate.year, startDate.month, startDate.day);
+    final DateTime normalizedEnd = DateTime(
+      endDateInclusive.year,
+      endDateInclusive.month,
+      endDateInclusive.day,
+    );
+    final DateTime effectiveStart =
+        normalizedStart.isAfter(normalizedEnd) ? normalizedEnd : normalizedStart;
+    final DateTime effectiveEnd =
+        normalizedStart.isAfter(normalizedEnd) ? normalizedStart : normalizedEnd;
+
     final bool isEn = languageCode.toLowerCase().startsWith('en');
     final Database db = await _dbHelper.database;
 
@@ -52,27 +81,31 @@ class MonthlyStatementService {
       }
     }
 
-    final DateTime monthEndExclusive = DateTime(year, month + 1, 1);
-    final String endExclusiveIso = DateFormatter.toIsoDate(monthEndExclusive);
+    final DateTime rangeEndExclusive = DateTime(
+      effectiveEnd.year,
+      effectiveEnd.month,
+      effectiveEnd.day + 1,
+    );
+    final String endExclusiveIso = DateFormatter.toIsoDate(rangeEndExclusive);
 
-    final int deltaAfterMonth = await _computeNetDeltaFromDate(
+    final int deltaAfterRange = await _computeNetDeltaFromDate(
       db,
       startDateIso: endExclusiveIso,
       walletId: walletId,
       scopeWalletIds: scopeWalletIds,
     );
-    final int closingBalance = currentBalance - deltaAfterMonth;
+    final int closingBalance = currentBalance - deltaAfterRange;
 
-    final List<TransactionItemModel> monthTransactions =
-        await _transactionQueryRepository.getTransactionsByMonth(
-      year: year,
-      month: month,
+    final List<TransactionItemModel> periodTransactions =
+        await _transactionQueryRepository.getTransactionsByDateRange(
+      startDate: effectiveStart,
+      endDateInclusive: effectiveEnd,
       selectedWalletId: walletId,
     );
 
     // Urutkan kronologis ASC agar saldo berjalan rapi seperti rekening koran bank.
     final List<TransactionItemModel> chronological =
-        List<TransactionItemModel>.from(monthTransactions)
+        List<TransactionItemModel>.from(periodTransactions)
           ..sort((TransactionItemModel a, TransactionItemModel b) {
             final int cmp = a.trxDate.compareTo(b.trxDate);
             return cmp != 0 ? cmp : a.id.compareTo(b.id);
@@ -83,9 +116,12 @@ class MonthlyStatementService {
     int totalIncome = 0;
     int totalPureExpense = 0;
     int totalReceivableLent = 0;
-    int monthNetDelta = 0;
+    int periodNetDelta = 0;
 
     final Map<String, _CategoryAgg> catAggMap = <String, _CategoryAgg>{};
+    final List<_MonthAgg> monthAggs = periodType == StatementPeriodType.annual
+        ? List<_MonthAgg>.generate(12, (int i) => _MonthAgg(i + 1))
+        : const <_MonthAgg>[];
 
     for (final TransactionItemModel item in chronological) {
       final ({int cashIn, int cashOut}) flow = _resolveCashflowForScope(
@@ -95,18 +131,38 @@ class MonthlyStatementService {
       );
       totalCashIn += flow.cashIn;
       totalCashOut += flow.cashOut;
-      monthNetDelta += (flow.cashIn - flow.cashOut);
+      periodNetDelta += (flow.cashIn - flow.cashOut);
+
+      _MonthAgg? monthAgg;
+      if (monthAggs.isNotEmpty) {
+        final DateTime? parsedDate = DateTime.tryParse(item.trxDate);
+        if (parsedDate != null &&
+            parsedDate.month >= 1 &&
+            parsedDate.month <= 12) {
+          monthAgg = monthAggs[parsedDate.month - 1];
+          monthAgg.cashIn += flow.cashIn;
+          monthAgg.cashOut += flow.cashOut;
+          monthAgg.count += 1;
+        }
+      }
 
       if (item.trxType == 'INCOME') {
         totalIncome += item.pureConsumptionAmount;
+        if (monthAgg != null) {
+          monthAgg.income += item.pureConsumptionAmount;
+        }
       } else if (item.trxType == 'EXPENSE') {
         totalPureExpense += item.pureConsumptionAmount;
+        if (monthAgg != null) {
+          monthAgg.pureExpense += item.pureConsumptionAmount;
+        }
         if (item.totalWalletAmount > item.pureConsumptionAmount) {
           totalReceivableLent +=
               (item.totalWalletAmount - item.pureConsumptionAmount);
         }
         if (item.pureConsumptionAmount > 0) {
-          final String catName = item.categoryName ?? (isEn ? 'Other' : 'Lainnya');
+          final String catName =
+              item.categoryName ?? (isEn ? 'Other' : 'Lainnya');
           final _CategoryAgg agg = catAggMap.putIfAbsent(
             catName,
             () => _CategoryAgg(
@@ -123,7 +179,7 @@ class MonthlyStatementService {
       }
     }
 
-    final int openingBalance = closingBalance - monthNetDelta;
+    final int openingBalance = closingBalance - periodNetDelta;
 
     int running = openingBalance;
     final List<StatementEntryItem> entries = <StatementEntryItem>[];
@@ -176,9 +232,22 @@ class MonthlyStatementService {
         )
         .toList();
 
+    final List<StatementMonthlySummaryItem> monthlySummary = monthAggs
+        .map(
+          (_MonthAgg m) => StatementMonthlySummaryItem(
+            month: m.month,
+            cashIn: m.cashIn,
+            cashOut: m.cashOut,
+            income: m.income,
+            pureExpense: m.pureExpense,
+            transactionCount: m.count,
+          ),
+        )
+        .toList();
+
     return MonthlyStatementData(
-      year: year,
-      month: month,
+      year: effectiveStart.year,
+      month: effectiveStart.month,
       walletId: walletId,
       walletName: walletName,
       generatedAt: DateTime.now(),
@@ -191,6 +260,10 @@ class MonthlyStatementService {
       totalReceivableLent: totalReceivableLent,
       categoryBreakdown: breakdown,
       entries: entries,
+      periodType: periodType,
+      startDate: effectiveStart,
+      endDate: effectiveEnd,
+      monthlyBreakdown: monthlySummary,
     );
   }
 
@@ -210,19 +283,19 @@ class MonthlyStatementService {
     return MonthlyStatementPdfBuilder.build(data, languageCode: languageCode);
   }
 
-  /// Menghasilkan string `.csv` bulanan lengkap dengan header ringkasan & saldo berjalan.
+  /// Menghasilkan string `.csv` e-Statement lengkap dengan header ringkasan & saldo berjalan.
   String buildMonthlyCsv(
     MonthlyStatementData data, {
     required String languageCode,
   }) {
     final bool isEn = languageCode.toLowerCase().startsWith('en');
-    final String ym =
-        '${data.year.toString().padLeft(4, '0')}-${data.month.toString().padLeft(2, '0')}';
+    final String periodTag = _resolvePeriodTag(data);
+    final String docTitle = _resolveCsvHeaderTitle(data.periodType, isEn: isEn);
 
     final List<List<dynamic>> rows = <List<dynamic>>[
       <dynamic>[
-        isEn ? 'KasKita Monthly e-Statement' : 'KasKita e-Statement Bulanan',
-        ym,
+        docTitle,
+        periodTag,
         BackupRestoreService.sanitizeCsvCell(data.walletName),
       ],
       <dynamic>[
@@ -287,28 +360,29 @@ class MonthlyStatementService {
 
   Future<({String fileName, Uint8List bytes, String mimeType, String shareText})>
       _prepareStatementPayload({
-    required int year,
-    required int month,
+    required StatementPeriodType periodType,
+    required DateTime startDate,
+    required DateTime endDateInclusive,
     int? walletId,
     required StatementExportFormat format,
     required String languageCode,
   }) async {
     final bool isEn = languageCode.toLowerCase().startsWith('en');
-    final MonthlyStatementData data = await buildStatementData(
-      year: year,
-      month: month,
+    final MonthlyStatementData data = await buildStatementDataForRange(
+      periodType: periodType,
+      startDate: startDate,
+      endDateInclusive: endDateInclusive,
       walletId: walletId,
       languageCode: languageCode,
     );
 
-    final String ymTag =
-        '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}';
+    final String periodTag = _resolvePeriodTag(data);
     final String walletSlug = walletId != null
         ? '_${data.walletName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '')}'
         : '';
     final bool isPdf = format == StatementExportFormat.pdf;
     final String ext = isPdf ? 'pdf' : 'csv';
-    final String fileName = 'kaskita_estatement_$ymTag$walletSlug.$ext';
+    final String fileName = 'kaskita_estatement_$periodTag$walletSlug.$ext';
     final String mimeType = isPdf ? 'application/pdf' : 'text/csv';
 
     final Uint8List bytes;
@@ -322,9 +396,9 @@ class MonthlyStatementService {
       bytes = Uint8List.fromList(utf8.encode(csvText));
     }
 
-    final String shareText = isEn
-        ? 'KasKita e-Statement $ymTag (${data.walletName})'
-        : 'KasKita e-Statement Bulanan $ymTag (${data.walletName})';
+    final String sharePrefix =
+        _resolveCsvHeaderTitle(data.periodType, isEn: isEn);
+    final String shareText = '$sharePrefix $periodTag (${data.walletName})';
 
     return (
       fileName: fileName,
@@ -334,18 +408,29 @@ class MonthlyStatementService {
     );
   }
 
-  /// Membuat file `.pdf` atau `.csv` e-Statement Bulanan di folder sementara lalu membagikannya.
+  /// Membuat file `.pdf` atau `.csv` e-Statement di folder sementara lalu membagikannya.
   Future<void> exportAndShareStatement({
     required int year,
     required int month,
+    StatementPeriodType periodType = StatementPeriodType.monthly,
+    DateTime? startDate,
+    DateTime? endDateInclusive,
     int? walletId,
     required StatementExportFormat format,
     required String languageCode,
   }) async {
-    final ({String fileName, Uint8List bytes, String mimeType, String shareText})
-        payload = await _prepareStatementPayload(
+    final ({DateTime start, DateTime end}) range = _resolveEffectiveRange(
+      periodType: periodType,
       year: year,
       month: month,
+      startDate: startDate,
+      endDateInclusive: endDateInclusive,
+    );
+    final ({String fileName, Uint8List bytes, String mimeType, String shareText})
+        payload = await _prepareStatementPayload(
+      periodType: periodType,
+      startDate: range.start,
+      endDateInclusive: range.end,
       walletId: walletId,
       format: format,
       languageCode: languageCode,
@@ -357,19 +442,30 @@ class MonthlyStatementService {
     );
   }
 
-  /// Membuat file `.pdf` atau `.csv` e-Statement Bulanan lalu menyimpannya langsung ke perangkat.
+  /// Membuat file `.pdf` atau `.csv` e-Statement lalu menyimpannya langsung ke perangkat.
   /// Mengembalikan `true` jika berhasil disimpan, atau `false` jika dibatalkan pengguna.
   Future<bool> saveStatementToDevice({
     required int year,
     required int month,
+    StatementPeriodType periodType = StatementPeriodType.monthly,
+    DateTime? startDate,
+    DateTime? endDateInclusive,
     int? walletId,
     required StatementExportFormat format,
     required String languageCode,
   }) async {
-    final ({String fileName, Uint8List bytes, String mimeType, String shareText})
-        payload = await _prepareStatementPayload(
+    final ({DateTime start, DateTime end}) range = _resolveEffectiveRange(
+      periodType: periodType,
       year: year,
       month: month,
+      startDate: startDate,
+      endDateInclusive: endDateInclusive,
+    );
+    final ({String fileName, Uint8List bytes, String mimeType, String shareText})
+        payload = await _prepareStatementPayload(
+      periodType: periodType,
+      startDate: range.start,
+      endDateInclusive: range.end,
       walletId: walletId,
       format: format,
       languageCode: languageCode,
@@ -380,6 +476,55 @@ class MonthlyStatementService {
       mimeType: payload.mimeType,
       dialogTitle: payload.shareText,
     );
+  }
+
+  static ({DateTime start, DateTime end}) _resolveEffectiveRange({
+    required StatementPeriodType periodType,
+    required int year,
+    required int month,
+    DateTime? startDate,
+    DateTime? endDateInclusive,
+  }) {
+    if (periodType == StatementPeriodType.annual) {
+      return (start: DateTime(year, 1, 1), end: DateTime(year, 12, 31));
+    }
+    if (periodType == StatementPeriodType.custom &&
+        startDate != null &&
+        endDateInclusive != null) {
+      return (start: startDate, end: endDateInclusive);
+    }
+    return (start: DateTime(year, month, 1), end: DateTime(year, month + 1, 0));
+  }
+
+  static String _resolvePeriodTag(MonthlyStatementData data) {
+    switch (data.periodType) {
+      case StatementPeriodType.annual:
+        return data.year.toString().padLeft(4, '0');
+      case StatementPeriodType.custom:
+        return '${DateFormatter.toIsoDate(data.effectiveStartDate)}_${DateFormatter.toIsoDate(data.effectiveEndDate)}';
+      case StatementPeriodType.monthly:
+        return '${data.year.toString().padLeft(4, '0')}-${data.month.toString().padLeft(2, '0')}';
+    }
+  }
+
+  static String _resolveCsvHeaderTitle(
+    StatementPeriodType type, {
+    required bool isEn,
+  }) {
+    switch (type) {
+      case StatementPeriodType.annual:
+        return isEn
+            ? 'KasKita Annual e-Statement'
+            : 'KasKita e-Statement Tahunan';
+      case StatementPeriodType.custom:
+        return isEn
+            ? 'KasKita Custom e-Statement'
+            : 'KasKita e-Statement Periode Kustom';
+      case StatementPeriodType.monthly:
+        return isEn
+            ? 'KasKita Monthly e-Statement'
+            : 'KasKita e-Statement Bulanan';
+    }
   }
 
   Future<int> _computeNetDeltaFromDate(
@@ -562,5 +707,16 @@ class _CategoryAgg {
   final String iconName;
   final String colorHex;
   int amount = 0;
+  int count = 0;
+}
+
+class _MonthAgg {
+  _MonthAgg(this.month);
+
+  final int month;
+  int cashIn = 0;
+  int cashOut = 0;
+  int income = 0;
+  int pureExpense = 0;
   int count = 0;
 }

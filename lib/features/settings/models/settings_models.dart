@@ -79,6 +79,8 @@ class OtaReleaseCheckResult extends Equatable {
     required this.hasUpdate,
     this.downloadUrl,
     this.releaseNotes = '',
+    this.isMandatory = false,
+    this.minSupportedVersion,
   });
 
   final String currentVersion;
@@ -87,6 +89,8 @@ class OtaReleaseCheckResult extends Equatable {
   final bool hasUpdate;
   final String? downloadUrl;
   final String releaseNotes;
+  final bool isMandatory;
+  final String? minSupportedVersion;
 
   /// Membandingkan dua string versi semantik (`v1.2.0+10` vs `1.1.1`),
   /// dengan pemisahan sufiks pre-release (`-rc2`, `-beta.1`) agar pre-release
@@ -136,6 +140,8 @@ class OtaReleaseCheckResult extends Equatable {
         hasUpdate,
         downloadUrl,
         releaseNotes,
+        isMandatory,
+        minSupportedVersion,
       ];
 }
 

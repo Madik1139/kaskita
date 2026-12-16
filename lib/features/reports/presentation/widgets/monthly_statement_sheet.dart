@@ -6,7 +6,6 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/presentation/widgets/period_picker_sheet.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_motion.dart';
-import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../core/widgets/tactile_filter_chip.dart';
@@ -15,24 +14,28 @@ import '../../../wallets/models/wallet_model.dart';
 import '../../../wallets/providers/wallet_provider.dart';
 import '../../models/monthly_statement_model.dart';
 import '../../providers/report_provider.dart';
+import 'statement_period_selector.dart';
 
-/// Modal Bottom Sheet untuk memilih periode bulan, dompet, dan format
-/// (PDF e-Statement Rekening Koran atau CSV Bulanan) lalu mengekspor & membagikannya.
+/// Modal Bottom Sheet untuk mengekspor e-Statement (Bulanan, Tahunan, atau Rentang Kustom)
+/// dalam format PDF Rekening Koran atau CSV.
 class MonthlyStatementSheet extends ConsumerStatefulWidget {
   const MonthlyStatementSheet({
     required this.initialYear,
     required this.initialMonth,
+    this.initialPeriodType = StatementPeriodType.monthly,
     this.initialWalletId,
     super.key,
   });
 
   final int initialYear;
   final int initialMonth;
+  final StatementPeriodType initialPeriodType;
   final int? initialWalletId;
 
   static Future<void> show(
     BuildContext context, {
     DateTime? initialPeriod,
+    StatementPeriodType initialPeriodType = StatementPeriodType.monthly,
     int? initialWalletId,
   }) {
     final DateTime base = initialPeriod ?? DateTime.now();
@@ -43,6 +46,7 @@ class MonthlyStatementSheet extends ConsumerStatefulWidget {
       builder: (_) => MonthlyStatementSheet(
         initialYear: base.year,
         initialMonth: base.month,
+        initialPeriodType: initialPeriodType,
         initialWalletId: initialWalletId,
       ),
     );
@@ -54,10 +58,15 @@ class MonthlyStatementSheet extends ConsumerStatefulWidget {
 }
 
 class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
+  late StatementPeriodType _periodType;
   late DateTime _selectedPeriod;
+  late int _selectedYear;
+  late DateTimeRange _customRange;
   int? _selectedWalletId;
   StatementExportFormat _format = StatementExportFormat.pdf;
   String? _activeExportAction;
+  String? _inlineFeedbackMsg;
+  bool _inlineFeedbackIsError = false;
   int? _previewCount;
   bool _isLoadingPreview = true;
   int _previewRequestId = 0;
@@ -67,17 +76,39 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
   @override
   void initState() {
     super.initState();
+    _periodType = widget.initialPeriodType;
     _selectedPeriod = DateTime(widget.initialYear, widget.initialMonth, 1);
+    _selectedYear = widget.initialYear;
+    final DateTime monthStart = DateTime(widget.initialYear, widget.initialMonth, 1);
+    final DateTime monthEnd = DateTime(widget.initialYear, widget.initialMonth + 1, 0);
+    _customRange = DateTimeRange(start: monthStart, end: monthEnd);
     _selectedWalletId = widget.initialWalletId;
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadPreviewCount());
+  }
+
+  ({DateTime start, DateTime end}) _currentRange() {
+    switch (_periodType) {
+      case StatementPeriodType.annual:
+        return (
+          start: DateTime(_selectedYear, 1, 1),
+          end: DateTime(_selectedYear, 12, 31),
+        );
+      case StatementPeriodType.custom:
+        return (start: _customRange.start, end: _customRange.end);
+      case StatementPeriodType.monthly:
+        return (
+          start: DateTime(_selectedPeriod.year, _selectedPeriod.month, 1),
+          end: DateTime(_selectedPeriod.year, _selectedPeriod.month + 1, 0),
+        );
+    }
   }
 
   Future<void> _loadPreviewCount() async {
     if (!mounted) return;
     final int reqId = ++_previewRequestId;
     final String langCode = context.currentLanguageCode;
-    final int year = _selectedPeriod.year;
-    final int month = _selectedPeriod.month;
+    final ({DateTime start, DateTime end}) range = _currentRange();
+    final StatementPeriodType type = _periodType;
     final int? walletId = _selectedWalletId;
     if (!_isLoadingPreview) {
       setState(() => _isLoadingPreview = true);
@@ -85,9 +116,10 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
     try {
       final MonthlyStatementData preview = await ref
           .read(monthlyStatementServiceProvider)
-          .buildStatementData(
-            year: year,
-            month: month,
+          .buildStatementDataForRange(
+            periodType: type,
+            startDate: range.start,
+            endDateInclusive: range.end,
             walletId: walletId,
             languageCode: langCode,
           );
@@ -104,10 +136,21 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
     }
   }
 
+  void _selectPeriodType(StatementPeriodType type) {
+    if (_isExporting || _periodType == type) return;
+    setState(() {
+      _periodType = type;
+      _inlineFeedbackMsg = null;
+      _isLoadingPreview = true;
+    });
+    unawaited(_loadPreviewCount());
+  }
+
   void _selectWallet(int? walletId) {
     if (_isExporting || _selectedWalletId == walletId) return;
     setState(() {
       _selectedWalletId = walletId;
+      _inlineFeedbackMsg = null;
       _isLoadingPreview = true;
     });
     unawaited(_loadPreviewCount());
@@ -120,6 +163,17 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
         _selectedPeriod.month + delta,
         1,
       );
+      _selectedYear = _selectedPeriod.year;
+      _inlineFeedbackMsg = null;
+      _isLoadingPreview = true;
+    });
+    unawaited(_loadPreviewCount());
+  }
+
+  void _shiftYear(int delta) {
+    setState(() {
+      _selectedYear += delta;
+      _inlineFeedbackMsg = null;
       _isLoadingPreview = true;
     });
     unawaited(_loadPreviewCount());
@@ -133,6 +187,26 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
     if (picked != null && mounted) {
       setState(() {
         _selectedPeriod = DateTime(picked.year, picked.month, 1);
+        _selectedYear = picked.year;
+        _inlineFeedbackMsg = null;
+        _isLoadingPreview = true;
+      });
+      await _loadPreviewCount();
+    }
+  }
+
+  Future<void> _pickCustomRange() async {
+    final DateTime now = DateTime.now();
+    final DateTimeRange? picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2000, 1, 1),
+      lastDate: DateTime(now.year + 5, 12, 31),
+      initialDateRange: _customRange,
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _customRange = picked;
+        _inlineFeedbackMsg = null;
         _isLoadingPreview = true;
       });
       await _loadPreviewCount();
@@ -143,45 +217,71 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
     if (_isExporting) return;
     final AppLocalizations l10n = context.l10n;
     final String langCode = context.currentLanguageCode;
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final ({DateTime start, DateTime end}) range = _currentRange();
     final String actionKey = saveToDevice ? 'save' : 'share';
-    setState(() => _activeExportAction = actionKey);
+
+    setState(() {
+      _activeExportAction = actionKey;
+      _inlineFeedbackMsg = null;
+      _inlineFeedbackIsError = false;
+    });
+
     try {
       if (saveToDevice) {
         final bool saved = await ref
             .read(monthlyStatementServiceProvider)
             .saveStatementToDevice(
-              year: _selectedPeriod.year,
+              year: _periodType == StatementPeriodType.annual
+                  ? _selectedYear
+                  : _selectedPeriod.year,
               month: _selectedPeriod.month,
+              periodType: _periodType,
+              startDate: range.start,
+              endDateInclusive: range.end,
               walletId: _selectedWalletId,
               format: _format,
               languageCode: langCode,
             );
-        if (saved && mounted) {
+        if (!mounted) return;
+        if (saved) {
           Navigator.of(context).pop();
-          ScaffoldMessenger.of(context).showSnackBar(
+          messenger.hideCurrentSnackBar();
+          messenger.showSnackBar(
             SnackBar(content: Text(l10n.statementSavedMsg)),
           );
+        } else {
+          setState(() {
+            _inlineFeedbackMsg = l10n.statementSaveCancelledMsg;
+            _inlineFeedbackIsError = false;
+          });
         }
       } else {
         await ref.read(monthlyStatementServiceProvider).exportAndShareStatement(
-              year: _selectedPeriod.year,
+              year: _periodType == StatementPeriodType.annual
+                  ? _selectedYear
+                  : _selectedPeriod.year,
               month: _selectedPeriod.month,
+              periodType: _periodType,
+              startDate: range.start,
+              endDateInclusive: range.end,
               walletId: _selectedWalletId,
               format: _format,
               languageCode: langCode,
             );
-        if (mounted) {
-          Navigator.of(context).pop();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.statementGeneratedMsg)),
-          );
-        }
+        if (!mounted) return;
+        Navigator.of(context).pop();
+        messenger.hideCurrentSnackBar();
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.statementGeneratedMsg)),
+        );
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppException.resolveError(error, l10n))),
-        );
+        setState(() {
+          _inlineFeedbackMsg = AppException.resolveError(error, l10n);
+          _inlineFeedbackIsError = true;
+        });
       }
     } finally {
       if (mounted) {
@@ -193,14 +293,9 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final String langCode = context.currentLanguageCode;
     final List<WalletModel> wallets =
         ref.watch(walletsProvider).valueOrNull?.wallets ??
             const <WalletModel>[];
-    final String periodLabel = DateFormatter.fullMonthYear(
-      _selectedPeriod,
-      localeCode: langCode,
-    );
 
     return SafeArea(
       top: false,
@@ -236,7 +331,7 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    l10n.statementSheetTitle,
+                    l10n.statementSheetTitleGeneral,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
@@ -249,59 +344,21 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
               ],
             ),
             Text(
-              l10n.statementSheetSubtitle,
+              l10n.statementSheetSubtitleGeneral,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 14),
-            Text(
-              l10n.statementPeriodLabel.toUpperCase(),
-              style: Theme.of(context).textTheme.labelSmall,
-            ),
-            const SizedBox(height: 6),
-            TactileCard(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              backgroundColor: AppColors.surfaceSecondary(context),
-              child: Row(
-                children: <Widget>[
-                  IconButton(
-                    tooltip: l10n.previousPeriodTooltip,
-                    onPressed: _isExporting ? null : () => _shiftMonth(-1),
-                    icon: const Icon(LucideIcons.chevronLeft, size: 18),
-                  ),
-                  Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(6),
-                      onTap: _isExporting ? null : _pickMonthYear,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Text(
-                              periodLabel,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.w700),
-                            ),
-                            const SizedBox(width: 6),
-                            Icon(
-                              LucideIcons.calendar,
-                              size: 14,
-                              color: AppColors.accent(context),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: l10n.nextPeriodTooltip,
-                    onPressed: _isExporting ? null : () => _shiftMonth(1),
-                    icon: const Icon(LucideIcons.chevronRight, size: 18),
-                  ),
-                ],
-              ),
+            StatementPeriodSelector(
+              periodType: _periodType,
+              selectedMonthPeriod: _selectedPeriod,
+              selectedYear: _selectedYear,
+              customRange: _customRange,
+              isDisabled: _isExporting,
+              onSelectType: _selectPeriodType,
+              onShiftMonth: _shiftMonth,
+              onPickMonthYear: _pickMonthYear,
+              onShiftYear: _shiftYear,
+              onPickCustomRange: _pickCustomRange,
             ),
             const SizedBox(height: 14),
             Text(
@@ -348,7 +405,7 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
             _FormatOptionCard(
               selected: _format == StatementExportFormat.csv,
               icon: LucideIcons.fileSpreadsheet,
-              title: l10n.statementFormatCsvTitle,
+              title: l10n.statementFormatCsvTitleGeneral,
               subtitle: l10n.statementFormatCsvSubtitle,
               onTap: _isExporting
                   ? null
@@ -404,6 +461,45 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
                 ),
               ),
             ),
+            if (_inlineFeedbackMsg != null) ...<Widget>[
+              const SizedBox(height: 10),
+              TactileCard(
+                key: const Key('statement_inline_feedback_banner'),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                backgroundColor: _inlineFeedbackIsError
+                    ? AppColors.negative(context).withValues(alpha: 0.1)
+                    : AppColors.surfaceSecondary(context),
+                borderColor: _inlineFeedbackIsError
+                    ? AppColors.negative(context).withValues(alpha: 0.5)
+                    : AppColors.border(context),
+                child: Row(
+                  children: <Widget>[
+                    Icon(
+                      _inlineFeedbackIsError
+                          ? LucideIcons.circleAlert
+                          : LucideIcons.info,
+                      size: 16,
+                      color: _inlineFeedbackIsError
+                          ? AppColors.negative(context)
+                          : AppColors.textSecondary(context),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _inlineFeedbackMsg!,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: _inlineFeedbackIsError
+                                  ? AppColors.negative(context)
+                                  : AppColors.textPrimary(context),
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             OutlinedButton.icon(
               key: const Key('statement_save_device_btn'),

@@ -99,6 +99,14 @@ class WalletRepository {
         },
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
+      await txn.insert(
+        'app_settings',
+        <String, Object?>{
+          'setting_key': AppConstants.keyLastSeenAppVersion,
+          'setting_value': AppConstants.appVersion,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
     });
   }
 

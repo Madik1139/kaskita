@@ -65,8 +65,14 @@ Dokumen ini berisi aturan inti (*always-on rules*) yang **wajib** dipatuhi oleh 
 
 ---
 
-## 5. Pemeliharaan Dokumentasi, Versioning, & `.agents`
-* **Update `README.md` & Versioning:** Setiap menyelesaikan fitur utama atau rilis versi, perbarui tabel *Riwayat Versi (Changelog)* dan nomor versi di `@[README.md](README.md)`.
+## 5. Pemeliharaan Dokumentasi, Versioning, Panduan In-App, OTA, & `.agents`
+* **Update `README.md` & Versioning:** Setiap menyelesaikan fitur utama atau rilis versi, perbarui tabel *Riwayat Versi (Changelog)* dan nomor versi di `@[README.md](README.md)` (serta `AppConstants.appVersion` dan `pubspec.yaml`).
+* **Catatan Rilis & Panduan In-App (*What's New* & Tutorial):**
+  * Setiap naik versi rilis, tambahkan entri baru pada `ReleaseNotesService.entries` (`lib/features/settings/data/release_notes_service.dart`) dalam bahasa Indonesia & Inggris yang ringkas serta non-teknis agar muncul otomatis di `WhatsNewSheet` setelah pengguna melakukan update/OTA.
+  * **Jangan memaksa tutorial ulang setiap update:** cukup set `hasGuide: true` pada entri rilis bila ada fitur besar yang butuh cara pakai baru (sehingga muncul tombol opsional **Buka Panduan** di `WhatsNewSheet`), dan perbarui konten di `HelpCenterScreen` (serta `WelcomeTourSheet` hanya jika alur inti pengguna baru berubah).
+* **Kebijakan OTA Otomatis (Opsional vs Wajib):**
+  * Aplikasi mengecek pembaruan GitHub Releases secara otomatis dan senyap saat dibuka jika ada koneksi internet (tanpa mengganggu saat offline).
+  * Update opsional dapat diabaikan pengguna per versi; jika suatu rilis bersifat **wajib update** (misal perbaikan kritis atau migrasi penting), sertakan direktif `[FORCE_UPDATE]` atau `min_version: X.Y.Z` pada deskripsi GitHub Release.
 * **Update User Manual Typst (`docs/user_manual.typ`):** Setiap ada penambahan atau perubahan fitur yang terlihat oleh pengguna (*user-facing*), perbarui `@[docs/user_manual.typ](docs/user_manual.typ)`.
 * **Evolusi `.agents`:** Jika ditemukan pola teknis berulang, solusi *troubleshooting* krusial, atau perubahan arsitektur penting, perbarui aturan di `.agents/` atau tambahkan/perbarui *skill* di `.agents/skills/` (hindari membuat skill baru untuk perubahan sepele agar konteks tetap ramping).
 * **Wajib Git Commit di Setiap Akhir Fase:** Setiap kali satu fase pengerjaan selesai diuji (`flutter analyze` & `flutter test` lulus) dan dokumentasi diperbarui, **wajib melakukan `git commit` (dan `git push`)** sebelum melangkah ke fase berikutnya agar riwayat versi bersih dan mudah di-*rollback*.

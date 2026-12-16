@@ -1773,7 +1773,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportDestinationTitle => 'Choose Export Destination';
 
   @override
-  String get saveToDeviceSubtitle => 'Save file directly to your device storage';
+  String get saveToDeviceSubtitle =>
+      'Save file directly to your device storage';
 
   @override
   String get shareFileSubtitle =>
@@ -1817,4 +1818,312 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiApiKeyReplaceLabel => 'Replace Gemini API Key (Optional)';
+
+  @override
+  String get statementTypeLabel => 'Period Type';
+
+  @override
+  String get statementTypeMonthly => 'Monthly';
+
+  @override
+  String get statementTypeAnnual => 'Annual';
+
+  @override
+  String get statementTypeCustom => 'Custom';
+
+  @override
+  String get statementSheetTitleGeneral => 'Export e-Statement';
+
+  @override
+  String get statementSheetSubtitleGeneral =>
+      'Choose period type (Monthly, Annual, or Custom), wallet, and PDF/CSV format.';
+
+  @override
+  String get statementYearLabel => 'Year';
+
+  @override
+  String get statementDateRangeLabel => 'Date Range';
+
+  @override
+  String get statementPickDateRangeHint => 'Tap to select start & end dates';
+
+  @override
+  String get statementFormatCsvTitleGeneral =>
+      'e-Statement CSV (Excel / Sheets)';
+
+  @override
+  String get statementSaveCancelledMsg => 'File save was cancelled.';
+
+  @override
+  String get backupSubmenuTitle => 'Backup & Restore Data';
+
+  @override
+  String get backupSubmenuSubtitle =>
+      'Full backup (.ZIP), advanced formats (.JSON / .DB), & restore data';
+
+  @override
+  String get backupRecommendedBadge => 'Recommended';
+
+  @override
+  String get backupAdvancedFormatsTitle => 'ADVANCED BACKUP FORMATS';
+
+  @override
+  String get backupJsonSubtitle =>
+      'Lightweight text data without receipt photos, safe across app versions';
+
+  @override
+  String get backupDbSubtitle =>
+      'Raw SQLite database copy without receipt photos (for technical use)';
+
+  @override
+  String get backupRestoreSectionTitle => 'RESTORE DATA';
+
+  @override
+  String get backupRestoreSubtitle =>
+      'Supports .ZIP, .JSON, and .DB backup files';
+
+  @override
+  String get exportSubmenuTitle => 'Export Reports & e-Statement';
+
+  @override
+  String get exportSubmenuSubtitle =>
+      'Monthly, Annual, Custom Range e-Statements (PDF/CSV), & all-time CSV';
+
+  @override
+  String get exportStatementAnnualTitle => 'Annual e-Statement (PDF / CSV)';
+
+  @override
+  String get exportStatementAnnualSubtitle =>
+      '12-month recap, yearly category breakdown, & full ledger';
+
+  @override
+  String get exportStatementCustomTitle =>
+      'Custom Range e-Statement (PDF / CSV)';
+
+  @override
+  String get exportStatementCustomSubtitle =>
+      'Pick any start & end dates (quarterly, trips, or projects)';
+
+  @override
+  String get exportAllCsvTitle => 'Export All Transactions (.CSV)';
+
+  @override
+  String get exportAllCsvSubtitle =>
+      'Complete all-time transaction history across all wallets (unfiltered)';
+
+  @override
+  String get helpAndFeedbackSectionTitle => 'HELP & FEEDBACK';
+
+  @override
+  String get helpCenterTitle => 'Help Center & Guide';
+
+  @override
+  String get helpCenterSubtitle =>
+      'Quick feature guides, KasKita financial terms, & FAQ';
+
+  @override
+  String get helpQuickStartSection => 'QUICK FEATURE GUIDES';
+
+  @override
+  String get helpGlossarySection => 'KEY TERMS IN KASKITA';
+
+  @override
+  String get helpFaqSection => 'FREQUENTLY ASKED QUESTIONS';
+
+  @override
+  String get helpGuideRecordTitle => '1. Log Transactions (< 5 Seconds)';
+
+  @override
+  String get helpGuideRecordBody =>
+      'Tap the + button below to record Expenses, Income, Receivables, Debts, or Transfers. You can also use the built-in calculator, Voice Input, or Receipt Scan.';
+
+  @override
+  String get helpGuideSplitTitle => '2. Shared Advance / Split Bill';
+
+  @override
+  String get helpGuideSplitBody =>
+      'In Expense mode, enable \'Advance for Friend\'. The full amount leaves your wallet, while expense reports only count your own share and your friend\'s portion goes straight to the Debt Book.';
+
+  @override
+  String get helpGuideDebtTitle =>
+      '3. Debt Book, FIFO Installments & Auto-Netting';
+
+  @override
+  String get helpGuideDebtBody =>
+      'When a friend pays in installments, KasKita automatically settles the oldest record first (FIFO). If you and a friend owe each other, use Auto-Netting to offset both balances automatically.';
+
+  @override
+  String get helpGuideBudgetTitle =>
+      '4. Budgets, Recurring Bills & e-Statements';
+
+  @override
+  String get helpGuideBudgetBody =>
+      'Set monthly spending budgets per category in Reports, schedule routine bills in Recurring Transactions, and export Monthly, Annual, or Custom e-Statements in PDF or CSV.';
+
+  @override
+  String get helpGuideBackupTitle => '5. Offline Backups & PIN Security';
+
+  @override
+  String get helpGuideBackupBody =>
+      'All data stays 100% local on your device. Create a Full Backup (.ZIP) regularly in Settings to keep your ledger and receipt photos safe when switching phones.';
+
+  @override
+  String get helpGlossarySafeFundsTitle => 'Safe-to-Spend Funds';
+
+  @override
+  String get helpGlossarySafeFundsBody =>
+      'Total wallet balance minus total payables you owe others. This is the money you can safely spend.';
+
+  @override
+  String get helpGlossaryNetWorthTitle => 'Net Worth';
+
+  @override
+  String get helpGlossaryNetWorthBody =>
+      'Total wallet balance + receivables (money owed to you) - payables (money you owe).';
+
+  @override
+  String get helpGlossaryPureExpenseTitle => 'Pure Consumption vs Cashflow';
+
+  @override
+  String get helpGlossaryPureExpenseBody =>
+      'Lending money or paying for a friend reduces wallet cashflow, but is excluded from Pure Consumption so your spending reports stay accurate.';
+
+  @override
+  String get helpFaqOfflineQ => 'Is my financial data sent to any server?';
+
+  @override
+  String get helpFaqOfflineA =>
+      'No. KasKita is 100% offline-first and stores everything in local SQLite on your device. Internet is only used when checking OTA updates or optionally using Gemini AI (BYOK).';
+
+  @override
+  String get helpFaqBackupFormatQ =>
+      'What is the difference between .ZIP, .JSON, and .DB backups?';
+
+  @override
+  String get helpFaqBackupFormatA =>
+      '.ZIP is the most complete format (all data + receipt photos). .JSON contains text data only without photos, while .DB is a raw SQLite file copy for technical use.';
+
+  @override
+  String get helpFaqStatementQ =>
+      'Where are exported e-Statement / Backup files saved?';
+
+  @override
+  String get helpFaqStatementA =>
+      'Choosing \'Save to Device\' lets you pick any destination folder (such as Downloads or Documents) via the system file picker. Use \'Share\' to send directly via WhatsApp, Email, or Drive.';
+
+  @override
+  String get feedbackMenuTitle => 'Send Feedback & Bug Report';
+
+  @override
+  String get feedbackMenuSubtitle =>
+      'Share feature ideas, report issues, or send suggestions to the developer';
+
+  @override
+  String get feedbackSheetTitle => 'Send Feedback';
+
+  @override
+  String get feedbackSheetSubtitle =>
+      'Your feedback helps improve KasKita. Choose your preferred channel:';
+
+  @override
+  String get feedbackGithubTitle => 'Report on GitHub Issues';
+
+  @override
+  String get feedbackGithubSubtitle =>
+      'Best for bug reports, feature requests, & tracking progress';
+
+  @override
+  String get feedbackEmailTitle => 'Send via Email';
+
+  @override
+  String get feedbackEmailSubtitle =>
+      'Open your email app with app version info pre-filled';
+
+  @override
+  String get feedbackCopyInfoBtn => 'Copy App Version Info';
+
+  @override
+  String get feedbackInfoCopiedMsg => 'App version info copied.';
+
+  @override
+  String get welcomeTourBadge => 'WELCOME TO KASKITA';
+
+  @override
+  String get welcomeTourSlide1Title =>
+      'Fast Logging, Clear Cashflow vs Spending';
+
+  @override
+  String get welcomeTourSlide1Body =>
+      'Tap the + button to log expenses, income, or transfers in under 5 seconds. Lending money to friends will never clutter your personal spending reports.';
+
+  @override
+  String get welcomeTourSlide2Title => 'Smart Debt Book & Shared Advances';
+
+  @override
+  String get welcomeTourSlide2Body =>
+      'Turn on \'Advance for Friend\' when splitting meals. Installments automatically settle the oldest debt first (FIFO), and Auto-Netting offsets mutual balances instantly.';
+
+  @override
+  String get welcomeTourSlide3Title =>
+      '100% Offline, Private & Under Your Control';
+
+  @override
+  String get welcomeTourSlide3Body =>
+      'Your ledger stays locally on your device with zero external servers. Protect it with PIN/Biometrics, create Full Backups (.ZIP), and export PDF/CSV e-Statements anytime.';
+
+  @override
+  String get welcomeTourNextBtn => 'Next';
+
+  @override
+  String get welcomeTourStartBtn => 'Set Up Balance';
+
+  @override
+  String get welcomeTourDoneBtn => 'Done';
+
+  @override
+  String get helpReplayTourTitle => 'Replay Quick Welcome Tour';
+
+  @override
+  String get helpReplayTourSubtitle =>
+      'Review the 3 key intro cards of KasKita';
+
+  @override
+  String whatsNewSheetTitle(String version) {
+    return 'What\'s New in v$version';
+  }
+
+  @override
+  String get whatsNewSheetSubtitle =>
+      'Your app has been updated. Here\'s a quick summary of what changed:';
+
+  @override
+  String get whatsNewGotItBtn => 'Got It';
+
+  @override
+  String get whatsNewHistoryTitle => 'What\'s New (Release Notes)';
+
+  @override
+  String get whatsNewHistorySubtitle =>
+      'View highlights & improvements in the installed version';
+
+  @override
+  String get whatsNewPreviousVersionsLabel => 'PREVIOUS VERSIONS';
+
+  @override
+  String get whatsNewOpenGuideBtn => 'Open Guide';
+
+  @override
+  String get otaMandatoryBadge => 'Required Update';
+
+  @override
+  String otaMandatoryTitle(String version) {
+    return 'Required Update (v$version)';
+  }
+
+  @override
+  String get otaMandatoryNotice =>
+      'This release includes essential updates. Please update the app to continue.';
+
+  @override
+  String get otaIgnoreVersionBtn => 'Ignore';
 }

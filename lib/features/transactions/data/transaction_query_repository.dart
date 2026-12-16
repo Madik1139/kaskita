@@ -81,10 +81,30 @@ class TransactionQueryRepository {
     required int month,
     int? selectedWalletId,
   }) async {
+    return getTransactionsByDateRange(
+      startDate: DateTime(year, month, 1),
+      endDateInclusive: DateTime(year, month + 1, 0),
+      selectedWalletId: selectedWalletId,
+    );
+  }
+
+  /// Mengambil daftar transaksi pada rentang tanggal [startDate]..[endDateInclusive].
+  Future<List<TransactionItemModel>> getTransactionsByDateRange({
+    required DateTime startDate,
+    required DateTime endDateInclusive,
+    int? selectedWalletId,
+  }) async {
     final Database db = await _dbHelper.database;
-    final String startIso = DateFormatter.toIsoDate(DateTime(year, month, 1));
-    final String endExclusiveIso =
-        DateFormatter.toIsoDate(DateTime(year, month + 1, 1));
+    final String startIso = DateFormatter.toIsoDate(
+      DateTime(startDate.year, startDate.month, startDate.day),
+    );
+    final String endExclusiveIso = DateFormatter.toIsoDate(
+      DateTime(
+        endDateInclusive.year,
+        endDateInclusive.month,
+        endDateInclusive.day + 1,
+      ),
+    );
 
     final String walletClause = selectedWalletId != null
         ? 'AND (t.wallet_id = ? OR t.target_wallet_id = ?)'

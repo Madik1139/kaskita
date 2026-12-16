@@ -10,14 +10,19 @@ import '../../../core/utils/localization_helper.dart';
 import '../../../core/widgets/export_destination_sheet.dart';
 import '../../../core/widgets/tactile_card.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../reports/presentation/widgets/monthly_statement_sheet.dart';
 import '../models/settings_models.dart';
 import '../providers/ai_config_provider.dart';
 import '../providers/settings_provider.dart';
+import 'help_center_screen.dart';
 import 'widgets/ai_settings_card.dart';
+import 'widgets/backup_restore_submenu_sheet.dart';
+import 'widgets/export_center_submenu_sheet.dart';
+import 'widgets/feedback_sheet.dart';
+import 'widgets/ota_update_dialog.dart';
 import 'widgets/pin_lock_and_setup_views.dart';
 import 'widgets/security_and_reminders_card.dart';
 import 'widgets/settings_preferences_cards.dart';
+import 'widgets/whats_new_sheet.dart';
 
 /// Tampilan Tab 4 (Pengaturan):
 /// - Preferensi Bahasa & Tema
@@ -229,54 +234,16 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
       return;
     }
 
-    final bool? shouldDownload = await AppMotion.showSmoothDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(l10n.updateAvailableTitle(release.latestVersion)),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                '${release.currentVersion} -> ${release.latestVersion}',
-                style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.accent(ctx),
-                      fontFeatures: const <FontFeature>[
-                        FontFeature.tabularFigures(),
-                      ],
-                    ),
-              ),
-              if (release.releaseNotes.isNotEmpty) ...<Widget>[
-                const SizedBox(height: 8),
-                Text(release.releaseNotes),
-              ],
-            ],
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.close),
-          ),
-          FilledButton.icon(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            icon: const Icon(LucideIcons.download, size: 16),
-            label: Text(l10n.downloadUpdateBtn),
-          ),
-        ],
-      ),
+    await OtaUpdateDialog.show(
+      context,
+      release: release,
+      showIgnoreOption: false,
+      onDownload: () => _runWithFeedback('ota', () async {
+        await ref.read(otaUpdateServiceProvider).openReleaseUrl(
+              release.downloadUrl ?? release.releaseUrl,
+            );
+      }),
     );
-
-    if (shouldDownload != true || !mounted) {
-      return;
-    }
-    await _runWithFeedback('ota', () async {
-      await ref.read(otaUpdateServiceProvider).openReleaseUrl(
-            release.downloadUrl ?? release.releaseUrl,
-          );
-    });
   }
 
   @override
@@ -347,124 +314,62 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
             child: Column(
               children: <Widget>[
                 ListTile(
-                  enabled: !_isBusy || _busyAction == 'export_zip',
+                  key: const Key('settings_backup_submenu_tile'),
+                  enabled: !_isBusy,
                   leading: Icon(
                     LucideIcons.archive,
                     size: 19,
                     color: AppColors.accent(context),
                   ),
                   title: Text(
-                    l10n.exportBackupZipBtn,
+                    l10n.backupSubmenuTitle,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   subtitle: Text(
-                    l10n.exportBackupZipSubtitle,
+                    l10n.backupSubmenuSubtitle,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
-                  trailing:
-                      _buildTrailingFor('export_zip', LucideIcons.chevronRight),
-                  onTap: () => _runExportWithDestination(
-                    actionKey: 'export_zip',
-                    title: l10n.exportBackupZipBtn,
-                    onSaveToDevice: () => ref
-                        .read(backupRestoreServiceProvider)
-                        .saveZipBackupToDevice(),
-                    onShare: () => ref
-                        .read(backupRestoreServiceProvider)
-                        .exportAndShareZipBackup(),
-                  ),
-                ),
-                const Divider(),
-                ListTile(
-                  enabled: !_isBusy || _busyAction == 'export_json',
-                  leading: const Icon(LucideIcons.fileJson, size: 19),
-                  title: Text(l10n.exportBackupJsonBtn),
                   trailing: _buildTrailingFor(
-                    'export_json',
+                    _busyAction == 'export_zip' ||
+                            _busyAction == 'export_json' ||
+                            _busyAction == 'export_db' ||
+                            _busyAction == 'restore'
+                        ? _busyAction!
+                        : 'backup_idle',
                     LucideIcons.chevronRight,
                   ),
-                  onTap: () => _runExportWithDestination(
-                    actionKey: 'export_json',
-                    title: l10n.exportBackupJsonBtn,
-                    onSaveToDevice: () => ref
-                        .read(backupRestoreServiceProvider)
-                        .saveJsonBackupToDevice(),
-                    onShare: () => ref
-                        .read(backupRestoreServiceProvider)
-                        .exportAndShareJsonBackup(),
+                  onTap: () => BackupRestoreSubmenuSheet.show(
+                    context,
+                    onRunExport: _runExportWithDestination,
+                    onRestore: _confirmAndRestoreBackup,
                   ),
                 ),
                 const Divider(),
                 ListTile(
-                  enabled: !_isBusy || _busyAction == 'export_db',
-                  leading: const Icon(LucideIcons.databaseBackup, size: 19),
-                  title: Text(l10n.exportBackupDbBtn),
-                  trailing:
-                      _buildTrailingFor('export_db', LucideIcons.chevronRight),
-                  onTap: () => _runExportWithDestination(
-                    actionKey: 'export_db',
-                    title: l10n.exportBackupDbBtn,
-                    onSaveToDevice: () => ref
-                        .read(backupRestoreServiceProvider)
-                        .saveDbBackupToDevice(),
-                    onShare: () => ref
-                        .read(backupRestoreServiceProvider)
-                        .exportAndShareDbBackup(),
-                  ),
-                ),
-                const Divider(),
-                ListTile(
-                  key: const Key('settings_export_statement_tile'),
+                  key: const Key('settings_export_submenu_tile'),
                   enabled: !_isBusy,
                   leading: Icon(
-                    LucideIcons.fileText,
+                    LucideIcons.fileOutput,
                     size: 19,
                     color: AppColors.accent(context),
                   ),
                   title: Text(
-                    l10n.exportStatementBtn,
+                    l10n.exportSubmenuTitle,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   subtitle: Text(
-                    l10n.exportStatementSubtitle,
+                    l10n.exportSubmenuSubtitle,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
-                  trailing: const Icon(LucideIcons.chevronRight, size: 16),
-                  onTap: () => MonthlyStatementSheet.show(context),
-                ),
-                const Divider(),
-                ListTile(
-                  enabled: !_isBusy || _busyAction == 'export_csv',
-                  leading: const Icon(LucideIcons.fileSpreadsheet, size: 19),
-                  title: Text(l10n.exportCsvBtn),
-                  trailing:
-                      _buildTrailingFor('export_csv', LucideIcons.chevronRight),
-                  onTap: () => _runExportWithDestination(
-                    actionKey: 'export_csv',
-                    title: l10n.exportCsvBtn,
-                    onSaveToDevice: () => ref
-                        .read(backupRestoreServiceProvider)
-                        .saveCsvReportToDevice(languageCode: langCode),
-                    onShare: () => ref
-                        .read(backupRestoreServiceProvider)
-                        .exportAndShareCsvReport(languageCode: langCode),
+                  trailing: _buildTrailingFor(
+                    'export_csv',
+                    LucideIcons.chevronRight,
                   ),
-                ),
-                const Divider(),
-                ListTile(
-                  enabled: !_isBusy || _busyAction == 'restore',
-                  leading: Icon(
-                    LucideIcons.folderUp,
-                    size: 19,
-                    color: AppColors.mutation(context),
+                  onTap: () => ExportCenterSubmenuSheet.show(
+                    context,
+                    langCode: langCode,
+                    onRunExport: _runExportWithDestination,
                   ),
-                  title: Text(
-                    l10n.restoreBackupBtn,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  trailing:
-                      _buildTrailingFor('restore', LucideIcons.chevronRight),
-                  onTap: () => _confirmAndRestoreBackup(),
                 ),
               ],
             ),
@@ -500,6 +405,57 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
             ),
           ),
           const SizedBox(height: 18),
+          _buildSectionHeader(context, l10n.helpAndFeedbackSectionTitle),
+          const SizedBox(height: 8),
+          TactileCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: <Widget>[
+                ListTile(
+                  key: const Key('settings_help_center_tile'),
+                  leading: Icon(
+                    LucideIcons.circleHelp,
+                    size: 19,
+                    color: AppColors.accent(context),
+                  ),
+                  title: Text(
+                    l10n.helpCenterTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    l10n.helpCenterSubtitle,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const HelpCenterScreen(),
+                    ),
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  key: const Key('settings_feedback_tile'),
+                  leading: Icon(
+                    LucideIcons.messageSquarePlus,
+                    size: 19,
+                    color: AppColors.accent(context),
+                  ),
+                  title: Text(
+                    l10n.feedbackMenuTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    l10n.feedbackMenuSubtitle,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                  onTap: () => FeedbackSheet.show(context),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
           _buildSectionHeader(context, l10n.otaSectionTitle),
           const SizedBox(height: 8),
           TactileCard(
@@ -512,6 +468,28 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                   trailing: const Text(
                     'v${AppConstants.appVersion}',
                     style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  key: const Key('settings_whats_new_tile'),
+                  leading: Icon(
+                    LucideIcons.sparkles,
+                    size: 19,
+                    color: AppColors.accent(context),
+                  ),
+                  title: Text(
+                    l10n.whatsNewHistoryTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    l10n.whatsNewHistorySubtitle,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                  onTap: () => WhatsNewSheet.show(
+                    context,
+                    showPreviousVersions: true,
                   ),
                 ),
                 const Divider(),

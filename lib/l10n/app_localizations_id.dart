@@ -1794,8 +1794,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get saveInvoiceImageBtn => 'Simpan Gambar';
 
   @override
-  String get statementSavedMsg =>
-      'e-Statement berhasil disimpan ke perangkat.';
+  String get statementSavedMsg => 'e-Statement berhasil disimpan ke perangkat.';
 
   @override
   String get statementLoadingPreview => 'Memuat ringkasan transaksi...';
@@ -1826,4 +1825,312 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiApiKeyReplaceLabel => 'Ganti Gemini API Key (Opsional)';
+
+  @override
+  String get statementTypeLabel => 'Jenis Periode';
+
+  @override
+  String get statementTypeMonthly => 'Bulanan';
+
+  @override
+  String get statementTypeAnnual => 'Tahunan';
+
+  @override
+  String get statementTypeCustom => 'Kustom';
+
+  @override
+  String get statementSheetTitleGeneral => 'Ekspor e-Statement';
+
+  @override
+  String get statementSheetSubtitleGeneral =>
+      'Pilih jenis periode (Bulanan, Tahunan, atau Kustom), dompet, dan format PDF/CSV.';
+
+  @override
+  String get statementYearLabel => 'Tahun';
+
+  @override
+  String get statementDateRangeLabel => 'Rentang Tanggal';
+
+  @override
+  String get statementPickDateRangeHint =>
+      'Ketuk untuk memilih tanggal mulai & akhir';
+
+  @override
+  String get statementFormatCsvTitleGeneral =>
+      'CSV e-Statement (Excel / Sheets)';
+
+  @override
+  String get statementSaveCancelledMsg => 'Penyimpanan file dibatalkan.';
+
+  @override
+  String get backupSubmenuTitle => 'Cadangkan & Pulihkan Data';
+
+  @override
+  String get backupSubmenuSubtitle =>
+      'Cadangkan penuh (.ZIP), format lanjutan (.JSON / .DB), & pulihkan data';
+
+  @override
+  String get backupRecommendedBadge => 'Disarankan';
+
+  @override
+  String get backupAdvancedFormatsTitle => 'FORMAT CADANGAN LANJUTAN';
+
+  @override
+  String get backupJsonSubtitle =>
+      'Data teks ringan tanpa foto struk, aman lintas versi aplikasi';
+
+  @override
+  String get backupDbSubtitle =>
+      'Salinan database SQLite mentah tanpa foto struk (untuk keperluan teknis)';
+
+  @override
+  String get backupRestoreSectionTitle => 'PULIHKAN DATA';
+
+  @override
+  String get backupRestoreSubtitle =>
+      'Mendukung file cadangan .ZIP, .JSON, maupun .DB';
+
+  @override
+  String get exportSubmenuTitle => 'Ekspor Laporan & e-Statement';
+
+  @override
+  String get exportSubmenuSubtitle =>
+      'e-Statement Bulanan, Tahunan, Rentang Kustom (PDF/CSV), & CSV semua data';
+
+  @override
+  String get exportStatementAnnualTitle => 'e-Statement Tahunan (PDF / CSV)';
+
+  @override
+  String get exportStatementAnnualSubtitle =>
+      'Rekap 12 bulan, ringkasan kategori setahun, & mutasi lengkap';
+
+  @override
+  String get exportStatementCustomTitle =>
+      'e-Statement Rentang Kustom (PDF / CSV)';
+
+  @override
+  String get exportStatementCustomSubtitle =>
+      'Pilih tanggal mulai & akhir bebas (triwulan, proyek, atau liburan)';
+
+  @override
+  String get exportAllCsvTitle => 'Ekspor Semua Transaksi (.CSV)';
+
+  @override
+  String get exportAllCsvSubtitle =>
+      'Seluruh riwayat transaksi sepanjang waktu dari semua dompet (tanpa filter)';
+
+  @override
+  String get helpAndFeedbackSectionTitle => 'BANTUAN & MASUKAN';
+
+  @override
+  String get helpCenterTitle => 'Pusat Bantuan & Panduan';
+
+  @override
+  String get helpCenterSubtitle =>
+      'Panduan cepat fitur, istilah keuangan KasKita, & tanya jawab (FAQ)';
+
+  @override
+  String get helpQuickStartSection => 'PANDUAN CEPAT FITUR';
+
+  @override
+  String get helpGlossarySection => 'ISTILAH PENTING DI KASKITA';
+
+  @override
+  String get helpFaqSection => 'PERTANYAAN UMUM (FAQ)';
+
+  @override
+  String get helpGuideRecordTitle => '1. Catat Transaksi (< 5 Detik)';
+
+  @override
+  String get helpGuideRecordBody =>
+      'Ketuk tombol + di bawah untuk mencatat Pengeluaran, Pemasukan, Piutang, Hutang, atau Transfer. Anda juga bisa memakai kalkulator bawaan, Dikte Suara, atau Scan Struk.';
+
+  @override
+  String get helpGuideSplitTitle => '2. Talangan Makan / Split Bill';
+
+  @override
+  String get helpGuideSplitBody =>
+      'Di mode Pengeluaran, aktifkan toggle \'Sekalian Talangi Teman\'. Total uang tetap keluar dari dompet, tetapi grafik pengeluaran hanya mencatat porsi konsumsi Anda sementara porsi teman otomatis masuk Buku Hutang.';
+
+  @override
+  String get helpGuideDebtTitle =>
+      '3. Buku Hutang, Cicilan FIFO, & Auto-Netting';
+
+  @override
+  String get helpGuideDebtBody =>
+      'Saat teman mencicil, KasKita otomatis melunasi tagihan paling lama terlebih dahulu (FIFO). Jika Anda dan teman saling berhutang, gunakan fitur Potong Saldo Silang (Auto-Netting) agar sisa tagihan langsung diselisihkan.';
+
+  @override
+  String get helpGuideBudgetTitle =>
+      '4. Anggaran, Transaksi Berulang, & e-Statement';
+
+  @override
+  String get helpGuideBudgetBody =>
+      'Atur batas belanja bulanan per kategori di Tab Laporan, jadwalkan tagihan rutin di Transaksi Berulang, dan unduh laporan rekening koran Bulanan, Tahunan, atau Rentang Kustom dalam format PDF/CSV.';
+
+  @override
+  String get helpGuideBackupTitle => '5. Cadangan Offline & Keamanan PIN';
+
+  @override
+  String get helpGuideBackupBody =>
+      'Semua data 100% tersimpan di perangkat Anda. Biasakan membuat Cadangan Lengkap (.ZIP) secara berkala di Pengaturan agar data & foto struk aman saat berganti HP.';
+
+  @override
+  String get helpGlossarySafeFundsTitle => 'Dana Aman Siap Pakai';
+
+  @override
+  String get helpGlossarySafeFundsBody =>
+      'Saldo seluruh dompet dikurangi total hutang yang harus Anda bayar ke orang lain. Ini adalah uang yang benar-benar aman untuk dibelanjakan.';
+
+  @override
+  String get helpGlossaryNetWorthTitle => 'Kekayaan Bersih';
+
+  @override
+  String get helpGlossaryNetWorthBody =>
+      'Saldo dompet + total piutang (uang Anda yang dipinjam teman) - total hutang Anda.';
+
+  @override
+  String get helpGlossaryPureExpenseTitle => 'Konsumsi Murni vs Arus Kas';
+
+  @override
+  String get helpGlossaryPureExpenseBody =>
+      'Meminjamkan uang atau menalangi teman mengurangi saldo dompet (arus kas), tetapi tidak dihitung sebagai Konsumsi Murni agar laporan pengeluaran Anda tetap akurat.';
+
+  @override
+  String get helpFaqOfflineQ => 'Apakah data saya dikirim ke server?';
+
+  @override
+  String get helpFaqOfflineA =>
+      'Tidak. KasKita 100% offline-first dan menyimpan seluruh buku kas di SQLite lokal HP Anda. Internet hanya digunakan jika Anda mengecek pembaruan OTA atau memakai fitur AI (Gemini BYOK) secara opsional.';
+
+  @override
+  String get helpFaqBackupFormatQ =>
+      'Apa bedanya cadangan .ZIP, .JSON, dan .DB?';
+
+  @override
+  String get helpFaqBackupFormatA =>
+      'Format .ZIP adalah yang paling lengkap (berisi data + semua foto struk). Format .JSON hanya berisi data teks tanpa foto, sedangkan .DB adalah salinan mentah file SQLite untuk keperluan teknis.';
+
+  @override
+  String get helpFaqStatementQ =>
+      'Di mana file e-Statement / Cadangan tersimpan?';
+
+  @override
+  String get helpFaqStatementA =>
+      'Saat memilih \'Simpan ke Perangkat\', Anda bebas menentukan folder tujuan (misal folder Download atau Documents) lewat pemilih file sistem. Gunakan \'Bagikan\' untuk langsung mengirim ke WhatsApp, Email, atau Drive.';
+
+  @override
+  String get feedbackMenuTitle => 'Kirim Masukan & Laporan Bug';
+
+  @override
+  String get feedbackMenuSubtitle =>
+      'Sampaikan saran fitur, kendala, atau ulasan langsung ke pengembang';
+
+  @override
+  String get feedbackSheetTitle => 'Kirim Masukan';
+
+  @override
+  String get feedbackSheetSubtitle =>
+      'Masukan Anda sangat membantu pengembangan KasKita. Pilih saluran yang paling nyaman:';
+
+  @override
+  String get feedbackGithubTitle => 'Laporkan di GitHub Issues';
+
+  @override
+  String get feedbackGithubSubtitle =>
+      'Cocok untuk laporan bug, usulan fitur baru, & memantau progres perbaikan';
+
+  @override
+  String get feedbackEmailTitle => 'Kirim lewat Email';
+
+  @override
+  String get feedbackEmailSubtitle =>
+      'Buka aplikasi email dengan informasi versi aplikasi terisi otomatis';
+
+  @override
+  String get feedbackCopyInfoBtn => 'Salin Info Versi Aplikasi';
+
+  @override
+  String get feedbackInfoCopiedMsg => 'Info versi aplikasi berhasil disalin.';
+
+  @override
+  String get welcomeTourBadge => 'SELAMAT DATANG DI KASKITA';
+
+  @override
+  String get welcomeTourSlide1Title =>
+      'Catat Cepat, Arus Kas & Konsumsi Terpisah';
+
+  @override
+  String get welcomeTourSlide1Body =>
+      'Tekan tombol + untuk mencatat pengeluaran, pemasukan, atau transfer kurang dari 5 detik. Meminjamkan uang ke teman tidak akan mengotori grafik pengeluaran pribadi Anda.';
+
+  @override
+  String get welcomeTourSlide2Title => 'Buku Hutang Pintar & Talangan Teman';
+
+  @override
+  String get welcomeTourSlide2Body =>
+      'Aktifkan \'Sekalian Talangi Teman\' saat makan bersama. Cicilan otomatis melunasi tagihan paling lama (FIFO) dan tersedia fitur Potong Saldo Silang jika saling berhutang.';
+
+  @override
+  String get welcomeTourSlide3Title => '100% Offline, Aman, & Kendali Penuh';
+
+  @override
+  String get welcomeTourSlide3Body =>
+      'Seluruh buku kas tersimpan lokal di HP Anda tanpa server luar. Lindungi dengan PIN/Biometrik, buat Cadangan Lengkap (.ZIP), dan ekspor e-Statement PDF/CSV kapan saja.';
+
+  @override
+  String get welcomeTourNextBtn => 'Lanjut';
+
+  @override
+  String get welcomeTourStartBtn => 'Mulai Atur Saldo';
+
+  @override
+  String get welcomeTourDoneBtn => 'Selesai';
+
+  @override
+  String get helpReplayTourTitle => 'Putar Ulang Panduan Singkat';
+
+  @override
+  String get helpReplayTourSubtitle =>
+      'Lihat kembali 3 kartu pengenalan utama KasKita';
+
+  @override
+  String whatsNewSheetTitle(String version) {
+    return 'Apa yang Baru di v$version';
+  }
+
+  @override
+  String get whatsNewSheetSubtitle =>
+      'Aplikasi berhasil diperbarui. Berikut ringkasan pembaruan terbaru:';
+
+  @override
+  String get whatsNewGotItBtn => 'Mengerti';
+
+  @override
+  String get whatsNewHistoryTitle => 'Apa yang Baru (Riwayat Versi)';
+
+  @override
+  String get whatsNewHistorySubtitle =>
+      'Lihat daftar perubahan & peningkatan pada versi terpasang';
+
+  @override
+  String get whatsNewPreviousVersionsLabel => 'VERSI SEBELUMNYA';
+
+  @override
+  String get whatsNewOpenGuideBtn => 'Buka Panduan';
+
+  @override
+  String get otaMandatoryBadge => 'Pembaruan Wajib';
+
+  @override
+  String otaMandatoryTitle(String version) {
+    return 'Pembaruan Wajib (v$version)';
+  }
+
+  @override
+  String get otaMandatoryNotice =>
+      'Versi ini memuat pembaruan penting. Harap perbarui aplikasi untuk melanjutkan penggunaan.';
+
+  @override
+  String get otaIgnoreVersionBtn => 'Abaikan';
 }

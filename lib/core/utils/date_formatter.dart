@@ -182,4 +182,11 @@ class DateFormatter {
         _isEn(localeCode) ? _shortMonthsEn : _shortMonthsId;
     return months[month - 1];
   }
+
+  /// Mengembalikan nama bulan lengkap (`Januari`..`Desember` / `January`..`December`).
+  static String monthName(int month, {String localeCode = 'id'}) {
+    final List<String> months =
+        _isEn(localeCode) ? _fullMonthsEn : _fullMonthsId;
+    return months[month - 1];
+  }
 }

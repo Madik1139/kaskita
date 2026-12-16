@@ -1,13 +1,51 @@
 import 'package:equatable/equatable.dart';
 import 'report_models.dart';
 
-/// Format ekspor e-Statement Bulanan.
+/// Format ekspor e-Statement.
 enum StatementExportFormat {
   pdf,
   csv,
 }
 
-/// Satu baris mutasi kronologis pada dokumen e-Statement Bulanan.
+/// Jenis rentang periode e-Statement.
+enum StatementPeriodType {
+  monthly,
+  annual,
+  custom,
+}
+
+/// Rekapitulasi per bulan untuk dokumen e-Statement Tahunan.
+class StatementMonthlySummaryItem extends Equatable {
+  const StatementMonthlySummaryItem({
+    required this.month,
+    required this.cashIn,
+    required this.cashOut,
+    required this.income,
+    required this.pureExpense,
+    required this.transactionCount,
+  });
+
+  final int month;
+  final int cashIn;
+  final int cashOut;
+  final int income;
+  final int pureExpense;
+  final int transactionCount;
+
+  int get netDifference => income - pureExpense;
+
+  @override
+  List<Object?> get props => <Object?>[
+        month,
+        cashIn,
+        cashOut,
+        income,
+        pureExpense,
+        transactionCount,
+      ];
+}
+
+/// Satu baris mutasi kronologis pada dokumen e-Statement.
 class StatementEntryItem extends Equatable {
   const StatementEntryItem({
     required this.id,
@@ -57,7 +95,7 @@ class StatementEntryItem extends Equatable {
       ];
 }
 
-/// Data lengkap e-Statement Bulanan (Rekening Koran & Ringkasan Arus Kas).
+/// Data lengkap e-Statement (Bulanan, Tahunan, atau Rentang Tanggal Kustom).
 class MonthlyStatementData extends Equatable {
   const MonthlyStatementData({
     required this.year,
@@ -74,6 +112,10 @@ class MonthlyStatementData extends Equatable {
     required this.categoryBreakdown,
     required this.entries,
     this.walletId,
+    this.periodType = StatementPeriodType.monthly,
+    this.startDate,
+    this.endDate,
+    this.monthlyBreakdown = const <StatementMonthlySummaryItem>[],
   });
 
   final int year;
@@ -90,6 +132,14 @@ class MonthlyStatementData extends Equatable {
   final int totalReceivableLent;
   final List<CategoryBreakdownItem> categoryBreakdown;
   final List<StatementEntryItem> entries;
+  final StatementPeriodType periodType;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final List<StatementMonthlySummaryItem> monthlyBreakdown;
+
+  DateTime get effectiveStartDate => startDate ?? DateTime(year, month, 1);
+
+  DateTime get effectiveEndDate => endDate ?? DateTime(year, month + 1, 0);
 
   int get netDifference => totalIncome - totalPureExpense;
 
@@ -109,5 +159,9 @@ class MonthlyStatementData extends Equatable {
         totalReceivableLent,
         categoryBreakdown,
         entries,
+        periodType,
+        startDate,
+        endDate,
+        monthlyBreakdown,
       ];
 }

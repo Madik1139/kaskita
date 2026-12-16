@@ -5,7 +5,12 @@ import '../../features/debts/presentation/debt_directory_tab_view.dart';
 import '../../features/debts/providers/debt_provider.dart';
 import '../../features/reports/presentation/reports_tab_view.dart';
 import '../../features/reports/providers/report_provider.dart';
+import '../../features/settings/data/ota_update_service.dart';
+import '../../features/settings/data/release_notes_service.dart';
+import '../../features/settings/models/settings_models.dart';
 import '../../features/settings/presentation/settings_tab_view.dart';
+import '../../features/settings/presentation/widgets/ota_update_dialog.dart';
+import '../../features/settings/presentation/widgets/whats_new_sheet.dart';
 import '../../features/settings/providers/settings_provider.dart';
 import '../../features/transactions/models/smart_input_result.dart';
 import '../../features/transactions/models/transaction_model.dart';
@@ -16,6 +21,7 @@ import '../../features/transactions/presentation/widgets/unified_period_ledger_c
 import '../../features/transactions/providers/transaction_provider.dart';
 import '../../features/transactions/providers/transaction_selection_provider.dart';
 import '../../features/wallets/presentation/widgets/onboarding_balance_sheet.dart';
+import '../../features/wallets/presentation/widgets/welcome_tour_sheet.dart';
 import '../../features/wallets/providers/category_provider.dart';
 import '../../features/wallets/providers/wallet_provider.dart';
 import '../../l10n/app_localizations.dart';
@@ -50,6 +56,7 @@ class _FoundationWorkspaceScreenState
   int _tabSlideDirection = 1;
   final Set<int> _mountedTabs = <int>{0};
   bool _onboardingDialogOpened = false;
+  bool _whatsNewChecked = false;
   bool _isSpeedDialOpen = false;
   bool _isHandlingSharedImage = false;
   late final AnimationController _tabAnimController;
@@ -135,6 +142,47 @@ class _FoundationWorkspaceScreenState
       });
     }
 
+    if (onboardingCompleted &&
+        isUnlocked &&
+        !_whatsNewChecked &&
+        !_onboardingDialogOpened &&
+        pendingSharedImagePath == null) {
+      _whatsNewChecked = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!context.mounted) return;
+        final ReleaseNotesService releaseService =
+            ref.read(releaseNotesServiceProvider);
+        final bool shouldShowWhatsNew =
+            await releaseService.shouldShowWhatsNew();
+        if (shouldShowWhatsNew && context.mounted) {
+          await releaseService.markVersionSeen();
+          if (context.mounted) {
+            await WhatsNewSheet.show(context);
+          }
+        }
+        if (!context.mounted) return;
+        final OtaUpdateService otaService = ref.read(otaUpdateServiceProvider);
+        final OtaReleaseCheckResult? pendingUpdate =
+            await otaService.checkForAutoUpdate();
+        if (pendingUpdate == null || !context.mounted) return;
+        final OtaDialogAction? action = await OtaUpdateDialog.show(
+          context,
+          release: pendingUpdate,
+          showIgnoreOption: true,
+          onDownload: () async {
+            try {
+              await otaService.openReleaseUrl(
+                pendingUpdate.downloadUrl ?? pendingUpdate.releaseUrl,
+              );
+            } catch (_) {}
+          },
+        );
+        if (action == OtaDialogAction.ignore && !pendingUpdate.isMandatory) {
+          await otaService.setIgnoredVersion(pendingUpdate.latestVersion);
+        }
+      });
+    }
+
     ref.listen<AsyncValue<WalletsState>>(
       walletsProvider,
       (AsyncValue<WalletsState>? previous, AsyncValue<WalletsState> next) {
@@ -143,10 +191,11 @@ class _FoundationWorkspaceScreenState
             !state.isOnboardingCompleted &&
             !_onboardingDialogOpened) {
           _onboardingDialogOpened = true;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              OnboardingBalanceSheet.show(context);
-            }
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            if (!context.mounted) return;
+            await WelcomeTourSheet.show(context);
+            if (!context.mounted) return;
+            await OnboardingBalanceSheet.show(context);
           });
         }
       },

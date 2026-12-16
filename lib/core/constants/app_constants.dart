@@ -2,7 +2,7 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'KasKita';
-  static const String appVersion = '1.9.1';
+  static const String appVersion = '1.10.0';
   static const String dbName = 'kaskita_ledger.db';
   static const int dbVersion = 6;
 
@@ -13,10 +13,14 @@ class AppConstants {
       'https://api.github.com/repos/$githubRepoOwner/$githubRepoName/releases/latest';
   static const String githubReleasesWebUrl =
       'https://github.com/$githubRepoOwner/$githubRepoName/releases';
+  static const String githubIssuesUrl =
+      'https://github.com/$githubRepoOwner/$githubRepoName/issues/new';
 
   // App Settings Keys
   static const String keyLendingCapLimit = 'lending_cap_limit';
   static const String keyOnboardingPromptShown = 'onboarding_prompt_shown';
+  static const String keyLastSeenAppVersion = 'last_seen_app_version';
+  static const String keyIgnoredOtaVersion = 'ignored_ota_version';
   static const String keyThemeMode = 'theme_mode';
   static const String keyAppLocale = 'app_locale';
   static const String keyAppLockEnabled = 'app_lock_enabled';
