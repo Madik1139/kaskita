@@ -175,9 +175,16 @@ void main() {
           NotificationReminderService(DatabaseHelper.instance);
 
       final initial = await security.getSecurityConfig();
-      expect(initial.dailyReminderEnabled, isFalse);
+      expect(initial.dailyReminderEnabled, isTrue);
+      expect(initial.dailyReminderMiddayEnabled, isTrue);
+      expect(initial.dailyReminderMiddayHour, AppConstants.defaultDailyReminderMiddayHour);
+      expect(initial.dailyReminderMiddayMinute, AppConstants.defaultDailyReminderMiddayMinute);
+      expect(initial.dailyReminderEveningEnabled, isTrue);
       expect(initial.dailyReminderHour, AppConstants.defaultDailyReminderHour);
       expect(initial.dailyReminderMinute, AppConstants.defaultDailyReminderMinute);
+
+      await security.saveDailyReminderEnabled(false);
+      expect((await security.getSecurityConfig()).dailyReminderEnabled, isFalse);
 
       await security.saveDailyReminderEnabled(true);
       await security.saveDailyReminderTime(21, 30);

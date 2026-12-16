@@ -129,7 +129,21 @@ class AppSecurityService {
             ? parsedGrace
             : AppConstants.defaultAppLockGraceSeconds;
     final bool dailyReminderEnabled =
-        settings[AppConstants.keyDailyReminderEnabled] == '1';
+        settings[AppConstants.keyDailyReminderEnabled] != '0';
+    final bool dailyReminderMiddayEnabled =
+        settings[AppConstants.keyDailyReminderMiddayEnabled] != '0';
+    final int dailyMiddayHour = (int.tryParse(
+              settings[AppConstants.keyDailyReminderMiddayHour] ?? '',
+            ) ??
+            AppConstants.defaultDailyReminderMiddayHour)
+        .clamp(0, 23);
+    final int dailyMiddayMinute = (int.tryParse(
+              settings[AppConstants.keyDailyReminderMiddayMinute] ?? '',
+            ) ??
+            AppConstants.defaultDailyReminderMiddayMinute)
+        .clamp(0, 59);
+    final bool dailyReminderEveningEnabled =
+        settings[AppConstants.keyDailyReminderEveningEnabled] != '0';
     final int dailyHour = (int.tryParse(
               settings[AppConstants.keyDailyReminderHour] ?? '',
             ) ??
@@ -146,6 +160,10 @@ class AppSecurityService {
       dueRemindersEnabled: reminderEnabled,
       autoLockGraceSeconds: autoLockGraceSeconds,
       dailyReminderEnabled: dailyReminderEnabled,
+      dailyReminderMiddayEnabled: dailyReminderMiddayEnabled,
+      dailyReminderMiddayHour: dailyMiddayHour,
+      dailyReminderMiddayMinute: dailyMiddayMinute,
+      dailyReminderEveningEnabled: dailyReminderEveningEnabled,
       dailyReminderHour: dailyHour,
       dailyReminderMinute: dailyMinute,
     );
@@ -154,6 +172,31 @@ class AppSecurityService {
   Future<void> saveDailyReminderEnabled(bool enabled) async {
     await _setSetting(
       AppConstants.keyDailyReminderEnabled,
+      enabled ? '1' : '0',
+    );
+  }
+
+  Future<void> saveDailyReminderMiddayEnabled(bool enabled) async {
+    await _setSetting(
+      AppConstants.keyDailyReminderMiddayEnabled,
+      enabled ? '1' : '0',
+    );
+  }
+
+  Future<void> saveDailyReminderMiddayTime(int hour, int minute) async {
+    await _setSetting(
+      AppConstants.keyDailyReminderMiddayHour,
+      hour.clamp(0, 23).toString(),
+    );
+    await _setSetting(
+      AppConstants.keyDailyReminderMiddayMinute,
+      minute.clamp(0, 59).toString(),
+    );
+  }
+
+  Future<void> saveDailyReminderEveningEnabled(bool enabled) async {
+    await _setSetting(
+      AppConstants.keyDailyReminderEveningEnabled,
       enabled ? '1' : '0',
     );
   }

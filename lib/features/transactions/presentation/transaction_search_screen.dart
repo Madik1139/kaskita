@@ -275,6 +275,8 @@ class _TransactionSearchScreenState
                         itemBuilder: (BuildContext context, int index) {
                           return DailyTransactionGroupCard(
                             group: groups[index],
+                            useWalletFilterOverride: true,
+                            walletFilterOverride: _walletId,
                           );
                         },
                       ),

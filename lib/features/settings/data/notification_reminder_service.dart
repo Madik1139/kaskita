@@ -25,6 +25,7 @@ class NotificationReminderService {
   static const String _dailyChannelId = 'kaskita_daily_reminder';
   static const String _dailyChannelName = 'Pengingat Catat Harian';
   static const int dailyReminderNotificationId = 900001;
+  static const int dailyReminderMiddayNotificationId = 900002;
   static const String _keyDueReminderEnabled = 'due_reminders_enabled';
 
   bool get isPermissionGranted => _permissionGranted;
@@ -127,19 +128,13 @@ class NotificationReminderService {
     };
     final bool dueEnabled = settings[_keyDueReminderEnabled] != '0';
     final bool dailyEnabled =
-        settings[AppConstants.keyDailyReminderEnabled] == '1';
-    final int dailyHour = (int.tryParse(
-              settings[AppConstants.keyDailyReminderHour] ?? '',
-            ) ??
-            AppConstants.defaultDailyReminderHour)
-        .clamp(0, 23);
-    final int dailyMinute = (int.tryParse(
-              settings[AppConstants.keyDailyReminderMinute] ?? '',
-            ) ??
-            AppConstants.defaultDailyReminderMinute)
-        .clamp(0, 59);
+        settings[AppConstants.keyDailyReminderEnabled] != '0';
+    final bool middayEnabled = dailyEnabled &&
+        settings[AppConstants.keyDailyReminderMiddayEnabled] != '0';
+    final bool eveningEnabled = dailyEnabled &&
+        settings[AppConstants.keyDailyReminderEveningEnabled] != '0';
 
-    if (!dueEnabled && !dailyEnabled) {
+    if (!dueEnabled && !middayEnabled && !eveningEnabled) {
       await cancelAllReminders();
       return 0;
     }
@@ -154,13 +149,7 @@ class NotificationReminderService {
       await cancelAllReminders();
     }
 
-    if (dailyEnabled) {
-      await scheduleDailyLoggingReminder(
-        hour: dailyHour,
-        minute: dailyMinute,
-        languageCode: languageCode,
-      );
-    }
+    await _scheduleDailySlotsFromMap(settings, languageCode: languageCode);
     return count;
   }
 
@@ -298,45 +287,95 @@ class NotificationReminderService {
     if (syncDailyAfter) {
       final List<Map<String, Object?>> dailyRows = await db.query(
         'app_settings',
-        where: 'setting_key IN (?, ?, ?)',
+        where: 'setting_key IN (?, ?, ?, ?, ?, ?)',
         whereArgs: <Object>[
           AppConstants.keyDailyReminderEnabled,
+          AppConstants.keyDailyReminderMiddayEnabled,
+          AppConstants.keyDailyReminderMiddayHour,
+          AppConstants.keyDailyReminderMiddayMinute,
+          AppConstants.keyDailyReminderEveningEnabled,
           AppConstants.keyDailyReminderHour,
-          AppConstants.keyDailyReminderMinute,
         ],
       );
+      final List<Map<String, Object?>> minuteRows = await db.query(
+        'app_settings',
+        where: 'setting_key = ?',
+        whereArgs: <Object>[AppConstants.keyDailyReminderMinute],
+      );
       final Map<String, String> dailyMap = <String, String>{
-        for (final Map<String, Object?> r in dailyRows)
+        for (final Map<String, Object?> r in <Map<String, Object?>>[
+          ...dailyRows,
+          ...minuteRows,
+        ])
           if (r['setting_key'] is String && r['setting_value'] is String)
             r['setting_key']! as String: r['setting_value']! as String,
       };
-      if (dailyMap[AppConstants.keyDailyReminderEnabled] == '1') {
-        final int hour = (int.tryParse(
-                  dailyMap[AppConstants.keyDailyReminderHour] ?? '',
-                ) ??
-                AppConstants.defaultDailyReminderHour)
-            .clamp(0, 23);
-        final int minute = (int.tryParse(
-                  dailyMap[AppConstants.keyDailyReminderMinute] ?? '',
-                ) ??
-                AppConstants.defaultDailyReminderMinute)
-            .clamp(0, 59);
-        await scheduleDailyLoggingReminder(
-          hour: hour,
-          minute: minute,
-          languageCode: languageCode,
-        );
-      }
+      await _scheduleDailySlotsFromMap(dailyMap, languageCode: languageCode);
     }
 
     return scheduledCount;
   }
 
+  Future<void> _scheduleDailySlotsFromMap(
+    Map<String, String> settings, {
+    required String languageCode,
+  }) async {
+    final bool dailyEnabled =
+        settings[AppConstants.keyDailyReminderEnabled] != '0';
+    if (!dailyEnabled) {
+      return;
+    }
+    final bool middayEnabled =
+        settings[AppConstants.keyDailyReminderMiddayEnabled] != '0';
+    final bool eveningEnabled =
+        settings[AppConstants.keyDailyReminderEveningEnabled] != '0';
+
+    if (middayEnabled) {
+      final int middayHour = (int.tryParse(
+                settings[AppConstants.keyDailyReminderMiddayHour] ?? '',
+              ) ??
+              AppConstants.defaultDailyReminderMiddayHour)
+          .clamp(0, 23);
+      final int middayMinute = (int.tryParse(
+                settings[AppConstants.keyDailyReminderMiddayMinute] ?? '',
+              ) ??
+              AppConstants.defaultDailyReminderMiddayMinute)
+          .clamp(0, 59);
+      await scheduleDailyLoggingReminder(
+        hour: middayHour,
+        minute: middayMinute,
+        languageCode: languageCode,
+        isMiddaySlot: true,
+      );
+    }
+
+    if (eveningEnabled) {
+      final int eveningHour = (int.tryParse(
+                settings[AppConstants.keyDailyReminderHour] ?? '',
+              ) ??
+              AppConstants.defaultDailyReminderHour)
+          .clamp(0, 23);
+      final int eveningMinute = (int.tryParse(
+                settings[AppConstants.keyDailyReminderMinute] ?? '',
+              ) ??
+              AppConstants.defaultDailyReminderMinute)
+          .clamp(0, 59);
+      await scheduleDailyLoggingReminder(
+        hour: eveningHour,
+        minute: eveningMinute,
+        languageCode: languageCode,
+        isMiddaySlot: false,
+      );
+    }
+  }
+
   /// Menjadwalkan pengingat catat harian berulang pada jam `hour:minute` lokal.
+  /// Mendukung slot Siang (`isMiddaySlot: true`) dan slot Malam (`isMiddaySlot: false`).
   Future<bool> scheduleDailyLoggingReminder({
     required int hour,
     required int minute,
     required String languageCode,
+    bool isMiddaySlot = false,
   }) async {
     await initialize();
     final bool isMobile = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
@@ -347,11 +386,20 @@ class NotificationReminderService {
       return false;
     }
     final bool isId = languageCode == 'id';
-    final String title =
-        isId ? 'Waktunya Catat Keuangan Hari Ini' : 'Time to Log Today’s Cashflow';
-    final String body = isId
-        ? 'Luangkan 5 detik untuk mencatat pengeluaran atau talangan hari ini di KasKita.'
-        : 'Take 5 seconds to record today’s expenses or shared bills in KasKita.';
+    final String title = isMiddaySlot
+        ? (isId
+            ? 'Pengingat Siang • Catat Pengeluaran'
+            : 'Midday Check-in • Log Expenses')
+        : (isId
+            ? 'Pengingat Malam • Rekap Keuangan Hari Ini'
+            : 'Evening Wrap-up • Log Today’s Cashflow');
+    final String body = isMiddaySlot
+        ? (isId
+            ? 'Ada makan siang, jajan, atau talangan teman tadi? Catat cepat di KasKita sebelum lupa.'
+            : 'Had lunch, snacks, or shared bills? Record them quickly in KasKita before you forget.')
+        : (isId
+            ? 'Luangkan 5 detik untuk melengkapi catatan keuangan atau talangan hari ini di KasKita.'
+            : 'Take 5 seconds to wrap up today’s expenses or shared bills in KasKita.');
     try {
       final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
       tz.TZDateTime next = tz.TZDateTime(
@@ -366,7 +414,9 @@ class NotificationReminderService {
         next = next.add(const Duration(days: 1));
       }
       await _plugin.zonedSchedule(
-        id: dailyReminderNotificationId,
+        id: isMiddaySlot
+            ? dailyReminderMiddayNotificationId
+            : dailyReminderNotificationId,
         scheduledDate: next,
         title: title,
         body: body,

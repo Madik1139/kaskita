@@ -3059,6 +3059,138 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Catat'**
   String get recurringRecordNowBtn;
+
+  /// No description provided for @dailyReminderMiddayTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat Siang'**
+  String get dailyReminderMiddayTitle;
+
+  /// No description provided for @dailyReminderEveningTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat Malam'**
+  String get dailyReminderEveningTitle;
+
+  /// No description provided for @dailyReminderSlotScheduledMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat {slot} aktif setiap pukul {time}.'**
+  String dailyReminderSlotScheduledMsg(String slot, String time);
+
+  /// No description provided for @dailyReminderEnabledMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat catat harian diaktifkan.'**
+  String get dailyReminderEnabledMsg;
+
+  /// No description provided for @splitReceivableRowCategory.
+  ///
+  /// In id, this message translates to:
+  /// **'Talangan Teman'**
+  String get splitReceivableRowCategory;
+
+  /// No description provided for @splitReceivableRowNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Talangan: {note}'**
+  String splitReceivableRowNote(String note);
+
+  /// No description provided for @splitReceivableRowSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'{wallet} • {contact} • Buku Hutang (Bukan Konsumsi)'**
+  String splitReceivableRowSubtitle(String wallet, String contact);
+
+  /// No description provided for @splitExpenseShareSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'{wallet} • Porsi Anda (Kas Keluar: {total})'**
+  String splitExpenseShareSubtitle(String wallet, String total);
+
+  /// No description provided for @exportStatementBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor e-Statement Bulanan'**
+  String get exportStatementBtn;
+
+  /// No description provided for @exportStatementSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat rekening koran bulanan PDF atau CSV per periode & dompet'**
+  String get exportStatementSubtitle;
+
+  /// No description provided for @exportStatementShortBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'e-Statement'**
+  String get exportStatementShortBtn;
+
+  /// No description provided for @statementSheetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ekspor e-Statement Bulanan'**
+  String get statementSheetTitle;
+
+  /// No description provided for @statementSheetSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih bulan, dompet, dan format dokumen untuk dibagikan atau disimpan.'**
+  String get statementSheetSubtitle;
+
+  /// No description provided for @statementPeriodLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Periode Bulan'**
+  String get statementPeriodLabel;
+
+  /// No description provided for @statementWalletLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet'**
+  String get statementWalletLabel;
+
+  /// No description provided for @statementFormatPdfTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'PDF e-Statement (Rekening Koran)'**
+  String get statementFormatPdfTitle;
+
+  /// No description provided for @statementFormatPdfSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan saldo, arus kas, rincian kategori, & mutasi rapi siap cetak.'**
+  String get statementFormatPdfSubtitle;
+
+  /// No description provided for @statementFormatCsvTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'CSV Bulanan (Excel / Sheets)'**
+  String get statementFormatCsvTitle;
+
+  /// No description provided for @statementFormatCsvSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tabel data transaksi periode terpilih untuk diolah di spreadsheet.'**
+  String get statementFormatCsvSubtitle;
+
+  /// No description provided for @statementExportActionBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Buat & Bagikan'**
+  String get statementExportActionBtn;
+
+  /// No description provided for @statementGeneratedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'e-Statement berhasil dibuat.'**
+  String get statementGeneratedMsg;
+
+  /// No description provided for @statementEmptyNotice.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada transaksi tercatat pada periode & dompet ini. Dokumen tetap bisa diekspor sebagai ringkasan kosong.'**
+  String get statementEmptyNotice;
 }
 
 class _AppLocalizationsDelegate

@@ -153,6 +153,48 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
     return ref.read(notificationReminderServiceProvider).isPermissionGranted;
   }
 
+  Future<bool> setDailyReminderMiddayEnabled(
+    bool enabled,
+    String languageCode,
+  ) async {
+    await ref
+        .read(appSecurityServiceProvider)
+        .saveDailyReminderMiddayEnabled(enabled);
+    await refresh();
+    await ref
+        .read(notificationReminderServiceProvider)
+        .syncIfEnabled(languageCode: languageCode);
+    return ref.read(notificationReminderServiceProvider).isPermissionGranted;
+  }
+
+  Future<void> setDailyReminderMiddayTime(
+    int hour,
+    int minute,
+    String languageCode,
+  ) async {
+    await ref
+        .read(appSecurityServiceProvider)
+        .saveDailyReminderMiddayTime(hour, minute);
+    await refresh();
+    await ref
+        .read(notificationReminderServiceProvider)
+        .syncIfEnabled(languageCode: languageCode);
+  }
+
+  Future<bool> setDailyReminderEveningEnabled(
+    bool enabled,
+    String languageCode,
+  ) async {
+    await ref
+        .read(appSecurityServiceProvider)
+        .saveDailyReminderEveningEnabled(enabled);
+    await refresh();
+    await ref
+        .read(notificationReminderServiceProvider)
+        .syncIfEnabled(languageCode: languageCode);
+    return ref.read(notificationReminderServiceProvider).isPermissionGranted;
+  }
+
   Future<void> setDailyReminderTime(
     int hour,
     int minute,
@@ -199,13 +241,9 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
   Future<int> setAndSyncReminders(bool enabled, String languageCode) async {
     await ref.read(appSecurityServiceProvider).setDueRemindersEnabled(enabled);
     await refresh();
-    if (!enabled) {
-      await ref.read(notificationReminderServiceProvider).cancelAllReminders();
-      return 0;
-    }
     return ref
         .read(notificationReminderServiceProvider)
-        .syncDueDateReminders(languageCode: languageCode);
+        .syncIfEnabled(languageCode: languageCode);
   }
 
   Future<bool> restoreFromBackupFile() async {

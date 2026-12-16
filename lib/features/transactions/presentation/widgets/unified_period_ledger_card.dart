@@ -15,12 +15,16 @@ class StickyLedgerHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.totalPureExpense,
     required this.showTopBorder,
     required this.height,
+    required this.theme,
+    required this.localeCode,
   });
 
   final int totalIncome;
   final int totalPureExpense;
   final bool showTopBorder;
   final double height;
+  final ThemeData theme;
+  final String localeCode;
 
   /// Menghitung tinggi header sticky secara proporsional terhadap skala teks perangkat
   /// agar bebas `RenderFlex overflow`.
@@ -70,7 +74,9 @@ class StickyLedgerHeaderDelegate extends SliverPersistentHeaderDelegate {
     return oldDelegate.totalIncome != totalIncome ||
         oldDelegate.totalPureExpense != totalPureExpense ||
         oldDelegate.showTopBorder != showTopBorder ||
-        oldDelegate.height != height;
+        oldDelegate.height != height ||
+        oldDelegate.theme != theme ||
+        oldDelegate.localeCode != localeCode;
   }
 }
 

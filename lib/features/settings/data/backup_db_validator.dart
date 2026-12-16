@@ -159,6 +159,7 @@ class BackupDbValidator {
   static const List<String> _tempFilePrefixes = <String>[
     'kaskita_backup_',
     'kaskita_transaksi_',
+    'kaskita_estatement_',
     'struk_kaskita_',
   ];
 

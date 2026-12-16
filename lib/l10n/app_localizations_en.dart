@@ -1683,4 +1683,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recurringRecordNowBtn => 'Record';
+
+  @override
+  String get dailyReminderMiddayTitle => 'Midday Reminder';
+
+  @override
+  String get dailyReminderEveningTitle => 'Evening Reminder';
+
+  @override
+  String dailyReminderSlotScheduledMsg(String slot, String time) {
+    return '$slot reminder active every day at $time.';
+  }
+
+  @override
+  String get dailyReminderEnabledMsg => 'Daily logging reminders enabled.';
+
+  @override
+  String get splitReceivableRowCategory => 'Shared Advance';
+
+  @override
+  String splitReceivableRowNote(String note) {
+    return 'Advance: $note';
+  }
+
+  @override
+  String splitReceivableRowSubtitle(String wallet, String contact) {
+    return '$wallet • $contact • Debt Book (Non-Expense)';
+  }
+
+  @override
+  String splitExpenseShareSubtitle(String wallet, String total) {
+    return '$wallet • Your share (Cash Out: $total)';
+  }
+
+  @override
+  String get exportStatementBtn => 'Export Monthly e-Statement';
+
+  @override
+  String get exportStatementSubtitle =>
+      'Generate monthly PDF statement or CSV by period & wallet';
+
+  @override
+  String get exportStatementShortBtn => 'e-Statement';
+
+  @override
+  String get statementSheetTitle => 'Export Monthly e-Statement';
+
+  @override
+  String get statementSheetSubtitle =>
+      'Select month, wallet, and document format to share or save.';
+
+  @override
+  String get statementPeriodLabel => 'Statement Period';
+
+  @override
+  String get statementWalletLabel => 'Wallet';
+
+  @override
+  String get statementFormatPdfTitle => 'PDF e-Statement (Bank Style)';
+
+  @override
+  String get statementFormatPdfSubtitle =>
+      'Balance summary, cashflow, category breakdown & print-ready ledger.';
+
+  @override
+  String get statementFormatCsvTitle => 'Monthly CSV (Excel / Sheets)';
+
+  @override
+  String get statementFormatCsvSubtitle =>
+      'Transaction table for the selected period ready for spreadsheets.';
+
+  @override
+  String get statementExportActionBtn => 'Generate & Share';
+
+  @override
+  String get statementGeneratedMsg => 'e-Statement generated successfully.';
+
+  @override
+  String get statementEmptyNotice =>
+      'No transactions found for this period & wallet. You can still export an empty summary.';
 }

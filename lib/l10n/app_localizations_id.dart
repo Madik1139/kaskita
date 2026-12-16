@@ -1690,4 +1690,83 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recurringRecordNowBtn => 'Catat';
+
+  @override
+  String get dailyReminderMiddayTitle => 'Pengingat Siang';
+
+  @override
+  String get dailyReminderEveningTitle => 'Pengingat Malam';
+
+  @override
+  String dailyReminderSlotScheduledMsg(String slot, String time) {
+    return 'Pengingat $slot aktif setiap pukul $time.';
+  }
+
+  @override
+  String get dailyReminderEnabledMsg => 'Pengingat catat harian diaktifkan.';
+
+  @override
+  String get splitReceivableRowCategory => 'Talangan Teman';
+
+  @override
+  String splitReceivableRowNote(String note) {
+    return 'Talangan: $note';
+  }
+
+  @override
+  String splitReceivableRowSubtitle(String wallet, String contact) {
+    return '$wallet • $contact • Buku Hutang (Bukan Konsumsi)';
+  }
+
+  @override
+  String splitExpenseShareSubtitle(String wallet, String total) {
+    return '$wallet • Porsi Anda (Kas Keluar: $total)';
+  }
+
+  @override
+  String get exportStatementBtn => 'Ekspor e-Statement Bulanan';
+
+  @override
+  String get exportStatementSubtitle =>
+      'Buat rekening koran bulanan PDF atau CSV per periode & dompet';
+
+  @override
+  String get exportStatementShortBtn => 'e-Statement';
+
+  @override
+  String get statementSheetTitle => 'Ekspor e-Statement Bulanan';
+
+  @override
+  String get statementSheetSubtitle =>
+      'Pilih bulan, dompet, dan format dokumen untuk dibagikan atau disimpan.';
+
+  @override
+  String get statementPeriodLabel => 'Periode Bulan';
+
+  @override
+  String get statementWalletLabel => 'Dompet';
+
+  @override
+  String get statementFormatPdfTitle => 'PDF e-Statement (Rekening Koran)';
+
+  @override
+  String get statementFormatPdfSubtitle =>
+      'Ringkasan saldo, arus kas, rincian kategori, & mutasi rapi siap cetak.';
+
+  @override
+  String get statementFormatCsvTitle => 'CSV Bulanan (Excel / Sheets)';
+
+  @override
+  String get statementFormatCsvSubtitle =>
+      'Tabel data transaksi periode terpilih untuk diolah di spreadsheet.';
+
+  @override
+  String get statementExportActionBtn => 'Buat & Bagikan';
+
+  @override
+  String get statementGeneratedMsg => 'e-Statement berhasil dibuat.';
+
+  @override
+  String get statementEmptyNotice =>
+      'Belum ada transaksi tercatat pada periode & dompet ini. Dokumen tetap bisa diekspor sebagai ringkasan kosong.';
 }

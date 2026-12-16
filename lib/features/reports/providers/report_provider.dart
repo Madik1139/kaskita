@@ -1,12 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_helper.dart';
+import '../../transactions/data/transaction_query_repository.dart';
 import '../../transactions/providers/transaction_provider.dart';
+import '../data/monthly_statement_service.dart';
 import '../data/report_repository.dart';
 import '../models/report_models.dart';
 
 final Provider<ReportRepository> reportRepositoryProvider =
     Provider<ReportRepository>(
   (Ref ref) => ReportRepository(DatabaseHelper.instance),
+);
+
+final Provider<MonthlyStatementService> monthlyStatementServiceProvider =
+    Provider<MonthlyStatementService>(
+  (Ref ref) => MonthlyStatementService(
+    DatabaseHelper.instance,
+    TransactionQueryRepository(DatabaseHelper.instance),
+  ),
 );
 
 final StateProvider<ReportCategoryType> reportCategoryTypeProvider =

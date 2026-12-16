@@ -7,7 +7,12 @@ class AppSecurityConfigModel extends Equatable {
     required this.hasPinConfigured,
     required this.dueRemindersEnabled,
     this.autoLockGraceSeconds = AppConstants.defaultAppLockGraceSeconds,
-    this.dailyReminderEnabled = false,
+    this.dailyReminderEnabled = true,
+    this.dailyReminderMiddayEnabled = true,
+    this.dailyReminderMiddayHour = AppConstants.defaultDailyReminderMiddayHour,
+    this.dailyReminderMiddayMinute =
+        AppConstants.defaultDailyReminderMiddayMinute,
+    this.dailyReminderEveningEnabled = true,
     this.dailyReminderHour = AppConstants.defaultDailyReminderHour,
     this.dailyReminderMinute = AppConstants.defaultDailyReminderMinute,
   });
@@ -17,6 +22,10 @@ class AppSecurityConfigModel extends Equatable {
   final bool dueRemindersEnabled;
   final int autoLockGraceSeconds;
   final bool dailyReminderEnabled;
+  final bool dailyReminderMiddayEnabled;
+  final int dailyReminderMiddayHour;
+  final int dailyReminderMiddayMinute;
+  final bool dailyReminderEveningEnabled;
   final int dailyReminderHour;
   final int dailyReminderMinute;
 
@@ -27,6 +36,10 @@ class AppSecurityConfigModel extends Equatable {
         dueRemindersEnabled,
         autoLockGraceSeconds,
         dailyReminderEnabled,
+        dailyReminderMiddayEnabled,
+        dailyReminderMiddayHour,
+        dailyReminderMiddayMinute,
+        dailyReminderEveningEnabled,
         dailyReminderHour,
         dailyReminderMinute,
       ];

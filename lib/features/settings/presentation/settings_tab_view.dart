@@ -9,11 +9,13 @@ import '../../../core/utils/app_motion.dart';
 import '../../../core/utils/localization_helper.dart';
 import '../../../core/widgets/tactile_card.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../reports/presentation/widgets/monthly_statement_sheet.dart';
 import '../models/settings_models.dart';
 import '../providers/ai_config_provider.dart';
 import '../providers/settings_provider.dart';
 import 'widgets/ai_settings_card.dart';
 import 'widgets/pin_lock_and_setup_views.dart';
+import 'widgets/security_and_reminders_card.dart';
 import 'widgets/settings_preferences_cards.dart';
 
 /// Tampilan Tab 4 (Pengaturan):
@@ -73,82 +75,6 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
         setState(() => _busyAction = null);
       }
     }
-  }
-
-  String _formatAutoLockGraceLabel(AppLocalizations l10n, int seconds) {
-    if (seconds <= 0) {
-      return l10n.autoLockGraceImmediate;
-    }
-    if (seconds < 60) {
-      return l10n.autoLockGraceSeconds(seconds);
-    }
-    return l10n.autoLockGraceMinutes(seconds ~/ 60);
-  }
-
-  Future<void> _pickAutoLockGraceSeconds(int currentSeconds) async {
-    final AppLocalizations l10n = context.l10n;
-    final int? selected = await AppMotion.showSmoothDialog<int>(
-      context: context,
-      builder: (BuildContext ctx) => SimpleDialog(
-        title: Text(l10n.autoLockGraceTitle),
-        children: AppConstants.supportedAppLockGraceSeconds.map((int sec) {
-          final bool isSelected = sec == currentSeconds;
-          return ListTile(
-            dense: true,
-            leading: Icon(
-              isSelected ? LucideIcons.circleCheck : LucideIcons.circle,
-              size: 18,
-              color: isSelected
-                  ? AppColors.accent(ctx)
-                  : AppColors.textSecondary(ctx),
-            ),
-            title: Text(
-              _formatAutoLockGraceLabel(l10n, sec),
-              style: TextStyle(
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
-            onTap: () => Navigator.of(ctx).pop(sec),
-          );
-        }).toList(),
-      ),
-    );
-    if (selected == null || selected == currentSeconds || !mounted) {
-      return;
-    }
-    await _runWithFeedback('auto_lock_grace', () async {
-      await ref
-          .read(settingsProvider.notifier)
-          .saveAutoLockGraceSeconds(selected);
-    });
-  }
-
-  Future<void> _pickDailyReminderTime(
-    int currentHour,
-    int currentMinute,
-    String langCode,
-  ) async {
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: currentHour, minute: currentMinute),
-    );
-    if (picked == null || !mounted) {
-      return;
-    }
-    final String formatted =
-        '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
-    await _runWithFeedback('daily_reminder_time', () async {
-      await ref
-          .read(settingsProvider.notifier)
-          .setDailyReminderTime(picked.hour, picked.minute, langCode);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(context.l10n.dailyReminderScheduledMsg(formatted)),
-          ),
-        );
-      }
-    });
   }
 
   Future<bool> _verifyPinIfLockEnabled() async {
@@ -374,202 +300,11 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                 ],
               ),
             ),
-            data: (AppSecurityConfigModel config) => TactileCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: <Widget>[
-                  SwitchListTile(
-                    secondary: Icon(
-                      LucideIcons.shieldCheck,
-                      size: 20,
-                      color: AppColors.accent(context),
-                    ),
-                    title: Text(
-                      l10n.appLockToggleTitle,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    subtitle: Text(
-                      l10n.appLockToggleSubtitle,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    value: config.appLockEnabled,
-                    onChanged: (bool val) async {
-                      if (val) {
-                        await PinSetupSheet.show(context);
-                        return;
-                      }
-                      if (await PinVerifySheet.show(context) != true ||
-                          !context.mounted) {
-                        return;
-                      }
-                      await _runWithFeedback('disable_pin', () async {
-                        await ref
-                            .read(settingsProvider.notifier)
-                            .disablePinLock();
-                        if (mounted) {
-                          ScaffoldMessenger.of(this.context).showSnackBar(
-                            SnackBar(content: Text(l10n.pinDisabledMsg)),
-                          );
-                        }
-                      });
-                    },
-                  ),
-                  if (config.appLockEnabled) ...<Widget>[
-                    const Divider(),
-                    ListTile(
-                      dense: true,
-                      leading: const Icon(LucideIcons.keyRound, size: 18),
-                      title: Text(l10n.changePinAction),
-                      trailing: const Icon(LucideIcons.chevronRight, size: 16),
-                      onTap: () async {
-                        if (await PinVerifySheet.show(context) == true &&
-                            context.mounted) {
-                          await PinSetupSheet.show(context);
-                        }
-                      },
-                    ),
-                    const Divider(),
-                    ListTile(
-                      dense: true,
-                      leading: const Icon(LucideIcons.timer, size: 18),
-                      title: Text(l10n.autoLockGraceTitle),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text(
-                            _formatAutoLockGraceLabel(
-                              l10n,
-                              config.autoLockGraceSeconds,
-                            ),
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(LucideIcons.chevronRight, size: 16),
-                        ],
-                      ),
-                      onTap: _isBusy
-                          ? null
-                          : () => _pickAutoLockGraceSeconds(
-                                config.autoLockGraceSeconds,
-                              ),
-                    ),
-                  ],
-                  const Divider(),
-                  SwitchListTile(
-                    secondary: Icon(
-                      LucideIcons.bellRing,
-                      size: 20,
-                      color: AppColors.warning(context),
-                    ),
-                    title: Text(
-                      l10n.dueReminderToggleTitle,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    subtitle: Text(
-                      l10n.dueReminderToggleSubtitle,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    value: config.dueRemindersEnabled,
-                    onChanged: (bool val) =>
-                        _runWithFeedback('reminders', () async {
-                      final int count = await ref
-                          .read(settingsProvider.notifier)
-                          .setAndSyncReminders(val, langCode);
-                      if (val && mounted) {
-                        final bool granted = ref
-                            .read(notificationReminderServiceProvider)
-                            .isPermissionGranted;
-                        ScaffoldMessenger.of(this.context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              granted
-                                  ? l10n.remindersScheduledMsg(count)
-                                  : l10n.notificationPermissionDeniedMsg,
-                            ),
-                          ),
-                        );
-                      }
-                    }),
-                  ),
-                  const Divider(),
-                  SwitchListTile(
-                    secondary: Icon(
-                      LucideIcons.clock,
-                      size: 20,
-                      color: AppColors.accent(context),
-                    ),
-                    title: Text(
-                      l10n.dailyReminderToggleTitle,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    subtitle: Text(
-                      l10n.dailyReminderToggleSubtitle,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    value: config.dailyReminderEnabled,
-                    onChanged: (bool val) =>
-                        _runWithFeedback('daily_reminder', () async {
-                      final bool granted = await ref
-                          .read(settingsProvider.notifier)
-                          .setDailyReminder(val, langCode);
-                      if (val && mounted) {
-                        final String hhmm =
-                            '${config.dailyReminderHour.toString().padLeft(2, '0')}:${config.dailyReminderMinute.toString().padLeft(2, '0')}';
-                        ScaffoldMessenger.of(this.context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              granted
-                                  ? l10n.dailyReminderScheduledMsg(hhmm)
-                                  : l10n.notificationPermissionDeniedMsg,
-                            ),
-                          ),
-                        );
-                      }
-                    }),
-                  ),
-                  if (config.dailyReminderEnabled) ...<Widget>[
-                    const Divider(),
-                    ListTile(
-                      dense: true,
-                      leading: const Icon(LucideIcons.bell, size: 18),
-                      title: Text(l10n.dailyReminderTimeTitle),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text(
-                            '${config.dailyReminderHour.toString().padLeft(2, '0')}:${config.dailyReminderMinute.toString().padLeft(2, '0')}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(LucideIcons.chevronRight, size: 16),
-                        ],
-                      ),
-                      onTap: _isBusy
-                          ? null
-                          : () => _pickDailyReminderTime(
-                                config.dailyReminderHour,
-                                config.dailyReminderMinute,
-                                langCode,
-                              ),
-                    ),
-                  ],
-                ],
-              ),
+            data: (AppSecurityConfigModel config) => SecurityAndRemindersCard(
+              config: config,
+              isBusy: _isBusy,
+              langCode: langCode,
+              runWithFeedback: _runWithFeedback,
             ),
           ),
           const SizedBox(height: 18),
@@ -625,6 +360,26 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                         .read(backupRestoreServiceProvider)
                         .exportAndShareDbBackup();
                   }),
+                ),
+                const Divider(),
+                ListTile(
+                  key: const Key('settings_export_statement_tile'),
+                  enabled: !_isBusy,
+                  leading: Icon(
+                    LucideIcons.fileText,
+                    size: 19,
+                    color: AppColors.accent(context),
+                  ),
+                  title: Text(
+                    l10n.exportStatementBtn,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    l10n.exportStatementSubtitle,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                  onTap: () => MonthlyStatementSheet.show(context),
                 ),
                 const Divider(),
                 ListTile(

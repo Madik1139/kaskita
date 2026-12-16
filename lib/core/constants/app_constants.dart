@@ -2,7 +2,7 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'KasKita';
-  static const String appVersion = '1.8.0';
+  static const String appVersion = '1.9.0';
   static const String dbName = 'kaskita_ledger.db';
   static const int dbVersion = 6;
 
@@ -24,8 +24,17 @@ class AppConstants {
   static const int defaultAppLockGraceSeconds = 30;
   static const List<int> supportedAppLockGraceSeconds = <int>[0, 30, 60, 300];
   static const String keyDailyReminderEnabled = 'daily_reminder_enabled';
+  static const String keyDailyReminderMiddayEnabled =
+      'daily_reminder_midday_enabled';
+  static const String keyDailyReminderMiddayHour = 'daily_reminder_midday_hour';
+  static const String keyDailyReminderMiddayMinute =
+      'daily_reminder_midday_minute';
+  static const String keyDailyReminderEveningEnabled =
+      'daily_reminder_evening_enabled';
   static const String keyDailyReminderHour = 'daily_reminder_hour';
   static const String keyDailyReminderMinute = 'daily_reminder_minute';
+  static const int defaultDailyReminderMiddayHour = 13;
+  static const int defaultDailyReminderMiddayMinute = 0;
   static const int defaultDailyReminderHour = 20;
   static const int defaultDailyReminderMinute = 0;
   static const String keyHomeBalanceCardVisible = 'home_balance_card_visible';

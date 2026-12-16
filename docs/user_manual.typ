@@ -13,7 +13,7 @@
   paper: "a4",
   margin: (x: 2.0cm, y: 2.2cm),
   header: align(right)[
-    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.8.0)]
+    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.9.0)]
   ],
   footer: context [
     #line(length: 100%, stroke: 0.5pt + rgb("#E4E2DD"))
@@ -95,7 +95,7 @@
     fill: rgb("#0F5247"),
     inset: (x: 14pt, y: 6pt),
     radius: 4pt,
-    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.8.0]
+    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.9.0]
   )
   #v(0.4cm)
   #text(size: 26pt, weight: "bold", fill: rgb("#141518"))[KasKita]
@@ -209,8 +209,21 @@ Di halaman *Beranda (Tab 1)*, KasKita menggabungkan **Kartu Buku Kas Terpadu** d
       #grid(
         columns: (1.1fr, 1.8fr, auto),
         [#text(size: 8pt, fill: rgb("#686B73"))[Makan & Minum]],
-        [#text(size: 8.5pt, weight: "bold")[Nasi Padang (+Talangan Riko)]\ #text(size: 7.5pt, fill: rgb("#686B73"))[Dompet Tunai • Kas Keluar: Rp 60.000]],
+        [#text(size: 8.5pt, weight: "bold")[Nasi Padang]\ #text(size: 7.5pt, fill: rgb("#686B73"))[Dompet Tunai • Porsi Anda (Kas Keluar: Rp 60.000)]],
         align(right)[#text(size: 8.5pt, weight: "bold", fill: rgb("#C83349"))[-Rp 30.000]],
+      )
+      #v(2pt)
+      #block(
+        width: 100%,
+        fill: rgb("#EFF6FF"),
+        stroke: (left: 2pt + rgb("#1D4ED8")),
+        inset: (x: 5pt, y: 3pt),
+        grid(
+          columns: (1.1fr, 1.8fr, auto),
+          [#text(size: 7.5pt, weight: "bold", fill: rgb("#1D4ED8"))[↳ Talangan Teman]],
+          [#text(size: 8pt, weight: "bold")[Talangan: Nasi Padang]\ #text(size: 7pt, fill: rgb("#686B73"))[Dompet Tunai • Riko • Buku Hutang (Bukan Konsumsi)]],
+          align(right)[#text(size: 8pt, weight: "bold", fill: rgb("#1D4ED8"))[-Rp 30.000]],
+        )
       )
       #v(3pt)
       #line(length: 100%, stroke: 0.4pt + rgb("#E4E2DD"))
@@ -219,7 +232,7 @@ Di halaman *Beranda (Tab 1)*, KasKita menggabungkan **Kartu Buku Kas Terpadu** d
         columns: (1.1fr, 1.8fr, auto),
         [#text(size: 8pt, fill: rgb("#1D4ED8"))[Piutang Keluar]],
         [#text(size: 8.5pt, weight: "bold")[Pinjamkan Tunai ke Budi]\ #text(size: 7.5pt, fill: rgb("#686B73"))[BCA • Masuk Buku Hutang]],
-        align(right)[#text(size: 8.5pt, weight: "bold", fill: rgb("#1D4ED8"))[[Rp 100.000]]],
+        align(right)[#text(size: 8.5pt, weight: "bold", fill: rgb("#1D4ED8"))[-Rp 100.000]],
       )
     ]
   )
@@ -483,15 +496,16 @@ Pada *Tab 2 (Buku Hutang)*, setiap teman hanya memiliki **satu angka Saldo Bersi
 Aplikasi KasKita memiliki **4 Tab Navigasi Utama**: *Beranda*, *Buku Hutang*, *Laporan*, dan *Pengaturan*:
 
 == Tab 3 (Laporan)
-1. *Grafik 6 Bulan: Konsumsi Murni vs Uang Tertahan:* Diagram batang interaktif yang membandingkan pengeluaran pribadi murni Anda dengan nominal uang yang masih dipinjam teman setiap bulan.
-2. *Rincian Pengeluaran per Kategori:* Daftar persentase dan total nominal pengeluaran murni pada bulan terpilih agar Anda tahu pos pengeluaran terbesar.
+1. *Ringkasan Arus Kas, Anggaran Bulanan, & Grafik 6 Bulan:* Pantau pemasukan, konsumsi murni, rasio tabungan, progres batas anggaran per kategori, serta diagram batang perbandingan 6 bulan.
+2. *Rincian Pengeluaran per Kategori:* Daftar persentase dan total nominal pengeluaran murni pada periode terpilih yang dapat diketuk untuk melihat daftar catatan aslinya.
+3. *Ekspor e-Statement Bulanan (PDF & CSV • v1.9.0):* Ketuk tombol *e-Statement* di kanan atas Tab Laporan untuk membuat rekening koran bulanan dalam format *PDF* siap cetak (lengkap dengan saldo awal, saldo akhir, ringkasan kategori, dan tabel mutasi bersaldo berjalan) maupun *CSV Bulanan* yang bisa difilter berdasarkan bulan dan dompet.
 
 == Tab 4 (Pengaturan)
-1. *Preferensi Aplikasi (Bahasa & Tema):* Pilih bahasa antarmuka (*Bahasa Indonesia* / *English*) serta mode tampilan (*Ikuti Sistem*, *Terang*, atau *Gelap*).
-2. *Manajemen Dompet, Kategori, & Reset Data:* Buka *Kelola Dompet* atau *Kelola Kategori* untuk menambah, mengedit, maupun mengarsipkan dompet (pastikan saldo dompet Rp 0 sebelum diarsipkan) serta mengelola kategori kustom dengan konfirmasi aman. Tersedia pula menu *Reset Data (Rp 0)* dengan konfirmasi aman jika ingin memulai pembukuan baru dari awal.
+1. *Preferensi Aplikasi (Bahasa & Tema):* Pilih bahasa antarmuka (*Bahasa Indonesia* / *English*) serta mode tampilan (*Ikuti Sistem*, *Terang*, atau *Gelap*) yang langsung memperbarui seluruh layar secara instan.
+2. *Manajemen Dompet, Kategori, Transaksi Berulang, & Reset Data:* Buka *Kelola Dompet*, *Kelola Kategori*, atau *Transaksi Berulang & Tagihan* untuk mengelola dompet, penyesuaian saldo, kategori kustom, dan jadwal rutin bulanan. Tersedia pula menu *Reset Data (Rp 0)* dengan konfirmasi aman jika ingin memulai pembukuan baru dari awal.
 3. *Asisten AI Pintar (Opsional • BYOK):* Anda dapat menambahkan *Gemini API Key* milik sendiri (tersedia paket gratis dari Google AI Studio) untuk meningkatkan kecerdasan bacaan suara dan foto struk (termasuk memahami talangan teman, pilihan dompet, nota tulisan tangan, atau struk buram). API Key disimpan terenkripsi di perangkat dan tidak pernah ikut di file cadangan. Jika perangkat sedang *offline*, aplikasi otomatis kembali ke deteksi lokal.
-4. *Kunci Aplikasi (PIN 6 Digit & Biometrik) + Tirai Privasi + Pengingat Jatuh Tempo:* Lindungi privasi catatan kas Anda dengan PIN 6 digit (pengaturan 2 langkah dengan konfirmasi, verifikasi PIN saat ini untuk mengubah/mematikan kunci, penguncian otomatis serta tirai privasi saat aplikasi ditinggalkan atau berpindah layar) dan sidik jari/wajah. Pengingat otomatis *H-1* & *Hari-H pukul 09:00* akan tersinkronisasi secara otomatis sesuai zona waktu perangkat setiap kali tagihan dicatat atau dilunasi.
-5. *Backup & Restore Lengkap + Foto (`.zip` / `.json` / `.db`) & Ekspor `.csv`:* Gunakan *Cadangkan Lengkap + Foto (`.zip`)* agar seluruh data buku kas beserta foto struk yang Anda simpan dapat dipulihkan kembali secara utuh. Format `.json`, `.db`, dan ekspor laporan `.csv` tetap tersedia dan saling kompatibel.
+4. *Kunci Aplikasi (PIN 6 Digit & Biometrik), Pengingat Jatuh Tempo, & Pengingat Catat Harian 2 Jadwal (v1.9.0):* Lindungi privasi catatan kas dengan PIN 6 digit (jeda kunci otomatis fleksibel + tirai privasi) dan biometrik. Pengingat jatuh tempo *H-1* & *Hari-H pukul 09:00* serta *Pengingat Catat Harian* (aktif secara default dengan 2 jadwal terpisah: *Siang 13:00* dan *Malam 20:00* yang masing-masing bisa diaktifkan/dimatikan dan diubah jamnya) membantu menjaga catatan tetap disiplin.
+5. *Backup & Restore Lengkap + Foto (`.zip` / `.json` / `.db`) & Ekspor e-Statement / `.csv`:* Gunakan *Cadangkan Lengkap + Foto (`.zip`)* agar seluruh data buku kas beserta foto struk dapat dipulihkan secara utuh, *Ekspor e-Statement Bulanan (PDF/CSV)* untuk laporan per bulan & dompet, atau *Ekspor Laporan (`.csv`)* untuk seluruh data transaksi.
 6. *Cek Pembaruan Otomatis (OTA via GitHub Releases):* Ketuk menu *Cek Pembaruan Aplikasi* untuk memeriksa rilis terbaru KasKita dan mengunduhnya secara langsung tanpa menghapus data keuangan Anda.
 
 == Catat Cepat via Suara, Scan Struk, & Bagikan dari Aplikasi Lain (v1.5.0)
@@ -510,7 +524,7 @@ Selain mengetik manual, Anda kini dapat mencatat transaksi langsung menggunakan 
   inset: 10pt,
   [
     #block(fill: rgb("#141518"), width: 100%, inset: 5pt, radius: 3pt)[
-      #text(fill: white, weight: "bold", size: 8pt)[Preview Input Suara, Scan Struk, Share Gambar, & Tab Pengaturan • v1.5.0]
+      #text(fill: white, weight: "bold", size: 8pt)[Preview Input Pintar, e-Statement Bulanan, & Tab Pengaturan • v1.9.0]
     ]
     #v(6pt)
     #grid(
@@ -530,8 +544,8 @@ Selain mengetik manual, Anda kini dapat mencatat transaksi langsung menggunakan 
         #text(size: 8pt, weight: "bold")[Tab 4: Pengaturan Aplikasi]\
         #text(size: 7pt)[• Bahasa & Tema: *ID • Sistem/Terang/Gelap*]\
         #text(size: 7pt)[• Asisten AI (BYOK): *Gemini API Key*]\
-        #text(size: 7pt)[• Kunci Aplikasi (PIN/Biometrik) & Pengingat]\
-        #text(size: 7pt, fill: rgb("#0F5247"))[[Backup ZIP + Foto] [JSON/DB] [CSV]]\
+        #text(size: 7pt)[• Kunci Aplikasi (PIN/Biometrik) & Pengingat Siang/Malam]\
+        #text(size: 7pt, fill: rgb("#0F5247"))[[e-Statement PDF/CSV] [Backup ZIP] [JSON/DB]]\
         #text(size: 7pt, fill: rgb("#1D4ED8"))[[Pulihkan Cadangan] [Cek Update OTA]]
       ],
     )

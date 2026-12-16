@@ -878,5 +878,64 @@
       }
     }
   },
-  "recurringRecordNowBtn": "Catat"
+  "recurringRecordNowBtn": "Catat",
+  "dailyReminderMiddayTitle": "Pengingat Siang",
+  "dailyReminderEveningTitle": "Pengingat Malam",
+  "dailyReminderSlotScheduledMsg": "Pengingat {slot} aktif setiap pukul {time}.",
+  "@dailyReminderSlotScheduledMsg": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyReminderEnabledMsg": "Pengingat catat harian diaktifkan.",
+  "splitReceivableRowCategory": "Talangan Teman",
+  "splitReceivableRowNote": "Talangan: {note}",
+  "@splitReceivableRowNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "splitReceivableRowSubtitle": "{wallet} • {contact} • Buku Hutang (Bukan Konsumsi)",
+  "@splitReceivableRowSubtitle": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      },
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
+  "splitExpenseShareSubtitle": "{wallet} • Porsi Anda (Kas Keluar: {total})",
+  "@splitExpenseShareSubtitle": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "exportStatementBtn": "Ekspor e-Statement Bulanan",
+  "exportStatementSubtitle": "Buat rekening koran bulanan PDF atau CSV per periode & dompet",
+  "exportStatementShortBtn": "e-Statement",
+  "statementSheetTitle": "Ekspor e-Statement Bulanan",
+  "statementSheetSubtitle": "Pilih bulan, dompet, dan format dokumen untuk dibagikan atau disimpan.",
+  "statementPeriodLabel": "Periode Bulan",
+  "statementWalletLabel": "Dompet",
+  "statementFormatPdfTitle": "PDF e-Statement (Rekening Koran)",
+  "statementFormatPdfSubtitle": "Ringkasan saldo, arus kas, rincian kategori, & mutasi rapi siap cetak.",
+  "statementFormatCsvTitle": "CSV Bulanan (Excel / Sheets)",
+  "statementFormatCsvSubtitle": "Tabel data transaksi periode terpilih untuk diolah di spreadsheet.",
+  "statementExportActionBtn": "Buat & Bagikan",
+  "statementGeneratedMsg": "e-Statement berhasil dibuat.",
+  "statementEmptyNotice": "Belum ada transaksi tercatat pada periode & dompet ini. Dokumen tetap bisa diekspor sebagai ringkasan kosong."
 }

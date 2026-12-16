@@ -456,6 +456,8 @@ class _FoundationWorkspaceScreenState
                   totalPureExpense: headerPureExpense,
                   showTopBorder: isBalanceCardVisible,
                   height: stickyHeight,
+                  theme: Theme.of(context),
+                  localeCode: context.currentLanguageCode,
                 ),
               ),
             ],

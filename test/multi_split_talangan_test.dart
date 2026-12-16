@@ -158,7 +158,7 @@ void main() {
     );
 
     testWidgets(
-      'DailyTransactionGroupCard menampilkan nominal Rp 10.000 dan label Talangan Penuh saat pureConsumptionAmount == 0',
+      'DailyTransactionGroupCard memecah Talangan Penuh multi-teman per teman dengan tanda keluar (-)',
       (WidgetTester tester) async {
         const TransactionItemModel fullTalanganItem = TransactionItemModel(
           id: 1,
@@ -167,6 +167,7 @@ void main() {
           pureConsumptionAmount: 0,
           note: 'Belikan Makan',
           trxDate: '2026-12-15T12:00:00',
+          walletId: 1,
           walletName: 'Dompet Tunai',
           categoryName: 'Makan & Minum',
           linkedDebtId: 10,
@@ -189,10 +190,12 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Belikan Makan'), findsOneWidget);
-        expect(find.textContaining('Talangan Penuh'), findsOneWidget);
-        expect(find.textContaining('Budi, Riko'), findsOneWidget);
-        expect(find.text('Rp 10.000'), findsOneWidget);
+        expect(find.byKey(const Key('full_talangan_share_row_1_0')), findsOneWidget);
+        expect(find.byKey(const Key('full_talangan_share_row_1_1')), findsOneWidget);
+        expect(find.text('Belikan Makan'), findsNWidgets(2));
+        expect(find.textContaining('Talangan Penuh • Budi'), findsOneWidget);
+        expect(find.textContaining('Talangan Penuh • Riko'), findsOneWidget);
+        expect(find.text('-Rp 5.000'), findsNWidgets(2));
       },
     );
 
