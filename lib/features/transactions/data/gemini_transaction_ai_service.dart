@@ -21,7 +21,7 @@ class GeminiTransactionAiService {
   final HttpClient Function()? _httpClientFactory;
 
   static const int _maxResponseBytes = 1024 * 1024; // 1 MB
-  static const int _maxImageBytes = 8 * 1024 * 1024; // 8 MB
+  static const int _maxImageBytes = 12 * 1024 * 1024; // 12 MB
   static const Set<String> _validTrxTypes = <String>{
     'EXPENSE',
     'INCOME',
@@ -30,25 +30,66 @@ class GeminiTransactionAiService {
   };
 
   /// Memverifikasi apakah API Key & model yang dimasukkan pengguna sah.
-  /// Menggunakan endpoint metadata model (`GET /v1beta/models/{model}`) agar
-  /// cepat, bebas konsumsi token, dan aman untuk model thinking (`gemini-2.5-*`).
+  /// Menggunakan endpoint metadata model AI Studio (`GET /v1beta/models/{model}`)
+  /// agar bebas konsumsi token, serta fallback otomatis ke Vertex AI Express Mode
+  /// (`aiplatform.googleapis.com`) jika key berformat `AQ.` berasal dari Google Cloud.
   Future<void> verifyApiKey({
     required String apiKey,
     String model = AppConstants.defaultGeminiModel,
   }) async {
+    final String trimmedKey = apiKey.trim();
     final String safeModel =
         AppConstants.supportedGeminiModels.contains(model)
             ? model
             : AppConstants.defaultGeminiModel;
-    final Uri uri = Uri.parse(
+    final Uri aiStudioUri = Uri.parse(
       'https://generativelanguage.googleapis.com/v1beta/models/$safeModel',
     );
+    try {
+      await _verifyGetEndpoint(uri: aiStudioUri, apiKey: trimmedKey);
+      return;
+    } on AppException catch (err) {
+      if (err.code == AppErrorCode.aiApiKeyInvalid &&
+          isAuthKeyFormat(trimmedKey)) {
+        // Fallback: AQ.* key dapat berasal dari Vertex AI Express Mode.
+        await _postToEndpoint(
+          uri: _vertexExpressGenerateUri(safeModel),
+          apiKey: trimmedKey,
+          requestBody: <String, Object?>{
+            'contents': <Object?>[
+              <String, Object?>{
+                'role': 'user',
+                'parts': <Object?>[
+                  <String, Object?>{'text': 'OK'},
+                ],
+              },
+            ],
+            'generationConfig': <String, Object?>{
+              'maxOutputTokens': 1,
+              'temperature': 0.0,
+              if (safeModel == 'gemini-2.5-flash' ||
+                  safeModel == 'gemini-2.5-flash-lite')
+                'thinkingConfig': <String, Object?>{'thinkingBudget': 0},
+            },
+          },
+          timeout: const Duration(seconds: 20),
+          requireNonEmptyText: false,
+        );
+        return;
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _verifyGetEndpoint({
+    required Uri uri,
+    required String apiKey,
+  }) async {
     final HttpClient client = (_httpClientFactory?.call() ?? HttpClient())
       ..connectionTimeout = const Duration(seconds: 15);
-
     try {
       final HttpClientRequest request = await client.getUrl(uri);
-      request.headers.set('x-goog-api-key', apiKey.trim());
+      request.headers.set('x-goog-api-key', apiKey);
 
       final HttpClientResponse response =
           await request.close().timeout(const Duration(seconds: 20));
@@ -63,6 +104,14 @@ class GeminiTransactionAiService {
       client.close(force: true);
     }
   }
+
+  /// Mendeteksi apakah key menggunakan format Google Auth Key modern (`AQ.`).
+  static bool isAuthKeyFormat(String apiKey) =>
+      apiKey.trim().startsWith('AQ.');
+
+  static Uri _vertexExpressGenerateUri(String safeModel) => Uri.parse(
+        'https://aiplatform.googleapis.com/v1/publishers/google/models/$safeModel:generateContent',
+      );
 
   /// Menganalisis transkrip suara menggunakan Gemini dengan konteks dompet,
   /// kategori, dan kontak pengguna.
@@ -89,15 +138,13 @@ class GeminiTransactionAiService {
     final Map<String, Object?> body = <String, Object?>{
       'contents': <Object?>[
         <String, Object?>{
+          'role': 'user',
           'parts': <Object?>[
             <String, Object?>{'text': prompt},
           ],
         },
       ],
-      'generationConfig': <String, Object?>{
-        'responseMimeType': 'application/json',
-        'temperature': 0.1,
-      },
+      'generationConfig': _buildGenerationConfig(model),
     };
 
     final String responseText = await _postGenerateContent(
@@ -149,6 +196,7 @@ class GeminiTransactionAiService {
     final Map<String, Object?> body = <String, Object?>{
       'contents': <Object?>[
         <String, Object?>{
+          'role': 'user',
           'parts': <Object?>[
             <String, Object?>{'text': prompt},
             <String, Object?>{
@@ -160,10 +208,7 @@ class GeminiTransactionAiService {
           ],
         },
       ],
-      'generationConfig': <String, Object?>{
-        'responseMimeType': 'application/json',
-        'temperature': 0.1,
-      },
+      'generationConfig': _buildGenerationConfig(model),
     };
 
     final String responseText = await _postGenerateContent(
@@ -188,24 +233,50 @@ class GeminiTransactionAiService {
     required String model,
     required Map<String, Object?> requestBody,
   }) async {
+    final String trimmedKey = apiKey.trim();
     final String safeModel =
         AppConstants.supportedGeminiModels.contains(model)
             ? model
             : AppConstants.defaultGeminiModel;
-    final Uri uri = Uri.parse(
+    final Uri aiStudioUri = Uri.parse(
       'https://generativelanguage.googleapis.com/v1beta/models/$safeModel:generateContent',
     );
+    try {
+      return await _postToEndpoint(
+        uri: aiStudioUri,
+        apiKey: trimmedKey,
+        requestBody: requestBody,
+      );
+    } on AppException catch (err) {
+      if (err.code == AppErrorCode.aiApiKeyInvalid &&
+          isAuthKeyFormat(trimmedKey)) {
+        return _postToEndpoint(
+          uri: _vertexExpressGenerateUri(safeModel),
+          apiKey: trimmedKey,
+          requestBody: requestBody,
+        );
+      }
+      rethrow;
+    }
+  }
+
+  Future<String> _postToEndpoint({
+    required Uri uri,
+    required String apiKey,
+    required Map<String, Object?> requestBody,
+    Duration timeout = const Duration(seconds: 40),
+    bool requireNonEmptyText = true,
+  }) async {
     final HttpClient client = (_httpClientFactory?.call() ?? HttpClient())
       ..connectionTimeout = const Duration(seconds: 15);
 
     try {
       final HttpClientRequest request = await client.postUrl(uri);
       request.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
-      request.headers.set('x-goog-api-key', apiKey.trim());
+      request.headers.set('x-goog-api-key', apiKey);
       request.add(utf8.encode(jsonEncode(requestBody)));
 
-      final HttpClientResponse response =
-          await request.close().timeout(const Duration(seconds: 25));
+      final HttpClientResponse response = await request.close().timeout(timeout);
 
       await _throwIfErrorStatus(response);
 
@@ -214,17 +285,14 @@ class GeminiTransactionAiService {
           jsonDecode(rawBody) as Map<String, dynamic>;
       final dynamic candidates = decoded['candidates'];
       if (candidates is! List<dynamic> || candidates.isEmpty) {
+        if (!requireNonEmptyText) return '';
         throw const AppException(AppErrorCode.aiRequestFailed);
       }
       final dynamic content = (candidates.first as Map<String, dynamic>)['content'];
       final dynamic parts =
           content is Map<String, dynamic> ? content['parts'] : null;
-      if (parts is! List<dynamic> || parts.isEmpty) {
-        throw const AppException(AppErrorCode.aiRequestFailed);
-      }
-      final String text =
-          ((parts.first as Map<String, dynamic>)['text'] as String?) ?? '';
-      if (text.trim().isEmpty) {
+      final String text = extractTextFromParts(parts);
+      if (requireNonEmptyText && text.trim().isEmpty) {
         throw const AppException(AppErrorCode.aiRequestFailed);
       }
       return text;
@@ -272,6 +340,48 @@ class GeminiTransactionAiService {
     return utf8.decode(bytes);
   }
 
+  /// Membangun `generationConfig` optimal per model Gemini (menonaktifkan atau
+  /// membatasi *thinking* pada seri 2.5 agar ekstraksi JSON struk cepat & bebas timeout).
+  static Map<String, Object?> _buildGenerationConfig(String model) {
+    final String safeModel =
+        AppConstants.supportedGeminiModels.contains(model)
+            ? model
+            : AppConstants.defaultGeminiModel;
+    final Map<String, Object?> config = <String, Object?>{
+      'responseMimeType': 'application/json',
+      'temperature': 0.1,
+    };
+    if (safeModel == 'gemini-2.5-flash' ||
+        safeModel == 'gemini-2.5-flash-lite') {
+      config['thinkingConfig'] = <String, Object?>{'thinkingBudget': 0};
+    } else if (safeModel == 'gemini-2.5-pro') {
+      config['thinkingConfig'] = <String, Object?>{'thinkingBudget': 128};
+    }
+    return config;
+  }
+
+  /// Mengekstrak teks jawaban JSON dari array `parts` Gemini sambil melewati
+  /// blok `thought: true` yang dapat muncul pada model Gemini 2.5.
+  static String extractTextFromParts(dynamic parts) {
+    if (parts is! List<dynamic> || parts.isEmpty) {
+      return '';
+    }
+    final StringBuffer nonThoughtBuffer = StringBuffer();
+    String fallbackText = '';
+    for (final dynamic item in parts) {
+      if (item is! Map<String, dynamic>) continue;
+      final String? text = item['text'] as String?;
+      if (text == null || text.trim().isEmpty) continue;
+      if (item['thought'] == true) {
+        fallbackText = text;
+        continue;
+      }
+      nonThoughtBuffer.write(text);
+    }
+    final String result = nonThoughtBuffer.toString().trim();
+    return result.isNotEmpty ? result : fallbackText.trim();
+  }
+
   static String _resolveMimeType(String imagePath) {
     final String ext = p.extension(imagePath).toLowerCase();
     switch (ext) {
@@ -279,6 +389,10 @@ class GeminiTransactionAiService {
         return 'image/png';
       case '.webp':
         return 'image/webp';
+      case '.heic':
+        return 'image/heic';
+      case '.heif':
+        return 'image/heif';
       default:
         return 'image/jpeg';
     }

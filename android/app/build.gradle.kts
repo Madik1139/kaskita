@@ -59,6 +59,8 @@ android {
 
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = if (hasReleaseKeystore) {
                 signingConfigs.getByName("release")
             } else {
@@ -68,6 +70,14 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // sqflite_common_ffi (dev_dependencies) can leak native libsqlite3.so into Android builds;
+            // Android uses sqflite with the platform SQLite library instead.
+            excludes += listOf("**/libsqlite3.so")
         }
     }
 }

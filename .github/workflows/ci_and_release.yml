@@ -174,20 +174,24 @@ jobs:
             echo "Non-release CI build: signing secrets not configured, using local debug signing."
           fi
 
-      - name: Build Android Release APK
+      - name: Build Android Release APKs (Split per ABI + Obfuscate)
         env:
           REQUIRE_RELEASE_KEYSTORE: ${{ steps.release_meta.outputs.should_release }}
-        run: flutter build apk --release
+        run: flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/app/outputs/symbols
 
-      - name: Rename APK Artifact
-        run: cp build/app/outputs/flutter-apk/app-release.apk kaskita-release.apk
+      - name: Rename Split APK Artifacts
+        run: |
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk kaskita-arm64-v8a.apk
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk kaskita-armeabi-v7a.apk
+          ls -lh kaskita-*.apk
 
-      - name: Upload Artifacts (APK & User Manual PDF)
+      - name: Upload Artifacts (Split APKs & User Manual PDF)
         uses: actions/upload-artifact@v4
         with:
           name: kaskita-bundle
           path: |
-            kaskita-release.apk
+            kaskita-arm64-v8a.apk
+            kaskita-armeabi-v7a.apk
             Panduan_Pengguna_KasKita.pdf
 
   publish_release:
@@ -212,6 +216,7 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            kaskita-release.apk
+            kaskita-arm64-v8a.apk
+            kaskita-armeabi-v7a.apk
             Panduan_Pengguna_KasKita.pdf
 

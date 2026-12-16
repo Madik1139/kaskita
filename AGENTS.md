@@ -44,6 +44,7 @@ Dokumen ini berisi aturan inti (*always-on rules*) yang **wajib** dipatuhi oleh 
   * `EmptyStateView`: Tampilan standar saat daftar transaksi/hutang masih kosong.
   * `OverdraftConfirmDialog`: Dialog konfirmasi saat transaksi, transfer, atau pelunasan membuat saldo dompet menjadi minus.
   * `TactileFilterChip`: Chip filter/tab/pilihan kustom yang memenuhi standar target sentuh (>= 48dp), semantik aksesibilitas, dan kontras Light/Dark Mode.
+  * `ExportDestinationSheet`: Modal pilihan tujuan ekspor standar (*Simpan ke Perangkat* via Android SAF/iOS Files atau *Bagikan* ke aplikasi lain).
 
 ---
 

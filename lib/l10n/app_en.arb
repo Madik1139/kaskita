@@ -513,5 +513,22 @@
   "statementFormatCsvSubtitle": "Transaction table for the selected period ready for spreadsheets.",
   "statementExportActionBtn": "Generate & Share",
   "statementGeneratedMsg": "e-Statement generated successfully.",
-  "statementEmptyNotice": "No transactions found for this period & wallet. You can still export an empty summary."
+  "statementEmptyNotice": "No transactions found for this period & wallet. You can still export an empty summary.",
+  "saveToDeviceBtn": "Save to Device",
+  "shareFileBtn": "Share",
+  "exportDestinationTitle": "Choose Export Destination",
+  "saveToDeviceSubtitle": "Save file directly to your device storage",
+  "shareFileSubtitle": "Send via WhatsApp, Email, Google Drive, or other apps",
+  "fileSavedToDeviceMsg": "File saved to device.",
+  "saveInvoiceImageBtn": "Save Image",
+  "statementSavedMsg": "e-Statement saved to device.",
+  "statementLoadingPreview": "Loading transaction summary...",
+  "rescanReceiptBtn": "Scan Again",
+  "aiKeyStatusSavedBadge": "Saved",
+  "aiKeyStatusMissingBadge": "Not Set",
+  "aiKeySavedBannerTitle": "API Key Saved",
+  "aiKeySavedBannerSubtitle": "Saved key ({maskedKey}). Leave the field below empty to keep it when changing models or re-testing.",
+  "aiKeyMissingBannerTitle": "No API Key Added",
+  "aiKeyMissingBannerSubtitle": "Paste your Gemini API Key below to enable AI analysis for Receipt Scan & Voice Input.",
+  "aiApiKeyReplaceLabel": "Replace Gemini API Key (Optional)"
 }

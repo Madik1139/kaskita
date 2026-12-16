@@ -1,13 +1,11 @@
-import 'dart:io';
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:csv/csv.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:sqflite/sqflite.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/export_file_helper.dart';
 import '../../settings/data/backup_restore_service.dart';
 import '../../transactions/data/transaction_query_repository.dart';
 import '../../transactions/models/transaction_model.dart';
@@ -287,8 +285,8 @@ class MonthlyStatementService {
     return csv.encode(rows);
   }
 
-  /// Membuat file `.pdf` atau `.csv` e-Statement Bulanan di folder sementara lalu membagikannya.
-  Future<void> exportAndShareStatement({
+  Future<({String fileName, Uint8List bytes, String mimeType, String shareText})>
+      _prepareStatementPayload({
     required int year,
     required int month,
     int? walletId,
@@ -303,36 +301,84 @@ class MonthlyStatementService {
       languageCode: languageCode,
     );
 
-    final Directory tempDir = await getTemporaryDirectory();
     final String ymTag =
         '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}';
     final String walletSlug = walletId != null
         ? '_${data.walletName.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '')}'
         : '';
-    final String ext = format == StatementExportFormat.pdf ? 'pdf' : 'csv';
-    final File outFile = File(
-      p.join(tempDir.path, 'kaskita_estatement_$ymTag$walletSlug.$ext'),
-    );
+    final bool isPdf = format == StatementExportFormat.pdf;
+    final String ext = isPdf ? 'pdf' : 'csv';
+    final String fileName = 'kaskita_estatement_$ymTag$walletSlug.$ext';
+    final String mimeType = isPdf ? 'application/pdf' : 'text/csv';
 
-    if (format == StatementExportFormat.pdf) {
-      final Uint8List pdfBytes = await MonthlyStatementPdfBuilder.build(
+    final Uint8List bytes;
+    if (isPdf) {
+      bytes = await MonthlyStatementPdfBuilder.build(
         data,
         languageCode: languageCode,
       );
-      await outFile.writeAsBytes(pdfBytes, flush: true);
     } else {
       final String csvText = buildMonthlyCsv(data, languageCode: languageCode);
-      await outFile.writeAsString(csvText, flush: true);
+      bytes = Uint8List.fromList(utf8.encode(csvText));
     }
 
     final String shareText = isEn
         ? 'KasKita e-Statement $ymTag (${data.walletName})'
         : 'KasKita e-Statement Bulanan $ymTag (${data.walletName})';
-    await SharePlus.instance.share(
-      ShareParams(
-        files: <XFile>[XFile(outFile.path)],
-        text: shareText,
-      ),
+
+    return (
+      fileName: fileName,
+      bytes: bytes,
+      mimeType: mimeType,
+      shareText: shareText,
+    );
+  }
+
+  /// Membuat file `.pdf` atau `.csv` e-Statement Bulanan di folder sementara lalu membagikannya.
+  Future<void> exportAndShareStatement({
+    required int year,
+    required int month,
+    int? walletId,
+    required StatementExportFormat format,
+    required String languageCode,
+  }) async {
+    final ({String fileName, Uint8List bytes, String mimeType, String shareText})
+        payload = await _prepareStatementPayload(
+      year: year,
+      month: month,
+      walletId: walletId,
+      format: format,
+      languageCode: languageCode,
+    );
+    await ExportFileHelper.shareBytes(
+      fileName: payload.fileName,
+      bytes: payload.bytes,
+      text: payload.shareText,
+    );
+  }
+
+  /// Membuat file `.pdf` atau `.csv` e-Statement Bulanan lalu menyimpannya langsung ke perangkat.
+  /// Mengembalikan `true` jika berhasil disimpan, atau `false` jika dibatalkan pengguna.
+  Future<bool> saveStatementToDevice({
+    required int year,
+    required int month,
+    int? walletId,
+    required StatementExportFormat format,
+    required String languageCode,
+  }) async {
+    final ({String fileName, Uint8List bytes, String mimeType, String shareText})
+        payload = await _prepareStatementPayload(
+      year: year,
+      month: month,
+      walletId: walletId,
+      format: format,
+      languageCode: languageCode,
+    );
+    return ExportFileHelper.saveBytesToDevice(
+      fileName: payload.fileName,
+      bytes: payload.bytes,
+      mimeType: payload.mimeType,
+      dialogTitle: payload.shareText,
     );
   }
 

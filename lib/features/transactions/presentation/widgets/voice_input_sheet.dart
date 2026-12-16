@@ -162,7 +162,14 @@ class _VoiceInputSheetState extends ConsumerState<VoiceInputSheet> {
   }
 
   Future<void> _runGeminiRefinement(String transcript) async {
-    final AiConfigModel? aiConfig = ref.read(aiConfigProvider).valueOrNull;
+    AiConfigModel? aiConfig = ref.read(aiConfigProvider).valueOrNull;
+    if (aiConfig == null) {
+      try {
+        aiConfig = await ref.read(aiConfigProvider.future);
+      } catch (_) {
+        aiConfig = null;
+      }
+    }
     if (aiConfig == null || !aiConfig.isActive) {
       return;
     }
@@ -195,11 +202,16 @@ class _VoiceInputSheetState extends ConsumerState<VoiceInputSheet> {
           _isAnalyzingAi = false;
         });
       }
-    } catch (_) {
+    } catch (error) {
       if (mounted) {
+        final String notice = (error is AppException &&
+                (error.code == AppErrorCode.aiApiKeyInvalid ||
+                    error.code == AppErrorCode.aiRateLimited))
+            ? error.toLocalizedMessage(l10n)
+            : l10n.aiFallbackOfflineNotice;
         setState(() {
           _isAnalyzingAi = false;
-          _aiFallbackNotice = l10n.aiFallbackOfflineNotice;
+          _aiFallbackNotice = notice;
         });
       }
     }

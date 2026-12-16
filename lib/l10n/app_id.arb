@@ -937,5 +937,29 @@
   "statementFormatCsvSubtitle": "Tabel data transaksi periode terpilih untuk diolah di spreadsheet.",
   "statementExportActionBtn": "Buat & Bagikan",
   "statementGeneratedMsg": "e-Statement berhasil dibuat.",
-  "statementEmptyNotice": "Belum ada transaksi tercatat pada periode & dompet ini. Dokumen tetap bisa diekspor sebagai ringkasan kosong."
+  "statementEmptyNotice": "Belum ada transaksi tercatat pada periode & dompet ini. Dokumen tetap bisa diekspor sebagai ringkasan kosong.",
+  "saveToDeviceBtn": "Simpan ke Perangkat",
+  "shareFileBtn": "Bagikan",
+  "exportDestinationTitle": "Pilih Tujuan Ekspor",
+  "saveToDeviceSubtitle": "Simpan file langsung ke folder penyimpanan perangkat",
+  "shareFileSubtitle": "Kirim melalui WhatsApp, Email, Google Drive, atau aplikasi lain",
+  "fileSavedToDeviceMsg": "File berhasil disimpan ke perangkat.",
+  "saveInvoiceImageBtn": "Simpan Gambar",
+  "statementSavedMsg": "e-Statement berhasil disimpan ke perangkat.",
+  "statementLoadingPreview": "Memuat ringkasan transaksi...",
+  "rescanReceiptBtn": "Pindai Ulang",
+  "aiKeyStatusSavedBadge": "Tersimpan",
+  "aiKeyStatusMissingBadge": "Belum Diatur",
+  "aiKeySavedBannerTitle": "API Key Sudah Tersimpan",
+  "aiKeySavedBannerSubtitle": "Key tersimpan ({maskedKey}). Kosongkan kolom di bawah jika hanya ingin mengganti model atau menguji ulang key.",
+  "@aiKeySavedBannerSubtitle": {
+    "placeholders": {
+      "maskedKey": {
+        "type": "String"
+      }
+    }
+  },
+  "aiKeyMissingBannerTitle": "API Key Belum Ditambahkan",
+  "aiKeyMissingBannerSubtitle": "Tempelkan Gemini API Key Anda di bawah untuk mengaktifkan analisis AI pada Scan Struk & Catat Suara.",
+  "aiApiKeyReplaceLabel": "Ganti Gemini API Key (Opsional)"
 }

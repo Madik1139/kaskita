@@ -16,6 +16,7 @@ class MainActivity : FlutterFragmentActivity() {
     companion object {
         private const val PRIVACY_CHANNEL = "id.kaskita.app/privacy"
         private const val SHARE_CHANNEL = "id.kaskita.app/share_intent"
+        private const val DEVICE_INFO_CHANNEL = "id.kaskita.app/device_info"
     }
 
     private var shareMethodChannel: MethodChannel? = null
@@ -65,6 +66,17 @@ class MainActivity : FlutterFragmentActivity() {
                 } else {
                     result.notImplemented()
                 }
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            DEVICE_INFO_CHANNEL
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "getSupportedAbis") {
+                result.success(Build.SUPPORTED_ABIS.toList())
+            } else {
+                result.notImplemented()
             }
         }
     }

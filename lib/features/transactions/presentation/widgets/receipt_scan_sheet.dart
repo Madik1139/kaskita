@@ -86,7 +86,14 @@ class _ReceiptScanPreviewSheetState
   }
 
   Future<void> _runScan() async {
-    final AiConfigModel? aiConfig = ref.read(aiConfigProvider).valueOrNull;
+    AiConfigModel? aiConfig = ref.read(aiConfigProvider).valueOrNull;
+    if (aiConfig == null) {
+      try {
+        aiConfig = await ref.read(aiConfigProvider.future);
+      } catch (_) {
+        aiConfig = null;
+      }
+    }
     final String? apiKey = (aiConfig != null && aiConfig.isActive)
         ? await ref.read(aiConfigServiceProvider).getApiKey()
         : null;
@@ -123,11 +130,16 @@ class _ReceiptScanPreviewSheetState
           _isScanning = false;
         });
         return;
-      } catch (_) {
+      } catch (error) {
         if (!mounted) return;
+        final String notice = (error is AppException &&
+                (error.code == AppErrorCode.aiApiKeyInvalid ||
+                    error.code == AppErrorCode.aiRateLimited))
+            ? error.toLocalizedMessage(l10n)
+            : l10n.aiFallbackOfflineNotice;
         setState(() {
           _usingAiMode = false;
-          _fallbackNotice = l10n.aiFallbackOfflineNotice;
+          _fallbackNotice = notice;
         });
       }
     }
@@ -181,6 +193,7 @@ class _ReceiptScanPreviewSheetState
 
     final bool canRetryScan = !_isScanning &&
         (_errorMessage != null ||
+            _fallbackNotice != null ||
             _parsed.amount == null ||
             _parsed.amount! <= 0);
     final CurrencySemanticType amountSemantic = switch (_parsed.trxType) {
@@ -356,10 +369,34 @@ class _ReceiptScanPreviewSheetState
             ),
           ),
           if (_fallbackNotice != null) ...<Widget>[
-            const SizedBox(height: 6),
-            Text(
-              _fallbackNotice!,
-              style: Theme.of(context).textTheme.bodySmall,
+            const SizedBox(height: 8),
+            TactileCard(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              backgroundColor: AppColors.warningBg(context),
+              borderColor: AppColors.warning(context).withValues(alpha: 0.45),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Icon(
+                      LucideIcons.info,
+                      size: 14,
+                      color: AppColors.warning(context),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _fallbackNotice!,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: AppColors.textPrimary(context),
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
           if (_errorMessage != null) ...<Widget>[
@@ -454,15 +491,19 @@ class _ReceiptScanPreviewSheetState
               ),
           ],
           const SizedBox(height: 14),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(l10n.cancel),
+          if (canRetryScan) ...<Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(
+                      l10n.cancel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ),
-              ),
-              if (canRetryScan) ...<Widget>[
                 const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton.icon(
@@ -470,36 +511,68 @@ class _ReceiptScanPreviewSheetState
                     onPressed: _runScan,
                     icon: const Icon(LucideIcons.rotateCcw, size: 15),
                     label: Text(
-                      l10n.tryAgainBtn,
+                      l10n.rescanReceiptBtn,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
               ],
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 2,
-                child: FilledButton.icon(
-                  key: const Key('receipt_apply_btn'),
-                  onPressed: _isScanning
-                      ? null
-                      : () => Navigator.of(context).pop(
-                            _parsed.copyWith(
-                              tempImagePath: widget.imagePath,
-                              savePhoto: _savePhoto,
-                            ),
-                          ),
-                  icon: const Icon(LucideIcons.check, size: 16),
-                  label: Text(
-                    l10n.applyToFormBtn,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              key: const Key('receipt_apply_btn'),
+              onPressed: _isScanning
+                  ? null
+                  : () => Navigator.of(context).pop(
+                        _parsed.copyWith(
+                          tempImagePath: widget.imagePath,
+                          savePhoto: _savePhoto,
+                        ),
+                      ),
+              icon: const Icon(LucideIcons.check, size: 16),
+              label: Text(
+                l10n.applyToFormBtn,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ] else
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(
+                      l10n.cancel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: FilledButton.icon(
+                    key: const Key('receipt_apply_btn'),
+                    onPressed: _isScanning
+                        ? null
+                        : () => Navigator.of(context).pop(
+                              _parsed.copyWith(
+                                tempImagePath: widget.imagePath,
+                                savePhoto: _savePhoto,
+                              ),
+                            ),
+                    icon: const Icon(LucideIcons.check, size: 16),
+                    label: Text(
+                      l10n.applyToFormBtn,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
       ),

@@ -3191,6 +3191,108 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum ada transaksi tercatat pada periode & dompet ini. Dokumen tetap bisa diekspor sebagai ringkasan kosong.'**
   String get statementEmptyNotice;
+
+  /// No description provided for @saveToDeviceBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan ke Perangkat'**
+  String get saveToDeviceBtn;
+
+  /// No description provided for @shareFileBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan'**
+  String get shareFileBtn;
+
+  /// No description provided for @exportDestinationTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Tujuan Ekspor'**
+  String get exportDestinationTitle;
+
+  /// No description provided for @saveToDeviceSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan file langsung ke folder penyimpanan perangkat'**
+  String get saveToDeviceSubtitle;
+
+  /// No description provided for @shareFileSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kirim melalui WhatsApp, Email, Google Drive, atau aplikasi lain'**
+  String get shareFileSubtitle;
+
+  /// No description provided for @fileSavedToDeviceMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'File berhasil disimpan ke perangkat.'**
+  String get fileSavedToDeviceMsg;
+
+  /// No description provided for @saveInvoiceImageBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan Gambar'**
+  String get saveInvoiceImageBtn;
+
+  /// No description provided for @statementSavedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'e-Statement berhasil disimpan ke perangkat.'**
+  String get statementSavedMsg;
+
+  /// No description provided for @statementLoadingPreview.
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat ringkasan transaksi...'**
+  String get statementLoadingPreview;
+
+  /// No description provided for @rescanReceiptBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindai Ulang'**
+  String get rescanReceiptBtn;
+
+  /// No description provided for @aiKeyStatusSavedBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersimpan'**
+  String get aiKeyStatusSavedBadge;
+
+  /// No description provided for @aiKeyStatusMissingBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum Diatur'**
+  String get aiKeyStatusMissingBadge;
+
+  /// No description provided for @aiKeySavedBannerTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'API Key Sudah Tersimpan'**
+  String get aiKeySavedBannerTitle;
+
+  /// No description provided for @aiKeySavedBannerSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Key tersimpan ({maskedKey}). Kosongkan kolom di bawah jika hanya ingin mengganti model atau menguji ulang key.'**
+  String aiKeySavedBannerSubtitle(String maskedKey);
+
+  /// No description provided for @aiKeyMissingBannerTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'API Key Belum Ditambahkan'**
+  String get aiKeyMissingBannerTitle;
+
+  /// No description provided for @aiKeyMissingBannerSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempelkan Gemini API Key Anda di bawah untuk mengaktifkan analisis AI pada Scan Struk & Catat Suara.'**
+  String get aiKeyMissingBannerSubtitle;
+
+  /// No description provided for @aiApiKeyReplaceLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti Gemini API Key (Opsional)'**
+  String get aiApiKeyReplaceLabel;
 }
 
 class _AppLocalizationsDelegate

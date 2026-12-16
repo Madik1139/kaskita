@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
@@ -12,15 +13,20 @@ class OtaUpdateService {
     HttpClient Function()? httpClientFactory,
     Future<String> Function()? versionProvider,
     Future<bool> Function(Uri uri)? urlLauncher,
+    Future<List<String>> Function()? supportedAbisProvider,
   })  : _httpClientFactory = httpClientFactory,
         _versionProvider = versionProvider,
-        _urlLauncher = urlLauncher;
+        _urlLauncher = urlLauncher,
+        _supportedAbisProvider = supportedAbisProvider;
 
   final HttpClient Function()? _httpClientFactory;
   final Future<String> Function()? _versionProvider;
   final Future<bool> Function(Uri uri)? _urlLauncher;
+  final Future<List<String>> Function()? _supportedAbisProvider;
 
   static const int _maxResponseBytes = 1024 * 1024; // 1 MB cap
+  static const MethodChannel _deviceInfoChannel =
+      MethodChannel('id.kaskita.app/device_info');
 
   Future<String> getInstalledVersion() async {
     if (_versionProvider != null) {
@@ -77,19 +83,11 @@ class OtaUpdateService {
           (data['html_url'] as String?) ?? AppConstants.githubReleasesWebUrl;
       final String bodyNotes = (data['body'] as String?) ?? '';
 
-      String? apkDownloadUrl;
-      final dynamic assets = data['assets'];
-      if (assets is List<dynamic>) {
-        for (final dynamic asset in assets) {
-          if (asset is Map<String, dynamic>) {
-            final String name = (asset['name'] as String?) ?? '';
-            if (name.toLowerCase().endsWith('.apk')) {
-              apkDownloadUrl = asset['browser_download_url'] as String?;
-              break;
-            }
-          }
-        }
-      }
+      final List<String> supportedAbis = await _getSupportedAbis();
+      final String? apkDownloadUrl = selectBestApkDownloadUrl(
+        data['assets'],
+        supportedAbis: supportedAbis,
+      );
 
       final bool hasUpdate =
           OtaReleaseCheckResult.isNewerVersion(tagName, currentVersion);
@@ -109,6 +107,74 @@ class OtaUpdateService {
     } finally {
       client.close(force: true);
     }
+  }
+
+  Future<List<String>> _getSupportedAbis() async {
+    if (_supportedAbisProvider != null) {
+      return _supportedAbisProvider();
+    }
+    if (!Platform.isAndroid) {
+      return const <String>[];
+    }
+    try {
+      final List<String>? abis =
+          await _deviceInfoChannel.invokeListMethod<String>('getSupportedAbis');
+      return abis ?? const <String>[];
+    } catch (_) {
+      return const <String>[];
+    }
+  }
+
+  /// Memilih URL unduhan `.apk` terbaik dari daftar aset GitHub Releases berdasarkan
+  /// arsitektur CPU perangkat (`arm64-v8a`, `armeabi-v7a`, `x86_64`), dengan
+  /// fallback otomatis ke APK universal / APK pertama jika tidak ada kecocokan spesifik.
+  static String? selectBestApkDownloadUrl(
+    dynamic assets, {
+    List<String> supportedAbis = const <String>[],
+  }) {
+    if (assets is! List<dynamic>) {
+      return null;
+    }
+    final List<({String nameLower, String url})> apkAssets =
+        <({String nameLower, String url})>[];
+    for (final dynamic asset in assets) {
+      if (asset is Map<String, dynamic>) {
+        final String name = (asset['name'] as String?) ?? '';
+        final String? url = asset['browser_download_url'] as String?;
+        if (name.toLowerCase().endsWith('.apk') &&
+            url != null &&
+            url.isNotEmpty) {
+          apkAssets.add((nameLower: name.toLowerCase(), url: url));
+        }
+      }
+    }
+    if (apkAssets.isEmpty) {
+      return null;
+    }
+
+    for (final String rawAbi in supportedAbis) {
+      final String abi = rawAbi.trim().toLowerCase();
+      if (abi.isEmpty) continue;
+      for (final ({String nameLower, String url}) item in apkAssets) {
+        if (item.nameLower.contains(abi)) {
+          return item.url;
+        }
+      }
+    }
+
+    // Fallback: prioritaskan universal/release APK, lalu arm64-v8a, lalu APK pertama.
+    for (final ({String nameLower, String url}) item in apkAssets) {
+      if (item.nameLower.contains('universal') ||
+          item.nameLower == 'kaskita-release.apk') {
+        return item.url;
+      }
+    }
+    for (final ({String nameLower, String url}) item in apkAssets) {
+      if (item.nameLower.contains('arm64-v8a')) {
+        return item.url;
+      }
+    }
+    return apkAssets.first.url;
   }
 
   /// Memvalidasi bahwa URL rilis menggunakan HTTPS dan berada pada path

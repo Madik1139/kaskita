@@ -1,15 +1,16 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:sqflite/sqflite.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/export_file_helper.dart';
 import '../../transactions/data/receipt_storage_service.dart';
 import 'backup_db_validator.dart';
 import 'backup_zip_helper.dart';
@@ -314,54 +315,93 @@ class BackupRestoreService {
 
   Future<void> exportAndShareZipBackup() async {
     final List<int> zipBytes = await buildZipBackupBytes();
-    final Directory tempDir = await getTemporaryDirectory();
     final String dateTag = DateFormatter.toIsoDate(DateTime.now());
-    final File outFile =
-        File(p.join(tempDir.path, 'kaskita_backup_$dateTag.zip'));
-    await outFile.writeAsBytes(zipBytes, flush: true);
-    await SharePlus.instance.share(
-      ShareParams(
-        files: <XFile>[XFile(outFile.path)],
-        text: 'KasKita Full Backup + Receipts ($dateTag)',
-      ),
+    await ExportFileHelper.shareBytes(
+      fileName: 'kaskita_backup_$dateTag.zip',
+      bytes: Uint8List.fromList(zipBytes),
+      text: 'KasKita Full Backup + Receipts ($dateTag)',
+    );
+  }
+
+  Future<bool> saveZipBackupToDevice() async {
+    final List<int> zipBytes = await buildZipBackupBytes();
+    final String dateTag = DateFormatter.toIsoDate(DateTime.now());
+    return ExportFileHelper.saveBytesToDevice(
+      fileName: 'kaskita_backup_$dateTag.zip',
+      bytes: Uint8List.fromList(zipBytes),
+      mimeType: 'application/zip',
+      dialogTitle: 'KasKita Full Backup + Receipts ($dateTag)',
     );
   }
 
   Future<void> exportAndShareJsonBackup() async {
     final String content = await buildJsonBackupString();
-    final Directory tempDir = await getTemporaryDirectory();
     final String dateTag = DateFormatter.toIsoDate(DateTime.now());
-    final File outFile =
-        File(p.join(tempDir.path, 'kaskita_backup_$dateTag.json'));
-    await outFile.writeAsString(content, flush: true);
-    await SharePlus.instance.share(
-      ShareParams(
-        files: <XFile>[XFile(outFile.path)],
-        text: 'KasKita Local Backup ($dateTag)',
-      ),
+    await ExportFileHelper.shareBytes(
+      fileName: 'kaskita_backup_$dateTag.json',
+      bytes: Uint8List.fromList(utf8.encode(content)),
+      text: 'KasKita Local Backup ($dateTag)',
     );
   }
 
-  Future<void> exportAndShareDbBackup() async {
+  Future<bool> saveJsonBackupToDevice() async {
+    final String content = await buildJsonBackupString();
+    final String dateTag = DateFormatter.toIsoDate(DateTime.now());
+    return ExportFileHelper.saveBytesToDevice(
+      fileName: 'kaskita_backup_$dateTag.json',
+      bytes: Uint8List.fromList(utf8.encode(content)),
+      mimeType: 'application/json',
+      dialogTitle: 'KasKita Local Backup ($dateTag)',
+    );
+  }
+
+  Future<Uint8List> _buildSanitizedDbBackupBytes(String dateTag) async {
     final Database db = await _dbHelper.database;
     // Flush penuh seluruh WAL frame ke file .db utama sebelum disalin
     await db.rawQuery('PRAGMA wal_checkpoint(TRUNCATE);');
 
     final Directory tempDir = await getTemporaryDirectory();
-    final String dateTag = DateFormatter.toIsoDate(DateTime.now());
     final File sourceDb = File(db.path);
     if (!await sourceDb.exists()) {
       throw const AppException(AppErrorCode.backupRestoreFailed);
     }
-    final File copyFile =
-        File(p.join(tempDir.path, 'kaskita_backup_$dateTag.db'));
-    await sourceDb.copy(copyFile.path);
-    await _stripSecurityKeysFromDbFile(copyFile.path);
-    await SharePlus.instance.share(
-      ShareParams(
-        files: <XFile>[XFile(copyFile.path)],
-        text: 'KasKita SQLite Database Backup ($dateTag)',
+    final File copyFile = File(
+      p.join(
+        tempDir.path,
+        'kaskita_backup_${dateTag}_${DateTime.now().microsecondsSinceEpoch}.db',
       ),
+    );
+    try {
+      await sourceDb.copy(copyFile.path);
+      await _stripSecurityKeysFromDbFile(copyFile.path);
+      return await copyFile.readAsBytes();
+    } finally {
+      try {
+        if (await copyFile.exists()) {
+          await copyFile.delete();
+        }
+      } catch (_) {}
+    }
+  }
+
+  Future<void> exportAndShareDbBackup() async {
+    final String dateTag = DateFormatter.toIsoDate(DateTime.now());
+    final Uint8List bytes = await _buildSanitizedDbBackupBytes(dateTag);
+    await ExportFileHelper.shareBytes(
+      fileName: 'kaskita_backup_$dateTag.db',
+      bytes: bytes,
+      text: 'KasKita SQLite Database Backup ($dateTag)',
+    );
+  }
+
+  Future<bool> saveDbBackupToDevice() async {
+    final String dateTag = DateFormatter.toIsoDate(DateTime.now());
+    final Uint8List bytes = await _buildSanitizedDbBackupBytes(dateTag);
+    return ExportFileHelper.saveBytesToDevice(
+      fileName: 'kaskita_backup_$dateTag.db',
+      bytes: bytes,
+      mimeType: 'application/octet-stream',
+      dialogTitle: 'KasKita SQLite Database Backup ($dateTag)',
     );
   }
 
@@ -385,19 +425,29 @@ class BackupRestoreService {
   Future<void> exportAndShareCsvReport({String languageCode = 'id'}) async {
     final String csvContent =
         await buildTransactionsCsv(languageCode: languageCode);
-    final Directory tempDir = await getTemporaryDirectory();
     final String dateTag = DateFormatter.toIsoDate(DateTime.now());
-    final File outFile =
-        File(p.join(tempDir.path, 'kaskita_transaksi_$dateTag.csv'));
-    await outFile.writeAsString(csvContent, flush: true);
     final String shareText = languageCode.toLowerCase().startsWith('en')
         ? 'KasKita Transactions CSV Report ($dateTag)'
         : 'KasKita Laporan Transaksi CSV ($dateTag)';
-    await SharePlus.instance.share(
-      ShareParams(
-        files: <XFile>[XFile(outFile.path)],
-        text: shareText,
-      ),
+    await ExportFileHelper.shareBytes(
+      fileName: 'kaskita_transaksi_$dateTag.csv',
+      bytes: Uint8List.fromList(utf8.encode(csvContent)),
+      text: shareText,
+    );
+  }
+
+  Future<bool> saveCsvReportToDevice({String languageCode = 'id'}) async {
+    final String csvContent =
+        await buildTransactionsCsv(languageCode: languageCode);
+    final String dateTag = DateFormatter.toIsoDate(DateTime.now());
+    final String title = languageCode.toLowerCase().startsWith('en')
+        ? 'KasKita Transactions CSV Report ($dateTag)'
+        : 'KasKita Laporan Transaksi CSV ($dateTag)';
+    return ExportFileHelper.saveBytesToDevice(
+      fileName: 'kaskita_transaksi_$dateTag.csv',
+      bytes: Uint8List.fromList(utf8.encode(csvContent)),
+      mimeType: 'text/csv',
+      dialogTitle: title,
     );
   }
 

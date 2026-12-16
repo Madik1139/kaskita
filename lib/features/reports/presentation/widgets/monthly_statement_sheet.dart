@@ -57,8 +57,12 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
   late DateTime _selectedPeriod;
   int? _selectedWalletId;
   StatementExportFormat _format = StatementExportFormat.pdf;
-  bool _isExporting = false;
+  String? _activeExportAction;
   int? _previewCount;
+  bool _isLoadingPreview = true;
+  int _previewRequestId = 0;
+
+  bool get _isExporting => _activeExportAction != null;
 
   @override
   void initState() {
@@ -70,23 +74,43 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
 
   Future<void> _loadPreviewCount() async {
     if (!mounted) return;
+    final int reqId = ++_previewRequestId;
+    final String langCode = context.currentLanguageCode;
+    final int year = _selectedPeriod.year;
+    final int month = _selectedPeriod.month;
+    final int? walletId = _selectedWalletId;
+    if (!_isLoadingPreview) {
+      setState(() => _isLoadingPreview = true);
+    }
     try {
       final MonthlyStatementData preview = await ref
           .read(monthlyStatementServiceProvider)
           .buildStatementData(
-            year: _selectedPeriod.year,
-            month: _selectedPeriod.month,
-            walletId: _selectedWalletId,
-            languageCode: context.currentLanguageCode,
+            year: year,
+            month: month,
+            walletId: walletId,
+            languageCode: langCode,
           );
-      if (mounted) {
-        setState(() => _previewCount = preview.entries.length);
+      if (mounted && reqId == _previewRequestId) {
+        setState(() {
+          _previewCount = preview.entries.length;
+          _isLoadingPreview = false;
+        });
       }
     } catch (_) {
-      if (mounted) {
-        setState(() => _previewCount = null);
+      if (mounted && reqId == _previewRequestId) {
+        setState(() => _isLoadingPreview = false);
       }
     }
+  }
+
+  void _selectWallet(int? walletId) {
+    if (_isExporting || _selectedWalletId == walletId) return;
+    setState(() {
+      _selectedWalletId = walletId;
+      _isLoadingPreview = true;
+    });
+    unawaited(_loadPreviewCount());
   }
 
   void _shiftMonth(int delta) {
@@ -96,9 +120,9 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
         _selectedPeriod.month + delta,
         1,
       );
-      _previewCount = null;
+      _isLoadingPreview = true;
     });
-    _loadPreviewCount();
+    unawaited(_loadPreviewCount());
   }
 
   Future<void> _pickMonthYear() async {
@@ -109,30 +133,49 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
     if (picked != null && mounted) {
       setState(() {
         _selectedPeriod = DateTime(picked.year, picked.month, 1);
-        _previewCount = null;
+        _isLoadingPreview = true;
       });
       await _loadPreviewCount();
     }
   }
 
-  Future<void> _export() async {
+  Future<void> _export({required bool saveToDevice}) async {
     if (_isExporting) return;
     final AppLocalizations l10n = context.l10n;
     final String langCode = context.currentLanguageCode;
-    setState(() => _isExporting = true);
+    final String actionKey = saveToDevice ? 'save' : 'share';
+    setState(() => _activeExportAction = actionKey);
     try {
-      await ref.read(monthlyStatementServiceProvider).exportAndShareStatement(
-            year: _selectedPeriod.year,
-            month: _selectedPeriod.month,
-            walletId: _selectedWalletId,
-            format: _format,
-            languageCode: langCode,
+      if (saveToDevice) {
+        final bool saved = await ref
+            .read(monthlyStatementServiceProvider)
+            .saveStatementToDevice(
+              year: _selectedPeriod.year,
+              month: _selectedPeriod.month,
+              walletId: _selectedWalletId,
+              format: _format,
+              languageCode: langCode,
+            );
+        if (saved && mounted) {
+          Navigator.of(context).pop();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.statementSavedMsg)),
           );
-      if (mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.statementGeneratedMsg)),
-        );
+        }
+      } else {
+        await ref.read(monthlyStatementServiceProvider).exportAndShareStatement(
+              year: _selectedPeriod.year,
+              month: _selectedPeriod.month,
+              walletId: _selectedWalletId,
+              format: _format,
+              languageCode: langCode,
+            );
+        if (mounted) {
+          Navigator.of(context).pop();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.statementGeneratedMsg)),
+          );
+        }
       }
     } catch (error) {
       if (mounted) {
@@ -142,7 +185,7 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
       }
     } finally {
       if (mounted) {
-        setState(() => _isExporting = false);
+        setState(() => _activeExportAction = null);
       }
     }
   }
@@ -268,33 +311,24 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
             const SizedBox(height: 6),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
+              physics: const ClampingScrollPhysics(),
               child: Row(
                 children: <Widget>[
                   TactileFilterChip(
+                    key: const ValueKey<String>('statement_wallet_all'),
                     label: l10n.allWallets,
                     icon: LucideIcons.layers,
                     selected: _selectedWalletId == null,
-                    onTap: () {
-                      setState(() {
-                        _selectedWalletId = null;
-                        _previewCount = null;
-                      });
-                      unawaited(_loadPreviewCount());
-                    },
+                    onTap: () => _selectWallet(null),
                   ),
                   for (final WalletModel w in wallets) ...<Widget>[
                     const SizedBox(width: 6),
                     TactileFilterChip(
+                      key: ValueKey<String>('statement_wallet_${w.id}'),
                       label: LocalizationHelper.localizeWalletName(w.name, l10n),
                       icon: LucideIcons.wallet,
                       selected: _selectedWalletId == w.id,
-                      onTap: () {
-                        setState(() {
-                          _selectedWalletId = w.id;
-                          _previewCount = null;
-                        });
-                        unawaited(_loadPreviewCount());
-                      },
+                      onTap: () => _selectWallet(w.id),
                     ),
                   ],
                 ],
@@ -320,34 +354,46 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
                   ? null
                   : () => setState(() => _format = StatementExportFormat.csv),
             ),
-            if (_previewCount != null) ...<Widget>[
-              const SizedBox(height: 12),
-              TactileCard(
+            const SizedBox(height: 12),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 42),
+              child: TactileCard(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                backgroundColor: _previewCount == 0
+                backgroundColor: !_isLoadingPreview && _previewCount == 0
                     ? AppColors.warningBg(context)
                     : AppColors.surfaceSecondary(context),
-                borderColor: _previewCount == 0
+                borderColor: !_isLoadingPreview && _previewCount == 0
                     ? AppColors.warning(context).withValues(alpha: 0.45)
                     : AppColors.border(context),
                 child: Row(
                   children: <Widget>[
-                    Icon(
-                      _previewCount == 0
-                          ? LucideIcons.info
-                          : LucideIcons.receiptText,
-                      size: 15,
-                      color: _previewCount == 0
-                          ? AppColors.warning(context)
-                          : AppColors.accent(context),
-                    ),
+                    if (_isLoadingPreview)
+                      const SizedBox(
+                        width: 15,
+                        height: 15,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    else
+                      Icon(
+                        _previewCount == 0
+                            ? LucideIcons.info
+                            : LucideIcons.receiptText,
+                        size: 15,
+                        color: _previewCount == 0
+                            ? AppColors.warning(context)
+                            : AppColors.accent(context),
+                      ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        _previewCount == 0
-                            ? l10n.statementEmptyNotice
-                            : l10n.categoryTrxCountLabel(_previewCount!),
+                        _isLoadingPreview
+                            ? l10n.statementLoadingPreview
+                            : (_previewCount ?? 0) == 0
+                                ? l10n.statementEmptyNotice
+                                : l10n.categoryTrxCountLabel(
+                                    _previewCount ?? 0,
+                                  ),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary(context),
@@ -357,12 +403,27 @@ class _MonthlyStatementSheetState extends ConsumerState<MonthlyStatementSheet> {
                   ],
                 ),
               ),
-            ],
+            ),
             const SizedBox(height: 16),
+            OutlinedButton.icon(
+              key: const Key('statement_save_device_btn'),
+              onPressed:
+                  _isExporting ? null : () => _export(saveToDevice: true),
+              icon: _activeExportAction == 'save'
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(LucideIcons.download, size: 16),
+              label: Text(l10n.saveToDeviceBtn),
+            ),
+            const SizedBox(height: 8),
             FilledButton.icon(
               key: const Key('statement_export_submit_btn'),
-              onPressed: _isExporting ? null : _export,
-              icon: _isExporting
+              onPressed:
+                  _isExporting ? null : () => _export(saveToDevice: false),
+              icon: _activeExportAction == 'share'
                   ? const SizedBox(
                       width: 16,
                       height: 16,

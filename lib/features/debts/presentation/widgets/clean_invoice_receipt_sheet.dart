@@ -1,12 +1,8 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -14,6 +10,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
+import '../../../../core/utils/export_file_helper.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../models/debt_models.dart';
@@ -46,27 +43,18 @@ class CleanInvoiceReceiptSheet extends StatefulWidget {
 
 class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
   final GlobalKey _receiptBoundaryKey = GlobalKey();
-  bool _isSharing = false;
+  String? _busyAction;
   String? _errorText;
 
-  Future<void> _captureAndSharePng() async {
-    if (_isSharing) {
-      return;
-    }
-    setState(() {
-      _isSharing = true;
-      _errorText = null;
-    });
-    final String shareCaption = context.l10n.invoiceShareCaption(
-      widget.detail.contact.name,
-      CurrencyFormatter.format(widget.detail.contact.netBalance.abs()),
-    );
+  bool get _isBusy => _busyAction != null;
+
+  Future<({String fileName, Uint8List bytes})?> _capturePngBytes() async {
     ui.Image? image;
     try {
       final RenderRepaintBoundary? boundary = _receiptBoundaryKey.currentContext
           ?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null) {
-        return;
+        return null;
       }
       final double rawHeight = boundary.size.height;
       final double safePixelRatio = rawHeight > 0
@@ -76,23 +64,58 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
       final ByteData? byteData =
           await image.toByteData(format: ui.ImageByteFormat.png);
       if (byteData == null) {
-        return;
+        return null;
       }
-      final Uint8List pngBytes = byteData.buffer.asUint8List();
-      final Directory tempDir = await getTemporaryDirectory();
       final String safeName = widget.detail.contact.name
           .replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_')
           .toLowerCase();
-      final File file =
-          File(p.join(tempDir.path, 'struk_kaskita_$safeName.png'));
-      await file.writeAsBytes(pngBytes, flush: true);
-
-      await SharePlus.instance.share(
-        ShareParams(
-          files: <XFile>[XFile(file.path)],
-          text: shareCaption,
-        ),
+      return (
+        fileName: 'struk_kaskita_$safeName.png',
+        bytes: byteData.buffer.asUint8List(),
       );
+    } finally {
+      image?.dispose();
+    }
+  }
+
+  Future<void> _exportPng({required bool saveToDevice}) async {
+    if (_isBusy) {
+      return;
+    }
+    final AppLocalizations l10n = context.l10n;
+    final String shareCaption = l10n.invoiceShareCaption(
+      widget.detail.contact.name,
+      CurrencyFormatter.format(widget.detail.contact.netBalance.abs()),
+    );
+    setState(() {
+      _busyAction = saveToDevice ? 'save' : 'share';
+      _errorText = null;
+    });
+    try {
+      final ({String fileName, Uint8List bytes})? captured =
+          await _capturePngBytes();
+      if (captured == null) {
+        return;
+      }
+      if (saveToDevice) {
+        final bool saved = await ExportFileHelper.saveBytesToDevice(
+          fileName: captured.fileName,
+          bytes: captured.bytes,
+          mimeType: 'image/png',
+          dialogTitle: shareCaption,
+        );
+        if (saved && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.fileSavedToDeviceMsg)),
+          );
+        }
+      } else {
+        await ExportFileHelper.shareBytes(
+          fileName: captured.fileName,
+          bytes: captured.bytes,
+          text: shareCaption,
+        );
+      }
     } catch (error) {
       if (mounted) {
         setState(
@@ -100,9 +123,8 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
         );
       }
     } finally {
-      image?.dispose();
       if (mounted) {
-        setState(() => _isSharing = false);
+        setState(() => _busyAction = null);
       }
     }
   }
@@ -265,9 +287,22 @@ class _CleanInvoiceReceiptSheetState extends State<CleanInvoiceReceiptSheet> {
             ],
           ),
           const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('invoice_save_device_btn'),
+            onPressed: _isBusy ? null : () => _exportPng(saveToDevice: true),
+            icon: _busyAction == 'save'
+                ? const SizedBox(
+                    width: 15,
+                    height: 15,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(LucideIcons.download, size: 16),
+            label: Text(l10n.saveInvoiceImageBtn),
+          ),
+          const SizedBox(height: 8),
           FilledButton.icon(
-            onPressed: _isSharing ? null : _captureAndSharePng,
-            icon: _isSharing
+            onPressed: _isBusy ? null : () => _exportPng(saveToDevice: false),
+            icon: _busyAction == 'share'
                 ? const SizedBox(
                     width: 15,
                     height: 15,

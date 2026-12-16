@@ -1762,4 +1762,59 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statementEmptyNotice =>
       'No transactions found for this period & wallet. You can still export an empty summary.';
+
+  @override
+  String get saveToDeviceBtn => 'Save to Device';
+
+  @override
+  String get shareFileBtn => 'Share';
+
+  @override
+  String get exportDestinationTitle => 'Choose Export Destination';
+
+  @override
+  String get saveToDeviceSubtitle => 'Save file directly to your device storage';
+
+  @override
+  String get shareFileSubtitle =>
+      'Send via WhatsApp, Email, Google Drive, or other apps';
+
+  @override
+  String get fileSavedToDeviceMsg => 'File saved to device.';
+
+  @override
+  String get saveInvoiceImageBtn => 'Save Image';
+
+  @override
+  String get statementSavedMsg => 'e-Statement saved to device.';
+
+  @override
+  String get statementLoadingPreview => 'Loading transaction summary...';
+
+  @override
+  String get rescanReceiptBtn => 'Scan Again';
+
+  @override
+  String get aiKeyStatusSavedBadge => 'Saved';
+
+  @override
+  String get aiKeyStatusMissingBadge => 'Not Set';
+
+  @override
+  String get aiKeySavedBannerTitle => 'API Key Saved';
+
+  @override
+  String aiKeySavedBannerSubtitle(String maskedKey) {
+    return 'Saved key ($maskedKey). Leave the field below empty to keep it when changing models or re-testing.';
+  }
+
+  @override
+  String get aiKeyMissingBannerTitle => 'No API Key Added';
+
+  @override
+  String get aiKeyMissingBannerSubtitle =>
+      'Paste your Gemini API Key below to enable AI analysis for Receipt Scan & Voice Input.';
+
+  @override
+  String get aiApiKeyReplaceLabel => 'Replace Gemini API Key (Optional)';
 }

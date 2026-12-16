@@ -7,6 +7,7 @@ import '../../../core/providers/app_preferences_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/app_motion.dart';
 import '../../../core/utils/localization_helper.dart';
+import '../../../core/widgets/export_destination_sheet.dart';
 import '../../../core/widgets/tactile_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../reports/presentation/widgets/monthly_statement_sheet.dart';
@@ -75,6 +76,37 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
         setState(() => _busyAction = null);
       }
     }
+  }
+
+  Future<void> _runExportWithDestination({
+    required String actionKey,
+    required String title,
+    required Future<bool> Function() onSaveToDevice,
+    required Future<void> Function() onShare,
+  }) async {
+    if (_isBusy) {
+      return;
+    }
+    final ExportDestination? destination = await ExportDestinationSheet.show(
+      context,
+      title: title,
+    );
+    if (destination == null || !mounted) {
+      return;
+    }
+    final AppLocalizations l10n = context.l10n;
+    await _runWithFeedback(actionKey, () async {
+      if (destination == ExportDestination.saveToDevice) {
+        final bool saved = await onSaveToDevice();
+        if (saved && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.fileSavedToDeviceMsg)),
+          );
+        }
+      } else {
+        await onShare();
+      }
+    });
   }
 
   Future<bool> _verifyPinIfLockEnabled() async {
@@ -329,37 +361,56 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                     l10n.exportBackupZipSubtitle,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
-                  trailing: _buildTrailingFor('export_zip', LucideIcons.share2),
-                  onTap: () => _runWithFeedback('export_zip', () async {
-                    await ref
+                  trailing:
+                      _buildTrailingFor('export_zip', LucideIcons.chevronRight),
+                  onTap: () => _runExportWithDestination(
+                    actionKey: 'export_zip',
+                    title: l10n.exportBackupZipBtn,
+                    onSaveToDevice: () => ref
                         .read(backupRestoreServiceProvider)
-                        .exportAndShareZipBackup();
-                  }),
+                        .saveZipBackupToDevice(),
+                    onShare: () => ref
+                        .read(backupRestoreServiceProvider)
+                        .exportAndShareZipBackup(),
+                  ),
                 ),
                 const Divider(),
                 ListTile(
                   enabled: !_isBusy || _busyAction == 'export_json',
                   leading: const Icon(LucideIcons.fileJson, size: 19),
                   title: Text(l10n.exportBackupJsonBtn),
-                  trailing:
-                      _buildTrailingFor('export_json', LucideIcons.share2),
-                  onTap: () => _runWithFeedback('export_json', () async {
-                    await ref
+                  trailing: _buildTrailingFor(
+                    'export_json',
+                    LucideIcons.chevronRight,
+                  ),
+                  onTap: () => _runExportWithDestination(
+                    actionKey: 'export_json',
+                    title: l10n.exportBackupJsonBtn,
+                    onSaveToDevice: () => ref
                         .read(backupRestoreServiceProvider)
-                        .exportAndShareJsonBackup();
-                  }),
+                        .saveJsonBackupToDevice(),
+                    onShare: () => ref
+                        .read(backupRestoreServiceProvider)
+                        .exportAndShareJsonBackup(),
+                  ),
                 ),
                 const Divider(),
                 ListTile(
                   enabled: !_isBusy || _busyAction == 'export_db',
                   leading: const Icon(LucideIcons.databaseBackup, size: 19),
                   title: Text(l10n.exportBackupDbBtn),
-                  trailing: _buildTrailingFor('export_db', LucideIcons.share2),
-                  onTap: () => _runWithFeedback('export_db', () async {
-                    await ref
+                  trailing:
+                      _buildTrailingFor('export_db', LucideIcons.chevronRight),
+                  onTap: () => _runExportWithDestination(
+                    actionKey: 'export_db',
+                    title: l10n.exportBackupDbBtn,
+                    onSaveToDevice: () => ref
                         .read(backupRestoreServiceProvider)
-                        .exportAndShareDbBackup();
-                  }),
+                        .saveDbBackupToDevice(),
+                    onShare: () => ref
+                        .read(backupRestoreServiceProvider)
+                        .exportAndShareDbBackup(),
+                  ),
                 ),
                 const Divider(),
                 ListTile(
@@ -386,12 +437,18 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                   enabled: !_isBusy || _busyAction == 'export_csv',
                   leading: const Icon(LucideIcons.fileSpreadsheet, size: 19),
                   title: Text(l10n.exportCsvBtn),
-                  trailing: _buildTrailingFor('export_csv', LucideIcons.share2),
-                  onTap: () => _runWithFeedback('export_csv', () async {
-                    await ref
+                  trailing:
+                      _buildTrailingFor('export_csv', LucideIcons.chevronRight),
+                  onTap: () => _runExportWithDestination(
+                    actionKey: 'export_csv',
+                    title: l10n.exportCsvBtn,
+                    onSaveToDevice: () => ref
                         .read(backupRestoreServiceProvider)
-                        .exportAndShareCsvReport(languageCode: langCode);
-                  }),
+                        .saveCsvReportToDevice(languageCode: langCode),
+                    onShare: () => ref
+                        .read(backupRestoreServiceProvider)
+                        .exportAndShareCsvReport(languageCode: langCode),
+                  ),
                 ),
                 const Divider(),
                 ListTile(

@@ -1769,4 +1769,61 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get statementEmptyNotice =>
       'Belum ada transaksi tercatat pada periode & dompet ini. Dokumen tetap bisa diekspor sebagai ringkasan kosong.';
+
+  @override
+  String get saveToDeviceBtn => 'Simpan ke Perangkat';
+
+  @override
+  String get shareFileBtn => 'Bagikan';
+
+  @override
+  String get exportDestinationTitle => 'Pilih Tujuan Ekspor';
+
+  @override
+  String get saveToDeviceSubtitle =>
+      'Simpan file langsung ke folder penyimpanan perangkat';
+
+  @override
+  String get shareFileSubtitle =>
+      'Kirim melalui WhatsApp, Email, Google Drive, atau aplikasi lain';
+
+  @override
+  String get fileSavedToDeviceMsg => 'File berhasil disimpan ke perangkat.';
+
+  @override
+  String get saveInvoiceImageBtn => 'Simpan Gambar';
+
+  @override
+  String get statementSavedMsg =>
+      'e-Statement berhasil disimpan ke perangkat.';
+
+  @override
+  String get statementLoadingPreview => 'Memuat ringkasan transaksi...';
+
+  @override
+  String get rescanReceiptBtn => 'Pindai Ulang';
+
+  @override
+  String get aiKeyStatusSavedBadge => 'Tersimpan';
+
+  @override
+  String get aiKeyStatusMissingBadge => 'Belum Diatur';
+
+  @override
+  String get aiKeySavedBannerTitle => 'API Key Sudah Tersimpan';
+
+  @override
+  String aiKeySavedBannerSubtitle(String maskedKey) {
+    return 'Key tersimpan ($maskedKey). Kosongkan kolom di bawah jika hanya ingin mengganti model atau menguji ulang key.';
+  }
+
+  @override
+  String get aiKeyMissingBannerTitle => 'API Key Belum Ditambahkan';
+
+  @override
+  String get aiKeyMissingBannerSubtitle =>
+      'Tempelkan Gemini API Key Anda di bawah untuk mengaktifkan analisis AI pada Scan Struk & Catat Suara.';
+
+  @override
+  String get aiApiKeyReplaceLabel => 'Ganti Gemini API Key (Opsional)';
 }
