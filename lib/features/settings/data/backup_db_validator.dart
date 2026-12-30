@@ -79,6 +79,7 @@ class BackupDbValidator {
       'initial_balance',
       'current_balance',
       'is_archived',
+      'exclude_from_total',
       'created_at',
     },
     'categories': <String>{
@@ -88,6 +89,7 @@ class BackupDbValidator {
       'icon_name',
       'color_hex',
       'is_default',
+      'sort_order',
     },
     'contacts': <String>{
       'id',
@@ -153,6 +155,29 @@ class BackupDbValidator {
       'is_active',
       'last_recorded_ym',
       'created_at',
+    },
+    'transaction_templates': <String>{
+      'id',
+      'title',
+      'trx_type',
+      'wallet_id',
+      'category_id',
+      'contact_id',
+      'amount',
+      'note',
+      'description',
+      'sort_order',
+      'created_at',
+    },
+    'tags': <String>{
+      'id',
+      'name',
+      'color_hex',
+      'created_at',
+    },
+    'transaction_tags': <String>{
+      'transaction_id',
+      'tag_id',
     },
   };
 

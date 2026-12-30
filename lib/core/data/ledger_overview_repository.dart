@@ -16,7 +16,7 @@ class LedgerOverviewRepository {
 
       final List<Map<String, Object?>> wallets = await db.query(
         'wallets',
-        columns: <String>['id', 'current_balance'],
+        columns: <String>['id', 'current_balance', 'exclude_from_total'],
         where: 'is_archived = 0',
       );
       final int categoryCount = Sqflite.firstIntValue(
@@ -38,7 +38,10 @@ class LedgerOverviewRepository {
       int displayedWallet = 0;
       for (final Map<String, Object?> w in wallets) {
         final int bal = (w['current_balance'] as int?) ?? 0;
-        totalAllWallets += bal;
+        final bool excluded = ((w['exclude_from_total'] as int?) ?? 0) == 1;
+        if (!excluded) {
+          totalAllWallets += bal;
+        }
         if (selectedWalletId != null && w['id'] == selectedWalletId) {
           displayedWallet = bal;
         }

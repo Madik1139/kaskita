@@ -6,6 +6,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../debts/presentation/widgets/debt_smart_alert_banners.dart';
 import '../../../wallets/models/category_model.dart';
 import '../../../wallets/models/wallet_model.dart';
+import '../../models/tag_model.dart';
 import '../../models/transaction_model.dart';
 import 'receipt_attachment_section.dart';
 import 'split_expense_section.dart';
@@ -13,6 +14,7 @@ import 'transaction_bottom_panels.dart';
 import 'transaction_context_selectors.dart';
 import 'transaction_form_header.dart';
 import 'transaction_note_field.dart';
+import 'transaction_tag_selector.dart';
 
 /// Bagian isi gulir (scrollable body) untuk layar penuh `TransactionFormSheet`.
 class TransactionFormBody extends StatelessWidget {
@@ -76,6 +78,12 @@ class TransactionFormBody extends StatelessWidget {
     this.isAutoEqualWithMe = false,
     this.isAutoFriendsOnly = false,
     this.isLocked = false,
+    this.makeRecurring = false,
+    this.onToggleMakeRecurring,
+    this.availableTags = const <TagModel>[],
+    this.selectedTagIds = const <int>{},
+    this.onToggleTag,
+    this.onCreateTag,
     this.onOpenLinkedContact,
     super.key,
   });
@@ -140,6 +148,12 @@ class TransactionFormBody extends StatelessWidget {
   final bool isAutoEqualWithMe;
   final bool isAutoFriendsOnly;
   final bool isLocked;
+  final bool makeRecurring;
+  final VoidCallback? onToggleMakeRecurring;
+  final List<TagModel> availableTags;
+  final Set<int> selectedTagIds;
+  final ValueChanged<int>? onToggleTag;
+  final Future<void> Function(String name)? onCreateTag;
   final VoidCallback? onOpenLinkedContact;
 
   @override
@@ -223,6 +237,8 @@ class TransactionFormBody extends StatelessWidget {
             onPickTrxDate: onPickTrxDate,
             onPickTrxTime: onPickTrxTime,
             onSelectQuickDate: onSelectQuickDate,
+            makeRecurring: makeRecurring,
+            onToggleMakeRecurring: onToggleMakeRecurring,
           ),
           const SizedBox(height: 6),
           TransactionContextSelectors(
@@ -270,6 +286,15 @@ class TransactionFormBody extends StatelessWidget {
             focusNode: descriptionFocusNode,
             initiallyExpanded: descriptionController.text.trim().isNotEmpty,
           ),
+          if (onToggleTag != null && onCreateTag != null) ...<Widget>[
+            const SizedBox(height: 6),
+            TransactionTagSelector(
+              availableTags: availableTags,
+              selectedTagIds: selectedTagIds,
+              onToggleTag: onToggleTag!,
+              onCreateTag: onCreateTag!,
+            ),
+          ],
           const SizedBox(height: 8),
           SmartInputActionBar(
             onTapVoice: onTapVoiceInput,

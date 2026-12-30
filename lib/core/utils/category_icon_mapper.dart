@@ -7,24 +7,114 @@ import '../theme/app_colors.dart';
 class CategoryIconMapper {
   CategoryIconMapper._();
 
+  /// Katalog ikon Lucide yang dapat dipilih pengguna saat menambah/mengubah kategori.
+  static const List<String> selectableIconNames = <String>[
+    'utensils',
+    'coffee',
+    'car',
+    'bike',
+    'fuel',
+    'shopping_bag',
+    'shopping_cart',
+    'shirt',
+    'zap',
+    'wifi',
+    'smartphone',
+    'home',
+    'heart_pulse',
+    'graduation_cap',
+    'gamepad',
+    'plane',
+    'film',
+    'music',
+    'dumbbell',
+    'paw_print',
+    'baby',
+    'wrench',
+    'briefcase',
+    'store',
+    'gift',
+    'trending_up',
+    'piggy_bank',
+    'coins',
+    'wallet',
+    'landmark',
+    'plus_circle',
+    'more_horizontal',
+  ];
+
+  /// Palet warna Tactile Financial Ledger yang aman untuk Light & Dark Mode.
+  static const List<String> selectableColorHexes = <String>[
+    '#0F5247', // Deep Forest Teal
+    '#0D7A5F', // Emerald Ink
+    '#C83349', // Crimson Terra
+    '#D97706', // Amber Ochre
+    '#1D4ED8', // Ledger Blue
+    '#9333EA', // Deep Plum
+    '#0284C7', // Slate Cyan
+    '#B45309', // Burnt Sienna
+    '#4F46E5', // Indigo Ink
+    '#BE185D', // Berry Rose
+    '#15803D', // Pine Green
+    '#686B73', // Slate Grey
+  ];
+
   static IconData getIcon(String iconName) {
     switch (iconName) {
       case 'utensils':
         return LucideIcons.utensils;
       case 'car':
         return LucideIcons.car;
+      case 'bike':
+        return LucideIcons.bike;
+      case 'fuel':
+        return LucideIcons.fuel;
       case 'shopping_bag':
         return LucideIcons.shoppingBag;
+      case 'shopping_cart':
+        return LucideIcons.shoppingCart;
+      case 'shirt':
+        return LucideIcons.shirt;
       case 'zap':
         return LucideIcons.zap;
+      case 'wifi':
+        return LucideIcons.wifi;
       case 'coffee':
         return LucideIcons.coffee;
+      case 'home':
+        return LucideIcons.house;
+      case 'heart_pulse':
+        return LucideIcons.heartPulse;
+      case 'graduation_cap':
+        return LucideIcons.graduationCap;
+      case 'gamepad':
+        return LucideIcons.gamepad2;
+      case 'plane':
+        return LucideIcons.plane;
+      case 'film':
+        return LucideIcons.film;
+      case 'music':
+        return LucideIcons.music;
+      case 'dumbbell':
+        return LucideIcons.dumbbell;
+      case 'paw_print':
+        return LucideIcons.pawPrint;
+      case 'baby':
+        return LucideIcons.baby;
+      case 'wrench':
+        return LucideIcons.wrench;
       case 'briefcase':
         return LucideIcons.briefcase;
       case 'store':
         return LucideIcons.store;
       case 'gift':
         return LucideIcons.gift;
+      case 'trending_up':
+        return LucideIcons.trendingUp;
+      case 'piggy_bank':
+        return LucideIcons.piggyBank;
+      case 'coins':
+        return LucideIcons.coins;
       case 'plus_circle':
         return LucideIcons.circlePlus;
       case 'wallet':

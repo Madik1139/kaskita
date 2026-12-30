@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_helper.dart';
+import '../../../core/providers/app_preferences_provider.dart';
+import '../../../core/utils/date_formatter.dart';
 import '../../transactions/data/transaction_query_repository.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../data/monthly_statement_service.dart';
@@ -35,8 +37,9 @@ final StateProvider<DateTime> reportAnchorDateProvider =
 
 (DateTime start, DateTime end) resolveReportRange(
   DateTime anchor,
-  ReportPeriodGranularity granularity,
-) {
+  ReportPeriodGranularity granularity, {
+  int monthlyStartDay = 1,
+}) {
   final DateTime day = DateTime(anchor.year, anchor.month, anchor.day);
   switch (granularity) {
     case ReportPeriodGranularity.daily:
@@ -46,13 +49,36 @@ final StateProvider<DateTime> reportAnchorDateProvider =
       final DateTime sunday = monday.add(const Duration(days: 6));
       return (monday, sunday);
     case ReportPeriodGranularity.monthly:
-      return (
-        DateTime(day.year, day.month, 1),
-        DateTime(day.year, day.month + 1, 0),
+      return DateFormatter.cycleRangeForMonth(
+        day.year,
+        day.month,
+        startDay: monthlyStartDay,
       );
     case ReportPeriodGranularity.yearly:
       return (DateTime(day.year, 1, 1), DateTime(day.year, 12, 31));
   }
+}
+
+(DateTime start, DateTime end) _resolvePreviousReportRange(
+  DateTime anchor,
+  ReportPeriodGranularity granularity, {
+  int monthlyStartDay = 1,
+}) {
+  final DateTime prevAnchor = switch (granularity) {
+    ReportPeriodGranularity.daily =>
+      DateTime(anchor.year, anchor.month, anchor.day - 1),
+    ReportPeriodGranularity.weekly =>
+      DateTime(anchor.year, anchor.month, anchor.day - 7),
+    ReportPeriodGranularity.monthly =>
+      DateTime(anchor.year, anchor.month - 1, 1),
+    ReportPeriodGranularity.yearly =>
+      DateTime(anchor.year - 1, 1, 1),
+  };
+  return resolveReportRange(
+    prevAnchor,
+    granularity,
+    monthlyStartDay: monthlyStartDay,
+  );
 }
 
 final FutureProvider<ReportSummaryState> reportsProvider =
@@ -61,12 +87,21 @@ final FutureProvider<ReportSummaryState> reportsProvider =
   final ReportPeriodGranularity granularity =
       ref.watch(reportGranularityProvider);
   final DateTime anchor = ref.watch(reportAnchorDateProvider);
+  final int monthlyStartDay = ref.watch(monthlyStartDayProvider);
   final DateTime period = DateTime(anchor.year, anchor.month, 1);
   // Otomatis refresh setiap daftar transaksi atau dompet berubah
   ref.watch(transactionsProvider);
 
-  final (DateTime rangeStart, DateTime rangeEnd) =
-      resolveReportRange(anchor, granularity);
+  final (DateTime rangeStart, DateTime rangeEnd) = resolveReportRange(
+    anchor,
+    granularity,
+    monthlyStartDay: monthlyStartDay,
+  );
+  final (DateTime prevStart, DateTime prevEnd) = _resolvePreviousReportRange(
+    anchor,
+    granularity,
+    monthlyStartDay: monthlyStartDay,
+  );
   final String sqlTrxType =
       catType == ReportCategoryType.income ? 'INCOME' : 'EXPENSE';
 
@@ -81,6 +116,16 @@ final FutureProvider<ReportSummaryState> reportsProvider =
   );
   final ({int totalIncome, int totalPureExpense}) cashflow =
       await repo.getRangeCashflow(
+    startDate: rangeStart,
+    endDate: rangeEnd,
+  );
+  final ({int totalIncome, int totalPureExpense}) prevCashflow =
+      await repo.getRangeCashflow(
+    startDate: prevStart,
+    endDate: prevEnd,
+  );
+  final List<WalletTypeExpenseItem> walletTypeBreakdown =
+      await repo.getWalletTypeExpenseBreakdown(
     startDate: rangeStart,
     endDate: rangeEnd,
   );
@@ -101,16 +146,20 @@ final FutureProvider<ReportSummaryState> reportsProvider =
     categoryType: catType,
     rangeTotalIncome: cashflow.totalIncome,
     rangeTotalExpense: cashflow.totalPureExpense,
+    previousRangeExpense: prevCashflow.totalPureExpense,
+    walletTypeBreakdown: walletTypeBreakdown,
   );
 });
 
 final FutureProvider<List<BudgetStatusItem>> monthlyBudgetsProvider =
     FutureProvider<List<BudgetStatusItem>>((Ref ref) async {
   final DateTime anchor = ref.watch(reportAnchorDateProvider);
+  final int monthlyStartDay = ref.watch(monthlyStartDayProvider);
   ref.watch(transactionsProvider);
   return ref.read(reportRepositoryProvider).getMonthlyBudgetStatuses(
         year: anchor.year,
         month: anchor.month,
+        monthlyStartDay: monthlyStartDay,
       );
 });
 

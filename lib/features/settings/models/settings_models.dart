@@ -15,6 +15,7 @@ class AppSecurityConfigModel extends Equatable {
     this.dailyReminderEveningEnabled = true,
     this.dailyReminderHour = AppConstants.defaultDailyReminderHour,
     this.dailyReminderMinute = AppConstants.defaultDailyReminderMinute,
+    this.quickShortcutEnabled = false,
   });
 
   final bool appLockEnabled;
@@ -28,6 +29,7 @@ class AppSecurityConfigModel extends Equatable {
   final bool dailyReminderEveningEnabled;
   final int dailyReminderHour;
   final int dailyReminderMinute;
+  final bool quickShortcutEnabled;
 
   @override
   List<Object?> get props => <Object?>[
@@ -42,6 +44,7 @@ class AppSecurityConfigModel extends Equatable {
         dailyReminderEveningEnabled,
         dailyReminderHour,
         dailyReminderMinute,
+        quickShortcutEnabled,
       ];
 }
 

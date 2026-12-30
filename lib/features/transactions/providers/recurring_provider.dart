@@ -38,6 +38,7 @@ class RecurringTransactionsNotifier
     required int amount,
     required int dayOfMonth,
     int? categoryId,
+    String? lastRecordedYm,
   }) async {
     await ref.read(recurringRepositoryProvider).create(
           title: title,
@@ -46,6 +47,7 @@ class RecurringTransactionsNotifier
           amount: amount,
           dayOfMonth: dayOfMonth,
           categoryId: categoryId,
+          lastRecordedYm: lastRecordedYm,
         );
     await refresh();
   }

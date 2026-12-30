@@ -8,6 +8,7 @@ import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../reports/models/monthly_statement_model.dart';
 import '../../../reports/presentation/widgets/monthly_statement_sheet.dart';
+import '../../data/backup_restore_service.dart';
 import '../../providers/settings_provider.dart';
 
 /// Sub-menu terpusat untuk seluruh fitur Ekspor Laporan & e-Statement
@@ -174,15 +175,15 @@ class ExportCenterSubmenuSheet extends ConsumerWidget {
                     ),
                     trailing: const Icon(LucideIcons.chevronRight, size: 16),
                     onTap: () {
+                      final BackupRestoreService backupService =
+                          ref.read(backupRestoreServiceProvider);
                       Navigator.of(context).pop();
                       onRunExport(
                         actionKey: 'export_csv',
                         title: l10n.exportAllCsvTitle,
-                        onSaveToDevice: () => ref
-                            .read(backupRestoreServiceProvider)
+                        onSaveToDevice: () => backupService
                             .saveCsvReportToDevice(languageCode: langCode),
-                        onShare: () => ref
-                            .read(backupRestoreServiceProvider)
+                        onShare: () => backupService
                             .exportAndShareCsvReport(languageCode: langCode),
                       );
                     },

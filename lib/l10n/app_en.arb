@@ -618,5 +618,175 @@
   "otaMandatoryBadge": "Required Update",
   "otaMandatoryTitle": "Required Update (v{version})",
   "otaMandatoryNotice": "This release includes essential updates. Please update the app to continue.",
-  "otaIgnoreVersionBtn": "Ignore"
+  "otaIgnoreVersionBtn": "Ignore",
+  "editCategoryTitle": "Edit Category",
+  "addCategorySheetTitle": "Add Category",
+  "categoryNameLabel": "Category Name",
+  "categoryIconLabel": "Choose Icon",
+  "categoryColorLabel": "Choose Color",
+  "categorySavedMsg": "Category saved.",
+  "categoryReorderHint": "Drag the handle on the right to reorder categories.",
+  "reorderHandleTooltip": "Drag to reorder",
+  "walletExcludeFromTotalTitle": "Exclude from Main Balance",
+  "walletExcludeFromTotalSubtitle": "This wallet's balance is excluded from total balance, Safe-to-Spend, and Net Worth.",
+  "walletExcludedBadge": "Excluded",
+  "archivedWalletsSectionTitle": "Archived Wallets ({count})",
+  "@archivedWalletsSectionTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreWalletBtn": "Restore",
+  "walletRestoredMsg": "Wallet restored.",
+  "walletGroupSubtotalLabel": "Subtotal",
+  "templatesSheetTitle": "Favorite Templates",
+  "templatesTooltip": "Favorite Transaction Templates",
+  "saveAsTemplateBtn": "Save Current Entry as Template",
+  "saveAsTemplateDialogTitle": "Save Favorite Template",
+  "templateTitleHint": "e.g., Morning Coffee, Parking, Salary...",
+  "templateSavedMsg": "Template saved.",
+  "templateAppliedMsg": "Template applied to form.",
+  "templateDeletedMsg": "Template deleted.",
+  "emptyTemplatesTitle": "No Favorite Templates Yet",
+  "emptyTemplatesSubtitle": "Save frequent transactions to record them again in 1 tap.",
+  "saveAndContinueBtn": "Save+",
+  "saveAndContinueTooltip": "Save & record another transaction",
+  "savedReadyForNextMsg": "Saved! Ready for the next entry.",
+  "makeRecurringLabel": "Monthly Repeat",
+  "makeRecurringSubtitle": "Auto-schedule recurring reminder on day {day} each month",
+  "@makeRecurringSubtitle": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "makeRecurringTooltip": "Make this a monthly recurring transaction",
+  "recurringAddedWithTrxMsg": "Transaction & monthly recurring rule saved.",
+  "defaultHomeTabSettingTitle": "Default Home View",
+  "calendarStartDaySettingTitle": "Calendar Start Day",
+  "startDayMonday": "Monday",
+  "startDaySunday": "Sunday",
+  "monthlyStartDaySettingTitle": "Monthly Cycle Start Day (Payday)",
+  "monthlyStartDayValue": "Day {day}",
+  "@monthlyStartDayValue": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyStartDayPickerSubtitle": "Choose your monthly ledger cycle start day (1–28). Day 1 uses standard calendar months.",
+  "cycleRangeHint": "Cycle: {range}",
+  "@cycleRangeHint": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "tagManagementTitle": "Manage Tags (#tag)",
+  "tagManagementSubtitle": "{count} saved tags",
+  "@tagManagementSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addTagHint": "Tag name (e.g. vacation, office)...",
+  "addTagBtn": "Add Tag",
+  "tagsFieldLabel": "Tags",
+  "addTagChipLabel": "+ Tag",
+  "emptyTagsTitle": "No Tags Yet",
+  "emptyTagsSubtitle": "Use tags (#vacation, #office, #project) to group records across categories.",
+  "allTagsFilterChip": "All Tags",
+  "tagDeletedMsg": "Tag deleted.",
+  "momExpenseIncrease": "+{percent}% vs last month",
+  "@momExpenseIncrease": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "momExpenseDecrease": "-{percent}% lower vs last month",
+  "@momExpenseDecrease": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "momExpenseSame": "Same as last month",
+  "expenseByWalletTypeTitle": "Spending by Wallet Type",
+  "importDataMenuTitle": "Import Data (CSV / Excel)",
+  "importDataMenuSubtitle": "Migrate records from Money Manager (.xlsx/.xls/.csv) or KasKita CSV",
+  "importSheetTitle": "Import Transaction Data",
+  "importSheetSubtitle": "Pick a .csv, .xlsx, or .xls export file from Money Manager or KasKita to preview before importing.",
+  "importPickFileBtn": "Pick CSV / Excel File",
+  "importDetectedFormatLabel": "Detected Format",
+  "importValidRowsLabel": "Ready to Import",
+  "importSkippedRowsLabel": "Skipped",
+  "importNewWalletsLabel": "New wallets to create: {names}",
+  "@importNewWalletsLabel": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "importNewCategoriesLabel": "New categories to create: {names}",
+  "@importNewCategoriesLabel": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "importPreviewLabel": "DATA PREVIEW",
+  "importConfirmBtn": "Import {count} Transactions",
+  "@importConfirmBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSuccessMsg": "{count} transactions imported successfully.",
+  "@importSuccessMsg": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNoValidRowsErr": "No valid transaction rows were found in this file.",
+  "importUnsupportedFileErr": "Unable to read file. Make sure it is a .csv, .xlsx, or Money Manager export.",
+  "helpSearchHint": "Search guides, glossary, or FAQ...",
+  "helpSearchEmptyTitle": "No Matching Topics",
+  "helpSearchEmptySubtitle": "Try another keyword such as split, debt, backup, or e-Statement.",
+  "shareAppMenuTitle": "Share KasKita App",
+  "shareAppMenuSubtitle": "Recommend KasKita to friends or family",
+  "shareAppMessage": "I track daily finances & personal debts with KasKita — 100% offline, ad-free, with shared bill splitting. Check it out: {url}",
+  "@shareAppMessage": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyPolicyMenuTitle": "Privacy Policy",
+  "privacyPolicyMenuSubtitle": "100% offline commitment with zero servers & tracking",
+  "privacyPolicyBody1": "KasKita is 100% offline-first. All transactions, wallet balances, contacts, debt records, budgets, and receipt photos are stored locally on your device (SQLite) and are never sent to our servers.",
+  "privacyPolicyBody2": "Internet is only used optionally when you: (1) check for app updates via GitHub Releases, or (2) enable the optional AI Assistant (Gemini BYOK) using your own personal API Key.",
+  "privacyPolicyBody3": "Your app lock PIN and Gemini API Key are stored encrypted using your device's secure storage (Android Keystore / iOS Keychain).",
+  "openSourceLicensesTitle": "Open-Source Licenses",
+  "openSourceLicensesSubtitle": "Third-party libraries used by KasKita",
+  "quickShortcutToggleTitle": "Quick Notification Shortcut",
+  "quickShortcutToggleSubtitle": "Show a silent shortcut in the notification shade to open the quick record form (+)",
+  "quickShortcutEnabledMsg": "Quick notification shortcut enabled.",
+  "quickShortcutDisabledMsg": "Quick notification shortcut disabled."
 }

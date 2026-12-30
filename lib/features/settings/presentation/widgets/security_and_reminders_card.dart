@@ -382,6 +382,48 @@ class SecurityAndRemindersCard extends ConsumerWidget {
               ),
             ),
           ],
+          const Divider(),
+          SwitchListTile(
+            key: const Key('quick_shortcut_notification_switch'),
+            secondary: Icon(
+              LucideIcons.zap,
+              size: 20,
+              color: AppColors.accent(context),
+            ),
+            title: Text(
+              l10n.quickShortcutToggleTitle,
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            subtitle: Text(
+              l10n.quickShortcutToggleSubtitle,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            value: config.quickShortcutEnabled,
+            onChanged: isBusy
+                ? null
+                : (bool val) =>
+                    runWithFeedback('quick_shortcut_toggle', () async {
+                      final bool ok = await ref
+                          .read(settingsProvider.notifier)
+                          .setQuickShortcutEnabled(val, langCode);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              val
+                                  ? (ok
+                                      ? l10n.quickShortcutEnabledMsg
+                                      : l10n.notificationPermissionDeniedMsg)
+                                  : l10n.quickShortcutDisabledMsg,
+                            ),
+                          ),
+                        );
+                      }
+                    }),
+          ),
         ],
       ),
     );

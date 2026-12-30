@@ -26,6 +26,7 @@ class ReportCashflowSummaryCard extends StatelessWidget {
     final int netDiff = income - expense;
     final double? savingsRate =
         income > 0 ? ((netDiff / income) * 100.0) : null;
+    final double? momChange = report.expenseChangePercent;
 
     return TactileCard(
       padding: const EdgeInsets.all(14),
@@ -98,6 +99,125 @@ class ReportCashflowSummaryCard extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          if (momChange != null) ...<Widget>[
+            const SizedBox(height: 10),
+            _MomComparisonStrip(changePercent: momChange),
+          ],
+          if (report.walletTypeBreakdown.isNotEmpty) ...<Widget>[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: Divider(),
+            ),
+            Text(
+              l10n.expenseByWalletTypeTitle.toUpperCase(),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontSize: 10.5,
+                  ),
+            ),
+            const SizedBox(height: 6),
+            for (final WalletTypeExpenseItem wt
+                in report.walletTypeBreakdown) ...<Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2.5),
+                child: Row(
+                  children: <Widget>[
+                    Icon(
+                      switch (wt.walletType) {
+                        'BANK' => LucideIcons.landmark,
+                        'EWALLET' => LucideIcons.smartphone,
+                        _ => LucideIcons.wallet,
+                      },
+                      size: 14,
+                      color: AppColors.textSecondary(context),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        switch (wt.walletType) {
+                          'BANK' => l10n.walletTypeBank,
+                          'EWALLET' => l10n.walletTypeEwallet,
+                          _ => l10n.walletTypeCash,
+                        },
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary(context),
+                            ),
+                      ),
+                    ),
+                    Text(
+                      '${wt.percentage.toStringAsFixed(0)}%',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                    ),
+                    const SizedBox(width: 8),
+                    TabularCurrencyText(
+                      amount: wt.totalAmount,
+                      fontSize: 12.5,
+                      semanticType: CurrencySemanticType.neutral,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _MomComparisonStrip extends StatelessWidget {
+  const _MomComparisonStrip({required this.changePercent});
+
+  final double changePercent;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final int rounded = changePercent.round();
+    final bool isIncrease = rounded > 0;
+    final bool isDecrease = rounded < 0;
+    final Color fg = isIncrease
+        ? AppColors.negative(context)
+        : (isDecrease
+            ? AppColors.positive(context)
+            : AppColors.textSecondary(context));
+    final Color bg = isIncrease
+        ? AppColors.negativeBg(context)
+        : (isDecrease
+            ? AppColors.positiveBg(context)
+            : AppColors.surfaceSecondary(context));
+    final IconData icon = isIncrease
+        ? LucideIcons.trendingUp
+        : (isDecrease ? LucideIcons.trendingDown : LucideIcons.minus);
+    final String label = isIncrease
+        ? l10n.momExpenseIncrease(rounded.abs().toString())
+        : (isDecrease
+            ? l10n.momExpenseDecrease(rounded.abs().toString())
+            : l10n.momExpenseSame);
+
+    return Container(
+      key: const Key('report_mom_comparison_strip'),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: fg.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(icon, size: 14, color: fg),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: fg,
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
           ),
         ],

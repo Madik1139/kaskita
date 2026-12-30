@@ -32,6 +32,7 @@ class RecurringRepository {
     required int amount,
     required int dayOfMonth,
     int? categoryId,
+    String? lastRecordedYm,
   }) async {
     final String trimmed = title.trim();
     if (trimmed.isEmpty) {
@@ -49,6 +50,7 @@ class RecurringRepository {
       'amount': amount,
       'day_of_month': dayOfMonth.clamp(1, 31),
       'is_active': 1,
+      'last_recorded_ym': ?lastRecordedYm,
       'created_at': DateTime.now().toIso8601String(),
     });
   }

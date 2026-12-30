@@ -149,6 +149,38 @@ class DateFormatter {
     return '${mediumDate(date, localeCode: localeCode)}, ${time24(date)}';
   }
 
+  /// Menghitung rentang siklus bulanan `(start, endInclusive)` berdasarkan
+  /// tanggal mulai bulanan (`startDay` = `1..28`).
+  /// - `startDay == 1`: bulan kalender standar (`1..akhir bulan`).
+  /// - `startDay > 1`: misal `25` -> `25 bulan ini .. 24 bulan berikutnya`.
+  static (DateTime start, DateTime endInclusive) cycleRangeForMonth(
+    int year,
+    int month, {
+    int startDay = 1,
+  }) {
+    final int safeDay = startDay.clamp(1, 28);
+    if (safeDay <= 1) {
+      return (DateTime(year, month, 1), DateTime(year, month + 1, 0));
+    }
+    final DateTime start = DateTime(year, month, safeDay);
+    final DateTime nextStart = DateTime(year, month + 1, safeDay);
+    final DateTime endInclusive = nextStart.subtract(const Duration(days: 1));
+    return (start, endInclusive);
+  }
+
+  /// Format ringkas rentang siklus (misal `25 Des – 24 Jan`).
+  static String shortRangeLabel(
+    DateTime start,
+    DateTime endInclusive, {
+    String localeCode = 'id',
+  }) {
+    final List<String> months =
+        _isEn(localeCode) ? _shortMonthsEn : _shortMonthsId;
+    final String s = '${start.day} ${months[start.month - 1]}';
+    final String e = '${endInclusive.day} ${months[endInclusive.month - 1]}';
+    return '$s – $e';
+  }
+
   /// Memformat string tanggal mentah dari database (`YYYY-MM-DD` atau
   /// `YYYY-MM-DD HH:mm`): menampilkan jam hanya jika data memiliki jam eksplisit.
   static String formatRawDateTime(String rawDate, {String localeCode = 'id'}) {

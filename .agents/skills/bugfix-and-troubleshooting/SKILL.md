@@ -30,3 +30,8 @@ Sebelum menerapkan perbaikan pada logika keuangan/database, periksa dampaknya te
 2. **Evaluasi Pembaruan `.agents`:**
    * Jika *bug* disebabkan oleh jebakan teknis yang berpotensi terulang di masa depan (misal: aturan SQLite spesifik atau *lifecycle* Riverpod), catat solusinya ke dalam `.agents/rules/` atau buat/perbarui *skill* yang relevan.
 
+## Catatan Jebakan Teknis yang Pernah Terjadi (*Known Pitfalls*)
+* **Disposed `WidgetRef` di Modal Bottom Sheet:** Jangan pernah memanggil `ref.read(...)` di dalam *callback* async yang dieksekusi setelah `Navigator.of(context).pop()`. Tangkap semua dependensi (`final service = ref.read(...)`) **sebelum** menutup sheet agar tidak melempar `StateError: Cannot use "ref" after the widget was disposed`.
+* **File SQLite Sementara saat Backup:** Saat membuka salinan file `.db` sementara untuk sanitasi (misal: menghapus kunci keamanan), selalu gunakan `OpenDatabaseOptions(singleInstance: false)` dan bungkus `PRAGMA wal_checkpoint(TRUNCATE)` dengan `try/catch` agar tidak mengganggu *handle* database utama.
+* **Payload Multimodal Gemini / Vertex AI Express Mode (`AQ.*`):** Selalu gunakan properti *camelCase* (`inlineData`, `mimeType`) — bukan *snake_case* (`inline_data`, `mime_type`) — karena Vertex AI `v1` menolak *snake_case* dengan HTTP 400 sementara AI Studio `v1beta` menerima *camelCase*.
+

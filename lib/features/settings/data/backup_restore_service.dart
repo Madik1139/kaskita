@@ -38,6 +38,9 @@ class BackupRestoreService {
   static const List<String> _optionalTables = <String>[
     'category_budgets',
     'recurring_transactions',
+    'transaction_templates',
+    'tags',
+    'transaction_tags',
   ];
 
   static const Set<String> _excludedSecuritySettingKeys = <String>{
@@ -357,8 +360,10 @@ class BackupRestoreService {
 
   Future<Uint8List> _buildSanitizedDbBackupBytes(String dateTag) async {
     final Database db = await _dbHelper.database;
-    // Flush penuh seluruh WAL frame ke file .db utama sebelum disalin
-    await db.rawQuery('PRAGMA wal_checkpoint(TRUNCATE);');
+    // Flush seluruh WAL frame ke file .db utama sebelum disalin (aman jika mode DELETE).
+    try {
+      await db.rawQuery('PRAGMA wal_checkpoint(TRUNCATE);');
+    } catch (_) {}
 
     final Directory tempDir = await getTemporaryDirectory();
     final File sourceDb = File(db.path);
@@ -407,7 +412,10 @@ class BackupRestoreService {
 
   /// Menghapus seluruh kunci keamanan lokal dari salinan file `.db` sebelum dibagikan.
   Future<void> _stripSecurityKeysFromDbFile(String dbFilePath) async {
-    final Database exportDb = await databaseFactory.openDatabase(dbFilePath);
+    final Database exportDb = await databaseFactory.openDatabase(
+      dbFilePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
     try {
       final List<String> keys = _excludedSecuritySettingKeys.toList();
       final String placeholders = List<String>.filled(keys.length, '?').join(',');

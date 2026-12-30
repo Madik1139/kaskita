@@ -42,6 +42,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
   late final TextEditingController _nameController;
   late String _selectedType;
   late int _balance;
+  late bool _excludeFromTotal;
   bool _recordReconciliation = true;
   bool _isSubmitting = false;
   String? _errorText;
@@ -63,6 +64,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
     _nameController = TextEditingController(text: wallet?.name ?? '');
     _selectedType = wallet?.type ?? 'BANK';
     _balance = wallet?.currentBalance ?? 0;
+    _excludeFromTotal = wallet?.excludeFromTotal ?? false;
   }
 
   @override
@@ -87,6 +89,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
               name: _nameController.text,
               type: _selectedType,
               initialBalance: _balance,
+              excludeFromTotal: _excludeFromTotal,
             );
       } else if (_recordReconciliation && _balance != editing.currentBalance) {
         await ref.read(walletsProvider.notifier).reconcileWalletBalance(
@@ -96,6 +99,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
               targetBalance: _balance,
               date: DateTime.now(),
               note: l10n.walletReconcileNote(editing.name),
+              excludeFromTotal: _excludeFromTotal,
             );
       } else {
         await ref.read(walletsProvider.notifier).updateWallet(
@@ -103,6 +107,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
               name: _nameController.text,
               type: _selectedType,
               currentBalance: _balance,
+              excludeFromTotal: _excludeFromTotal,
             );
       }
       if (mounted) {
@@ -322,6 +327,25 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
                     ),
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              key: const Key('wallet_exclude_from_total_switch'),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              value: _excludeFromTotal,
+              onChanged: (bool val) => setState(() => _excludeFromTotal = val),
+              title: Text(
+                l10n.walletExcludeFromTotalTitle,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary(context),
+                    ),
+              ),
+              subtitle: Text(
+                l10n.walletExcludeFromTotalSubtitle,
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
             if (isEditing && _balance != widget.editingWallet!.currentBalance) ...<Widget>[

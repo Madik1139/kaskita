@@ -14,13 +14,18 @@ import '../../../wallets/presentation/widgets/wallet_transfer_sheet.dart';
 import '../../../wallets/providers/category_provider.dart';
 import '../../../wallets/providers/wallet_provider.dart';
 import '../../models/smart_input_result.dart';
+import '../../models/tag_model.dart';
 import '../../models/transaction_model.dart';
+import '../../models/transaction_template_model.dart';
+import '../../providers/tag_provider.dart';
+import '../../providers/template_provider.dart';
 import '../../providers/transaction_provider.dart';
 import 'transaction_bottom_panels.dart';
 import 'transaction_form_actions.dart';
 import 'transaction_form_body.dart';
 import 'transaction_form_header.dart';
 import 'transaction_smart_input_helper.dart';
+import 'transaction_templates_sheet.dart';
 
 /// Halaman Penuh Input Transaksi Satu Pintu & Detail/Ubah Transaksi:
 /// - Panel bawah kontekstual (Numpad <-> Grid Dompet <-> Grid Kategori)
@@ -34,6 +39,7 @@ class TransactionFormSheet extends ConsumerStatefulWidget {
     this.initialTrxType,
     this.initialContactId,
     this.initialContactName,
+    this.initialTemplate,
     super.key,
   });
 
@@ -44,6 +50,7 @@ class TransactionFormSheet extends ConsumerStatefulWidget {
   final String? initialTrxType;
   final int? initialContactId;
   final String? initialContactName;
+  final TransactionTemplateModel? initialTemplate;
 
   static Future<void> show(
     BuildContext context, {
@@ -54,6 +61,7 @@ class TransactionFormSheet extends ConsumerStatefulWidget {
     String? initialTrxType,
     int? initialContactId,
     String? initialContactName,
+    TransactionTemplateModel? initialTemplate,
   }) =>
       AppMotion.pushFullScreenForm<void>(
         context,
@@ -65,6 +73,7 @@ class TransactionFormSheet extends ConsumerStatefulWidget {
           initialTrxType: initialTrxType,
           initialContactId: initialContactId,
           initialContactName: initialContactName,
+          initialTemplate: initialTemplate,
         ),
       );
 
@@ -96,6 +105,8 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   bool _splitAutoFriendsOnly = false;
   String? _pendingReceiptTempPath;
   bool _removeExistingReceipt = false;
+  bool _makeRecurring = false;
+  late Set<int> _selectedTagIds;
   bool _isSubmitting = false;
   TransactionInputPanel _activePanel = TransactionInputPanel.numpad;
 
@@ -109,17 +120,24 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   void initState() {
     super.initState();
     final TransactionItemModel? item = widget.editingItem;
-    _noteController = TextEditingController(text: item?.note ?? '');
+    final TransactionTemplateModel? tpl =
+        item == null ? widget.initialTemplate : null;
+    _noteController = TextEditingController(
+      text: item?.note ?? tpl?.note ?? '',
+    );
     _descriptionController = TextEditingController(
-      text: item?.description ?? '',
+      text: item?.description ?? tpl?.description ?? '',
     );
     _contactNameController = TextEditingController(
-      text: item?.contactName ?? widget.initialContactName ?? '',
+      text: item?.contactName ??
+          tpl?.contactName ??
+          widget.initialContactName ??
+          '',
     );
-    _trxType = item?.trxType ?? widget.initialTrxType ?? 'EXPENSE';
-    _walletId = item?.walletId;
-    _categoryId = item?.categoryId;
-    _contactId = item?.contactId ?? widget.initialContactId;
+    _trxType = item?.trxType ?? tpl?.trxType ?? widget.initialTrxType ?? 'EXPENSE';
+    _walletId = item?.walletId ?? tpl?.walletId;
+    _categoryId = item?.categoryId ?? tpl?.categoryId;
+    _contactId = item?.contactId ?? tpl?.contactId ?? widget.initialContactId;
     final DateTime now = DateTime.now();
     if (item != null) {
       _hasExplicitTime = DateFormatter.hasExplicitTime(item.trxDate);
@@ -136,7 +154,10 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     }
     _dueDate =
         item?.dueDate != null ? DateTime.tryParse(item!.dueDate!) : null;
-    _totalWalletAmount = item?.totalWalletAmount ?? 0;
+    _totalWalletAmount = item?.totalWalletAmount ?? tpl?.amount ?? 0;
+    _selectedTagIds = item != null
+        ? item.tags.map((TagModel t) => t.id).toSet()
+        : <int>{};
     _isSplitTalangan = item?.isSplitTalangan ?? false;
     if (item != null && item.isSplitTalangan) {
       _splitShares = item.splitShares.isNotEmpty
@@ -484,11 +505,113 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
       }
       _trxType = mode;
       _activeSplitIndex = null;
-      if ((mode == 'RECEIVABLE_OUT' || mode == 'DEBT_IN') &&
-          _activePanel == TransactionInputPanel.category) {
-        _activePanel = TransactionInputPanel.numpad;
+      if (mode == 'RECEIVABLE_OUT' || mode == 'DEBT_IN') {
+        _makeRecurring = false;
+        if (_activePanel == TransactionInputPanel.category) {
+          _activePanel = TransactionInputPanel.numpad;
+        }
       }
     });
+  }
+
+  void _applyTemplate(
+    TransactionTemplateModel tpl,
+    List<WalletModel> wallets,
+    List<CategoryModel> categories,
+  ) {
+    setState(() {
+      _trxType = tpl.trxType;
+      if (tpl.walletId != null &&
+          wallets.any((WalletModel w) => w.id == tpl.walletId)) {
+        _walletId = tpl.walletId;
+      }
+      if (tpl.categoryId != null &&
+          categories.any(
+            (CategoryModel c) => c.id == tpl.categoryId && c.type == tpl.trxType,
+          )) {
+        _categoryId = tpl.categoryId;
+      }
+      if (tpl.contactId != null) {
+        _contactId = tpl.contactId;
+      }
+      if (tpl.contactName != null && tpl.contactName!.isNotEmpty) {
+        _contactNameController.text = tpl.contactName!;
+      }
+      _totalWalletAmount = tpl.amount;
+      _noteController.text = tpl.note.isNotEmpty ? tpl.note : tpl.title;
+      _descriptionController.text = tpl.description;
+      _activeSplitIndex = null;
+      _isSplitTalangan = false;
+      _activePanel = TransactionInputPanel.numpad;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.templateAppliedMsg)),
+    );
+  }
+
+  void _resetFormForNextEntry() {
+    setState(() {
+      _totalWalletAmount = 0;
+      _noteController.clear();
+      _descriptionController.clear();
+      _isSplitTalangan = false;
+      _splitShares = <SplitShareItemModel>[const SplitShareItemModel()];
+      _activeSplitIndex = null;
+      _splitAutoEqualWithMe = false;
+      _splitAutoFriendsOnly = false;
+      _pendingReceiptTempPath = null;
+      _removeExistingReceipt = false;
+      _makeRecurring = false;
+      _selectedTagIds = <int>{};
+      _dueDate = null;
+      _activePanel = TransactionInputPanel.numpad;
+    });
+  }
+
+  Future<void> _openTemplatesSheet({
+    required List<WalletModel> wallets,
+    required List<CategoryModel> categories,
+    required int effectiveWalletId,
+    required int? effectiveCategoryId,
+  }) async {
+    FocusScope.of(context).unfocus();
+    final CategoryModel? currentCat = categories
+        .where((CategoryModel c) => c.id == effectiveCategoryId)
+        .firstOrNull;
+    final String suggestedTitle = _noteController.text.trim().isNotEmpty
+        ? _noteController.text.trim()
+        : (currentCat != null
+            ? LocalizationHelper.localizeCategoryName(
+                currentCat.name,
+                context.l10n,
+              )
+            : '');
+    final TransactionTemplateModel? picked =
+        await TransactionTemplatesSheet.show(
+      context,
+      suggestedTitle: suggestedTitle,
+      onSaveCurrentAsTemplate: (String title) async {
+        await ref.read(transactionTemplatesProvider.notifier).addTemplate(
+              title: title,
+              trxType: _trxType,
+              walletId: effectiveWalletId,
+              categoryId: (_trxType == 'EXPENSE' || _trxType == 'INCOME')
+                  ? effectiveCategoryId
+                  : null,
+              contactId: (_trxType == 'RECEIVABLE_OUT' || _trxType == 'DEBT_IN')
+                  ? _contactId
+                  : null,
+              amount: _totalWalletAmount,
+              note: _noteController.text.trim().isNotEmpty
+                  ? _noteController.text.trim()
+                  : title,
+              description: _descriptionController.text.trim(),
+            );
+      },
+    );
+    if (picked != null && mounted) {
+      _applyTemplate(picked, wallets, categories);
+    }
   }
 
   void _scrollSplitSectionIntoView() {
@@ -556,6 +679,8 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
         ref.watch(walletsProvider).valueOrNull?.wallets ?? <WalletModel>[];
     final List<CategoryModel> allCategories =
         ref.watch(categoriesProvider).valueOrNull ?? <CategoryModel>[];
+    final List<TagModel> availableTags =
+        ref.watch(tagsProvider).valueOrNull ?? <TagModel>[];
     final List<ContactOptionModel> contacts =
         ref.watch(transactionsProvider).valueOrNull?.contacts ?? <ContactOptionModel>[];
     final int effectiveWalletId =
@@ -586,8 +711,8 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
     final int existingReceivable =
         TransactionFormActions.existingReceivableAmount(widget.editingItem);
 
-    Future<void> onSave() => _guardSubmit(
-          () => TransactionFormActions.submitTransaction(
+    Future<void> onSave({bool continueNext = false}) => _guardSubmit(() async {
+          final bool ok = await TransactionFormActions.submitTransaction(
             context: context, ref: ref, l10n: l10n, editingItem: widget.editingItem,
             trxType: _trxType, wallets: wallets, categories: allCategories,
             explicitWalletId: _walletId, explicitCategoryId: _categoryId,
@@ -603,14 +728,28 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
             newContactName: _contactNameController.text, dueDate: _dueDate,
             pendingReceiptTempPath: _pendingReceiptTempPath,
             removeExistingReceipt: _removeExistingReceipt,
-          ),
-        );
+            closeAfterSave: !continueNext,
+            makeRecurring: _makeRecurring,
+            tagIds: _selectedTagIds.toList(),
+          );
+          if (ok && continueNext && mounted) {
+            _resetFormForNextEntry();
+          }
+          return ok;
+        });
 
     void onSaveOrNext() => _handleNumpadSubmit(
           l10n: l10n,
           hasValidWallet: hasValidWallet,
           readyToSave: readyToSave,
-          onSave: onSave,
+          onSave: () => onSave(continueNext: false),
+        );
+
+    void onSaveAndContinue() => _handleNumpadSubmit(
+          l10n: l10n,
+          hasValidWallet: hasValidWallet,
+          readyToSave: readyToSave,
+          onSave: () => onSave(continueNext: true),
         );
 
     final bool isLocked = widget.editingItem?.hasInstallments ?? false;
@@ -628,6 +767,15 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
         editingFriendShare: _editingFriendShare,
         isLocked: isLocked,
         onSaveOrNext: onSaveOrNext,
+        onSaveAndContinue: isEditing ? null : onSaveAndContinue,
+        onOpenTemplates: isEditing
+            ? null
+            : () => _openTemplatesSheet(
+                  wallets: wallets,
+                  categories: allCategories,
+                  effectiveWalletId: effectiveWalletId,
+                  effectiveCategoryId: effectiveCategoryId,
+                ),
         onDelete: (isEditing && !isLocked)
             ? () => _guardSubmit(() => TransactionFormActions.deleteTransaction(
                   context: context, ref: ref, l10n: l10n, item: widget.editingItem!,
@@ -655,6 +803,27 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                     : null,
                 totalWalletAmount: _totalWalletAmount, trxDate: _trxDate,
                 hasExplicitTime: _hasExplicitTime,
+                makeRecurring: _makeRecurring,
+                onToggleMakeRecurring: () =>
+                    setState(() => _makeRecurring = !_makeRecurring),
+                availableTags: availableTags,
+                selectedTagIds: _selectedTagIds,
+                onToggleTag: (int tagId) => setState(() {
+                  if (_selectedTagIds.contains(tagId)) {
+                    _selectedTagIds.remove(tagId);
+                  } else {
+                    _selectedTagIds.add(tagId);
+                  }
+                }),
+                onCreateTag: (String name) async {
+                  final TagModel created =
+                      await ref.read(tagsProvider.notifier).createTag(
+                            name: name,
+                          );
+                  if (mounted) {
+                    setState(() => _selectedTagIds.add(created.id));
+                  }
+                },
                 activePanel: _activePanel, editingFriendShare: _editingFriendShare,
                 wallets: wallets, effectiveWalletId: effectiveWalletId,
                 modeCategories: modeCategories, effectiveCategoryId: effectiveCategoryId,

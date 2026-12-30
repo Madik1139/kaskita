@@ -2133,4 +2133,305 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get otaIgnoreVersionBtn => 'Abaikan';
+
+  @override
+  String get editCategoryTitle => 'Ubah Kategori';
+
+  @override
+  String get addCategorySheetTitle => 'Tambah Kategori';
+
+  @override
+  String get categoryNameLabel => 'Nama Kategori';
+
+  @override
+  String get categoryIconLabel => 'Pilih Ikon';
+
+  @override
+  String get categoryColorLabel => 'Pilih Warna';
+
+  @override
+  String get categorySavedMsg => 'Kategori berhasil disimpan.';
+
+  @override
+  String get categoryReorderHint =>
+      'Geser gagang di kanan untuk mengatur urutan kategori.';
+
+  @override
+  String get reorderHandleTooltip => 'Geser untuk ubah urutan';
+
+  @override
+  String get walletExcludeFromTotalTitle => 'Kecualikan dari Saldo Utama';
+
+  @override
+  String get walletExcludeFromTotalSubtitle =>
+      'Saldo dompet ini tidak dihitung ke total saldo, Dana Aman, maupun Kekayaan Bersih.';
+
+  @override
+  String get walletExcludedBadge => 'Dikecualikan';
+
+  @override
+  String archivedWalletsSectionTitle(int count) {
+    return 'Dompet Diarsipkan ($count)';
+  }
+
+  @override
+  String get restoreWalletBtn => 'Pulihkan';
+
+  @override
+  String get walletRestoredMsg => 'Dompet berhasil dipulihkan.';
+
+  @override
+  String get walletGroupSubtotalLabel => 'Subtotal';
+
+  @override
+  String get templatesSheetTitle => 'Template Favorit';
+
+  @override
+  String get templatesTooltip => 'Template Transaksi Favorit';
+
+  @override
+  String get saveAsTemplateBtn => 'Simpan Isian Ini Jadi Template';
+
+  @override
+  String get saveAsTemplateDialogTitle => 'Simpan Template Favorit';
+
+  @override
+  String get templateTitleHint => 'Contoh: Kopi Pagi, Parkir, Gaji...';
+
+  @override
+  String get templateSavedMsg => 'Template berhasil disimpan.';
+
+  @override
+  String get templateAppliedMsg => 'Template diterapkan ke form.';
+
+  @override
+  String get templateDeletedMsg => 'Template dihapus.';
+
+  @override
+  String get emptyTemplatesTitle => 'Belum Ada Template Favorit';
+
+  @override
+  String get emptyTemplatesSubtitle =>
+      'Simpan transaksi yang sering berulang agar bisa dicatat ulang dalam 1 ketukan.';
+
+  @override
+  String get saveAndContinueBtn => 'Simpan+';
+
+  @override
+  String get saveAndContinueTooltip => 'Simpan & catat transaksi berikutnya';
+
+  @override
+  String get savedReadyForNextMsg =>
+      'Tersimpan! Siap catat transaksi berikutnya.';
+
+  @override
+  String get makeRecurringLabel => 'Berulang Bulanan';
+
+  @override
+  String makeRecurringSubtitle(int day) {
+    return 'Otomatis jadwalkan pengingat rutin tiap tgl $day';
+  }
+
+  @override
+  String get makeRecurringTooltip => 'Jadikan transaksi berulang bulanan';
+
+  @override
+  String get recurringAddedWithTrxMsg =>
+      'Transaksi & jadwal rutin bulanan tersimpan.';
+
+  @override
+  String get defaultHomeTabSettingTitle => 'Tampilan Awal Beranda';
+
+  @override
+  String get calendarStartDaySettingTitle => 'Hari Awal Minggu Kalender';
+
+  @override
+  String get startDayMonday => 'Senin';
+
+  @override
+  String get startDaySunday => 'Minggu';
+
+  @override
+  String get monthlyStartDaySettingTitle => 'Tanggal Mulai Bulanan (Gajian)';
+
+  @override
+  String monthlyStartDayValue(int day) {
+    return 'Tanggal $day';
+  }
+
+  @override
+  String get monthlyStartDayPickerSubtitle =>
+      'Pilih tanggal awal siklus bulanan Anda (1–28). Tanggal 1 mengikuti bulan kalender normal.';
+
+  @override
+  String cycleRangeHint(String range) {
+    return 'Siklus: $range';
+  }
+
+  @override
+  String get tagManagementTitle => 'Kelola Tag (#tag)';
+
+  @override
+  String tagManagementSubtitle(int count) {
+    return '$count tag tersimpan';
+  }
+
+  @override
+  String get addTagHint => 'Nama tag (mis. liburan, kantor)...';
+
+  @override
+  String get addTagBtn => 'Tambah Tag';
+
+  @override
+  String get tagsFieldLabel => 'Tag';
+
+  @override
+  String get addTagChipLabel => '+ Tag';
+
+  @override
+  String get emptyTagsTitle => 'Belum Ada Tag';
+
+  @override
+  String get emptyTagsSubtitle =>
+      'Gunakan tag (#liburan, #kantor, #proyek) untuk mengelompokkan catatan lintas kategori.';
+
+  @override
+  String get allTagsFilterChip => 'Semua Tag';
+
+  @override
+  String get tagDeletedMsg => 'Tag dihapus.';
+
+  @override
+  String momExpenseIncrease(String percent) {
+    return '+$percent% dari bulan lalu';
+  }
+
+  @override
+  String momExpenseDecrease(String percent) {
+    return '-$percent% lebih hemat dari bulan lalu';
+  }
+
+  @override
+  String get momExpenseSame => 'Sama dengan bulan lalu';
+
+  @override
+  String get expenseByWalletTypeTitle => 'Pengeluaran per Tipe Dompet';
+
+  @override
+  String get importDataMenuTitle => 'Impor Data (CSV / Excel)';
+
+  @override
+  String get importDataMenuSubtitle =>
+      'Pindahkan catatan dari Money Manager (.xlsx/.xls/.csv) atau CSV KasKita';
+
+  @override
+  String get importSheetTitle => 'Impor Data Transaksi';
+
+  @override
+  String get importSheetSubtitle =>
+      'Pilih file .csv, .xlsx, atau .xls hasil ekspor Money Manager atau KasKita untuk pratinjau sebelum diimpor.';
+
+  @override
+  String get importPickFileBtn => 'Pilih File CSV / Excel';
+
+  @override
+  String get importDetectedFormatLabel => 'Format Terdeteksi';
+
+  @override
+  String get importValidRowsLabel => 'Siap Diimpor';
+
+  @override
+  String get importSkippedRowsLabel => 'Dilewati';
+
+  @override
+  String importNewWalletsLabel(String names) {
+    return 'Dompet baru yang akan dibuat: $names';
+  }
+
+  @override
+  String importNewCategoriesLabel(String names) {
+    return 'Kategori baru yang akan dibuat: $names';
+  }
+
+  @override
+  String get importPreviewLabel => 'PRATINJAU DATA';
+
+  @override
+  String importConfirmBtn(int count) {
+    return 'Impor $count Transaksi';
+  }
+
+  @override
+  String importSuccessMsg(int count) {
+    return '$count transaksi berhasil diimpor.';
+  }
+
+  @override
+  String get importNoValidRowsErr =>
+      'Tidak ditemukan baris transaksi yang valid pada file ini.';
+
+  @override
+  String get importUnsupportedFileErr =>
+      'File tidak dapat dibaca. Pastikan formatnya .csv, .xlsx, atau ekspor Money Manager.';
+
+  @override
+  String get helpSearchHint => 'Cari panduan, istilah, atau FAQ...';
+
+  @override
+  String get helpSearchEmptyTitle => 'Topik Tidak Ditemukan';
+
+  @override
+  String get helpSearchEmptySubtitle =>
+      'Coba kata kunci lain seperti talangan, hutang, backup, atau e-Statement.';
+
+  @override
+  String get shareAppMenuTitle => 'Bagikan Aplikasi KasKita';
+
+  @override
+  String get shareAppMenuSubtitle =>
+      'Rekomendasikan KasKita ke teman atau keluarga';
+
+  @override
+  String shareAppMessage(String url) {
+    return 'Saya mencatat keuangan harian & buku hutang pakai KasKita — 100% offline, bebas iklan, dan punya fitur talangan teman. Cek di: $url';
+  }
+
+  @override
+  String get privacyPolicyMenuTitle => 'Kebijakan Privasi';
+
+  @override
+  String get privacyPolicyMenuSubtitle =>
+      'Komitmen 100% offline tanpa server & pelacakan';
+
+  @override
+  String get privacyPolicyBody1 =>
+      'KasKita dirancang 100% offline-first. Seluruh catatan transaksi, saldo dompet, kontak, buku hutang, anggaran, dan foto struk disimpan secara lokal di perangkat Anda (SQLite) dan tidak pernah dikirim ke server kami.';
+
+  @override
+  String get privacyPolicyBody2 =>
+      'Koneksi internet hanya digunakan secara opsional ketika Anda: (1) memeriksa pembaruan aplikasi via GitHub Releases, atau (2) mengaktifkan fitur Asisten AI (Gemini BYOK) menggunakan API Key pribadi Anda sendiri.';
+
+  @override
+  String get privacyPolicyBody3 =>
+      'PIN kunci aplikasi dan Gemini API Key disimpan terenkripsi menggunakan keamanan perangkat (Android Keystore / iOS Keychain).';
+
+  @override
+  String get openSourceLicensesTitle => 'Lisensi Sumber Terbuka';
+
+  @override
+  String get openSourceLicensesSubtitle =>
+      'Daftar pustaka pihak ketiga yang digunakan KasKita';
+
+  @override
+  String get quickShortcutToggleTitle => 'Pintasan Notifikasi Cepat';
+
+  @override
+  String get quickShortcutToggleSubtitle =>
+      'Tampilkan pintasan senyap di bilah notifikasi untuk langsung membuka form catat (+)';
+
+  @override
+  String get quickShortcutEnabledMsg => 'Pintasan notifikasi cepat aktif.';
+
+  @override
+  String get quickShortcutDisabledMsg => 'Pintasan notifikasi cepat dimatikan.';
 }

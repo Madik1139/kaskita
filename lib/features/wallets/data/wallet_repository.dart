@@ -10,11 +10,30 @@ class WalletRepository {
 
   final DatabaseHelper _dbHelper;
 
+  Future<List<WalletModel>> getAllWallets() async {
+    final Database db = await _dbHelper.database;
+    final List<Map<String, Object?>> rows = await db.query(
+      'wallets',
+      orderBy: 'id ASC',
+    );
+    return rows.map(WalletModel.fromMap).toList();
+  }
+
   Future<List<WalletModel>> getActiveWallets() async {
     final Database db = await _dbHelper.database;
     final List<Map<String, Object?>> rows = await db.query(
       'wallets',
       where: 'is_archived = 0',
+      orderBy: 'id ASC',
+    );
+    return rows.map(WalletModel.fromMap).toList();
+  }
+
+  Future<List<WalletModel>> getArchivedWallets() async {
+    final Database db = await _dbHelper.database;
+    final List<Map<String, Object?>> rows = await db.query(
+      'wallets',
+      where: 'is_archived = 1',
       orderBy: 'id ASC',
     );
     return rows.map(WalletModel.fromMap).toList();
@@ -120,6 +139,7 @@ class WalletRepository {
     required String name,
     required String type,
     required int initialBalance,
+    bool excludeFromTotal = false,
   }) async {
     final String trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -148,6 +168,7 @@ class WalletRepository {
         'initial_balance': initialBalance,
         'current_balance': initialBalance,
         'is_archived': 0,
+        'exclude_from_total': excludeFromTotal ? 1 : 0,
       });
 
       final List<Map<String, Object?>> created = await txn.query(
@@ -165,6 +186,7 @@ class WalletRepository {
     required String name,
     required String type,
     required int currentBalance,
+    bool? excludeFromTotal,
   }) async {
     final String trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -184,13 +206,18 @@ class WalletRepository {
         throw const AppException(AppErrorCode.duplicateWalletName);
       }
 
+      final Map<String, Object?> values = <String, Object?>{
+        'name': trimmed,
+        'type': type,
+        'current_balance': currentBalance,
+      };
+      if (excludeFromTotal != null) {
+        values['exclude_from_total'] = excludeFromTotal ? 1 : 0;
+      }
+
       final int updatedRows = await txn.update(
         'wallets',
-        <String, Object?>{
-          'name': trimmed,
-          'type': type,
-          'current_balance': currentBalance,
-        },
+        values,
         where: 'id = ? AND is_archived = 0',
         whereArgs: <Object>[id],
       );
@@ -209,6 +236,7 @@ class WalletRepository {
     required int targetBalance,
     required DateTime date,
     required String note,
+    bool? excludeFromTotal,
   }) async {
     final String trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -239,13 +267,18 @@ class WalletRepository {
       final WalletModel existing = WalletModel.fromMap(currentRows.first);
       final int diff = targetBalance - existing.currentBalance;
 
+      final Map<String, Object?> values = <String, Object?>{
+        'name': trimmed,
+        'type': type,
+        'current_balance': targetBalance,
+      };
+      if (excludeFromTotal != null) {
+        values['exclude_from_total'] = excludeFromTotal ? 1 : 0;
+      }
+
       await txn.update(
         'wallets',
-        <String, Object?>{
-          'name': trimmed,
-          'type': type,
-          'current_balance': targetBalance,
-        },
+        values,
         where: 'id = ? AND is_archived = 0',
         whereArgs: <Object>[id],
       );
@@ -299,6 +332,39 @@ class WalletRepository {
       await txn.update(
         'wallets',
         <String, Object?>{'is_archived': 1},
+        where: 'id = ?',
+        whereArgs: <Object>[id],
+      );
+    });
+  }
+
+  /// Mengaktifkan kembali dompet yang sebelumnya diarsipkan.
+  Future<void> unarchiveWallet(int id) async {
+    final Database db = await _dbHelper.database;
+    await db.transaction((Transaction txn) async {
+      final List<Map<String, Object?>> targetRows = await txn.query(
+        'wallets',
+        where: 'id = ? AND is_archived = 1',
+        whereArgs: <Object>[id],
+        limit: 1,
+      );
+      if (targetRows.isEmpty) {
+        throw const AppException(AppErrorCode.walletRequired);
+      }
+      final String targetName = (targetRows.first['name'] as String?) ?? '';
+      final List<Map<String, Object?>> duplicate = await txn.query(
+        'wallets',
+        columns: <String>['id'],
+        where: 'LOWER(name) = LOWER(?) AND is_archived = 0 AND id != ?',
+        whereArgs: <Object>[targetName, id],
+        limit: 1,
+      );
+      if (duplicate.isNotEmpty) {
+        throw const AppException(AppErrorCode.duplicateWalletName);
+      }
+      await txn.update(
+        'wallets',
+        <String, Object?>{'is_archived': 0},
         where: 'id = ?',
         whereArgs: <Object>[id],
       );

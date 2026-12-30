@@ -24,6 +24,7 @@ erDiagram
         int initial_balance
         int current_balance
         int is_archived
+        int exclude_from_total "1 = dikecualikan dari total saldo utama (v7)"
         string created_at
     }
 
@@ -34,6 +35,7 @@ erDiagram
         string icon_name
         string color_hex
         int is_default
+        int sort_order "Urutan tampilan kustom (v7)"
     }
 
     CONTACTS {
@@ -293,6 +295,64 @@ INSERT INTO app_settings (setting_key, setting_value) VALUES
     ('app_locale', 'id'),
     ('app_lock_enabled', '0');
 -- Catatan: Hash PIN dan API key opsional disimpan terenkripsi di flutter_secure_storage, bukan di SQLite.
+
+-- 8. Tabel Anggaran Bulanan & Transaksi Berulang (v6) + Template Favorit (v7)
+CREATE TABLE IF NOT EXISTS category_budgets (
+    category_id INTEGER PRIMARY KEY,
+    monthly_limit INTEGER NOT NULL CHECK (monthly_limit > 0),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS recurring_transactions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    trx_type TEXT NOT NULL CHECK (trx_type IN ('EXPENSE', 'INCOME')),
+    wallet_id INTEGER NOT NULL,
+    category_id INTEGER,
+    amount INTEGER NOT NULL CHECK (amount > 0),
+    day_of_month INTEGER NOT NULL CHECK (day_of_month >= 1 AND day_of_month <= 31),
+    is_active INTEGER NOT NULL DEFAULT 1,
+    last_recorded_ym TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    FOREIGN KEY (wallet_id) REFERENCES wallets(id) ON DELETE CASCADE,
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS transaction_templates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    trx_type TEXT NOT NULL CHECK (trx_type IN ('EXPENSE', 'INCOME', 'RECEIVABLE_OUT', 'DEBT_IN')),
+    wallet_id INTEGER,
+    category_id INTEGER,
+    contact_id INTEGER,
+    amount INTEGER NOT NULL DEFAULT 0 CHECK (amount >= 0),
+    note TEXT,
+    description TEXT,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    FOREIGN KEY (wallet_id) REFERENCES wallets(id) ON DELETE SET NULL,
+    FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL,
+    FOREIGN KEY (contact_id) REFERENCES contacts(id) ON DELETE SET NULL
+);
+
+-- 9. Tabel Tag Transaksi (#tag) & Relasi Many-to-Many (v8)
+CREATE TABLE IF NOT EXISTS tags (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    color_hex TEXT NOT NULL DEFAULT '#0F5247',
+    created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+
+CREATE TABLE IF NOT EXISTS transaction_tags (
+    transaction_id INTEGER NOT NULL,
+    tag_id INTEGER NOT NULL,
+    PRIMARY KEY (transaction_id, tag_id),
+    FOREIGN KEY (transaction_id) REFERENCES transactions(id) ON DELETE CASCADE,
+    FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_transaction_tags_tag ON transaction_tags(tag_id);
 
 -- Indexes untuk menjaga performa query lokal di bawah 100ms (v1-v3)
 CREATE INDEX idx_transactions_date ON transactions(trx_date DESC);

@@ -24,9 +24,20 @@ class NotificationReminderService {
   static const String _channelName = 'Pengingat Jatuh Tempo Hutang';
   static const String _dailyChannelId = 'kaskita_daily_reminder';
   static const String _dailyChannelName = 'Pengingat Catat Harian';
+  static const String _quickShortcutChannelId = 'kaskita_quick_shortcut';
+  static const String _quickShortcutChannelName = 'Pintasan Catat Cepat';
+  static const String quickRecordPayload = 'kaskita_quick_record';
   static const int dailyReminderNotificationId = 900001;
   static const int dailyReminderMiddayNotificationId = 900002;
+  static const int quickShortcutNotificationId = 900099;
   static const String _keyDueReminderEnabled = 'due_reminders_enabled';
+
+  static void Function()? _onQuickRecordTap;
+
+  /// Mendaftarkan callback global ketika pengguna mengetuk Pintasan Notifikasi Cepat.
+  static void setQuickRecordCallback(void Function() callback) {
+    _onQuickRecordTap = callback;
+  }
 
   bool get isPermissionGranted => _permissionGranted;
 
@@ -54,7 +65,19 @@ class NotificationReminderService {
             android: androidSettings,
             iOS: darwinSettings,
           ),
+          onDidReceiveNotificationResponse: (NotificationResponse response) {
+            if (response.payload == quickRecordPayload) {
+              _onQuickRecordTap?.call();
+            }
+          },
         );
+        final NotificationAppLaunchDetails? launchDetails =
+            await _plugin.getNotificationAppLaunchDetails();
+        if (launchDetails?.didNotificationLaunchApp == true &&
+            launchDetails?.notificationResponse?.payload ==
+                quickRecordPayload) {
+          _onQuickRecordTap?.call();
+        }
         final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
             _plugin.resolvePlatformSpecificImplementation<
                 AndroidFlutterLocalNotificationsPlugin>();
@@ -133,9 +156,17 @@ class NotificationReminderService {
         settings[AppConstants.keyDailyReminderMiddayEnabled] != '0';
     final bool eveningEnabled = dailyEnabled &&
         settings[AppConstants.keyDailyReminderEveningEnabled] != '0';
+    final bool quickShortcutEnabled =
+        settings[AppConstants.keyQuickNotificationShortcut] == '1';
 
     if (!dueEnabled && !middayEnabled && !eveningEnabled) {
       await cancelAllReminders();
+      if (quickShortcutEnabled) {
+        await syncQuickShortcutNotification(
+          enabled: true,
+          languageCode: languageCode,
+        );
+      }
       return 0;
     }
 
@@ -150,7 +181,62 @@ class NotificationReminderService {
     }
 
     await _scheduleDailySlotsFromMap(settings, languageCode: languageCode);
+    await syncQuickShortcutNotification(
+      enabled: quickShortcutEnabled,
+      languageCode: languageCode,
+    );
     return count;
+  }
+
+  /// Menampilkan atau membatalkan Pintasan Notifikasi Cepat senyap (`ongoing`)
+  /// agar pengguna dapat membuka form `+ Catat` dalam 1 ketukan dari bilah notifikasi.
+  Future<bool> syncQuickShortcutNotification({
+    required bool enabled,
+    required String languageCode,
+  }) async {
+    await initialize();
+    final bool isMobile = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+    if (!isMobile) {
+      return true;
+    }
+    try {
+      if (!enabled) {
+        await _plugin.cancel(id: quickShortcutNotificationId);
+        return true;
+      }
+      if (!_permissionGranted) {
+        return false;
+      }
+      final bool isEn = languageCode.toLowerCase().startsWith('en');
+      final String title =
+          isEn ? 'KasKita • Quick Record (+)' : 'KasKita • Catat Cepat (+)';
+      final String body = isEn
+          ? 'Tap to immediately log a new transaction (< 5 sec).'
+          : 'Ketuk untuk langsung mencatat transaksi baru (< 5 detik).';
+      await _plugin.show(
+        id: quickShortcutNotificationId,
+        title: title,
+        body: body,
+        payload: quickRecordPayload,
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            _quickShortcutChannelId,
+            _quickShortcutChannelName,
+            importance: Importance.low,
+            priority: Priority.low,
+            ongoing: true,
+            autoCancel: false,
+            playSound: false,
+            enableVibration: false,
+            showWhen: false,
+          ),
+          iOS: DarwinNotificationDetails(presentSound: false),
+        ),
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Menjadwalkan pengingat H-1 dan Hari-H (pukul 09:00) untuk seluruh tagihan

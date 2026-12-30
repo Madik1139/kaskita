@@ -217,6 +217,11 @@ class DailyTransactionGroupCard extends ConsumerWidget {
                               group.date,
                               localeCode: langCode,
                             ),
+                            variant: switch (group.date.weekday) {
+                              DateTime.saturday => BadgeVariant.mutation,
+                              DateTime.sunday => BadgeVariant.negative,
+                              _ => BadgeVariant.neutral,
+                            },
                             compact: true,
                           ),
                           const SizedBox(width: 6),

@@ -200,8 +200,8 @@ class GeminiTransactionAiService {
           'parts': <Object?>[
             <String, Object?>{'text': prompt},
             <String, Object?>{
-              'inline_data': <String, Object?>{
-                'mime_type': mimeType,
+              'inlineData': <String, Object?>{
+                'mimeType': mimeType,
                 'data': base64Encode(imageBytes),
               },
             },
@@ -215,6 +215,7 @@ class GeminiTransactionAiService {
       apiKey: apiKey,
       model: model,
       requestBody: body,
+      timeout: const Duration(seconds: 60),
     );
 
     return parseAiJsonText(
@@ -232,6 +233,7 @@ class GeminiTransactionAiService {
     required String apiKey,
     required String model,
     required Map<String, Object?> requestBody,
+    Duration timeout = const Duration(seconds: 40),
   }) async {
     final String trimmedKey = apiKey.trim();
     final String safeModel =
@@ -242,18 +244,58 @@ class GeminiTransactionAiService {
       'https://generativelanguage.googleapis.com/v1beta/models/$safeModel:generateContent',
     );
     try {
-      return await _postToEndpoint(
+      return await _postWithConfigFallback(
         uri: aiStudioUri,
         apiKey: trimmedKey,
         requestBody: requestBody,
+        timeout: timeout,
       );
     } on AppException catch (err) {
-      if (err.code == AppErrorCode.aiApiKeyInvalid &&
+      if ((err.code == AppErrorCode.aiApiKeyInvalid ||
+              err.code == AppErrorCode.aiRequestFailed) &&
           isAuthKeyFormat(trimmedKey)) {
-        return _postToEndpoint(
+        return _postWithConfigFallback(
           uri: _vertexExpressGenerateUri(safeModel),
           apiKey: trimmedKey,
           requestBody: requestBody,
+          timeout: timeout,
+        );
+      }
+      rethrow;
+    }
+  }
+
+  /// Mengirim request ke endpoint Gemini; jika endpoint menolak field lanjutan
+  /// (`thinkingConfig` / `responseMimeType`), otomatis mencoba ulang sekali
+  /// dengan `generationConfig` minimal agar kompatibel dengan AI Studio & Vertex AI.
+  Future<String> _postWithConfigFallback({
+    required Uri uri,
+    required String apiKey,
+    required Map<String, Object?> requestBody,
+    required Duration timeout,
+  }) async {
+    try {
+      return await _postToEndpoint(
+        uri: uri,
+        apiKey: apiKey,
+        requestBody: requestBody,
+        timeout: timeout,
+      );
+    } on AppException catch (err) {
+      final Object? genCfg = requestBody['generationConfig'];
+      final bool hasExtendedConfig = genCfg is Map<String, Object?> &&
+          (genCfg.containsKey('thinkingConfig') ||
+              genCfg.containsKey('responseMimeType'));
+      if (err.code == AppErrorCode.aiRequestFailed && hasExtendedConfig) {
+        final Map<String, Object?> fallbackBody = <String, Object?>{
+          ...requestBody,
+          'generationConfig': const <String, Object?>{'temperature': 0.1},
+        };
+        return _postToEndpoint(
+          uri: uri,
+          apiKey: apiKey,
+          requestBody: fallbackBody,
+          timeout: timeout,
         );
       }
       rethrow;
@@ -469,6 +511,11 @@ Return ONLY a valid JSON object with these exact keys (use null if unknown):
           .replaceFirst(RegExp(r'^```(?:json)?\s*', caseSensitive: false), '')
           .replaceFirst(RegExp(r'\s*```$'), '')
           .trim();
+    }
+    final int firstBrace = cleaned.indexOf('{');
+    final int lastBrace = cleaned.lastIndexOf('}');
+    if (firstBrace >= 0 && lastBrace > firstBrace) {
+      cleaned = cleaned.substring(firstBrace, lastBrace + 1);
     }
 
     late final Map<String, dynamic> map;

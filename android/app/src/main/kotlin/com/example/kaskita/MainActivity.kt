@@ -17,20 +17,23 @@ class MainActivity : FlutterFragmentActivity() {
         private const val PRIVACY_CHANNEL = "id.kaskita.app/privacy"
         private const val SHARE_CHANNEL = "id.kaskita.app/share_intent"
         private const val DEVICE_INFO_CHANNEL = "id.kaskita.app/device_info"
+        private const val HOME_WIDGET_CHANNEL = "id.kaskita.app/home_widget"
     }
 
     private var shareMethodChannel: MethodChannel? = null
+    private var homeWidgetChannel: MethodChannel? = null
     private var pendingSharedImagePath: String? = null
+    private var pendingQuickAction: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        handleShareIntent(intent)
+        handleIncomingIntents(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleShareIntent(intent)
+        handleIncomingIntents(intent)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -79,6 +82,58 @@ class MainActivity : FlutterFragmentActivity() {
                 result.notImplemented()
             }
         }
+
+        homeWidgetChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            HOME_WIDGET_CHANNEL
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "updateWidgetSummary" -> {
+                        val title = call.argument<String>("title") ?: "KASKITA • SALDO DOMPET"
+                        val balance = call.argument<String>("balance") ?: "Rp 0"
+                        val safeText = call.argument<String>("safeText") ?: "Dana Aman: Rp 0"
+                        val quickAddLabel = call.argument<String>("quickAddLabel") ?: "+ Catat"
+                        val prefs = getSharedPreferences(
+                            KasKitaWidgetProvider.PREFS_NAME,
+                            MODE_PRIVATE
+                        )
+                        prefs.edit()
+                            .putString(KasKitaWidgetProvider.KEY_TITLE, title)
+                            .putString(KasKitaWidgetProvider.KEY_BALANCE, balance)
+                            .putString(KasKitaWidgetProvider.KEY_SAFE_TEXT, safeText)
+                            .putString(KasKitaWidgetProvider.KEY_QUICK_ADD_LABEL, quickAddLabel)
+                            .apply()
+                        KasKitaWidgetProvider.refreshAllWidgets(applicationContext)
+                        result.success(true)
+                    }
+                    "consumePendingQuickAction" -> {
+                        val action = pendingQuickAction
+                        pendingQuickAction = null
+                        result.success(action)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+    }
+
+    private fun handleIncomingIntents(intent: Intent?) {
+        if (intent == null) return
+        val quickAction = intent.getStringExtra(KasKitaWidgetProvider.EXTRA_QUICK_ACTION)
+        if (!quickAction.isNullOrBlank()) {
+            intent.removeExtra(KasKitaWidgetProvider.EXTRA_QUICK_ACTION)
+            val channel = homeWidgetChannel
+            if (channel != null) {
+                runOnUiThread {
+                    channel.invokeMethod("onQuickAction", quickAction)
+                }
+            } else {
+                pendingQuickAction = quickAction
+            }
+            return
+        }
+        handleShareIntent(intent)
     }
 
     private fun handleShareIntent(intent: Intent?) {

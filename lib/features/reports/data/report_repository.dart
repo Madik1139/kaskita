@@ -173,15 +173,65 @@ class ReportRepository {
     );
   }
 
+  /// Mengambil rincian pengeluaran konsumsi murni berdasarkan tipe dompet (CASH / BANK / EWALLET).
+  Future<List<WalletTypeExpenseItem>> getWalletTypeExpenseBreakdown({
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    final Database db = await _dbHelper.database;
+    final String startIso = DateFormatter.toIsoDate(startDate);
+    final String endExclusiveIso = DateFormatter.toIsoDate(
+      DateTime(endDate.year, endDate.month, endDate.day + 1),
+    );
+    final List<Map<String, Object?>> rows = await db.rawQuery(
+      '''
+      SELECT
+        COALESCE(w.type, 'CASH') AS wallet_type,
+        COALESCE(SUM(t.pure_consumption_amount), 0) AS total_amount
+      FROM transactions t
+      LEFT JOIN wallets w ON t.wallet_id = w.id
+      WHERE t.trx_type = 'EXPENSE'
+        AND t.pure_consumption_amount > 0
+        AND t.trx_date >= ? AND t.trx_date < ?
+      GROUP BY COALESCE(w.type, 'CASH')
+      ORDER BY total_amount DESC
+      ''',
+      <Object>[startIso, endExclusiveIso],
+    );
+    int total = 0;
+    for (final Map<String, Object?> r in rows) {
+      total += (r['total_amount'] as int?) ?? 0;
+    }
+    if (total <= 0) {
+      return const <WalletTypeExpenseItem>[];
+    }
+    return rows.map((Map<String, Object?> r) {
+      final int amt = (r['total_amount'] as int?) ?? 0;
+      return WalletTypeExpenseItem(
+        walletType: (r['wallet_type'] as String?) ?? 'CASH',
+        totalAmount: amt,
+        percentage: (amt / total) * 100.0,
+      );
+    }).toList();
+  }
+
   /// Mengambil daftar anggaran bulanan kategori beserta realisasi konsumsi murni bulan terpilih.
   Future<List<BudgetStatusItem>> getMonthlyBudgetStatuses({
     required int year,
     required int month,
+    int monthlyStartDay = 1,
   }) async {
     final Database db = await _dbHelper.database;
-    final String startIso = DateFormatter.toIsoDate(DateTime(year, month, 1));
-    final String endExclusiveIso =
-        DateFormatter.toIsoDate(DateTime(year, month + 1, 1));
+    final (DateTime startDate, DateTime endInclusive) =
+        DateFormatter.cycleRangeForMonth(
+      year,
+      month,
+      startDay: monthlyStartDay,
+    );
+    final String startIso = DateFormatter.toIsoDate(startDate);
+    final String endExclusiveIso = DateFormatter.toIsoDate(
+      DateTime(endInclusive.year, endInclusive.month, endInclusive.day + 1),
+    );
     final List<Map<String, Object?>> rows = await db.rawQuery(
       '''
       SELECT

@@ -6,7 +6,9 @@ import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/localization_helper.dart';
 import '../../../../core/widgets/tactile_card.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../data/backup_restore_service.dart';
 import '../../providers/settings_provider.dart';
+import 'data_import_sheet.dart';
 
 /// Sub-menu terpusat untuk Cadangkan (.ZIP utama, .JSON/.DB lanjutan) dan Pulihkan Data.
 class BackupRestoreSubmenuSheet extends ConsumerWidget {
@@ -130,16 +132,14 @@ class BackupRestoreSubmenuSheet extends ConsumerWidget {
                 ),
                 trailing: const Icon(LucideIcons.chevronRight, size: 16),
                 onTap: () {
+                  final BackupRestoreService backupService =
+                      ref.read(backupRestoreServiceProvider);
                   Navigator.of(context).pop();
                   onRunExport(
                     actionKey: 'export_zip',
                     title: l10n.exportBackupZipBtn,
-                    onSaveToDevice: () => ref
-                        .read(backupRestoreServiceProvider)
-                        .saveZipBackupToDevice(),
-                    onShare: () => ref
-                        .read(backupRestoreServiceProvider)
-                        .exportAndShareZipBackup(),
+                    onSaveToDevice: backupService.saveZipBackupToDevice,
+                    onShare: backupService.exportAndShareZipBackup,
                   );
                 },
               ),
@@ -164,16 +164,14 @@ class BackupRestoreSubmenuSheet extends ConsumerWidget {
                     ),
                     trailing: const Icon(LucideIcons.chevronRight, size: 16),
                     onTap: () {
+                      final BackupRestoreService backupService =
+                          ref.read(backupRestoreServiceProvider);
                       Navigator.of(context).pop();
                       onRunExport(
                         actionKey: 'export_json',
                         title: l10n.exportBackupJsonBtn,
-                        onSaveToDevice: () => ref
-                            .read(backupRestoreServiceProvider)
-                            .saveJsonBackupToDevice(),
-                        onShare: () => ref
-                            .read(backupRestoreServiceProvider)
-                            .exportAndShareJsonBackup(),
+                        onSaveToDevice: backupService.saveJsonBackupToDevice,
+                        onShare: backupService.exportAndShareJsonBackup,
                       );
                     },
                   ),
@@ -188,16 +186,14 @@ class BackupRestoreSubmenuSheet extends ConsumerWidget {
                     ),
                     trailing: const Icon(LucideIcons.chevronRight, size: 16),
                     onTap: () {
+                      final BackupRestoreService backupService =
+                          ref.read(backupRestoreServiceProvider);
                       Navigator.of(context).pop();
                       onRunExport(
                         actionKey: 'export_db',
                         title: l10n.exportBackupDbBtn,
-                        onSaveToDevice: () => ref
-                            .read(backupRestoreServiceProvider)
-                            .saveDbBackupToDevice(),
-                        onShare: () => ref
-                            .read(backupRestoreServiceProvider)
-                            .exportAndShareDbBackup(),
+                        onSaveToDevice: backupService.saveDbBackupToDevice,
+                        onShare: backupService.exportAndShareDbBackup,
                       );
                     },
                   ),
@@ -212,26 +208,53 @@ class BackupRestoreSubmenuSheet extends ConsumerWidget {
             const SizedBox(height: 6),
             TactileCard(
               padding: EdgeInsets.zero,
-              child: ListTile(
-                key: const Key('backup_restore_tile'),
-                leading: Icon(
-                  LucideIcons.folderUp,
-                  size: 19,
-                  color: AppColors.mutation(context),
-                ),
-                title: Text(
-                  l10n.restoreBackupBtn,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: Text(
-                  l10n.backupRestoreSubtitle,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                trailing: const Icon(LucideIcons.chevronRight, size: 16),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  onRestore();
-                },
+              child: Column(
+                children: <Widget>[
+                  ListTile(
+                    key: const Key('backup_restore_tile'),
+                    leading: Icon(
+                      LucideIcons.folderUp,
+                      size: 19,
+                      color: AppColors.mutation(context),
+                    ),
+                    title: Text(
+                      l10n.restoreBackupBtn,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      l10n.backupRestoreSubtitle,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      onRestore();
+                    },
+                  ),
+                  const Divider(),
+                  ListTile(
+                    key: const Key('backup_import_spreadsheet_tile'),
+                    leading: Icon(
+                      LucideIcons.fileSpreadsheet,
+                      size: 19,
+                      color: accent,
+                    ),
+                    title: Text(
+                      l10n.importDataMenuTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(
+                      l10n.importDataMenuSubtitle,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                    onTap: () {
+                      final NavigatorState nav = Navigator.of(context);
+                      nav.pop();
+                      DataImportSheet.show(nav.context);
+                    },
+                  ),
+                ],
               ),
             ),
           ],

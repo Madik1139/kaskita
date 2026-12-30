@@ -3,12 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_motion.dart';
+import '../../../../core/utils/localization_helper.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../debts/providers/debt_provider.dart';
 import '../../../wallets/models/category_model.dart';
 import '../../../wallets/models/wallet_model.dart';
 import '../../../wallets/providers/wallet_provider.dart';
+import '../../models/recurring_transaction_model.dart';
 import '../../models/transaction_model.dart';
+import '../../providers/recurring_provider.dart';
 import '../../providers/transaction_provider.dart';
 
 /// Helper eksekusi submit, hapus, & auto-netting untuk form Transaksi.
@@ -56,6 +59,9 @@ class TransactionFormActions {
     required DateTime? dueDate,
     String? pendingReceiptTempPath,
     bool removeExistingReceipt = false,
+    bool closeAfterSave = true,
+    bool makeRecurring = false,
+    List<int> tagIds = const <int>[],
   }) async {
     final int? walletId =
         resolveEffectiveWalletId(explicitWalletId, ref, wallets);
@@ -77,10 +83,21 @@ class TransactionFormActions {
       }
     }
 
+    final bool shouldCreateRecurring = makeRecurring &&
+        editingItem == null &&
+        (trxType == 'EXPENSE' || trxType == 'INCOME') &&
+        totalWalletAmount > 0;
+    final String successMsg = !closeAfterSave
+        ? l10n.savedReadyForNextMsg
+        : (shouldCreateRecurring
+            ? l10n.recurringAddedWithTrxMsg
+            : l10n.transactionSavedMsg);
+
     return _runAction(
       context: context,
       l10n: l10n,
-      successMessage: l10n.transactionSavedMsg,
+      successMessage: successMsg,
+      closeAfterSave: closeAfterSave,
       action: () async {
         String? persistedReceiptName;
         if (pendingReceiptTempPath != null &&
@@ -108,7 +125,29 @@ class TransactionFormActions {
                   contactId: contactId,
                   newContactName: newContactName,
                   dueDate: dueDate,
+                  tagIds: tagIds,
                 );
+            if (shouldCreateRecurring) {
+              final CategoryModel? cat = categories
+                  .where((CategoryModel c) => c.id == effectiveCatId)
+                  .firstOrNull;
+              final String recurringTitle = note.trim().isNotEmpty
+                  ? note.trim()
+                  : (cat != null
+                      ? LocalizationHelper.localizeCategoryName(cat.name, l10n)
+                      : l10n.recurringTitle);
+              await ref
+                  .read(recurringTransactionsProvider.notifier)
+                  .addRecurring(
+                    title: recurringTitle,
+                    trxType: trxType,
+                    walletId: walletId,
+                    amount: totalWalletAmount,
+                    dayOfMonth: trxDate.day,
+                    categoryId: effectiveCatId,
+                    lastRecordedYm: RecurringTransactionModel.formatYm(trxDate),
+                  );
+            }
           } else {
             await ref.read(transactionsProvider.notifier).updateTransaction(
                   transactionId: editingItem.id,
@@ -128,6 +167,7 @@ class TransactionFormActions {
                   contactId: contactId,
                   newContactName: newContactName,
                   dueDate: dueDate,
+                  tagIds: tagIds,
                 );
           }
         } catch (_) {
@@ -233,12 +273,17 @@ class TransactionFormActions {
     required AppLocalizations l10n,
     required String successMessage,
     required Future<void> Function() action,
+    bool closeAfterSave = true,
   }) async {
     try {
       await action();
       if (context.mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
+        if (closeAfterSave) {
+          Navigator.of(context).pop();
+        }
+        final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+        messenger.hideCurrentSnackBar();
+        messenger.showSnackBar(
           SnackBar(content: Text(successMessage)),
         );
       }

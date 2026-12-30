@@ -30,6 +30,7 @@ import '../models/ledger_summary_model.dart';
 import '../providers/app_preferences_provider.dart';
 import '../providers/ledger_overview_provider.dart';
 import '../providers/share_intent_provider.dart';
+import '../services/home_widget_sync_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_motion.dart';
 import '../utils/localization_helper.dart';
@@ -59,6 +60,8 @@ class _FoundationWorkspaceScreenState
   bool _whatsNewChecked = false;
   bool _isSpeedDialOpen = false;
   bool _isHandlingSharedImage = false;
+  bool _isHandlingQuickAction = false;
+  String? _lastSyncedWidgetSignature;
   late final AnimationController _tabAnimController;
   late final Animation<double> _tabAnim;
 
@@ -112,12 +115,50 @@ class _FoundationWorkspaceScreenState
         _selectedTabIndex < 2 && !isHomeSelectionMode;
     final String? pendingSharedImagePath =
         ref.watch(pendingSharedImagePathProvider);
+    final String? pendingQuickAction = ref.watch(pendingQuickActionProvider);
     final bool lockEnabled =
         ref.watch(settingsProvider).valueOrNull?.appLockEnabled ?? false;
     final bool isLocked = ref.watch(isAppLockedProvider);
     final bool isUnlocked = !lockEnabled || !isLocked;
-    final bool onboardingCompleted =
-        ref.watch(walletsProvider).valueOrNull?.isOnboardingCompleted ?? false;
+    final WalletsState? walletsState = ref.watch(walletsProvider).valueOrNull;
+    final bool onboardingCompleted = walletsState?.isOnboardingCompleted ?? false;
+    final String langCode = ref.watch(appLocaleProvider).languageCode;
+
+    if (walletsState != null) {
+      final int totalBal = walletsState.indicators.totalWalletBalance;
+      final int safeBal = walletsState.indicators.safeToSpend;
+      final String sig = '$totalBal|$safeBal|$lockEnabled|$langCode';
+      if (_lastSyncedWidgetSignature != sig) {
+        _lastSyncedWidgetSignature = sig;
+        HomeWidgetSyncService.syncSummary(
+          walletBalance: totalBal,
+          safeToSpend: safeBal,
+          appLockEnabled: lockEnabled,
+          languageCode: langCode,
+        );
+      }
+    }
+
+    if (pendingQuickAction == 'record' &&
+        isUnlocked &&
+        onboardingCompleted &&
+        !_isHandlingQuickAction &&
+        pendingSharedImagePath == null) {
+      _isHandlingQuickAction = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) {
+          _isHandlingQuickAction = false;
+          return;
+        }
+        ref.read(pendingQuickActionProvider.notifier).state = null;
+        _closeSpeedDial();
+        try {
+          await TransactionFormSheet.show(context);
+        } finally {
+          _isHandlingQuickAction = false;
+        }
+      });
+    }
 
     if (pendingSharedImagePath != null &&
         isUnlocked &&
@@ -150,35 +191,39 @@ class _FoundationWorkspaceScreenState
       _whatsNewChecked = true;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!context.mounted) return;
-        final ReleaseNotesService releaseService =
-            ref.read(releaseNotesServiceProvider);
-        final bool shouldShowWhatsNew =
-            await releaseService.shouldShowWhatsNew();
-        if (shouldShowWhatsNew && context.mounted) {
-          await releaseService.markVersionSeen();
-          if (context.mounted) {
-            await WhatsNewSheet.show(context);
+        try {
+          final ReleaseNotesService releaseService =
+              ref.read(releaseNotesServiceProvider);
+          final bool shouldShowWhatsNew =
+              await releaseService.shouldShowWhatsNew();
+          if (shouldShowWhatsNew && context.mounted) {
+            await releaseService.markVersionSeen();
+            if (context.mounted) {
+              await WhatsNewSheet.show(context);
+            }
           }
-        }
-        if (!context.mounted) return;
-        final OtaUpdateService otaService = ref.read(otaUpdateServiceProvider);
-        final OtaReleaseCheckResult? pendingUpdate =
-            await otaService.checkForAutoUpdate();
-        if (pendingUpdate == null || !context.mounted) return;
-        final OtaDialogAction? action = await OtaUpdateDialog.show(
-          context,
-          release: pendingUpdate,
-          showIgnoreOption: true,
-          onDownload: () async {
-            try {
-              await otaService.openReleaseUrl(
-                pendingUpdate.downloadUrl ?? pendingUpdate.releaseUrl,
-              );
-            } catch (_) {}
-          },
-        );
-        if (action == OtaDialogAction.ignore && !pendingUpdate.isMandatory) {
-          await otaService.setIgnoredVersion(pendingUpdate.latestVersion);
+          if (!context.mounted) return;
+          final OtaUpdateService otaService = ref.read(otaUpdateServiceProvider);
+          final OtaReleaseCheckResult? pendingUpdate =
+              await otaService.checkForAutoUpdate();
+          if (pendingUpdate == null || !context.mounted) return;
+          final OtaDialogAction? action = await OtaUpdateDialog.show(
+            context,
+            release: pendingUpdate,
+            showIgnoreOption: true,
+            onDownload: () async {
+              try {
+                await otaService.openReleaseUrl(
+                  pendingUpdate.downloadUrl ?? pendingUpdate.releaseUrl,
+                );
+              } catch (_) {}
+            },
+          );
+          if (action == OtaDialogAction.ignore && !pendingUpdate.isMandatory) {
+            await otaService.setIgnoredVersion(pendingUpdate.latestVersion);
+          }
+        } catch (_) {
+          // Abaikan bila sesi/database ditutup saat pemeriksaan latar belakang.
         }
       });
     }

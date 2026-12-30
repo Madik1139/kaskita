@@ -13,7 +13,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../wallets/models/wallet_model.dart';
 import '../../wallets/providers/wallet_provider.dart';
 import '../data/transaction_query_repository.dart';
+import '../models/tag_model.dart';
 import '../models/transaction_model.dart';
+import '../providers/tag_provider.dart';
 import '../providers/transaction_provider.dart';
 import 'widgets/daily_transaction_group_card.dart';
 
@@ -37,6 +39,7 @@ class _TransactionSearchScreenState
   Timer? _debounce;
   String? _trxTypeFilter;
   int? _walletId;
+  int? _tagId;
   bool _isLoading = true;
   List<TransactionItemModel> _results = const <TransactionItemModel>[];
 
@@ -67,6 +70,7 @@ class _TransactionSearchScreenState
                 query: _queryController.text,
                 trxTypeFilter: _trxTypeFilter,
                 walletId: _walletId,
+                tagId: _tagId,
               );
       if (mounted) {
         setState(() {
@@ -86,6 +90,7 @@ class _TransactionSearchScreenState
     setState(() {
       _trxTypeFilter = null;
       _walletId = null;
+      _tagId = null;
     });
     _runSearch();
   }
@@ -95,6 +100,8 @@ class _TransactionSearchScreenState
     final AppLocalizations l10n = context.l10n;
     final List<WalletModel> wallets =
         ref.watch(walletsProvider).valueOrNull?.wallets ?? const <WalletModel>[];
+    final List<TagModel> tags =
+        ref.watch(tagsProvider).valueOrNull ?? const <TagModel>[];
     ref.listen<AsyncValue<TransactionsPeriodState>>(
       transactionsProvider,
       (_, AsyncValue<TransactionsPeriodState> next) {
@@ -117,7 +124,8 @@ class _TransactionSearchScreenState
     }
     final bool hasFilters = _queryController.text.trim().isNotEmpty ||
         _trxTypeFilter != null ||
-        _walletId != null;
+        _walletId != null ||
+        _tagId != null;
 
     return Scaffold(
       appBar: AppBar(
@@ -200,6 +208,39 @@ class _TransactionSearchScreenState
                               selected: _walletId == w.id,
                               onTap: () {
                                 setState(() => _walletId = w.id);
+                                _runSearch();
+                              },
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                ],
+                if (tags.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 8),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: <Widget>[
+                        TactileFilterChip(
+                          key: const Key('search_tag_all_chip'),
+                          label: l10n.allTagsFilterChip,
+                          selected: _tagId == null,
+                          onTap: () {
+                            setState(() => _tagId = null);
+                            _runSearch();
+                          },
+                        ),
+                        ...tags.map((TagModel tag) {
+                          return Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: TactileFilterChip(
+                              key: Key('search_tag_chip_${tag.id}'),
+                              label: '#${tag.name}',
+                              selected: _tagId == tag.id,
+                              onTap: () {
+                                setState(() => _tagId = tag.id);
                                 _runSearch();
                               },
                             ),

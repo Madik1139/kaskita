@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_text_primary">#141518</color>
+    <color name="widget_text_secondary">#686B73</color>
+    <string name="kaskita_widget_label">KasKita • Saldo &amp; Catat Cepat</string>
+    <string name="kaskita_widget_description">Ringkasan saldo dompet, Dana Aman, dan pintasan catat transaksi 1 ketukan.</string>
+</resources>

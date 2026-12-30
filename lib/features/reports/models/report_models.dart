@@ -68,6 +68,22 @@ enum ReportCategoryType {
   income,
 }
 
+/// Rincian pengeluaran murni per tipe dompet (Tunai / Bank / E-Wallet).
+class WalletTypeExpenseItem extends Equatable {
+  const WalletTypeExpenseItem({
+    required this.walletType,
+    required this.totalAmount,
+    required this.percentage,
+  });
+
+  final String walletType; // 'CASH', 'BANK', 'EWALLET'
+  final int totalAmount;
+  final double percentage;
+
+  @override
+  List<Object?> get props => <Object?>[walletType, totalAmount, percentage];
+}
+
 class ReportSummaryState extends Equatable {
   const ReportSummaryState({
     required this.activePeriod,
@@ -80,6 +96,8 @@ class ReportSummaryState extends Equatable {
     required this.categoryType,
     this.rangeTotalIncome = 0,
     this.rangeTotalExpense = 0,
+    this.previousRangeExpense = 0,
+    this.walletTypeBreakdown = const <WalletTypeExpenseItem>[],
   });
 
   final DateTime activePeriod;
@@ -92,6 +110,18 @@ class ReportSummaryState extends Equatable {
   final ReportCategoryType categoryType;
   final int rangeTotalIncome;
   final int rangeTotalExpense;
+  final int previousRangeExpense;
+  final List<WalletTypeExpenseItem> walletTypeBreakdown;
+
+  /// Persentase perubahan pengeluaran dibanding periode sebelumnya (MoM / PoP).
+  /// `null` jika periode sebelumnya belum memiliki pengeluaran (`previousRangeExpense == 0`).
+  double? get expenseChangePercent {
+    if (previousRangeExpense <= 0) {
+      return null;
+    }
+    return ((rangeTotalExpense - previousRangeExpense) / previousRangeExpense) *
+        100.0;
+  }
 
   @override
   List<Object?> get props => <Object?>[
@@ -105,6 +135,8 @@ class ReportSummaryState extends Equatable {
         categoryType,
         rangeTotalIncome,
         rangeTotalExpense,
+        previousRangeExpense,
+        walletTypeBreakdown,
       ];
 }
 

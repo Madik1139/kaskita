@@ -68,6 +68,7 @@ class DatabaseHelper {
           initial_balance INTEGER NOT NULL DEFAULT 0,
           current_balance INTEGER NOT NULL DEFAULT 0,
           is_archived INTEGER NOT NULL DEFAULT 0,
+          exclude_from_total INTEGER NOT NULL DEFAULT 0,
           created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
         );
       ''');
@@ -80,7 +81,8 @@ class DatabaseHelper {
           type TEXT NOT NULL CHECK (type IN ('INCOME', 'EXPENSE')),
           icon_name TEXT NOT NULL,
           color_hex TEXT NOT NULL,
-          is_default INTEGER NOT NULL DEFAULT 0
+          is_default INTEGER NOT NULL DEFAULT 0,
+          sort_order INTEGER NOT NULL DEFAULT 0
         );
       ''');
 
@@ -186,6 +188,8 @@ class DatabaseHelper {
     await _createV2Indexes(db);
     await _createV3Indexes(db);
     await _createV6Tables(db);
+    await _createV7Tables(db);
+    await _createV8Tables(db);
 
     // Seeding Default Wallet, Default Categories, & Default Settings
     await _seedInitialDefaults(db);
@@ -269,6 +273,91 @@ class DatabaseHelper {
     if (oldVersion < 6) {
       await _createV6Tables(db);
     }
+    if (oldVersion < 7) {
+      await _addWalletExcludeColumnIfMissing(db);
+      await _addCategorySortOrderColumnIfMissing(db);
+      await _createV7Tables(db);
+    }
+    if (oldVersion < 8) {
+      await _createV8Tables(db);
+    }
+  }
+
+  static Future<void> _createV8Tables(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS tags (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        color_hex TEXT NOT NULL DEFAULT '#0F5247',
+        created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+      );
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS transaction_tags (
+        transaction_id INTEGER NOT NULL,
+        tag_id INTEGER NOT NULL,
+        PRIMARY KEY (transaction_id, tag_id),
+        FOREIGN KEY (transaction_id) REFERENCES transactions(id) ON DELETE CASCADE,
+        FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+      );
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_transaction_tags_tag ON transaction_tags(tag_id);',
+    );
+  }
+
+  static Future<void> _createV7Tables(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS transaction_templates (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        trx_type TEXT NOT NULL CHECK (trx_type IN ('EXPENSE', 'INCOME', 'RECEIVABLE_OUT', 'DEBT_IN')),
+        wallet_id INTEGER,
+        category_id INTEGER,
+        contact_id INTEGER,
+        amount INTEGER NOT NULL DEFAULT 0 CHECK (amount >= 0),
+        note TEXT,
+        description TEXT,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+        FOREIGN KEY (wallet_id) REFERENCES wallets(id) ON DELETE SET NULL,
+        FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL,
+        FOREIGN KEY (contact_id) REFERENCES contacts(id) ON DELETE SET NULL
+      );
+    ''');
+  }
+
+  static Future<void> _addWalletExcludeColumnIfMissing(
+    DatabaseExecutor db,
+  ) async {
+    final List<Map<String, Object?>> cols =
+        await db.rawQuery('PRAGMA table_info(wallets);');
+    if (cols.isEmpty) return;
+    final bool hasColumn = cols.any(
+      (Map<String, Object?> col) => col['name'] == 'exclude_from_total',
+    );
+    if (!hasColumn) {
+      await db.execute(
+        'ALTER TABLE wallets ADD COLUMN exclude_from_total INTEGER NOT NULL DEFAULT 0;',
+      );
+    }
+  }
+
+  static Future<void> _addCategorySortOrderColumnIfMissing(
+    DatabaseExecutor db,
+  ) async {
+    final List<Map<String, Object?>> cols =
+        await db.rawQuery('PRAGMA table_info(categories);');
+    if (cols.isEmpty) return;
+    final bool hasColumn = cols.any(
+      (Map<String, Object?> col) => col['name'] == 'sort_order',
+    );
+    if (!hasColumn) {
+      await db.execute(
+        'ALTER TABLE categories ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0;',
+      );
+      await db.execute('UPDATE categories SET sort_order = id;');
+    }
   }
 
   static Future<void> _createV6Tables(DatabaseExecutor db) async {
@@ -345,6 +434,9 @@ class DatabaseHelper {
   }
 
   static Future<void> _clearUserData(DatabaseExecutor txn) async {
+    await txn.delete('transaction_tags');
+    await txn.delete('tags');
+    await txn.delete('transaction_templates');
     await txn.delete('recurring_transactions');
     await txn.delete('category_budgets');
     await txn.delete('debt_payments');

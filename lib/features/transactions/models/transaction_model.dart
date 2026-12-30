@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'tag_model.dart';
 
 /// Satu entitas porsi talangan teman pada transaksi Split Expense.
 class SplitShareItemModel extends Equatable {
@@ -89,6 +90,7 @@ class TransactionItemModel extends Equatable {
     this.isPaymentTransaction = false,
     this.paymentAmountTotal = 0,
     this.splitShares = const <SplitShareItemModel>[],
+    this.tags = const <TagModel>[],
   });
 
   factory TransactionItemModel.fromJoinedMap(Map<String, Object?> map) {
@@ -155,6 +157,7 @@ class TransactionItemModel extends Equatable {
   final bool isPaymentTransaction;
   final int paymentAmountTotal;
   final List<SplitShareItemModel> splitShares;
+  final List<TagModel> tags;
 
   /// Nominal mutasi untuk ditampilkan di Beranda (mendukung pelunasan non-tunai
   /// di mana `totalWalletAmount == 0` namun nilai cicilan tercatat di `debt_payments`).
@@ -201,6 +204,7 @@ class TransactionItemModel extends Equatable {
 
   TransactionItemModel copyWith({
     List<SplitShareItemModel>? splitShares,
+    List<TagModel>? tags,
   }) =>
       TransactionItemModel(
         id: id,
@@ -229,6 +233,7 @@ class TransactionItemModel extends Equatable {
         isPaymentTransaction: isPaymentTransaction,
         paymentAmountTotal: paymentAmountTotal,
         splitShares: splitShares ?? this.splitShares,
+        tags: tags ?? this.tags,
       );
 
   @override
@@ -259,6 +264,7 @@ class TransactionItemModel extends Equatable {
         isPaymentTransaction,
         paymentAmountTotal,
         splitShares,
+        tags,
       ];
 }
 

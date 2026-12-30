@@ -2126,4 +2126,305 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otaIgnoreVersionBtn => 'Ignore';
+
+  @override
+  String get editCategoryTitle => 'Edit Category';
+
+  @override
+  String get addCategorySheetTitle => 'Add Category';
+
+  @override
+  String get categoryNameLabel => 'Category Name';
+
+  @override
+  String get categoryIconLabel => 'Choose Icon';
+
+  @override
+  String get categoryColorLabel => 'Choose Color';
+
+  @override
+  String get categorySavedMsg => 'Category saved.';
+
+  @override
+  String get categoryReorderHint =>
+      'Drag the handle on the right to reorder categories.';
+
+  @override
+  String get reorderHandleTooltip => 'Drag to reorder';
+
+  @override
+  String get walletExcludeFromTotalTitle => 'Exclude from Main Balance';
+
+  @override
+  String get walletExcludeFromTotalSubtitle =>
+      'This wallet\'s balance is excluded from total balance, Safe-to-Spend, and Net Worth.';
+
+  @override
+  String get walletExcludedBadge => 'Excluded';
+
+  @override
+  String archivedWalletsSectionTitle(int count) {
+    return 'Archived Wallets ($count)';
+  }
+
+  @override
+  String get restoreWalletBtn => 'Restore';
+
+  @override
+  String get walletRestoredMsg => 'Wallet restored.';
+
+  @override
+  String get walletGroupSubtotalLabel => 'Subtotal';
+
+  @override
+  String get templatesSheetTitle => 'Favorite Templates';
+
+  @override
+  String get templatesTooltip => 'Favorite Transaction Templates';
+
+  @override
+  String get saveAsTemplateBtn => 'Save Current Entry as Template';
+
+  @override
+  String get saveAsTemplateDialogTitle => 'Save Favorite Template';
+
+  @override
+  String get templateTitleHint => 'e.g., Morning Coffee, Parking, Salary...';
+
+  @override
+  String get templateSavedMsg => 'Template saved.';
+
+  @override
+  String get templateAppliedMsg => 'Template applied to form.';
+
+  @override
+  String get templateDeletedMsg => 'Template deleted.';
+
+  @override
+  String get emptyTemplatesTitle => 'No Favorite Templates Yet';
+
+  @override
+  String get emptyTemplatesSubtitle =>
+      'Save frequent transactions to record them again in 1 tap.';
+
+  @override
+  String get saveAndContinueBtn => 'Save+';
+
+  @override
+  String get saveAndContinueTooltip => 'Save & record another transaction';
+
+  @override
+  String get savedReadyForNextMsg => 'Saved! Ready for the next entry.';
+
+  @override
+  String get makeRecurringLabel => 'Monthly Repeat';
+
+  @override
+  String makeRecurringSubtitle(int day) {
+    return 'Auto-schedule recurring reminder on day $day each month';
+  }
+
+  @override
+  String get makeRecurringTooltip =>
+      'Make this a monthly recurring transaction';
+
+  @override
+  String get recurringAddedWithTrxMsg =>
+      'Transaction & monthly recurring rule saved.';
+
+  @override
+  String get defaultHomeTabSettingTitle => 'Default Home View';
+
+  @override
+  String get calendarStartDaySettingTitle => 'Calendar Start Day';
+
+  @override
+  String get startDayMonday => 'Monday';
+
+  @override
+  String get startDaySunday => 'Sunday';
+
+  @override
+  String get monthlyStartDaySettingTitle => 'Monthly Cycle Start Day (Payday)';
+
+  @override
+  String monthlyStartDayValue(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get monthlyStartDayPickerSubtitle =>
+      'Choose your monthly ledger cycle start day (1–28). Day 1 uses standard calendar months.';
+
+  @override
+  String cycleRangeHint(String range) {
+    return 'Cycle: $range';
+  }
+
+  @override
+  String get tagManagementTitle => 'Manage Tags (#tag)';
+
+  @override
+  String tagManagementSubtitle(int count) {
+    return '$count saved tags';
+  }
+
+  @override
+  String get addTagHint => 'Tag name (e.g. vacation, office)...';
+
+  @override
+  String get addTagBtn => 'Add Tag';
+
+  @override
+  String get tagsFieldLabel => 'Tags';
+
+  @override
+  String get addTagChipLabel => '+ Tag';
+
+  @override
+  String get emptyTagsTitle => 'No Tags Yet';
+
+  @override
+  String get emptyTagsSubtitle =>
+      'Use tags (#vacation, #office, #project) to group records across categories.';
+
+  @override
+  String get allTagsFilterChip => 'All Tags';
+
+  @override
+  String get tagDeletedMsg => 'Tag deleted.';
+
+  @override
+  String momExpenseIncrease(String percent) {
+    return '+$percent% vs last month';
+  }
+
+  @override
+  String momExpenseDecrease(String percent) {
+    return '-$percent% lower vs last month';
+  }
+
+  @override
+  String get momExpenseSame => 'Same as last month';
+
+  @override
+  String get expenseByWalletTypeTitle => 'Spending by Wallet Type';
+
+  @override
+  String get importDataMenuTitle => 'Import Data (CSV / Excel)';
+
+  @override
+  String get importDataMenuSubtitle =>
+      'Migrate records from Money Manager (.xlsx/.xls/.csv) or KasKita CSV';
+
+  @override
+  String get importSheetTitle => 'Import Transaction Data';
+
+  @override
+  String get importSheetSubtitle =>
+      'Pick a .csv, .xlsx, or .xls export file from Money Manager or KasKita to preview before importing.';
+
+  @override
+  String get importPickFileBtn => 'Pick CSV / Excel File';
+
+  @override
+  String get importDetectedFormatLabel => 'Detected Format';
+
+  @override
+  String get importValidRowsLabel => 'Ready to Import';
+
+  @override
+  String get importSkippedRowsLabel => 'Skipped';
+
+  @override
+  String importNewWalletsLabel(String names) {
+    return 'New wallets to create: $names';
+  }
+
+  @override
+  String importNewCategoriesLabel(String names) {
+    return 'New categories to create: $names';
+  }
+
+  @override
+  String get importPreviewLabel => 'DATA PREVIEW';
+
+  @override
+  String importConfirmBtn(int count) {
+    return 'Import $count Transactions';
+  }
+
+  @override
+  String importSuccessMsg(int count) {
+    return '$count transactions imported successfully.';
+  }
+
+  @override
+  String get importNoValidRowsErr =>
+      'No valid transaction rows were found in this file.';
+
+  @override
+  String get importUnsupportedFileErr =>
+      'Unable to read file. Make sure it is a .csv, .xlsx, or Money Manager export.';
+
+  @override
+  String get helpSearchHint => 'Search guides, glossary, or FAQ...';
+
+  @override
+  String get helpSearchEmptyTitle => 'No Matching Topics';
+
+  @override
+  String get helpSearchEmptySubtitle =>
+      'Try another keyword such as split, debt, backup, or e-Statement.';
+
+  @override
+  String get shareAppMenuTitle => 'Share KasKita App';
+
+  @override
+  String get shareAppMenuSubtitle => 'Recommend KasKita to friends or family';
+
+  @override
+  String shareAppMessage(String url) {
+    return 'I track daily finances & personal debts with KasKita — 100% offline, ad-free, with shared bill splitting. Check it out: $url';
+  }
+
+  @override
+  String get privacyPolicyMenuTitle => 'Privacy Policy';
+
+  @override
+  String get privacyPolicyMenuSubtitle =>
+      '100% offline commitment with zero servers & tracking';
+
+  @override
+  String get privacyPolicyBody1 =>
+      'KasKita is 100% offline-first. All transactions, wallet balances, contacts, debt records, budgets, and receipt photos are stored locally on your device (SQLite) and are never sent to our servers.';
+
+  @override
+  String get privacyPolicyBody2 =>
+      'Internet is only used optionally when you: (1) check for app updates via GitHub Releases, or (2) enable the optional AI Assistant (Gemini BYOK) using your own personal API Key.';
+
+  @override
+  String get privacyPolicyBody3 =>
+      'Your app lock PIN and Gemini API Key are stored encrypted using your device\'s secure storage (Android Keystore / iOS Keychain).';
+
+  @override
+  String get openSourceLicensesTitle => 'Open-Source Licenses';
+
+  @override
+  String get openSourceLicensesSubtitle =>
+      'Third-party libraries used by KasKita';
+
+  @override
+  String get quickShortcutToggleTitle => 'Quick Notification Shortcut';
+
+  @override
+  String get quickShortcutToggleSubtitle =>
+      'Show a silent shortcut in the notification shade to open the quick record form (+)';
+
+  @override
+  String get quickShortcutEnabledMsg => 'Quick notification shortcut enabled.';
+
+  @override
+  String get quickShortcutDisabledMsg =>
+      'Quick notification shortcut disabled.';
 }

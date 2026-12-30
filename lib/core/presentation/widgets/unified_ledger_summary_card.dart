@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../../features/transactions/models/transaction_template_model.dart';
+import '../../../features/transactions/presentation/widgets/transaction_form_sheet.dart';
+import '../../../features/transactions/presentation/widgets/transaction_templates_sheet.dart';
 import '../../../features/wallets/models/wallet_model.dart';
 import '../../../features/wallets/presentation/widgets/wallet_management_sheet.dart';
 import '../../../features/wallets/presentation/widgets/wallet_transfer_sheet.dart';
@@ -78,6 +81,23 @@ class UnifiedLedgerSummaryCard extends ConsumerWidget {
                   icon: LucideIcons.slidersHorizontal,
                   selected: false,
                   onTap: () => WalletManagementSheet.show(context),
+                ),
+                const SizedBox(width: 6),
+                TactileFilterChip(
+                  key: const Key('home_templates_btn'),
+                  label: l10n.templatesSheetTitle,
+                  icon: LucideIcons.star,
+                  selected: false,
+                  onTap: () async {
+                    final TransactionTemplateModel? picked =
+                        await TransactionTemplatesSheet.show(context);
+                    if (picked != null && context.mounted) {
+                      await TransactionFormSheet.show(
+                        context,
+                        initialTemplate: picked,
+                      );
+                    }
+                  },
                 ),
               ],
             ),

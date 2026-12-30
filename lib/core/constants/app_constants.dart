@@ -2,9 +2,9 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'KasKita';
-  static const String appVersion = '1.10.0';
+  static const String appVersion = '1.11.0';
   static const String dbName = 'kaskita_ledger.db';
-  static const int dbVersion = 6;
+  static const int dbVersion = 8;
 
   // GitHub OTA Release Endpoint
   static const String githubRepoOwner = 'Madik1139';
@@ -37,11 +37,16 @@ class AppConstants {
       'daily_reminder_evening_enabled';
   static const String keyDailyReminderHour = 'daily_reminder_hour';
   static const String keyDailyReminderMinute = 'daily_reminder_minute';
+  static const String keyQuickNotificationShortcut =
+      'quick_notification_shortcut';
   static const int defaultDailyReminderMiddayHour = 13;
   static const int defaultDailyReminderMiddayMinute = 0;
   static const int defaultDailyReminderHour = 20;
   static const int defaultDailyReminderMinute = 0;
   static const String keyHomeBalanceCardVisible = 'home_balance_card_visible';
+  static const String keyDefaultHomeSubTab = 'default_home_sub_tab';
+  static const String keyCalendarStartDay = 'calendar_start_day';
+  static const String keyMonthlyStartDay = 'monthly_start_day';
   static const String keyAiAssistantEnabled = 'ai_assistant_enabled';
   static const String keyAiGeminiModel = 'ai_gemini_model';
   static const String secureKeyAppPin = 'kaskita_secure_app_pin';
@@ -67,6 +72,7 @@ class AppConstants {
       'icon_name': 'utensils',
       'color_hex': '#C83349',
       'is_default': 1,
+      'sort_order': 0,
     },
     <String, Object>{
       'name': 'Transport & BBM',
@@ -74,6 +80,7 @@ class AppConstants {
       'icon_name': 'car',
       'color_hex': '#D97706',
       'is_default': 1,
+      'sort_order': 1,
     },
     <String, Object>{
       'name': 'Belanja Harian',
@@ -81,6 +88,7 @@ class AppConstants {
       'icon_name': 'shopping_bag',
       'color_hex': '#0F5247',
       'is_default': 1,
+      'sort_order': 2,
     },
     <String, Object>{
       'name': 'Tagihan & Kuota',
@@ -88,6 +96,7 @@ class AppConstants {
       'icon_name': 'zap',
       'color_hex': '#1D4ED8',
       'is_default': 1,
+      'sort_order': 3,
     },
     <String, Object>{
       'name': 'Hiburan & Nongkrong',
@@ -95,6 +104,7 @@ class AppConstants {
       'icon_name': 'coffee',
       'color_hex': '#9333EA',
       'is_default': 1,
+      'sort_order': 4,
     },
     <String, Object>{
       'name': 'Lainnya',
@@ -102,6 +112,7 @@ class AppConstants {
       'icon_name': 'more_horizontal',
       'color_hex': '#686B73',
       'is_default': 1,
+      'sort_order': 5,
     },
   ];
 
@@ -113,6 +124,7 @@ class AppConstants {
       'icon_name': 'briefcase',
       'color_hex': '#0D7A5F',
       'is_default': 1,
+      'sort_order': 0,
     },
     <String, Object>{
       'name': 'Hasil Usaha',
@@ -120,6 +132,7 @@ class AppConstants {
       'icon_name': 'store',
       'color_hex': '#0F5247',
       'is_default': 1,
+      'sort_order': 1,
     },
     <String, Object>{
       'name': 'Bonus / Pemberian',
@@ -127,6 +140,7 @@ class AppConstants {
       'icon_name': 'gift',
       'color_hex': '#1D4ED8',
       'is_default': 1,
+      'sort_order': 2,
     },
     <String, Object>{
       'name': 'Lainnya',
@@ -134,6 +148,7 @@ class AppConstants {
       'icon_name': 'plus_circle',
       'color_hex': '#686B73',
       'is_default': 1,
+      'sort_order': 3,
     },
   ];
 }

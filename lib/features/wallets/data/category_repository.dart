@@ -12,7 +12,7 @@ class CategoryRepository {
     final Database db = await _dbHelper.database;
     final List<Map<String, Object?>> rows = await db.query(
       'categories',
-      orderBy: 'is_default DESC, id ASC',
+      orderBy: 'sort_order ASC, id ASC',
     );
     return rows.map(CategoryModel.fromMap).toList();
   }
@@ -23,7 +23,7 @@ class CategoryRepository {
       'categories',
       where: 'type = ?',
       whereArgs: <Object>[type],
-      orderBy: 'is_default DESC, id ASC',
+      orderBy: 'sort_order ASC, id ASC',
     );
     return rows.map(CategoryModel.fromMap).toList();
   }
@@ -55,12 +55,18 @@ class CategoryRepository {
       if (duplicate.isNotEmpty) {
         throw const AppException(AppErrorCode.duplicateCategoryName);
       }
+      final List<Map<String, Object?>> maxRow = await txn.rawQuery(
+        'SELECT COALESCE(MAX(sort_order), -1) AS max_order FROM categories WHERE type = ?',
+        <Object>[type],
+      );
+      final int nextOrder = ((maxRow.first['max_order'] as int?) ?? -1) + 1;
       final int id = await txn.insert('categories', <String, Object?>{
         'name': trimmed,
         'type': type,
         'icon_name': iconName,
         'color_hex': colorHex,
         'is_default': 0,
+        'sort_order': nextOrder,
       });
 
       final List<Map<String, Object?>> rows = await txn.query(
@@ -70,6 +76,68 @@ class CategoryRepository {
         limit: 1,
       );
       return CategoryModel.fromMap(rows.first);
+    });
+  }
+
+  /// Memperbarui nama, ikon, dan warna kategori (bawaan maupun kustom).
+  Future<void> updateCategory({
+    required int id,
+    required String name,
+    required String iconName,
+    required String colorHex,
+  }) async {
+    final String trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw const AppException(AppErrorCode.categoryNameRequired);
+    }
+    final Database db = await _dbHelper.database;
+    await db.transaction((Transaction txn) async {
+      final List<Map<String, Object?>> existing = await txn.query(
+        'categories',
+        where: 'id = ?',
+        whereArgs: <Object>[id],
+        limit: 1,
+      );
+      if (existing.isEmpty) {
+        throw const AppException(AppErrorCode.categoryRequired);
+      }
+      final String type = (existing.first['type'] as String?) ?? 'EXPENSE';
+      final List<Map<String, Object?>> duplicate = await txn.query(
+        'categories',
+        columns: <String>['id'],
+        where: 'LOWER(name) = LOWER(?) AND type = ? AND id != ?',
+        whereArgs: <Object>[trimmed, type, id],
+        limit: 1,
+      );
+      if (duplicate.isNotEmpty) {
+        throw const AppException(AppErrorCode.duplicateCategoryName);
+      }
+      await txn.update(
+        'categories',
+        <String, Object?>{
+          'name': trimmed,
+          'icon_name': iconName,
+          'color_hex': colorHex,
+        },
+        where: 'id = ?',
+        whereArgs: <Object>[id],
+      );
+    });
+  }
+
+  /// Menyimpan urutan kategori secara atomik sesuai daftar ID terbaru.
+  Future<void> reorderCategories(List<int> orderedCategoryIds) async {
+    if (orderedCategoryIds.isEmpty) return;
+    final Database db = await _dbHelper.database;
+    await db.transaction((Transaction txn) async {
+      for (int i = 0; i < orderedCategoryIds.length; i++) {
+        await txn.update(
+          'categories',
+          <String, Object?>{'sort_order': i},
+          where: 'id = ?',
+          whereArgs: <Object>[orderedCategoryIds[i]],
+        );
+      }
     });
   }
 

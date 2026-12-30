@@ -1063,5 +1063,175 @@
     }
   },
   "otaMandatoryNotice": "Versi ini memuat pembaruan penting. Harap perbarui aplikasi untuk melanjutkan penggunaan.",
-  "otaIgnoreVersionBtn": "Abaikan"
+  "otaIgnoreVersionBtn": "Abaikan",
+  "editCategoryTitle": "Ubah Kategori",
+  "addCategorySheetTitle": "Tambah Kategori",
+  "categoryNameLabel": "Nama Kategori",
+  "categoryIconLabel": "Pilih Ikon",
+  "categoryColorLabel": "Pilih Warna",
+  "categorySavedMsg": "Kategori berhasil disimpan.",
+  "categoryReorderHint": "Geser gagang di kanan untuk mengatur urutan kategori.",
+  "reorderHandleTooltip": "Geser untuk ubah urutan",
+  "walletExcludeFromTotalTitle": "Kecualikan dari Saldo Utama",
+  "walletExcludeFromTotalSubtitle": "Saldo dompet ini tidak dihitung ke total saldo, Dana Aman, maupun Kekayaan Bersih.",
+  "walletExcludedBadge": "Dikecualikan",
+  "archivedWalletsSectionTitle": "Dompet Diarsipkan ({count})",
+  "@archivedWalletsSectionTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreWalletBtn": "Pulihkan",
+  "walletRestoredMsg": "Dompet berhasil dipulihkan.",
+  "walletGroupSubtotalLabel": "Subtotal",
+  "templatesSheetTitle": "Template Favorit",
+  "templatesTooltip": "Template Transaksi Favorit",
+  "saveAsTemplateBtn": "Simpan Isian Ini Jadi Template",
+  "saveAsTemplateDialogTitle": "Simpan Template Favorit",
+  "templateTitleHint": "Contoh: Kopi Pagi, Parkir, Gaji...",
+  "templateSavedMsg": "Template berhasil disimpan.",
+  "templateAppliedMsg": "Template diterapkan ke form.",
+  "templateDeletedMsg": "Template dihapus.",
+  "emptyTemplatesTitle": "Belum Ada Template Favorit",
+  "emptyTemplatesSubtitle": "Simpan transaksi yang sering berulang agar bisa dicatat ulang dalam 1 ketukan.",
+  "saveAndContinueBtn": "Simpan+",
+  "saveAndContinueTooltip": "Simpan & catat transaksi berikutnya",
+  "savedReadyForNextMsg": "Tersimpan! Siap catat transaksi berikutnya.",
+  "makeRecurringLabel": "Berulang Bulanan",
+  "makeRecurringSubtitle": "Otomatis jadwalkan pengingat rutin tiap tgl {day}",
+  "@makeRecurringSubtitle": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "makeRecurringTooltip": "Jadikan transaksi berulang bulanan",
+  "recurringAddedWithTrxMsg": "Transaksi & jadwal rutin bulanan tersimpan.",
+  "defaultHomeTabSettingTitle": "Tampilan Awal Beranda",
+  "calendarStartDaySettingTitle": "Hari Awal Minggu Kalender",
+  "startDayMonday": "Senin",
+  "startDaySunday": "Minggu",
+  "monthlyStartDaySettingTitle": "Tanggal Mulai Bulanan (Gajian)",
+  "monthlyStartDayValue": "Tanggal {day}",
+  "@monthlyStartDayValue": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyStartDayPickerSubtitle": "Pilih tanggal awal siklus bulanan Anda (1–28). Tanggal 1 mengikuti bulan kalender normal.",
+  "cycleRangeHint": "Siklus: {range}",
+  "@cycleRangeHint": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "tagManagementTitle": "Kelola Tag (#tag)",
+  "tagManagementSubtitle": "{count} tag tersimpan",
+  "@tagManagementSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addTagHint": "Nama tag (mis. liburan, kantor)...",
+  "addTagBtn": "Tambah Tag",
+  "tagsFieldLabel": "Tag",
+  "addTagChipLabel": "+ Tag",
+  "emptyTagsTitle": "Belum Ada Tag",
+  "emptyTagsSubtitle": "Gunakan tag (#liburan, #kantor, #proyek) untuk mengelompokkan catatan lintas kategori.",
+  "allTagsFilterChip": "Semua Tag",
+  "tagDeletedMsg": "Tag dihapus.",
+  "momExpenseIncrease": "+{percent}% dari bulan lalu",
+  "@momExpenseIncrease": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "momExpenseDecrease": "-{percent}% lebih hemat dari bulan lalu",
+  "@momExpenseDecrease": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "momExpenseSame": "Sama dengan bulan lalu",
+  "expenseByWalletTypeTitle": "Pengeluaran per Tipe Dompet",
+  "importDataMenuTitle": "Impor Data (CSV / Excel)",
+  "importDataMenuSubtitle": "Pindahkan catatan dari Money Manager (.xlsx/.xls/.csv) atau CSV KasKita",
+  "importSheetTitle": "Impor Data Transaksi",
+  "importSheetSubtitle": "Pilih file .csv, .xlsx, atau .xls hasil ekspor Money Manager atau KasKita untuk pratinjau sebelum diimpor.",
+  "importPickFileBtn": "Pilih File CSV / Excel",
+  "importDetectedFormatLabel": "Format Terdeteksi",
+  "importValidRowsLabel": "Siap Diimpor",
+  "importSkippedRowsLabel": "Dilewati",
+  "importNewWalletsLabel": "Dompet baru yang akan dibuat: {names}",
+  "@importNewWalletsLabel": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "importNewCategoriesLabel": "Kategori baru yang akan dibuat: {names}",
+  "@importNewCategoriesLabel": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "importPreviewLabel": "PRATINJAU DATA",
+  "importConfirmBtn": "Impor {count} Transaksi",
+  "@importConfirmBtn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSuccessMsg": "{count} transaksi berhasil diimpor.",
+  "@importSuccessMsg": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNoValidRowsErr": "Tidak ditemukan baris transaksi yang valid pada file ini.",
+  "importUnsupportedFileErr": "File tidak dapat dibaca. Pastikan formatnya .csv, .xlsx, atau ekspor Money Manager.",
+  "helpSearchHint": "Cari panduan, istilah, atau FAQ...",
+  "helpSearchEmptyTitle": "Topik Tidak Ditemukan",
+  "helpSearchEmptySubtitle": "Coba kata kunci lain seperti talangan, hutang, backup, atau e-Statement.",
+  "shareAppMenuTitle": "Bagikan Aplikasi KasKita",
+  "shareAppMenuSubtitle": "Rekomendasikan KasKita ke teman atau keluarga",
+  "shareAppMessage": "Saya mencatat keuangan harian & buku hutang pakai KasKita — 100% offline, bebas iklan, dan punya fitur talangan teman. Cek di: {url}",
+  "@shareAppMessage": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyPolicyMenuTitle": "Kebijakan Privasi",
+  "privacyPolicyMenuSubtitle": "Komitmen 100% offline tanpa server & pelacakan",
+  "privacyPolicyBody1": "KasKita dirancang 100% offline-first. Seluruh catatan transaksi, saldo dompet, kontak, buku hutang, anggaran, dan foto struk disimpan secara lokal di perangkat Anda (SQLite) dan tidak pernah dikirim ke server kami.",
+  "privacyPolicyBody2": "Koneksi internet hanya digunakan secara opsional ketika Anda: (1) memeriksa pembaruan aplikasi via GitHub Releases, atau (2) mengaktifkan fitur Asisten AI (Gemini BYOK) menggunakan API Key pribadi Anda sendiri.",
+  "privacyPolicyBody3": "PIN kunci aplikasi dan Gemini API Key disimpan terenkripsi menggunakan keamanan perangkat (Android Keystore / iOS Keychain).",
+  "openSourceLicensesTitle": "Lisensi Sumber Terbuka",
+  "openSourceLicensesSubtitle": "Daftar pustaka pihak ketiga yang digunakan KasKita",
+  "quickShortcutToggleTitle": "Pintasan Notifikasi Cepat",
+  "quickShortcutToggleSubtitle": "Tampilkan pintasan senyap di bilah notifikasi untuk langsung membuka form catat (+)",
+  "quickShortcutEnabledMsg": "Pintasan notifikasi cepat aktif.",
+  "quickShortcutDisabledMsg": "Pintasan notifikasi cepat dimatikan."
 }

@@ -3821,6 +3821,522 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Abaikan'**
   String get otaIgnoreVersionBtn;
+
+  /// No description provided for @editCategoryTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Kategori'**
+  String get editCategoryTitle;
+
+  /// No description provided for @addCategorySheetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Kategori'**
+  String get addCategorySheetTitle;
+
+  /// No description provided for @categoryNameLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama Kategori'**
+  String get categoryNameLabel;
+
+  /// No description provided for @categoryIconLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Ikon'**
+  String get categoryIconLabel;
+
+  /// No description provided for @categoryColorLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Warna'**
+  String get categoryColorLabel;
+
+  /// No description provided for @categorySavedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori berhasil disimpan.'**
+  String get categorySavedMsg;
+
+  /// No description provided for @categoryReorderHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Geser gagang di kanan untuk mengatur urutan kategori.'**
+  String get categoryReorderHint;
+
+  /// No description provided for @reorderHandleTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Geser untuk ubah urutan'**
+  String get reorderHandleTooltip;
+
+  /// No description provided for @walletExcludeFromTotalTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kecualikan dari Saldo Utama'**
+  String get walletExcludeFromTotalTitle;
+
+  /// No description provided for @walletExcludeFromTotalSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo dompet ini tidak dihitung ke total saldo, Dana Aman, maupun Kekayaan Bersih.'**
+  String get walletExcludeFromTotalSubtitle;
+
+  /// No description provided for @walletExcludedBadge.
+  ///
+  /// In id, this message translates to:
+  /// **'Dikecualikan'**
+  String get walletExcludedBadge;
+
+  /// No description provided for @archivedWalletsSectionTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet Diarsipkan ({count})'**
+  String archivedWalletsSectionTitle(int count);
+
+  /// No description provided for @restoreWalletBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Pulihkan'**
+  String get restoreWalletBtn;
+
+  /// No description provided for @walletRestoredMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet berhasil dipulihkan.'**
+  String get walletRestoredMsg;
+
+  /// No description provided for @walletGroupSubtotalLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Subtotal'**
+  String get walletGroupSubtotalLabel;
+
+  /// No description provided for @templatesSheetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Template Favorit'**
+  String get templatesSheetTitle;
+
+  /// No description provided for @templatesTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Template Transaksi Favorit'**
+  String get templatesTooltip;
+
+  /// No description provided for @saveAsTemplateBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan Isian Ini Jadi Template'**
+  String get saveAsTemplateBtn;
+
+  /// No description provided for @saveAsTemplateDialogTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan Template Favorit'**
+  String get saveAsTemplateDialogTitle;
+
+  /// No description provided for @templateTitleHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Contoh: Kopi Pagi, Parkir, Gaji...'**
+  String get templateTitleHint;
+
+  /// No description provided for @templateSavedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Template berhasil disimpan.'**
+  String get templateSavedMsg;
+
+  /// No description provided for @templateAppliedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Template diterapkan ke form.'**
+  String get templateAppliedMsg;
+
+  /// No description provided for @templateDeletedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Template dihapus.'**
+  String get templateDeletedMsg;
+
+  /// No description provided for @emptyTemplatesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum Ada Template Favorit'**
+  String get emptyTemplatesTitle;
+
+  /// No description provided for @emptyTemplatesSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan transaksi yang sering berulang agar bisa dicatat ulang dalam 1 ketukan.'**
+  String get emptyTemplatesSubtitle;
+
+  /// No description provided for @saveAndContinueBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan+'**
+  String get saveAndContinueBtn;
+
+  /// No description provided for @saveAndContinueTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan & catat transaksi berikutnya'**
+  String get saveAndContinueTooltip;
+
+  /// No description provided for @savedReadyForNextMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersimpan! Siap catat transaksi berikutnya.'**
+  String get savedReadyForNextMsg;
+
+  /// No description provided for @makeRecurringLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Berulang Bulanan'**
+  String get makeRecurringLabel;
+
+  /// No description provided for @makeRecurringSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Otomatis jadwalkan pengingat rutin tiap tgl {day}'**
+  String makeRecurringSubtitle(int day);
+
+  /// No description provided for @makeRecurringTooltip.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan transaksi berulang bulanan'**
+  String get makeRecurringTooltip;
+
+  /// No description provided for @recurringAddedWithTrxMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Transaksi & jadwal rutin bulanan tersimpan.'**
+  String get recurringAddedWithTrxMsg;
+
+  /// No description provided for @defaultHomeTabSettingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilan Awal Beranda'**
+  String get defaultHomeTabSettingTitle;
+
+  /// No description provided for @calendarStartDaySettingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari Awal Minggu Kalender'**
+  String get calendarStartDaySettingTitle;
+
+  /// No description provided for @startDayMonday.
+  ///
+  /// In id, this message translates to:
+  /// **'Senin'**
+  String get startDayMonday;
+
+  /// No description provided for @startDaySunday.
+  ///
+  /// In id, this message translates to:
+  /// **'Minggu'**
+  String get startDaySunday;
+
+  /// No description provided for @monthlyStartDaySettingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal Mulai Bulanan (Gajian)'**
+  String get monthlyStartDaySettingTitle;
+
+  /// No description provided for @monthlyStartDayValue.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal {day}'**
+  String monthlyStartDayValue(int day);
+
+  /// No description provided for @monthlyStartDayPickerSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih tanggal awal siklus bulanan Anda (1–28). Tanggal 1 mengikuti bulan kalender normal.'**
+  String get monthlyStartDayPickerSubtitle;
+
+  /// No description provided for @cycleRangeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Siklus: {range}'**
+  String cycleRangeHint(String range);
+
+  /// No description provided for @tagManagementTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kelola Tag (#tag)'**
+  String get tagManagementTitle;
+
+  /// No description provided for @tagManagementSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} tag tersimpan'**
+  String tagManagementSubtitle(int count);
+
+  /// No description provided for @addTagHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama tag (mis. liburan, kantor)...'**
+  String get addTagHint;
+
+  /// No description provided for @addTagBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Tag'**
+  String get addTagBtn;
+
+  /// No description provided for @tagsFieldLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tag'**
+  String get tagsFieldLabel;
+
+  /// No description provided for @addTagChipLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'+ Tag'**
+  String get addTagChipLabel;
+
+  /// No description provided for @emptyTagsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum Ada Tag'**
+  String get emptyTagsTitle;
+
+  /// No description provided for @emptyTagsSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Gunakan tag (#liburan, #kantor, #proyek) untuk mengelompokkan catatan lintas kategori.'**
+  String get emptyTagsSubtitle;
+
+  /// No description provided for @allTagsFilterChip.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua Tag'**
+  String get allTagsFilterChip;
+
+  /// No description provided for @tagDeletedMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Tag dihapus.'**
+  String get tagDeletedMsg;
+
+  /// No description provided for @momExpenseIncrease.
+  ///
+  /// In id, this message translates to:
+  /// **'+{percent}% dari bulan lalu'**
+  String momExpenseIncrease(String percent);
+
+  /// No description provided for @momExpenseDecrease.
+  ///
+  /// In id, this message translates to:
+  /// **'-{percent}% lebih hemat dari bulan lalu'**
+  String momExpenseDecrease(String percent);
+
+  /// No description provided for @momExpenseSame.
+  ///
+  /// In id, this message translates to:
+  /// **'Sama dengan bulan lalu'**
+  String get momExpenseSame;
+
+  /// No description provided for @expenseByWalletTypeTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengeluaran per Tipe Dompet'**
+  String get expenseByWalletTypeTitle;
+
+  /// No description provided for @importDataMenuTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor Data (CSV / Excel)'**
+  String get importDataMenuTitle;
+
+  /// No description provided for @importDataMenuSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindahkan catatan dari Money Manager (.xlsx/.xls/.csv) atau CSV KasKita'**
+  String get importDataMenuSubtitle;
+
+  /// No description provided for @importSheetTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor Data Transaksi'**
+  String get importSheetTitle;
+
+  /// No description provided for @importSheetSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih file .csv, .xlsx, atau .xls hasil ekspor Money Manager atau KasKita untuk pratinjau sebelum diimpor.'**
+  String get importSheetSubtitle;
+
+  /// No description provided for @importPickFileBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih File CSV / Excel'**
+  String get importPickFileBtn;
+
+  /// No description provided for @importDetectedFormatLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Format Terdeteksi'**
+  String get importDetectedFormatLabel;
+
+  /// No description provided for @importValidRowsLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Siap Diimpor'**
+  String get importValidRowsLabel;
+
+  /// No description provided for @importSkippedRowsLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Dilewati'**
+  String get importSkippedRowsLabel;
+
+  /// No description provided for @importNewWalletsLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet baru yang akan dibuat: {names}'**
+  String importNewWalletsLabel(String names);
+
+  /// No description provided for @importNewCategoriesLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori baru yang akan dibuat: {names}'**
+  String importNewCategoriesLabel(String names);
+
+  /// No description provided for @importPreviewLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'PRATINJAU DATA'**
+  String get importPreviewLabel;
+
+  /// No description provided for @importConfirmBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Impor {count} Transaksi'**
+  String importConfirmBtn(int count);
+
+  /// No description provided for @importSuccessMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} transaksi berhasil diimpor.'**
+  String importSuccessMsg(int count);
+
+  /// No description provided for @importNoValidRowsErr.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ditemukan baris transaksi yang valid pada file ini.'**
+  String get importNoValidRowsErr;
+
+  /// No description provided for @importUnsupportedFileErr.
+  ///
+  /// In id, this message translates to:
+  /// **'File tidak dapat dibaca. Pastikan formatnya .csv, .xlsx, atau ekspor Money Manager.'**
+  String get importUnsupportedFileErr;
+
+  /// No description provided for @helpSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari panduan, istilah, atau FAQ...'**
+  String get helpSearchHint;
+
+  /// No description provided for @helpSearchEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Topik Tidak Ditemukan'**
+  String get helpSearchEmptyTitle;
+
+  /// No description provided for @helpSearchEmptySubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba kata kunci lain seperti talangan, hutang, backup, atau e-Statement.'**
+  String get helpSearchEmptySubtitle;
+
+  /// No description provided for @shareAppMenuTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan Aplikasi KasKita'**
+  String get shareAppMenuTitle;
+
+  /// No description provided for @shareAppMenuSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Rekomendasikan KasKita ke teman atau keluarga'**
+  String get shareAppMenuSubtitle;
+
+  /// No description provided for @shareAppMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Saya mencatat keuangan harian & buku hutang pakai KasKita — 100% offline, bebas iklan, dan punya fitur talangan teman. Cek di: {url}'**
+  String shareAppMessage(String url);
+
+  /// No description provided for @privacyPolicyMenuTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kebijakan Privasi'**
+  String get privacyPolicyMenuTitle;
+
+  /// No description provided for @privacyPolicyMenuSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Komitmen 100% offline tanpa server & pelacakan'**
+  String get privacyPolicyMenuSubtitle;
+
+  /// No description provided for @privacyPolicyBody1.
+  ///
+  /// In id, this message translates to:
+  /// **'KasKita dirancang 100% offline-first. Seluruh catatan transaksi, saldo dompet, kontak, buku hutang, anggaran, dan foto struk disimpan secara lokal di perangkat Anda (SQLite) dan tidak pernah dikirim ke server kami.'**
+  String get privacyPolicyBody1;
+
+  /// No description provided for @privacyPolicyBody2.
+  ///
+  /// In id, this message translates to:
+  /// **'Koneksi internet hanya digunakan secara opsional ketika Anda: (1) memeriksa pembaruan aplikasi via GitHub Releases, atau (2) mengaktifkan fitur Asisten AI (Gemini BYOK) menggunakan API Key pribadi Anda sendiri.'**
+  String get privacyPolicyBody2;
+
+  /// No description provided for @privacyPolicyBody3.
+  ///
+  /// In id, this message translates to:
+  /// **'PIN kunci aplikasi dan Gemini API Key disimpan terenkripsi menggunakan keamanan perangkat (Android Keystore / iOS Keychain).'**
+  String get privacyPolicyBody3;
+
+  /// No description provided for @openSourceLicensesTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Lisensi Sumber Terbuka'**
+  String get openSourceLicensesTitle;
+
+  /// No description provided for @openSourceLicensesSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar pustaka pihak ketiga yang digunakan KasKita'**
+  String get openSourceLicensesSubtitle;
+
+  /// No description provided for @quickShortcutToggleTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Pintasan Notifikasi Cepat'**
+  String get quickShortcutToggleTitle;
+
+  /// No description provided for @quickShortcutToggleSubtitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan pintasan senyap di bilah notifikasi untuk langsung membuka form catat (+)'**
+  String get quickShortcutToggleSubtitle;
+
+  /// No description provided for @quickShortcutEnabledMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Pintasan notifikasi cepat aktif.'**
+  String get quickShortcutEnabledMsg;
+
+  /// No description provided for @quickShortcutDisabledMsg.
+  ///
+  /// In id, this message translates to:
+  /// **'Pintasan notifikasi cepat dimatikan.'**
+  String get quickShortcutDisabledMsg;
 }
 
 class _AppLocalizationsDelegate

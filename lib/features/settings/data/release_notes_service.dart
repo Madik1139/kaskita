@@ -32,6 +32,25 @@ class ReleaseNotesService {
   /// Daftar catatan rilis terbaru (urutan terbaru di atas), ringkas dan mudah dipahami pengguna.
   static const List<AppReleaseNoteEntry> entries = <AppReleaseNoteEntry>[
     AppReleaseNoteEntry(
+      version: '1.11.0',
+      dateLabel: '30 Des 2026',
+      hasGuide: true,
+      highlightsId: <String>[
+        'Catat makin cepat: hadir Template Favorit (1 ketuk), tombol Simpan+ untuk mencatat banyak transaksi beruntun, serta tombol jadikan Berulang Bulanan langsung di form.',
+        'Kategori kini bebas diubah ikon, warna, nama, dan urutannya; dompet dikelompokkan per tipe (Tunai/Bank/E-Wallet) dengan opsi kecualikan dari saldo utama dan pulihkan dompet diarsipkan.',
+        'Dukungan Tag Transaksi (#tag), Tanggal Mulai Bulanan sesuai tanggal gajian (1–28), pilihan tampilan awal Beranda & hari awal Kalender, serta penanda warna hari akhir pekan.',
+        'Laporan dilengkapi perbandingan pengeluaran vs bulan lalu dan rincian per tipe dompet, ditambah Impor CSV/Excel (termasuk format ekspor Money Manager), pencarian Pusat Bantuan, Widget Layar Utama Android, dan Pintasan Notifikasi Cepat.',
+        'Perbaikan bug ekspor cadangan (.ZIP, .JSON, .DB, & .CSV) dari sub-menu Pengaturan serta perbaikan analisis Scan Struk menggunakan Gemini AI.',
+      ],
+      highlightsEn: <String>[
+        'Faster logging: added Favorite Templates (1-tap recall), Save+ button for back-to-back entries, and a Monthly Repeat toggle right inside the transaction form.',
+        'Categories can now be customized (icon, color, name, and custom order); wallets are grouped by type (Cash/Bank/E-Wallet) with exclude-from-total and restore-archived options.',
+        'Added Transaction Tags (#tag), custom Monthly Start Day / Payday Cycle (1–28), default Home view & Calendar start day preferences, and weekend day badges.',
+        'Reports now show month-over-month spending comparison and breakdown by wallet type, plus CSV/Excel Import (including Money Manager exports), searchable Help Center, Android Home Screen Widget, and Quick Notification Shortcut.',
+        'Fixed backup/CSV export errors (.ZIP, .JSON, .DB, & .CSV) from Settings sub-menus and fixed Gemini AI analysis during Receipt Scan.',
+      ],
+    ),
+    AppReleaseNoteEntry(
       version: '1.10.0',
       dateLabel: '16 Des 2026',
       hasGuide: true,

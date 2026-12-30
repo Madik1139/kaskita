@@ -46,6 +46,9 @@ class AppSecurityService {
         ThemeMode themeMode,
         Locale locale,
         bool homeBalanceCardVisible,
+        String defaultHomeSubTab,
+        String calendarStartDay,
+        int monthlyStartDay,
         AppSecurityConfigModel security,
       })> loadStartupSettings() async {
     final Database db = await _dbHelper.database;
@@ -69,6 +72,18 @@ class AppSecurityService {
         : const Locale('id');
     final bool homeBalanceCardVisible =
         settings[AppConstants.keyHomeBalanceCardVisible] != '0';
+    final String rawSubTab = settings[AppConstants.keyDefaultHomeSubTab] ?? '';
+    final String defaultHomeSubTab =
+        (rawSubTab == 'calendar' || rawSubTab == 'monthly')
+            ? rawSubTab
+            : 'daily';
+    final String calendarStartDay =
+        settings[AppConstants.keyCalendarStartDay] == 'sunday'
+            ? 'sunday'
+            : 'monday';
+    final int monthlyStartDay =
+        (int.tryParse(settings[AppConstants.keyMonthlyStartDay] ?? '') ?? 1)
+            .clamp(1, 28);
     final AppSecurityConfigModel security =
         await _buildSecurityConfigFromMap(settings);
 
@@ -76,6 +91,9 @@ class AppSecurityService {
       themeMode: themeMode,
       locale: locale,
       homeBalanceCardVisible: homeBalanceCardVisible,
+      defaultHomeSubTab: defaultHomeSubTab,
+      calendarStartDay: calendarStartDay,
+      monthlyStartDay: monthlyStartDay,
       security: security,
     );
   }
@@ -154,6 +172,8 @@ class AppSecurityService {
             ) ??
             AppConstants.defaultDailyReminderMinute)
         .clamp(0, 59);
+    final bool quickShortcutEnabled =
+        settings[AppConstants.keyQuickNotificationShortcut] == '1';
     return AppSecurityConfigModel(
       appLockEnabled: lockEnabled && hasValidPin,
       hasPinConfigured: hasValidPin,
@@ -166,6 +186,14 @@ class AppSecurityService {
       dailyReminderEveningEnabled: dailyReminderEveningEnabled,
       dailyReminderHour: dailyHour,
       dailyReminderMinute: dailyMinute,
+      quickShortcutEnabled: quickShortcutEnabled,
+    );
+  }
+
+  Future<void> saveQuickShortcutEnabled(bool enabled) async {
+    await _setSetting(
+      AppConstants.keyQuickNotificationShortcut,
+      enabled ? '1' : '0',
     );
   }
 
@@ -464,6 +492,23 @@ class AppSecurityService {
       AppConstants.keyHomeBalanceCardVisible,
       visible ? '1' : '0',
     );
+  }
+
+  Future<void> saveDefaultHomeSubTab(String subTabKey) async {
+    final String safe = (subTabKey == 'calendar' || subTabKey == 'monthly')
+        ? subTabKey
+        : 'daily';
+    await _setSetting(AppConstants.keyDefaultHomeSubTab, safe);
+  }
+
+  Future<void> saveCalendarStartDay(String dayKey) async {
+    final String safe = dayKey == 'sunday' ? 'sunday' : 'monday';
+    await _setSetting(AppConstants.keyCalendarStartDay, safe);
+  }
+
+  Future<void> saveMonthlyStartDay(int day) async {
+    final int safe = day.clamp(1, 28);
+    await _setSetting(AppConstants.keyMonthlyStartDay, safe.toString());
   }
 
   Future<String?> _getSetting(String key) async {

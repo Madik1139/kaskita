@@ -1,7 +1,9 @@
 import 'package:sqflite/sqflite.dart';
 import '../../../core/database/database_helper.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../models/tag_model.dart';
 import '../models/transaction_model.dart';
+import 'tag_repository.dart';
 
 /// Repository khusus query & pengelompokan transaksi periode Harian, Kalender,
 /// dan Bulanan bergaya Money Manager (Realbyte).
@@ -80,10 +82,17 @@ class TransactionQueryRepository {
     required int year,
     required int month,
     int? selectedWalletId,
+    int monthlyStartDay = 1,
   }) async {
+    final (DateTime startDate, DateTime endDateInclusive) =
+        DateFormatter.cycleRangeForMonth(
+      year,
+      month,
+      startDay: monthlyStartDay,
+    );
     return getTransactionsByDateRange(
-      startDate: DateTime(year, month, 1),
-      endDateInclusive: DateTime(year, month + 1, 0),
+      startDate: startDate,
+      endDateInclusive: endDateInclusive,
       selectedWalletId: selectedWalletId,
     );
   }
@@ -138,6 +147,7 @@ class TransactionQueryRepository {
     String? trxTypeFilter,
     int? walletId,
     int? categoryId,
+    int? tagId,
     DateTime? startDate,
     DateTime? endDate,
     int limit = 200,
@@ -191,6 +201,13 @@ class TransactionQueryRepository {
     if (categoryId != null) {
       whereParts.add('t.category_id = ?');
       args.add(categoryId);
+    }
+
+    if (tagId != null) {
+      whereParts.add(
+        'EXISTS (SELECT 1 FROM transaction_tags tt WHERE tt.transaction_id = t.id AND tt.tag_id = ?)',
+      );
+      args.add(tagId);
     }
 
     if (startDate != null) {
@@ -256,49 +273,62 @@ class TransactionQueryRepository {
     Database db,
     List<TransactionItemModel> items,
   ) async {
+    if (items.isEmpty) {
+      return items;
+    }
+
+    final List<int> allIds = items.map((TransactionItemModel e) => e.id).toList();
+    final Map<int, List<TagModel>> tagsByTrx =
+        await TagRepository.getTagsByTransactionIds(db, allIds);
+
     final List<int> splitTrxIds = items
         .where((TransactionItemModel e) => e.linkedDebtId != null)
         .map((TransactionItemModel e) => e.id)
         .toList();
-    if (splitTrxIds.isEmpty) {
-      return items;
-    }
-
-    final String placeholders =
-        List<String>.filled(splitTrxIds.length, '?').join(', ');
-    final List<Map<String, Object?>> splitRows = await db.rawQuery(
-      '''
-      SELECT
-        d.id AS debt_id,
-        d.source_transaction_id,
-        d.contact_id,
-        ct.name AS contact_name,
-        d.principal_amount,
-        d.remaining_amount,
-        (SELECT COUNT(*) FROM debt_payments dp WHERE dp.debt_id = d.id) AS payment_count
-      FROM debts d
-      INNER JOIN contacts ct ON d.contact_id = ct.id
-      WHERE d.source_transaction_id IN ($placeholders)
-      ORDER BY d.id ASC
-      ''',
-      splitTrxIds,
-    );
 
     final Map<int, List<SplitShareItemModel>> sharesByTrx =
         <int, List<SplitShareItemModel>>{};
-    for (final Map<String, Object?> row in splitRows) {
-      final int? trxId = row['source_transaction_id'] as int?;
-      if (trxId == null) continue;
-      sharesByTrx
-          .putIfAbsent(trxId, () => <SplitShareItemModel>[])
-          .add(SplitShareItemModel.fromMap(row));
+    if (splitTrxIds.isNotEmpty) {
+      final String placeholders =
+          List<String>.filled(splitTrxIds.length, '?').join(', ');
+      final List<Map<String, Object?>> splitRows = await db.rawQuery(
+        '''
+        SELECT
+          d.id AS debt_id,
+          d.source_transaction_id,
+          d.contact_id,
+          ct.name AS contact_name,
+          d.principal_amount,
+          d.remaining_amount,
+          (SELECT COUNT(*) FROM debt_payments dp WHERE dp.debt_id = d.id) AS payment_count
+        FROM debts d
+        INNER JOIN contacts ct ON d.contact_id = ct.id
+        WHERE d.source_transaction_id IN ($placeholders)
+        ORDER BY d.id ASC
+        ''',
+        splitTrxIds,
+      );
+      for (final Map<String, Object?> row in splitRows) {
+        final int? trxId = row['source_transaction_id'] as int?;
+        if (trxId == null) continue;
+        sharesByTrx
+            .putIfAbsent(trxId, () => <SplitShareItemModel>[])
+            .add(SplitShareItemModel.fromMap(row));
+      }
     }
 
+    if (sharesByTrx.isEmpty && tagsByTrx.isEmpty) {
+      return items;
+    }
     return items
         .map(
-          (TransactionItemModel item) => sharesByTrx.containsKey(item.id)
-              ? item.copyWith(splitShares: sharesByTrx[item.id])
-              : item,
+          (TransactionItemModel item) =>
+              (sharesByTrx.containsKey(item.id) || tagsByTrx.containsKey(item.id))
+                  ? item.copyWith(
+                      splitShares: sharesByTrx[item.id],
+                      tags: tagsByTrx[item.id],
+                    )
+                  : item,
         )
         .toList();
   }

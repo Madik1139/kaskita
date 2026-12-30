@@ -8,10 +8,12 @@ import 'core/errors/app_exception.dart';
 import 'core/presentation/foundation_workspace_screen.dart';
 import 'core/providers/app_preferences_provider.dart';
 import 'core/providers/share_intent_provider.dart';
+import 'core/services/home_widget_sync_service.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/localization_helper.dart';
 import 'features/settings/data/backup_restore_service.dart';
+import 'features/settings/data/notification_reminder_service.dart';
 import 'features/settings/models/settings_models.dart';
 import 'features/settings/presentation/widgets/pin_lock_and_setup_views.dart';
 import 'features/settings/providers/settings_provider.dart';
@@ -42,6 +44,16 @@ class _KasKitaAppState extends ConsumerState<KasKitaApp>
       ShareIntentService.initialize((String imagePath) {
         if (!mounted) return;
         ref.read(pendingSharedImagePathProvider.notifier).state = imagePath;
+      }),
+    );
+    NotificationReminderService.setQuickRecordCallback(() {
+      if (!mounted) return;
+      ref.read(pendingQuickActionProvider.notifier).state = 'record';
+    });
+    unawaited(
+      HomeWidgetSyncService.initialize((String action) {
+        if (!mounted) return;
+        ref.read(pendingQuickActionProvider.notifier).state = action;
       }),
     );
   }

@@ -21,9 +21,11 @@ class WalletsState extends Equatable {
     required this.wallets,
     required this.indicators,
     required this.isOnboardingCompleted,
+    this.archivedWallets = const <WalletModel>[],
   });
 
   final List<WalletModel> wallets;
+  final List<WalletModel> archivedWallets;
   final FinancialIndicatorsModel indicators;
   final bool isOnboardingCompleted;
 
@@ -42,6 +44,7 @@ class WalletsState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
         wallets,
+        archivedWallets,
         indicators,
         isOnboardingCompleted,
       ];
@@ -59,7 +62,11 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
 
   Future<WalletsState> _fetchState(int? selectedWalletId) async {
     final WalletRepository repo = ref.read(walletRepositoryProvider);
-    final List<WalletModel> wallets = await repo.getActiveWallets();
+    final List<WalletModel> allWallets = await repo.getAllWallets();
+    final List<WalletModel> wallets =
+        allWallets.where((WalletModel w) => !w.isArchived).toList();
+    final List<WalletModel> archivedWallets =
+        allWallets.where((WalletModel w) => w.isArchived).toList();
     final FinancialIndicatorsModel indicators = await repo.calculateIndicators(
       selectedWalletId: selectedWalletId,
       preloadedWallets: wallets,
@@ -67,6 +74,7 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
     final bool onboardingDone = await repo.isOnboardingPromptShown();
     return WalletsState(
       wallets: wallets,
+      archivedWallets: archivedWallets,
       indicators: indicators,
       isOnboardingCompleted: onboardingDone,
     );
@@ -94,12 +102,14 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
     required String name,
     required String type,
     required int initialBalance,
+    bool excludeFromTotal = false,
   }) async {
     final WalletRepository repo = ref.read(walletRepositoryProvider);
     await repo.createWallet(
       name: name,
       type: type,
       initialBalance: initialBalance,
+      excludeFromTotal: excludeFromTotal,
     );
     await _syncAfterWalletMutation();
   }
@@ -109,6 +119,7 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
     required String name,
     required String type,
     required int currentBalance,
+    bool? excludeFromTotal,
   }) async {
     final WalletRepository repo = ref.read(walletRepositoryProvider);
     await repo.updateWallet(
@@ -116,6 +127,7 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
       name: name,
       type: type,
       currentBalance: currentBalance,
+      excludeFromTotal: excludeFromTotal,
     );
     await _syncAfterWalletMutation();
   }
@@ -127,6 +139,7 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
     required int targetBalance,
     required DateTime date,
     required String note,
+    bool? excludeFromTotal,
   }) async {
     final WalletRepository repo = ref.read(walletRepositoryProvider);
     await repo.reconcileWalletBalance(
@@ -136,6 +149,7 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
       targetBalance: targetBalance,
       date: date,
       note: note,
+      excludeFromTotal: excludeFromTotal,
     );
     await _syncAfterWalletMutation();
   }
@@ -146,6 +160,12 @@ class WalletsNotifier extends AsyncNotifier<WalletsState> {
     if (ref.read(selectedWalletIdProvider) == id) {
       ref.read(selectedWalletIdProvider.notifier).state = null;
     }
+    await _syncAfterWalletMutation();
+  }
+
+  Future<void> unarchiveWallet(int id) async {
+    final WalletRepository repo = ref.read(walletRepositoryProvider);
+    await repo.unarchiveWallet(id);
     await _syncAfterWalletMutation();
   }
 

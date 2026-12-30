@@ -207,6 +207,7 @@ Future<TransactionsPeriodState> _loadTransactionsPeriodState({
   required TransactionRepository trxRepo,
   required DateTime period,
   required int? selectedWalletId,
+  int monthlyStartDay = 1,
   List<MonthlySummaryModel>? yearlySummaries,
   List<ContactOptionModel>? contacts,
 }) async {
@@ -215,6 +216,7 @@ Future<TransactionsPeriodState> _loadTransactionsPeriodState({
     year: period.year,
     month: period.month,
     selectedWalletId: selectedWalletId,
+    monthlyStartDay: monthlyStartDay,
   );
   final List<DailyTransactionGroupModel> dailyGroups =
       TransactionQueryRepository.groupTransactionsByDay(monthItems);
@@ -252,6 +254,7 @@ final FutureProviderFamily<TransactionsPeriodState, PeriodQuery>
     FutureProvider.family<TransactionsPeriodState, PeriodQuery>(
   (Ref ref, PeriodQuery query) async {
     final DateTime period = DateTime(query.year, query.month, 1);
+    final int monthlyStartDay = ref.watch(monthlyStartDayProvider);
     final List<MonthlySummaryModel> yearlySummaries = await ref.watch(
       yearlyMonthlySummariesProvider(
         (year: query.year, walletId: query.walletId),
@@ -264,6 +267,7 @@ final FutureProviderFamily<TransactionsPeriodState, PeriodQuery>
       trxRepo: ref.read(transactionRepositoryProvider),
       period: period,
       selectedWalletId: query.walletId,
+      monthlyStartDay: monthlyStartDay,
       yearlySummaries: yearlySummaries,
       contacts: contacts,
     );
@@ -291,6 +295,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
   Future<void> refresh() async {
     final DateTime period = ref.read(selectedPeriodProvider);
     final int? walletId = ref.read(selectedWalletIdProvider);
+    final int monthlyStartDay = ref.read(monthlyStartDayProvider);
     final TransactionQueryRepository queryRepo =
         ref.read(transactionQueryRepositoryProvider);
     final TransactionRepository trxRepo =
@@ -304,6 +309,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
         trxRepo: trxRepo,
         period: period,
         selectedWalletId: walletId,
+        monthlyStartDay: monthlyStartDay,
       ),
     );
   }
@@ -359,6 +365,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
     int? contactId,
     String? newContactName,
     DateTime? dueDate,
+    List<int> tagIds = const <int>[],
   }) async {
     await ref.read(transactionRepositoryProvider).recordTransaction(
           trxType: trxType,
@@ -376,6 +383,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
           contactId: contactId,
           newContactName: newContactName,
           dueDate: dueDate,
+          tagIds: tagIds,
         );
     await _syncAllLedgers(syncPeriodDate: trxDate);
   }
@@ -398,6 +406,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
     int? contactId,
     String? newContactName,
     DateTime? dueDate,
+    List<int>? tagIds,
   }) async {
     await ref.read(transactionRepositoryProvider).updateTransaction(
           transactionId: transactionId,
@@ -417,6 +426,7 @@ class TransactionsNotifier extends AsyncNotifier<TransactionsPeriodState> {
           contactId: contactId,
           newContactName: newContactName,
           dueDate: dueDate,
+          tagIds: tagIds,
         );
     await _syncAllLedgers(syncPeriodDate: trxDate);
   }

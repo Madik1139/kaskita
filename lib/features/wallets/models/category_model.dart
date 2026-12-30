@@ -8,6 +8,7 @@ class CategoryModel extends Equatable {
     required this.iconName,
     required this.colorHex,
     this.isDefault = false,
+    this.sortOrder = 0,
   });
 
   factory CategoryModel.fromMap(Map<String, Object?> map) {
@@ -18,6 +19,7 @@ class CategoryModel extends Equatable {
       iconName: (map['icon_name'] as String?) ?? 'more_horizontal',
       colorHex: (map['color_hex'] as String?) ?? '#0F5247',
       isDefault: ((map['is_default'] as int?) ?? 0) == 1,
+      sortOrder: (map['sort_order'] as int?) ?? (map['id'] as int?) ?? 0,
     );
   }
 
@@ -27,6 +29,27 @@ class CategoryModel extends Equatable {
   final String iconName;
   final String colorHex;
   final bool isDefault;
+  final int sortOrder;
+
+  CategoryModel copyWith({
+    int? id,
+    String? name,
+    String? type,
+    String? iconName,
+    String? colorHex,
+    bool? isDefault,
+    int? sortOrder,
+  }) {
+    return CategoryModel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      type: type ?? this.type,
+      iconName: iconName ?? this.iconName,
+      colorHex: colorHex ?? this.colorHex,
+      isDefault: isDefault ?? this.isDefault,
+      sortOrder: sortOrder ?? this.sortOrder,
+    );
+  }
 
   Map<String, Object?> toMap() {
     return <String, Object?>{
@@ -36,6 +59,7 @@ class CategoryModel extends Equatable {
       'icon_name': iconName,
       'color_hex': colorHex,
       'is_default': isDefault ? 1 : 0,
+      'sort_order': sortOrder,
     };
   }
 
@@ -47,6 +71,7 @@ class CategoryModel extends Equatable {
         iconName,
         colorHex,
         isDefault,
+        sortOrder,
       ];
 }
 

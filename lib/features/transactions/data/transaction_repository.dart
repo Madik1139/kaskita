@@ -4,6 +4,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../models/transaction_model.dart';
 import 'receipt_storage_service.dart';
+import 'tag_repository.dart';
 import 'transaction_rollback_helper.dart';
 
 /// Repository SQLite untuk pencatatan transaksi cepat (< 5 detik),
@@ -57,6 +58,7 @@ class TransactionRepository {
     int? contactId,
     String? newContactName,
     DateTime? dueDate,
+    List<int> tagIds = const <int>[],
   }) async {
     if (totalWalletAmount <= 0) {
       throw const AppException(AppErrorCode.amountMustBePositive);
@@ -98,8 +100,9 @@ class TransactionRepository {
     }
 
     final Database db = await _dbHelper.database;
-    return db.transaction<int>((Transaction txn) {
-      return TransactionRollbackHelper.writeTransactionAndDebtInTxn(
+    return db.transaction<int>((Transaction txn) async {
+      final int trxId =
+          await TransactionRollbackHelper.writeTransactionAndDebtInTxn(
         txn,
         trxType: trxType,
         walletId: walletId,
@@ -120,6 +123,10 @@ class TransactionRepository {
         newContactName: newContactName,
         dueDate: dueDate,
       );
+      if (tagIds.isNotEmpty) {
+        await TagRepository.setTagsForTransactionInTxn(txn, trxId, tagIds);
+      }
+      return trxId;
     });
   }
 
@@ -319,6 +326,7 @@ class TransactionRepository {
     int? contactId,
     String? newContactName,
     DateTime? dueDate,
+    List<int>? tagIds,
   }) async {
     if (totalWalletAmount <= 0) {
       throw const AppException(AppErrorCode.amountMustBePositive);
@@ -394,6 +402,15 @@ class TransactionRepository {
         orderBy: 'id ASC',
         limit: 1,
       );
+      final List<int> preservedTagIds = tagIds ??
+          (await txn.query(
+            'transaction_tags',
+            columns: <String>['tag_id'],
+            where: 'transaction_id = ?',
+            whereArgs: <Object>[transactionId],
+          ))
+              .map((Map<String, Object?> r) => r['tag_id'] as int)
+              .toList();
       final int? existingDebtId = existingDebts.isNotEmpty
           ? existingDebts.first['id'] as int?
           : null;
@@ -439,6 +456,14 @@ class TransactionRepository {
         newContactName: newContactName,
         dueDate: dueDate,
       );
+
+      if (preservedTagIds.isNotEmpty || tagIds != null) {
+        await TagRepository.setTagsForTransactionInTxn(
+          txn,
+          transactionId,
+          preservedTagIds,
+        );
+      }
 
       if (existingReceiptPath != null &&
           existingReceiptPath.isNotEmpty &&

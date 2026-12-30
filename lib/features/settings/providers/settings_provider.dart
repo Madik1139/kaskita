@@ -6,6 +6,9 @@ import '../../../core/providers/app_preferences_provider.dart';
 import '../../../core/providers/ledger_overview_provider.dart';
 import '../../debts/providers/debt_provider.dart';
 import '../../reports/providers/report_provider.dart';
+import '../../transactions/providers/recurring_provider.dart';
+import '../../transactions/providers/tag_provider.dart';
+import '../../transactions/providers/template_provider.dart';
 import '../../transactions/providers/transaction_provider.dart';
 import '../../wallets/providers/category_provider.dart';
 import '../../wallets/providers/wallet_provider.dart';
@@ -52,6 +55,9 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
   bool _userOverrodeTheme = false;
   bool _userOverrodeLocale = false;
   bool _userOverrodeHomeBalanceVisibility = false;
+  bool _userOverrodeDefaultHomeSubTab = false;
+  bool _userOverrodeCalendarStartDay = false;
+  bool _userOverrodeMonthlyStartDay = false;
 
   @override
   Future<AppSecurityConfigModel> build() async {
@@ -60,6 +66,9 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
       ThemeMode themeMode,
       Locale locale,
       bool homeBalanceCardVisible,
+      String defaultHomeSubTab,
+      String calendarStartDay,
+      int monthlyStartDay,
       AppSecurityConfigModel security,
     }) startup = await security.loadStartupSettings();
 
@@ -74,6 +83,26 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
       if (!_userOverrodeHomeBalanceVisibility) {
         ref.read(homeBalanceCardVisibleProvider.notifier).state =
             startup.homeBalanceCardVisible;
+      }
+      if (!_userOverrodeDefaultHomeSubTab) {
+        ref.read(defaultHomeSubTabProvider.notifier).state =
+            startup.defaultHomeSubTab;
+        ref.read(selectedLedgerSubTabProvider.notifier).state =
+            switch (startup.defaultHomeSubTab) {
+          'calendar' => LedgerViewSubTab.calendar,
+          'monthly' => LedgerViewSubTab.monthly,
+          _ => LedgerViewSubTab.daily,
+        };
+      }
+      if (!_userOverrodeCalendarStartDay) {
+        ref.read(calendarStartDayProvider.notifier).state =
+            startup.calendarStartDay == 'sunday'
+                ? CalendarStartDay.sunday
+                : CalendarStartDay.monday;
+      }
+      if (!_userOverrodeMonthlyStartDay) {
+        ref.read(monthlyStartDayProvider.notifier).state =
+            startup.monthlyStartDay;
       }
       unawaited(
         ref
@@ -123,6 +152,39 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
   Future<void> toggleHomeBalanceCardVisible() async {
     final bool current = ref.read(homeBalanceCardVisibleProvider);
     await setHomeBalanceCardVisible(!current);
+  }
+
+  Future<void> saveDefaultHomeSubTab(String subTabKey) async {
+    _userOverrodeDefaultHomeSubTab = true;
+    _syncedInitialPreferences = true;
+    final String safe = (subTabKey == 'calendar' || subTabKey == 'monthly')
+        ? subTabKey
+        : 'daily';
+    ref.read(defaultHomeSubTabProvider.notifier).state = safe;
+    ref.read(selectedLedgerSubTabProvider.notifier).state = switch (safe) {
+      'calendar' => LedgerViewSubTab.calendar,
+      'monthly' => LedgerViewSubTab.monthly,
+      _ => LedgerViewSubTab.daily,
+    };
+    await ref.read(appSecurityServiceProvider).saveDefaultHomeSubTab(safe);
+  }
+
+  Future<void> saveCalendarStartDay(CalendarStartDay day) async {
+    _userOverrodeCalendarStartDay = true;
+    _syncedInitialPreferences = true;
+    ref.read(calendarStartDayProvider.notifier).state = day;
+    await ref.read(appSecurityServiceProvider).saveCalendarStartDay(
+          day == CalendarStartDay.sunday ? 'sunday' : 'monday',
+        );
+  }
+
+  Future<void> saveMonthlyStartDay(int day) async {
+    _userOverrodeMonthlyStartDay = true;
+    _syncedInitialPreferences = true;
+    final int safe = day.clamp(1, 28);
+    ref.read(monthlyStartDayProvider.notifier).state = safe;
+    await ref.read(appSecurityServiceProvider).saveMonthlyStartDay(safe);
+    ref.invalidate(reportsProvider);
   }
 
   Future<void> enablePinLock(String pin) async {
@@ -209,6 +271,22 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
         .syncIfEnabled(languageCode: languageCode);
   }
 
+  Future<bool> setQuickShortcutEnabled(
+    bool enabled,
+    String languageCode,
+  ) async {
+    await ref
+        .read(appSecurityServiceProvider)
+        .saveQuickShortcutEnabled(enabled);
+    await refresh();
+    return ref
+        .read(notificationReminderServiceProvider)
+        .syncQuickShortcutNotification(
+          enabled: enabled,
+          languageCode: languageCode,
+        );
+  }
+
   Future<void> disablePinLock() async {
     await ref.read(appSecurityServiceProvider).disableAppLock();
     ref.read(isAppLockedProvider.notifier).state = false;
@@ -255,6 +333,9 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
         ThemeMode themeMode,
         Locale locale,
         bool homeBalanceCardVisible,
+        String defaultHomeSubTab,
+        String calendarStartDay,
+        int monthlyStartDay,
         AppSecurityConfigModel security,
       }) startup =
           await ref.read(appSecurityServiceProvider).loadStartupSettings();
@@ -262,6 +343,14 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
       ref.read(appLocaleProvider.notifier).state = startup.locale;
       ref.read(homeBalanceCardVisibleProvider.notifier).state =
           startup.homeBalanceCardVisible;
+      ref.read(defaultHomeSubTabProvider.notifier).state =
+          startup.defaultHomeSubTab;
+      ref.read(calendarStartDayProvider.notifier).state =
+          startup.calendarStartDay == 'sunday'
+              ? CalendarStartDay.sunday
+              : CalendarStartDay.monday;
+      ref.read(monthlyStartDayProvider.notifier).state =
+          startup.monthlyStartDay;
       state = AsyncData<AppSecurityConfigModel>(startup.security);
 
       await ref.read(walletsProvider.notifier).refresh();
@@ -269,6 +358,9 @@ class SettingsNotifier extends AsyncNotifier<AppSecurityConfigModel> {
       await ref.read(transactionsProvider.notifier).refresh();
       await ref.read(debtsDirectoryProvider.notifier).refresh();
       await ref.read(ledgerOverviewProvider.notifier).refreshOverview();
+      await ref.read(recurringTransactionsProvider.notifier).refresh();
+      await ref.read(transactionTemplatesProvider.notifier).refresh();
+      await ref.read(tagsProvider.notifier).refresh();
       ref.invalidate(reportsProvider);
       await ref.read(notificationReminderServiceProvider).syncIfEnabled(
             languageCode: startup.locale.languageCode,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:table_calendar/table_calendar.dart';
+import '../../../../core/providers/app_preferences_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_motion.dart';
 import '../../../../core/utils/currency_formatter.dart';
@@ -36,6 +37,7 @@ class CalendarLedgerView extends ConsumerWidget {
     final String langCode = context.currentLanguageCode;
     final DateTime activePeriod = periodState.activePeriod;
     final DateTime selectedDay = ref.watch(selectedCalendarDayProvider);
+    final CalendarStartDay startDay = ref.watch(calendarStartDayProvider);
 
     final DateTime minCalendarDay = DateTime(2020, 1, 1);
     final DateTime maxCalendarDay = DateTime(2035, 12, 31);
@@ -69,7 +71,9 @@ class CalendarLedgerView extends ConsumerWidget {
       lastDay: calendarLastDay,
       focusedDay: focusedDay,
       headerVisible: false,
-      startingDayOfWeek: StartingDayOfWeek.monday,
+      startingDayOfWeek: startDay == CalendarStartDay.sunday
+          ? StartingDayOfWeek.sunday
+          : StartingDayOfWeek.monday,
       availableGestures: enableInternalSwipe
           ? AvailableGestures.horizontalSwipe
           : AvailableGestures.none,
@@ -92,16 +96,18 @@ class CalendarLedgerView extends ConsumerWidget {
         dowBuilder: (BuildContext context, DateTime day) {
           final String label =
               DateFormatter.shortDayName(day, localeCode: langCode);
-          final bool isWeekend = day.weekday == DateTime.sunday;
+          final Color dowColor = switch (day.weekday) {
+            DateTime.sunday => AppColors.negative(context),
+            DateTime.saturday => AppColors.mutation(context),
+            _ => AppColors.textSecondary(context),
+          };
           return Center(
             child: Text(
               label,
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: isWeekend
-                    ? AppColors.negative(context)
-                    : AppColors.textSecondary(context),
+                color: dowColor,
               ),
             ),
           );

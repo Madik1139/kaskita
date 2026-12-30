@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/providers/app_preferences_provider.dart';
@@ -25,10 +26,10 @@ import 'widgets/settings_preferences_cards.dart';
 import 'widgets/whats_new_sheet.dart';
 
 /// Tampilan Tab 4 (Pengaturan):
-/// - Preferensi Bahasa & Tema
-/// - Manajemen Dompet & Kategori
+/// - Preferensi Bahasa, Tema, Tampilan Awal Beranda, & Hari Awal Kalender
+/// - Manajemen Dompet, Kategori, & Transaksi Berulang
 /// - Keamanan Aplikasi (PIN 6 Digit / Biometrik) & Pengingat Jatuh Tempo
-/// - Cadangkan / Pulihkan Data, Ekspor CSV, & Reset Data (Rp0)
+/// - Cadangkan / Pulihkan Data & Ekspor Laporan / e-Statement
 /// - Cek Pembaruan Aplikasi OTA via GitHub Releases
 class SettingsTabView extends ConsumerStatefulWidget {
   const SettingsTabView({super.key});
@@ -165,46 +166,6 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
     });
   }
 
-  Future<void> _confirmAndResetAllData() async {
-    final AppLocalizations l10n = context.l10n;
-    final bool? confirmed = await AppMotion.showSmoothDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(l10n.resetDataConfirmTitle),
-        content: Text(l10n.resetDataConfirmSubtitle),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.negative(ctx),
-              foregroundColor: AppColors.onNegative(ctx),
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(l10n.resetDataConfirmBtn),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) {
-      return;
-    }
-    if (!await _verifyPinIfLockEnabled()) {
-      return;
-    }
-    await _runWithFeedback('reset', () async {
-      await ref.read(settingsProvider.notifier).resetAllFinancialData();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.resetDataSuccessMsg)),
-        );
-      }
-    });
-  }
-
   Future<void> _checkOtaUpdates() async {
     if (_isBusy) {
       return;
@@ -243,6 +204,92 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
               release.downloadUrl ?? release.releaseUrl,
             );
       }),
+    );
+  }
+
+  Future<void> _shareApp() async {
+    final AppLocalizations l10n = context.l10n;
+    await SharePlus.instance.share(
+      ShareParams(
+        text: l10n.shareAppMessage(AppConstants.githubReleasesWebUrl),
+        subject: AppConstants.appName,
+      ),
+    );
+  }
+
+  Future<void> _showPrivacyPolicySheet() async {
+    final AppLocalizations l10n = context.l10n;
+    await AppMotion.showSmoothBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (BuildContext ctx) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border(ctx),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: <Widget>[
+                  Icon(
+                    LucideIcons.shieldCheck,
+                    size: 19,
+                    color: AppColors.accent(ctx),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.privacyPolicyMenuTitle,
+                      style: Theme.of(ctx).textTheme.titleMedium,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.close,
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    icon: const Icon(LucideIcons.x, size: 18),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              TactileCard(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.privacyPolicyBody1,
+                      style: Theme.of(ctx).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      l10n.privacyPolicyBody2,
+                      style: Theme.of(ctx).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      l10n.privacyPolicyBody3,
+                      style: Theme.of(ctx).textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -374,36 +421,6 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          TactileCard(
-            padding: EdgeInsets.zero,
-            borderColor: AppColors.negative(context).withValues(alpha: 0.45),
-            child: ListTile(
-              enabled: !_isBusy || _busyAction == 'reset',
-              leading: Icon(
-                LucideIcons.rotateCcw,
-                size: 19,
-                color: AppColors.negative(context),
-              ),
-              title: Text(
-                l10n.resetDataTitle,
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.negative(context),
-                ),
-              ),
-              subtitle: Text(
-                l10n.resetDataSubtitle,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              trailing: _buildTrailingFor(
-                'reset',
-                LucideIcons.chevronRight,
-                color: AppColors.negative(context),
-              ),
-              onTap: _confirmAndResetAllData,
-            ),
-          ),
           const SizedBox(height: 18),
           _buildSectionHeader(context, l10n.helpAndFeedbackSectionTitle),
           const SizedBox(height: 8),
@@ -451,6 +468,63 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
                   ),
                   trailing: const Icon(LucideIcons.chevronRight, size: 16),
                   onTap: () => FeedbackSheet.show(context),
+                ),
+                const Divider(),
+                ListTile(
+                  key: const Key('settings_share_app_tile'),
+                  leading: Icon(
+                    LucideIcons.share2,
+                    size: 19,
+                    color: AppColors.accent(context),
+                  ),
+                  title: Text(
+                    l10n.shareAppMenuTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    l10n.shareAppMenuSubtitle,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                  onTap: _shareApp,
+                ),
+                const Divider(),
+                ListTile(
+                  key: const Key('settings_privacy_policy_tile'),
+                  leading: Icon(
+                    LucideIcons.shieldCheck,
+                    size: 19,
+                    color: AppColors.accent(context),
+                  ),
+                  title: Text(
+                    l10n.privacyPolicyMenuTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    l10n.privacyPolicyMenuSubtitle,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                  onTap: _showPrivacyPolicySheet,
+                ),
+                const Divider(),
+                ListTile(
+                  key: const Key('settings_licenses_tile'),
+                  leading: const Icon(LucideIcons.fileCode, size: 19),
+                  title: Text(
+                    l10n.openSourceLicensesTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    l10n.openSourceLicensesSubtitle,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  trailing: const Icon(LucideIcons.chevronRight, size: 16),
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: AppConstants.appName,
+                    applicationVersion: 'v${AppConstants.appVersion}',
+                  ),
                 ),
               ],
             ),

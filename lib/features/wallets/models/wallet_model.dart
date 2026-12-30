@@ -8,6 +8,7 @@ class WalletModel extends Equatable {
     required this.initialBalance,
     required this.currentBalance,
     this.isArchived = false,
+    this.excludeFromTotal = false,
     this.createdAt = '',
   });
 
@@ -19,6 +20,7 @@ class WalletModel extends Equatable {
       initialBalance: (map['initial_balance'] as int?) ?? 0,
       currentBalance: (map['current_balance'] as int?) ?? 0,
       isArchived: ((map['is_archived'] as int?) ?? 0) == 1,
+      excludeFromTotal: ((map['exclude_from_total'] as int?) ?? 0) == 1,
       createdAt: (map['created_at'] as String?) ?? '',
     );
   }
@@ -29,6 +31,7 @@ class WalletModel extends Equatable {
   final int initialBalance;
   final int currentBalance;
   final bool isArchived;
+  final bool excludeFromTotal;
   final String createdAt;
 
   WalletModel copyWith({
@@ -38,6 +41,7 @@ class WalletModel extends Equatable {
     int? initialBalance,
     int? currentBalance,
     bool? isArchived,
+    bool? excludeFromTotal,
     String? createdAt,
   }) {
     return WalletModel(
@@ -47,6 +51,7 @@ class WalletModel extends Equatable {
       initialBalance: initialBalance ?? this.initialBalance,
       currentBalance: currentBalance ?? this.currentBalance,
       isArchived: isArchived ?? this.isArchived,
+      excludeFromTotal: excludeFromTotal ?? this.excludeFromTotal,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -59,6 +64,7 @@ class WalletModel extends Equatable {
       'initial_balance': initialBalance,
       'current_balance': currentBalance,
       'is_archived': isArchived ? 1 : 0,
+      'exclude_from_total': excludeFromTotal ? 1 : 0,
       'created_at': createdAt,
     };
   }
@@ -71,6 +77,7 @@ class WalletModel extends Equatable {
         initialBalance,
         currentBalance,
         isArchived,
+        excludeFromTotal,
         createdAt,
       ];
 }
@@ -97,7 +104,9 @@ class FinancialIndicatorsModel extends Equatable {
     int selected = 0;
     for (final WalletModel w in wallets) {
       if (!w.isArchived) {
-        total += w.currentBalance;
+        if (!w.excludeFromTotal) {
+          total += w.currentBalance;
+        }
         if (selectedWalletId != null && w.id == selectedWalletId) {
           selected = w.currentBalance;
         }

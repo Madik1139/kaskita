@@ -14,6 +14,8 @@ class TransactionFormAppBar extends StatelessWidget
     required this.isSubmitting,
     required this.readyToSave,
     required this.onSaveOrNext,
+    this.onSaveAndContinue,
+    this.onOpenTemplates,
     this.editingFriendShare = false,
     this.isLocked = false,
     this.onDelete,
@@ -26,6 +28,8 @@ class TransactionFormAppBar extends StatelessWidget
   final bool editingFriendShare;
   final bool isLocked;
   final VoidCallback onSaveOrNext;
+  final VoidCallback? onSaveAndContinue;
+  final VoidCallback? onOpenTemplates;
   final VoidCallback? onDelete;
 
   @override
@@ -39,6 +43,38 @@ class TransactionFormAppBar extends StatelessWidget
         isEditing ? l10n.editTransactionTitle : l10n.recordTransactionBtn,
       ),
       actions: <Widget>[
+        if (!isEditing && !isLocked && onOpenTemplates != null)
+          IconButton(
+            key: const Key('trx_form_templates_btn'),
+            tooltip: l10n.templatesTooltip,
+            visualDensity: VisualDensity.compact,
+            onPressed: isSubmitting ? null : onOpenTemplates,
+            icon: Icon(
+              LucideIcons.star,
+              size: 19,
+              color: AppColors.textSecondary(context),
+            ),
+          ),
+        if (!isEditing &&
+            !isLocked &&
+            !editingFriendShare &&
+            readyToSave &&
+            onSaveAndContinue != null)
+          Tooltip(
+            message: l10n.saveAndContinueTooltip,
+            child: TextButton(
+              key: const Key('trx_form_save_and_continue_btn'),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+              onPressed: isSubmitting ? null : onSaveAndContinue,
+              child: Text(
+                l10n.saveAndContinueBtn,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
         if (isEditing && !isLocked && onDelete != null)
           IconButton(
             tooltip: l10n.delete,
@@ -51,8 +87,12 @@ class TransactionFormAppBar extends StatelessWidget
           ),
         if (!isLocked)
           Padding(
-            padding: const EdgeInsets.only(right: 10),
+            padding: const EdgeInsets.only(right: 8),
             child: TextButton.icon(
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
               onPressed: isSubmitting ? null : onSaveOrNext,
               icon: const Icon(LucideIcons.check, size: 17),
               label: Text(
@@ -86,6 +126,8 @@ class TransactionFormHeader extends StatelessWidget {
     required this.onPickTrxDate,
     required this.onPickTrxTime,
     required this.onSelectQuickDate,
+    this.makeRecurring = false,
+    this.onToggleMakeRecurring,
     super.key,
   });
 
@@ -95,6 +137,8 @@ class TransactionFormHeader extends StatelessWidget {
   final DateTime trxDate;
   final bool hasExplicitTime;
   final bool isAmountFocused;
+  final bool makeRecurring;
+  final VoidCallback? onToggleMakeRecurring;
   final ValueChanged<String> onSelectMode;
   final VoidCallback onOpenTransfer;
   final VoidCallback onFocusTotalAmount;
@@ -259,6 +303,44 @@ class TransactionFormHeader extends StatelessWidget {
                           selected: isToday,
                           onTap: () => onSelectQuickDate(today),
                         ),
+                        if (!isEditing &&
+                            (trxType == 'EXPENSE' || trxType == 'INCOME') &&
+                            onToggleMakeRecurring != null) ...<Widget>[
+                          const SizedBox(width: 4),
+                          Tooltip(
+                            message: l10n.makeRecurringTooltip,
+                            child: InkWell(
+                              key: const Key('trx_form_make_recurring_btn'),
+                              onTap: onToggleMakeRecurring,
+                              borderRadius: BorderRadius.circular(6),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: makeRecurring
+                                      ? AppColors.accent(context)
+                                          .withValues(alpha: 0.14)
+                                      : AppColors.surfaceSecondary(context),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color: makeRecurring
+                                        ? AppColors.accent(context)
+                                        : AppColors.border(context),
+                                  ),
+                                ),
+                                child: Icon(
+                                  LucideIcons.repeat,
+                                  size: 14,
+                                  color: makeRecurring
+                                      ? AppColors.accent(context)
+                                      : AppColors.textSecondary(context),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -267,6 +349,41 @@ class TransactionFormHeader extends StatelessWidget {
             ],
           ),
         ),
+        if (!isEditing &&
+            makeRecurring &&
+            (trxType == 'EXPENSE' || trxType == 'INCOME')) ...<Widget>[
+          const SizedBox(height: 6),
+          Container(
+            key: const Key('trx_form_recurring_banner'),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.accent(context).withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: AppColors.accent(context).withValues(alpha: 0.35),
+              ),
+            ),
+            child: Row(
+              children: <Widget>[
+                Icon(
+                  LucideIcons.repeat,
+                  size: 14,
+                  color: AppColors.accent(context),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.makeRecurringSubtitle(trxDate.day),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.accent(context),
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 6),
         // Field Nominal Terpisah
         TactileCard(

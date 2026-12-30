@@ -49,6 +49,28 @@ class CategoriesNotifier extends AsyncNotifier<List<CategoryModel>> {
     await _syncAfterCategoryMutation();
   }
 
+  Future<void> updateCategory({
+    required int id,
+    required String name,
+    required String iconName,
+    required String colorHex,
+  }) async {
+    await ref.read(categoryRepositoryProvider).updateCategory(
+          id: id,
+          name: name,
+          iconName: iconName,
+          colorHex: colorHex,
+        );
+    await _syncAfterCategoryMutation();
+  }
+
+  Future<void> reorderCategories(List<int> orderedCategoryIds) async {
+    await ref
+        .read(categoryRepositoryProvider)
+        .reorderCategories(orderedCategoryIds);
+    await _syncAfterCategoryMutation();
+  }
+
   Future<void> deleteCustomCategory(int id) async {
     await ref.read(categoryRepositoryProvider).deleteCustomCategory(id);
     await _syncAfterCategoryMutation();
