@@ -34,6 +34,7 @@ class ReleaseNotesService {
     AppReleaseNoteEntry(
       version: '1.11.1',
       dateLabel: '30 Des 2026',
+      hasGuide: true,
       highlightsId: <String>[
         'Pembaruan aplikasi kini berjalan langsung di dalam KasKita tanpa perlu keluar ke browser, lengkap dengan bilah progres unduhan dan pemasangan otomatis saat selesai.',
         'Tetap tersedia tombol cadangan Pasang Pembaruan, Coba Lagi, dan Unduh via Browser apabila pemasangan otomatis terhenti atau izin belum aktif.',

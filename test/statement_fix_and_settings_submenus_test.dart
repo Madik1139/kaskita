@@ -479,8 +479,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        final AppReleaseNoteEntry currentNote =
+            ReleaseNotesService(DatabaseHelper.instance).currentReleaseNote();
         expect(find.byKey(const Key('whats_new_title')), findsOneWidget);
-        expect(find.byKey(const Key('whats_new_open_guide_btn')), findsOneWidget);
+        expect(
+          find.byKey(const Key('whats_new_open_guide_btn')),
+          currentNote.hasGuide ? findsOneWidget : findsNothing,
+        );
         expect(find.byKey(const Key('whats_new_got_it_btn')), findsOneWidget);
         expect(find.text('VERSI SEBELUMNYA'), findsOneWidget);
       },
