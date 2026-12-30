@@ -2434,4 +2434,47 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get quickShortcutDisabledMsg => 'Pintasan notifikasi cepat dimatikan.';
+
+  @override
+  String get errOtaDownloadFailed =>
+      'Gagal mengunduh file pembaruan. Periksa koneksi internet Anda lalu coba lagi.';
+
+  @override
+  String get errOtaInstallFailed =>
+      'Gagal membuka pemasang otomatis. Ketuk \'Pasang Pembaruan\' untuk mencoba lagi atau unduh lewat browser.';
+
+  @override
+  String get otaDownloadAndInstallBtn => 'Unduh & Pasang';
+
+  @override
+  String get otaDownloadingTitle => 'Mengunduh pembaruan...';
+
+  @override
+  String get otaCancelDownloadBtn => 'Batal';
+
+  @override
+  String get otaReadyToInstallTitle => 'Unduhan Selesai';
+
+  @override
+  String get otaReadyToInstallBody =>
+      'Pemasangan dibuka otomatis. Jika jendela instalasi tidak muncul atau tertutup, ketuk \'Pasang Pembaruan\' di bawah tanpa perlu mengunduh ulang.';
+
+  @override
+  String get otaInstallNowBtn => 'Pasang Pembaruan';
+
+  @override
+  String get otaPermissionRequiredTitle => 'Izin Pemasangan Diperlukan';
+
+  @override
+  String get otaPermissionRequiredBody =>
+      'Aktifkan \'Izinkan dari sumber ini\' di Pengaturan Android untuk KasKita, lalu kembali ke aplikasi agar pemasangan berjalan otomatis.';
+
+  @override
+  String get otaOpenPermissionSettingsBtn => 'Buka Pengaturan Izin';
+
+  @override
+  String get otaRetryDownloadBtn => 'Coba Lagi';
+
+  @override
+  String get otaDownloadViaBrowserBtn => 'Unduh via Browser';
 }

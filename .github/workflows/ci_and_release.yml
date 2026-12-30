@@ -180,18 +180,21 @@ jobs:
         run: flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/app/outputs/symbols
 
       - name: Rename Split APK Artifacts
+        shell: bash
         run: |
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk kaskita-arm64-v8a.apk
-          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk kaskita-armeabi-v7a.apk
-          ls -lh kaskita-*.apk
+          TAG="${{ steps.release_meta.outputs.tag }}"
+          VER="${TAG#v}"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "KasKita-v${VER}-arm64-v8a.apk"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "KasKita-v${VER}-armeabi-v7a.apk"
+          ls -lh KasKita-v*.apk
 
       - name: Upload Artifacts (Split APKs & User Manual PDF)
         uses: actions/upload-artifact@v4
         with:
           name: kaskita-bundle
           path: |
-            kaskita-arm64-v8a.apk
-            kaskita-armeabi-v7a.apk
+            KasKita-v*-arm64-v8a.apk
+            KasKita-v*-armeabi-v7a.apk
             Panduan_Pengguna_KasKita.pdf
 
   publish_release:
@@ -216,7 +219,7 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            kaskita-arm64-v8a.apk
-            kaskita-armeabi-v7a.apk
+            KasKita-${{ needs.verify_and_build.outputs.tag }}-arm64-v8a.apk
+            KasKita-${{ needs.verify_and_build.outputs.tag }}-armeabi-v7a.apk
             Panduan_Pengguna_KasKita.pdf
 

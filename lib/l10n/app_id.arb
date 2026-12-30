@@ -1233,5 +1233,18 @@
   "quickShortcutToggleTitle": "Pintasan Notifikasi Cepat",
   "quickShortcutToggleSubtitle": "Tampilkan pintasan senyap di bilah notifikasi untuk langsung membuka form catat (+)",
   "quickShortcutEnabledMsg": "Pintasan notifikasi cepat aktif.",
-  "quickShortcutDisabledMsg": "Pintasan notifikasi cepat dimatikan."
+  "quickShortcutDisabledMsg": "Pintasan notifikasi cepat dimatikan.",
+  "errOtaDownloadFailed": "Gagal mengunduh file pembaruan. Periksa koneksi internet Anda lalu coba lagi.",
+  "errOtaInstallFailed": "Gagal membuka pemasang otomatis. Ketuk 'Pasang Pembaruan' untuk mencoba lagi atau unduh lewat browser.",
+  "otaDownloadAndInstallBtn": "Unduh & Pasang",
+  "otaDownloadingTitle": "Mengunduh pembaruan...",
+  "otaCancelDownloadBtn": "Batal",
+  "otaReadyToInstallTitle": "Unduhan Selesai",
+  "otaReadyToInstallBody": "Pemasangan dibuka otomatis. Jika jendela instalasi tidak muncul atau tertutup, ketuk 'Pasang Pembaruan' di bawah tanpa perlu mengunduh ulang.",
+  "otaInstallNowBtn": "Pasang Pembaruan",
+  "otaPermissionRequiredTitle": "Izin Pemasangan Diperlukan",
+  "otaPermissionRequiredBody": "Aktifkan 'Izinkan dari sumber ini' di Pengaturan Android untuk KasKita, lalu kembali ke aplikasi agar pemasangan berjalan otomatis.",
+  "otaOpenPermissionSettingsBtn": "Buka Pengaturan Izin",
+  "otaRetryDownloadBtn": "Coba Lagi",
+  "otaDownloadViaBrowserBtn": "Unduh via Browser"
 }

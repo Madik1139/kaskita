@@ -202,7 +202,8 @@ class OtaUpdateService {
           pathLower.startsWith('$expectedPrefix/');
     }
     return host == 'objects.githubusercontent.com' ||
-        host == 'release-assets.githubusercontent.com';
+        host == 'release-assets.githubusercontent.com' ||
+        host == 'github-releases.githubusercontent.com';
   }
 
   /// Memeriksa kebijakan pembaruan wajib dari catatan rilis GitHub Releases:

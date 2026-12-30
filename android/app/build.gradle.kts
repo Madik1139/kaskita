@@ -89,3 +89,39 @@ flutter {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
+
+// Salin hasil build APK release dengan penamaan standar KasKita-v{versi}-{abi}.apk
+// sambil mempertahankan berkas app-*-release.apk agar `flutter build` / `flutter install` tetap kompatibel.
+tasks.matching { it.name == "assembleRelease" }.configureEach {
+    doLast {
+        val rawVersion = (android.defaultConfig.versionName ?: "1.0.0")
+            .trim()
+            .removePrefix("v")
+            .removePrefix("V")
+        val apkNameMap = mapOf(
+            "app-arm64-v8a-release.apk" to "KasKita-v$rawVersion-arm64-v8a.apk",
+            "app-armeabi-v7a-release.apk" to "KasKita-v$rawVersion-armeabi-v7a.apk",
+            "app-x86_64-release.apk" to "KasKita-v$rawVersion-x86_64.apk",
+            "app-release.apk" to "KasKita-v$rawVersion-universal.apk",
+        )
+        val outputDirs = listOf(
+            layout.buildDirectory.dir("outputs/apk/release").get().asFile,
+            rootProject.file("../build/app/outputs/flutter-apk"),
+        )
+        for (dir in outputDirs) {
+            if (!dir.exists() || !dir.isDirectory) continue
+            dir.listFiles { file ->
+                file.isFile &&
+                    file.name.startsWith("KasKita-v") &&
+                    file.name.endsWith(".apk")
+            }?.forEach { stale -> stale.delete() }
+
+            for ((sourceName, targetName) in apkNameMap) {
+                val sourceFile = dir.resolve(sourceName)
+                if (sourceFile.exists() && sourceFile.isFile) {
+                    sourceFile.copyTo(dir.resolve(targetName), overwrite = true)
+                }
+            }
+        }
+    }
+}

@@ -33,6 +33,8 @@ enum AppErrorCode {
   otaCheckFailed,
   otaRateLimited,
   otaNoReleaseFound,
+  otaDownloadFailed,
+  otaInstallFailed,
   voiceInputUnavailable,
   voicePermissionDenied,
   receiptScanFailed,
@@ -114,6 +116,10 @@ class AppException implements Exception {
         return l10n.errOtaRateLimited;
       case AppErrorCode.otaNoReleaseFound:
         return l10n.errOtaNoReleaseFound;
+      case AppErrorCode.otaDownloadFailed:
+        return l10n.errOtaDownloadFailed;
+      case AppErrorCode.otaInstallFailed:
+        return l10n.errOtaInstallFailed;
       case AppErrorCode.voiceInputUnavailable:
         return l10n.errVoiceInputUnavailable;
       case AppErrorCode.voicePermissionDenied:

@@ -23,9 +23,26 @@ class FeedbackSheet extends StatelessWidget {
     );
   }
 
-  String _versionSummary() {
-    final String os = Platform.operatingSystem;
+  static String buildVersionSummary({String? osName}) {
+    final String os = osName ?? Platform.operatingSystem;
     return '${AppConstants.appName} v${AppConstants.appVersion} ($os)';
+  }
+
+  /// Membentuk URI `mailto:` ke alamat email masukan resmi KasKita.
+  static Uri buildMailtoUri({required bool isEn, String? osName}) {
+    final String summary = buildVersionSummary(osName: osName);
+    final String subject = isEn
+        ? 'KasKita Feedback (v${AppConstants.appVersion})'
+        : 'Masukan & Saran KasKita (v${AppConstants.appVersion})';
+    final String body = isEn
+        ? 'App: $summary\n\nFeedback / Bug Report:\n'
+        : 'Aplikasi: $summary\n\nMasukan / Laporan Kendala:\n';
+    return Uri(
+      scheme: 'mailto',
+      path: AppConstants.feedbackEmail,
+      query:
+          'subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}',
+    );
   }
 
   Future<void> _openGithubIssues(BuildContext context) async {
@@ -38,16 +55,7 @@ class FeedbackSheet extends StatelessWidget {
 
   Future<void> _openEmail(BuildContext context) async {
     final bool isEn = context.currentLanguageCode.toLowerCase().startsWith('en');
-    final String subject = isEn
-        ? 'KasKita Feedback (v${AppConstants.appVersion})'
-        : 'Masukan & Saran KasKita (v${AppConstants.appVersion})';
-    final String body = isEn
-        ? 'App: ${_versionSummary()}\n\nFeedback / Bug Report:\n'
-        : 'Aplikasi: ${_versionSummary()}\n\nMasukan / Laporan Kendala:\n';
-    final Uri mailUri = Uri(
-      scheme: 'mailto',
-      query: 'subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}',
-    );
+    final Uri mailUri = buildMailtoUri(isEn: isEn);
     await launchUrl(mailUri, mode: LaunchMode.externalApplication);
     if (context.mounted) {
       Navigator.of(context).pop();
@@ -57,7 +65,7 @@ class FeedbackSheet extends StatelessWidget {
   Future<void> _copyVersionInfo(BuildContext context) async {
     final AppLocalizations l10n = context.l10n;
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    await Clipboard.setData(ClipboardData(text: _versionSummary()));
+    await Clipboard.setData(ClipboardData(text: buildVersionSummary()));
     if (!context.mounted) return;
     Navigator.of(context).pop();
     messenger.hideCurrentSnackBar();
@@ -139,7 +147,8 @@ class FeedbackSheet extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: Text(
-                      l10n.feedbackEmailSubtitle,
+                      '${AppConstants.feedbackEmail} • '
+                      '${l10n.feedbackEmailSubtitle}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     trailing: const Icon(LucideIcons.externalLink, size: 16),

@@ -126,11 +126,11 @@ void main() {
       expect(find.text('Pintasan Notifikasi Cepat'), findsOneWidget);
     });
 
-    test('ReleaseNotesService includes current v1.11.0 release notes', () {
+    test('ReleaseNotesService includes current appVersion release notes', () {
       final ReleaseNotesService notes =
           ReleaseNotesService(DatabaseHelper.instance);
       final AppReleaseNoteEntry current = notes.currentReleaseNote();
-      expect(current.version, '1.11.0');
+      expect(current.version, AppConstants.appVersion);
       expect(current.highlightsFor('id').length, greaterThanOrEqualTo(4));
       expect(current.highlightsFor('en').length, greaterThanOrEqualTo(4));
     });

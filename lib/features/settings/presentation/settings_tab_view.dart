@@ -199,6 +199,7 @@ class _SettingsTabViewState extends ConsumerState<SettingsTabView> {
       context,
       release: release,
       showIgnoreOption: false,
+      apkInstaller: ref.read(otaApkInstallerServiceProvider),
       onDownload: () => _runWithFeedback('ota', () async {
         await ref.read(otaUpdateServiceProvider).openReleaseUrl(
               release.downloadUrl ?? release.releaseUrl,

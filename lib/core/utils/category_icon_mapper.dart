@@ -9,28 +9,61 @@ class CategoryIconMapper {
 
   /// Katalog ikon Lucide yang dapat dipilih pengguna saat menambah/mengubah kategori.
   static const List<String> selectableIconNames = <String>[
+    // Makan & Minum
     'utensils',
     'coffee',
+    'cup_soda',
+    'cake',
+    // Transportasi & Perjalanan
     'car',
     'bike',
+    'bus',
+    'train',
     'fuel',
+    'plane',
+    'luggage',
+    // Belanja, Fashion, & Kecantikan
     'shopping_bag',
     'shopping_cart',
     'shirt',
+    'sparkles',
+    'scissors',
+    'flower',
+    'gem',
+    'bath',
+    // Tagihan, Rumah Tangga, & Gadget
     'zap',
+    'droplets',
     'wifi',
     'smartphone',
+    'laptop',
     'home',
+    'sofa',
+    'washing_machine',
+    'wrench',
+    'package',
+    // Kesehatan & Olahraga
     'heart_pulse',
+    'pill',
+    'stethoscope',
+    'dumbbell',
+    // Pendidikan, Hiburan, & Hobi
     'graduation_cap',
+    'book_open',
     'gamepad',
-    'plane',
     'film',
     'music',
-    'dumbbell',
-    'paw_print',
+    'ticket',
+    'camera',
+    'palette',
+    // Keluarga, Sosial, & Ibadah
+    'heart',
     'baby',
-    'wrench',
+    'paw_print',
+    'users',
+    'heart_handshake',
+    'moon_star',
+    // Pemasukan, Keuangan, & Lainnya
     'briefcase',
     'store',
     'gift',
@@ -39,6 +72,9 @@ class CategoryIconMapper {
     'coins',
     'wallet',
     'landmark',
+    'credit_card',
+    'receipt',
+    'shield',
     'plus_circle',
     'more_horizontal',
   ];
@@ -63,30 +99,66 @@ class CategoryIconMapper {
     switch (iconName) {
       case 'utensils':
         return LucideIcons.utensils;
+      case 'cup_soda':
+        return LucideIcons.cupSoda;
+      case 'cake':
+        return LucideIcons.cake;
       case 'car':
         return LucideIcons.car;
       case 'bike':
         return LucideIcons.bike;
+      case 'bus':
+        return LucideIcons.bus;
+      case 'train':
+        return LucideIcons.trainFront;
       case 'fuel':
         return LucideIcons.fuel;
+      case 'luggage':
+        return LucideIcons.luggage;
       case 'shopping_bag':
         return LucideIcons.shoppingBag;
       case 'shopping_cart':
         return LucideIcons.shoppingCart;
       case 'shirt':
         return LucideIcons.shirt;
+      case 'sparkles':
+        return LucideIcons.sparkles;
+      case 'scissors':
+        return LucideIcons.scissors;
+      case 'flower':
+        return LucideIcons.flower2;
+      case 'gem':
+        return LucideIcons.gem;
+      case 'bath':
+        return LucideIcons.bath;
       case 'zap':
         return LucideIcons.zap;
+      case 'droplets':
+        return LucideIcons.droplets;
       case 'wifi':
         return LucideIcons.wifi;
       case 'coffee':
         return LucideIcons.coffee;
+      case 'laptop':
+        return LucideIcons.laptop;
       case 'home':
         return LucideIcons.house;
+      case 'sofa':
+        return LucideIcons.sofa;
+      case 'washing_machine':
+        return LucideIcons.washingMachine;
+      case 'package':
+        return LucideIcons.package;
       case 'heart_pulse':
         return LucideIcons.heartPulse;
+      case 'pill':
+        return LucideIcons.pill;
+      case 'stethoscope':
+        return LucideIcons.stethoscope;
       case 'graduation_cap':
         return LucideIcons.graduationCap;
+      case 'book_open':
+        return LucideIcons.bookOpen;
       case 'gamepad':
         return LucideIcons.gamepad2;
       case 'plane':
@@ -95,12 +167,26 @@ class CategoryIconMapper {
         return LucideIcons.film;
       case 'music':
         return LucideIcons.music;
+      case 'ticket':
+        return LucideIcons.ticket;
+      case 'camera':
+        return LucideIcons.camera;
+      case 'palette':
+        return LucideIcons.palette;
       case 'dumbbell':
         return LucideIcons.dumbbell;
+      case 'heart':
+        return LucideIcons.heart;
       case 'paw_print':
         return LucideIcons.pawPrint;
       case 'baby':
         return LucideIcons.baby;
+      case 'users':
+        return LucideIcons.users;
+      case 'heart_handshake':
+        return LucideIcons.heartHandshake;
+      case 'moon_star':
+        return LucideIcons.moonStar;
       case 'wrench':
         return LucideIcons.wrench;
       case 'briefcase':
@@ -121,6 +207,12 @@ class CategoryIconMapper {
         return LucideIcons.wallet;
       case 'landmark':
         return LucideIcons.landmark;
+      case 'credit_card':
+        return LucideIcons.creditCard;
+      case 'receipt':
+        return LucideIcons.receipt;
+      case 'shield':
+        return LucideIcons.shield;
       case 'smartphone':
         return LucideIcons.smartphone;
       case 'arrow_left_right':

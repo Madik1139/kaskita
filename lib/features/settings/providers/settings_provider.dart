@@ -15,6 +15,7 @@ import '../../wallets/providers/wallet_provider.dart';
 import '../data/app_security_service.dart';
 import '../data/backup_restore_service.dart';
 import '../data/notification_reminder_service.dart';
+import '../data/ota_apk_installer_service.dart';
 import '../data/ota_update_service.dart';
 import '../models/settings_models.dart';
 
@@ -38,6 +39,11 @@ final Provider<NotificationReminderService> notificationReminderServiceProvider 
 
 final Provider<OtaUpdateService> otaUpdateServiceProvider =
     Provider<OtaUpdateService>((Ref ref) => const OtaUpdateService());
+
+final Provider<OtaApkInstallerService> otaApkInstallerServiceProvider =
+    Provider<OtaApkInstallerService>(
+  (Ref ref) => const OtaApkInstallerService(),
+);
 
 /// Menandakan apakah sesi aplikasi saat ini terkunci (default `true` agar
 /// cold-start tidak pernah membocorkan layar utama sebelum verifikasi PIN).

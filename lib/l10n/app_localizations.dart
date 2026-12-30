@@ -4337,6 +4337,84 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pintasan notifikasi cepat dimatikan.'**
   String get quickShortcutDisabledMsg;
+
+  /// No description provided for @errOtaDownloadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal mengunduh file pembaruan. Periksa koneksi internet Anda lalu coba lagi.'**
+  String get errOtaDownloadFailed;
+
+  /// No description provided for @errOtaInstallFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuka pemasang otomatis. Ketuk \'Pasang Pembaruan\' untuk mencoba lagi atau unduh lewat browser.'**
+  String get errOtaInstallFailed;
+
+  /// No description provided for @otaDownloadAndInstallBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh & Pasang'**
+  String get otaDownloadAndInstallBtn;
+
+  /// No description provided for @otaDownloadingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengunduh pembaruan...'**
+  String get otaDownloadingTitle;
+
+  /// No description provided for @otaCancelDownloadBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Batal'**
+  String get otaCancelDownloadBtn;
+
+  /// No description provided for @otaReadyToInstallTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduhan Selesai'**
+  String get otaReadyToInstallTitle;
+
+  /// No description provided for @otaReadyToInstallBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemasangan dibuka otomatis. Jika jendela instalasi tidak muncul atau tertutup, ketuk \'Pasang Pembaruan\' di bawah tanpa perlu mengunduh ulang.'**
+  String get otaReadyToInstallBody;
+
+  /// No description provided for @otaInstallNowBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Pasang Pembaruan'**
+  String get otaInstallNowBtn;
+
+  /// No description provided for @otaPermissionRequiredTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Izin Pemasangan Diperlukan'**
+  String get otaPermissionRequiredTitle;
+
+  /// No description provided for @otaPermissionRequiredBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktifkan \'Izinkan dari sumber ini\' di Pengaturan Android untuk KasKita, lalu kembali ke aplikasi agar pemasangan berjalan otomatis.'**
+  String get otaPermissionRequiredBody;
+
+  /// No description provided for @otaOpenPermissionSettingsBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Pengaturan Izin'**
+  String get otaOpenPermissionSettingsBtn;
+
+  /// No description provided for @otaRetryDownloadBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba Lagi'**
+  String get otaRetryDownloadBtn;
+
+  /// No description provided for @otaDownloadViaBrowserBtn.
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh via Browser'**
+  String get otaDownloadViaBrowserBtn;
 }
 
 class _AppLocalizationsDelegate

@@ -211,6 +211,7 @@ class _FoundationWorkspaceScreenState
             context,
             release: pendingUpdate,
             showIgnoreOption: true,
+            apkInstaller: ref.read(otaApkInstallerServiceProvider),
             onDownload: () async {
               try {
                 await otaService.openReleaseUrl(

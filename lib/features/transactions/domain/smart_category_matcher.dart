@@ -223,6 +223,37 @@ class SmartCategoryMatcher {
       'reward',
       'dividen',
     ],
+    'sparkles': <String>[
+      'kecantikan',
+      'skincare',
+      'makeup',
+      'kosmetik',
+      'cosmetic',
+      'serum',
+      'sunscreen',
+      'facial',
+      'parfum',
+      'sociolla',
+      'beauty',
+    ],
+    'scissors': <String>[
+      'salon',
+      'barbershop',
+      'potong rambut',
+      'pangkas',
+      'creambath',
+      'haircut',
+    ],
+    'washing_machine': <String>['laundry', 'cuci baju', 'setrika'],
+    'heart_handshake': <String>[
+      'donasi',
+      'sedekah',
+      'zakat',
+      'infaq',
+      'sumbangan',
+      'charity',
+    ],
+    'book_open': <String>['buku', 'kursus', 'les', 'spp', 'kuliah', 'sekolah'],
   };
 
   /// Mencari ID kategori paling relevan untuk [trxType] berdasarkan [rawText].

@@ -2427,4 +2427,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quickShortcutDisabledMsg =>
       'Quick notification shortcut disabled.';
+
+  @override
+  String get errOtaDownloadFailed =>
+      'Failed to download the update file. Check your internet connection and try again.';
+
+  @override
+  String get errOtaInstallFailed =>
+      'Could not launch the automatic installer. Tap \'Install Update\' to retry or download via browser.';
+
+  @override
+  String get otaDownloadAndInstallBtn => 'Download & Install';
+
+  @override
+  String get otaDownloadingTitle => 'Downloading update...';
+
+  @override
+  String get otaCancelDownloadBtn => 'Cancel';
+
+  @override
+  String get otaReadyToInstallTitle => 'Download Complete';
+
+  @override
+  String get otaReadyToInstallBody =>
+      'The installer has been launched automatically. If the install prompt did not appear or was dismissed, tap \'Install Update\' below without re-downloading.';
+
+  @override
+  String get otaInstallNowBtn => 'Install Update';
+
+  @override
+  String get otaPermissionRequiredTitle => 'Install Permission Required';
+
+  @override
+  String get otaPermissionRequiredBody =>
+      'Enable \'Allow from this source\' for KasKita in Android Settings, then return to the app to automatically resume installation.';
+
+  @override
+  String get otaOpenPermissionSettingsBtn => 'Open Permission Settings';
+
+  @override
+  String get otaRetryDownloadBtn => 'Try Again';
+
+  @override
+  String get otaDownloadViaBrowserBtn => 'Download via Browser';
 }

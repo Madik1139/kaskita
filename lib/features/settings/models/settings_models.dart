@@ -148,3 +148,41 @@ class OtaReleaseCheckResult extends Equatable {
       ];
 }
 
+/// Progres unduhan berkas APK pembaruan di dalam aplikasi.
+class OtaDownloadProgress extends Equatable {
+  const OtaDownloadProgress({
+    required this.receivedBytes,
+    required this.totalBytes,
+  });
+
+  final int receivedBytes;
+  final int totalBytes;
+
+  /// Rasio 0.0–1.0 bila ukuran total tersedia dari server (`Content-Length`).
+  double? get fraction {
+    if (totalBytes <= 0) {
+      return null;
+    }
+    return (receivedBytes / totalBytes).clamp(0.0, 1.0);
+  }
+
+  /// Persentase bulat 0–100 bila ukuran total tersedia.
+  int? get percent {
+    final double? value = fraction;
+    if (value == null) {
+      return null;
+    }
+    return (value * 100).round().clamp(0, 100);
+  }
+
+  @override
+  List<Object?> get props => <Object?>[receivedBytes, totalBytes];
+}
+
+/// Hasil pemanggilan Android Package Installer untuk berkas APK hasil unduhan.
+enum OtaInstallLaunchResult {
+  launched,
+  permissionRequired,
+  failed,
+}
+

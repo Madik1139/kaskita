@@ -13,7 +13,7 @@
   paper: "a4",
   margin: (x: 2.0cm, y: 2.2cm),
   header: align(right)[
-    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.11.0)]
+    #text(size: 8.5pt, fill: rgb("#686B73"))[KasKita – Buku Panduan Pengguna & Layout Antarmuka (v1.11.1)]
   ],
   footer: context [
     #line(length: 100%, stroke: 0.5pt + rgb("#E4E2DD"))
@@ -95,7 +95,7 @@
     fill: rgb("#0F5247"),
     inset: (x: 14pt, y: 6pt),
     radius: 4pt,
-    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.11.0]
+    text(fill: white, weight: "bold", size: 9.5pt)[PANDUAN RESMI PENGGUNA & VISUAL LAYOUT • VERSI 1.11.1]
   )
   #v(0.4cm)
   #text(size: 26pt, weight: "bold", fill: rgb("#141518"))[KasKita]
@@ -502,12 +502,12 @@ Aplikasi KasKita memiliki **4 Tab Navigasi Utama**: *Beranda*, *Buku Hutang*, *L
 
 == Tab 4 (Pengaturan)
 1. *Preferensi Aplikasi, Tampilan Awal, & Siklus Gajian (v1.11.0):* Atur bahasa (*Bahasa Indonesia* / *English*), tema (*Ikuti Sistem*, *Terang*, *Gelap*), *Tampilan Awal Beranda* (*Harian / Kalender / Bulanan*), *Hari Awal Minggu Kalender* (*Senin / Minggu*), serta *Tanggal Mulai Bulanan (Gajian `1–28`)* agar siklus pembukuan dan laporan sesuai tanggal gajian Anda.
-2. *Manajemen Dompet, Kategori, Tag (`#tag`), & Transaksi Berulang (v1.11.0):* Di *Kelola Dompet*, seluruh dompet kini dikelompokkan per tipe (*Tunai / Bank / E-Wallet*) beserta subtotal, opsi *Kecualikan dari Saldo Utama*, dan pemulihan *Dompet Diarsipkan*. Di *Kelola Kategori*, semua kategori dapat diganti ikon, warna, nama, serta diatur urutannya dengan menggeser gagang di sisi kanan. Anda juga dapat mengelola *Tag (`#tag`)* untuk mengelompokkan transaksi lintas kategori dan memfilternya di halaman Pencarian.
+2. *Manajemen Dompet, Kategori (60 Ikon), Tag (`#tag`), & Transaksi Berulang (v1.11.1):* Di *Kelola Dompet*, seluruh dompet dikelompokkan per tipe (*Tunai / Bank / E-Wallet*) beserta subtotal, opsi *Kecualikan dari Saldo Utama*, dan pemulihan *Dompet Diarsipkan*. Di *Kelola Kategori*, semua kategori bebas diganti nama, warna, urutan, serta dipilih dari *60 ikon* (termasuk *Kecantikan/Skincare, Salon, Spa, Obat, Laundry, Donasi/Zakat, Transportasi Umum*, hingga *Asuransi*). Anda juga dapat mengelola *Tag (`#tag`)* untuk mengelompokkan transaksi lintas kategori dan memfilternya di halaman Pencarian.
 3. *Template Favorit, `Simpan+`, Widget Layar Utama, & Pintasan Notifikasi (v1.11.0):* Simpan transaksi yang sering berulang menjadi *Template Favorit* (ikon bintang di Form Catat & pintasan Beranda), gunakan tombol *Simpan+* untuk mencatat banyak struk beruntun tanpa menutup form, atau aktifkan ikon *Berulang Bulanan* langsung saat mencatat. Untuk akses tercepat dari luar aplikasi, pasang *Widget Layar Utama Android* (*Saldo Dompet, Dana Aman, & tombol `+ Catat`*, otomatis disembunyikan saat PIN aktif) atau aktifkan *Pintasan Notifikasi Cepat* di Pengaturan.
 4. *Asisten AI Pintar (Opsional • BYOK):* Anda dapat menambahkan *Gemini API Key* milik sendiri (mendukung format `AIza...` maupun format baru `AQ....` dari Google AI Studio atau Vertex AI Express Mode) untuk meningkatkan kecerdasan bacaan suara dan foto struk. API Key disimpan terenkripsi di perangkat dan tidak pernah ikut di file cadangan; saat *offline*, aplikasi otomatis kembali ke deteksi lokal.
 5. *Kunci Aplikasi (PIN 6 Digit & Biometrik) & Pengingat:* Lindungi privasi catatan kas dengan PIN 6 digit (jeda kunci otomatis fleksibel + tirai privasi) dan biometrik. Tersedia pengingat jatuh tempo *H-1* & *Hari-H*, *Pengingat Catat Harian 2 Jadwal (Siang & Malam)*, serta *Pintasan Notifikasi Cepat*.
 6. *Cadangkan, Pulihkan, Impor CSV/Excel, & Ekspor (v1.11.0):* Sub-menu *Cadangkan & Pulihkan Data* kini memuat *Cadangkan Lengkap + Foto (`.zip`)*, format lanjutan (`.json` / `.db`), *Pulihkan Cadangan*, serta *Impor Data (CSV / Excel)* yang mendukung pratinjau & migrasi langsung dari ekspor *Money Manager (`.xlsx`/`.xls`/`.csv`)* maupun CSV KasKita. Sub-menu *Ekspor Laporan & e-Statement* merangkum e-Statement Bulanan/Tahunan/Kustom (PDF/CSV) dan ekspor CSV semua transaksi.
-7. *Pusat Bantuan Searchable, Masukan, Privasi, & OTA (v1.11.0):* Halaman *Pusat Bantuan & Panduan* kini dilengkapi kolom pencarian langsung untuk panduan, glosarium, dan FAQ. Tersedia pula menu *Kirim Masukan*, *Bagikan Aplikasi*, *Kebijakan Privasi*, *Lisensi Sumber Terbuka*, cek pembaruan OTA otomatis, serta riwayat *Apa yang Baru (What's New)*.
+7. *Pusat Bantuan Searchable, Masukan, Privasi, & Update In-App OTA (v1.11.1):* Halaman *Pusat Bantuan & Panduan* dilengkapi kolom pencarian langsung untuk panduan, glosarium, dan FAQ. Tersedia menu *Kirim Masukan* (GitHub Issues & Email langsung ke pengembang), *Bagikan Aplikasi*, *Kebijakan Privasi*, *Lisensi Sumber Terbuka*, riwayat *Apa yang Baru (What's New)*, serta *Pembaruan Aplikasi Di Dalam Aplikasi* (unduh langsung dengan bilah progres dan pemasangan otomatis di Android lengkap dengan tombol cadangan bila gagal).
 
 == Catat Cepat via Suara, Scan Struk, & Bagikan dari Aplikasi Lain (v1.5.0)
 Selain mengetik manual, Anda kini dapat mencatat transaksi langsung menggunakan *Suara*, *Kamera/Galeri*, maupun membagikan gambar langsung dari aplikasi lain (*Share to KasKita*):
@@ -525,7 +525,7 @@ Selain mengetik manual, Anda kini dapat mencatat transaksi langsung menggunakan 
   inset: 10pt,
   [
     #block(fill: rgb("#141518"), width: 100%, inset: 5pt, radius: 3pt)[
-      #text(fill: white, weight: "bold", size: 8pt)[Preview Input Pintar, Impor, Widget, & Tab Pengaturan • v1.11.0]
+      #text(fill: white, weight: "bold", size: 8pt)[Preview Input Pintar, Impor, Widget, & Tab Pengaturan • v1.11.1]
     ]
     #v(6pt)
     #grid(

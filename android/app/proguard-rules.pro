@@ -9,6 +9,7 @@
 # Keep flutter_local_notifications & Gson/reflection models
 -keep class com.dexterous.** { *; }
 -keep class androidx.biometric.** { *; }
+-keep class com.example.kaskita.OtaFileProvider { *; }
 
 # Keep AndroidX Security / EncryptedSharedPreferences / Tink
 -keep class com.google.crypto.tink.** { *; }

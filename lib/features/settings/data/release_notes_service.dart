@@ -32,6 +32,22 @@ class ReleaseNotesService {
   /// Daftar catatan rilis terbaru (urutan terbaru di atas), ringkas dan mudah dipahami pengguna.
   static const List<AppReleaseNoteEntry> entries = <AppReleaseNoteEntry>[
     AppReleaseNoteEntry(
+      version: '1.11.1',
+      dateLabel: '30 Des 2026',
+      highlightsId: <String>[
+        'Pembaruan aplikasi kini berjalan langsung di dalam KasKita tanpa perlu keluar ke browser, lengkap dengan bilah progres unduhan dan pemasangan otomatis saat selesai.',
+        'Tetap tersedia tombol cadangan Pasang Pembaruan, Coba Lagi, dan Unduh via Browser apabila pemasangan otomatis terhenti atau izin belum aktif.',
+        'Pilihan ikon kategori diperluas menjadi 60 ikon, termasuk ikon Kecantikan & Perawatan Diri (skincare, salon, spa) serta beragam ikon kebutuhan harian lainnya.',
+        'Penamaan file aplikasi rilis kini lebih jelas dengan nomor versi, dan menu Kirim Masukan via Email langsung terhubung ke alamat email pengembang.',
+      ],
+      highlightsEn: <String>[
+        'App updates now download directly inside KasKita without leaving to a browser, complete with a progress bar and automatic installer launch once finished.',
+        'Fallback Install Update, Try Again, and Download via Browser buttons remain available if automatic installation fails or permission is needed.',
+        'Expanded the category icon library to 60 icons, adding Beauty & Personal Care (skincare, salon, spa) along with many everyday lifestyle icons.',
+        'Release installer files now carry clear versioned names, and Send Feedback via Email connects directly to the developer email address.',
+      ],
+    ),
+    AppReleaseNoteEntry(
       version: '1.11.0',
       dateLabel: '30 Des 2026',
       hasGuide: true,

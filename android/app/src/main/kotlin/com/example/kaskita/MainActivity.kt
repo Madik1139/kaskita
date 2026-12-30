@@ -18,6 +18,7 @@ class MainActivity : FlutterFragmentActivity() {
         private const val SHARE_CHANNEL = "id.kaskita.app/share_intent"
         private const val DEVICE_INFO_CHANNEL = "id.kaskita.app/device_info"
         private const val HOME_WIDGET_CHANNEL = "id.kaskita.app/home_widget"
+        private const val OTA_INSTALLER_CHANNEL = "id.kaskita.app/ota_installer"
     }
 
     private var shareMethodChannel: MethodChannel? = null
@@ -80,6 +81,29 @@ class MainActivity : FlutterFragmentActivity() {
                 result.success(Build.SUPPORTED_ABIS.toList())
             } else {
                 result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            OTA_INSTALLER_CHANNEL
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "canRequestPackageInstalls" -> {
+                    result.success(OtaInstallerHelper.canRequestPackageInstalls(this))
+                }
+                "openUnknownAppSourcesSettings" -> {
+                    result.success(OtaInstallerHelper.openUnknownAppSourcesSettings(this))
+                }
+                "installApk" -> {
+                    val filePath = call.argument<String>("filePath")
+                    if (filePath.isNullOrBlank()) {
+                        result.success(OtaInstallerHelper.RESULT_FAILED)
+                    } else {
+                        result.success(OtaInstallerHelper.installApk(this, filePath))
+                    }
+                }
+                else -> result.notImplemented()
             }
         }
 

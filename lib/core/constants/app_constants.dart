@@ -2,7 +2,7 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'KasKita';
-  static const String appVersion = '1.11.0';
+  static const String appVersion = '1.11.1';
   static const String dbName = 'kaskita_ledger.db';
   static const int dbVersion = 8;
 
@@ -15,6 +15,7 @@ class AppConstants {
       'https://github.com/$githubRepoOwner/$githubRepoName/releases';
   static const String githubIssuesUrl =
       'https://github.com/$githubRepoOwner/$githubRepoName/issues/new';
+  static const String feedbackEmail = 'emienda84@gmail.com';
 
   // App Settings Keys
   static const String keyLendingCapLimit = 'lending_cap_limit';
